@@ -1,7 +1,7 @@
 # Ultra Web Developer
 
 One free toolkit for designing and building premium websites with an AI coding
-agent: **58 skills** that teach the craft (46 core design, build and tool skills plus 12 designer-rules skills added 5 Dec 2026), **37 production UI
+agent: **59 skills** that teach the craft (47 core design, build and tool skills plus 12 designer-rules skills added 5 Dec 2026), **37 production UI
 components** you can drop in, **203 modern-web use-case guides with a search
 CLI** that keep the code current, and a **workflow** that ties them together
 with an evidence gate before anything ships.
@@ -43,8 +43,8 @@ CLI directly does not. Details in [guidance/VENDORED.json](guidance/VENDORED.jso
 
 ## What's inside
 
-- **[skills/](skills/README.md)** - 58 self-contained skills (59 entries
-  including the index README: 46 core skills plus 12 designer-rules skills). Each skill is a folder
+- **[skills/](skills/README.md)** - 59 self-contained skills (60 entries
+  including the index README: 47 core skills plus 12 designer-rules skills). Each skill is a folder
   an agent (or a person) can read: `SKILL.md` with rules, numbers and reasons,
   runnable scripts, a working example and a pre-ship checklist. Start with
   [premium-website-playbook](skills/premium-website-playbook/) - it names the

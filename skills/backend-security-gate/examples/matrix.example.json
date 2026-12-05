@@ -1,0 +1,15 @@
+{
+  "base": "http://localhost:3000",
+  "vars": { "userB_order_id": "REPLACE_WITH_AN_ORDER_ID_OWNED_BY_TEST_USER_B" },
+  "actors": {
+    "anon": {},
+    "userA": { "headers": { "authorization": "Bearer TEST_TOKEN_FOR_USER_A" } },
+    "userB": { "headers": { "authorization": "Bearer TEST_TOKEN_FOR_USER_B" } },
+    "admin": { "headers": { "authorization": "Bearer TEST_TOKEN_FOR_ADMIN" } }
+  },
+  "routes": [
+    { "method": "GET", "path": "/api/orders/{{userB_order_id}}", "expect": { "anon": 401, "userA": [403, 404], "userB": 200, "admin": 200 } },
+    { "method": "GET", "path": "/api/admin/users", "expect": { "anon": 401, "userA": 403, "userB": 403, "admin": 200 } },
+    { "method": "PATCH", "path": "/api/me", "body": { "role": "admin" }, "expect": { "anon": 401, "userA": [400, 403, 422] } }
+  ]
+}

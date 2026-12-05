@@ -401,6 +401,7 @@ Don't:
 - [ ] `a11y-check.mjs` exit 0 at 1440 and 390; keyboard walk done.
 - [ ] `seo-check.mjs` exit 0; sitemap + robots + OG image live.
 - [ ] `check.mjs` (web-security) passes.
+- [ ] If the site has logins, an API or user data: [`backend-security-gate`](../backend-security-gate/) done (matrix green, no open confirmed finding).
 - [ ] `qa-harness` 0 errors at 1440/390/360 + reduced motion; every screenshot looked at.
 - [ ] Live URL checked; Search Console sitemap submitted; handover sent.
 - [ ] `route.mjs --lint .` passes (repo-level: all skills present).
