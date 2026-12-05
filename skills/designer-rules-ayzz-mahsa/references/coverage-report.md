@@ -27,11 +27,11 @@ Counts come from a script over the saved files. "Has speech" means more than 25 
 | Group | Count |
 |---|---|
 | Has speech and its ID is cited in a repo note | 96 |
-| Has speech and its ID is not cited in any repo note | 63 counted by the script, of which 1 is a parsing leftover (not a video), so 62 videos. 20 of the 62 were read at 15:55 (uncited-youtube-notes.md; 3 of them limited and 2 lyrics only). 42 remain NOT read. |
+| Has speech and its ID is not cited in any repo note | 63 counted by the script, of which 1 is a parsing leftover (not a video), so 62 videos. 20 of the 62 were read at 15:55 (uncited-youtube-notes.md; 3 of them limited and 2 lyrics only). The other 42 were read at 16:00 (youtube-short-tips-batch2.md; 12 are lyrics or film audio with no design content). All 62 are now read at transcript level only. |
 | Little or no speech (music, on-screen text only) | 211, of which 16 are cited |
 - A cited ID means the repo names it; it does not prove the whole transcript was read. The log lists the long videos read in full and the ones read in passages.
 - Long-form videos: transcripts only. Video frames were NOT obtained (YouTube blocks the downloader without a login; the browser did not play the video). So no frame review exists for any YouTube video, including the Figma Motion and 3D tutorials.
-- The uncited speech videos are listed in references/uncited-youtube-list.md with a read / NOT read status each. 42 are still NOT read.
+- The uncited speech videos are listed in references/uncited-youtube-list.md with a read / NOT read status each. all 62 are now read at transcript level (no frames).
 - Older shorts read only in passages: stays flagged in source-log.md.
 - 11 transcripts are song lyrics only and are unusable.
 
