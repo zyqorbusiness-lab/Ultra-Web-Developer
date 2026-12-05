@@ -76,3 +76,4 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - 15:10 IST: Mahsa talk reels batch 2 added: 8 with transcript and caption, 1 with no speech (frames viewed at 15:50).
 - 15:15 IST: 4 retried Ayaz reels downloaded; transcript and caption read at 15:15, frames viewed at 15:50.
 - 15:50 IST: corrected per-reel status, frame notes for 6 reels, coverage report, uncited YouTube list, test evidence with skip reasons.
+- 15:55 IST: 20 uncited YouTube transcripts read (uncited-youtube-notes.md); 42 still not read.

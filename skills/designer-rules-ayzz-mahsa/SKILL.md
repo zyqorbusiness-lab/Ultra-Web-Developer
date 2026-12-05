@@ -67,3 +67,4 @@ See also references/ayaz-frame-by-frame.md (frame-by-frame notes of eight reels)
 Strategy map: references/strategy-map.md.
 More notes: references/older-ayaz-reels.md, references/mahsa-talk-reels.md.
 Coverage and status: references/coverage-report.md, references/uncited-youtube-list.md.
+YouTube notes: references/uncited-youtube-notes.md.

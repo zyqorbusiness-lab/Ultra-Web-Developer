@@ -27,17 +27,17 @@ Counts come from a script over the saved files. "Has speech" means more than 25 
 | Group | Count |
 |---|---|
 | Has speech and its ID is cited in a repo note | 96 |
-| Has speech and its ID is not cited in any repo note (unread or only skimmed) | 63 |
+| Has speech and its ID is not cited in any repo note | 63 counted by the script, of which 1 is a parsing leftover (not a video), so 62 videos. 20 of the 62 were read at 15:55 (uncited-youtube-notes.md; 3 of them limited and 2 lyrics only). 42 remain NOT read. |
 | Little or no speech (music, on-screen text only) | 211, of which 16 are cited |
 - A cited ID means the repo names it; it does not prove the whole transcript was read. The log lists the long videos read in full and the ones read in passages.
 - Long-form videos: transcripts only. Video frames were NOT obtained (YouTube blocks the downloader without a login; the browser did not play the video). So no frame review exists for any YouTube video, including the Figma Motion and 3D tutorials.
-- The 63 uncited speech videos are listed in references/uncited-youtube-list.md with their titles. They are the next reading pass. They are not complete.
+- The uncited speech videos are listed in references/uncited-youtube-list.md with a read / NOT read status each. 42 are still NOT read.
 - Older shorts read only in passages: stays flagged in source-log.md.
 - 11 transcripts are song lyrics only and are unusable.
 
 ## 3D and mockup items
 - Instagram: DfeqbjGMu8j (mockup showreel, frames viewed, no rule), DfP4WCOC2Hq (PROMO, 3D and CAD software, frames viewed), Ayaz reels in ayaz-frame-by-frame.md that show 3D or AI asset tools (several PROMO or CLAIM).
-- YouTube: NDcT7VcNQl0, WKSlGhgSEUE, m2E9HWJmxlQ, z9MxuidLZnE have speech and are in the uncited list. Not written up yet.
+- YouTube: NDcT7VcNQl0, WKSlGhgSEUE, m2E9HWJmxlQ, z9MxuidLZnE have speech; read at 15:55 and written in uncited-youtube-notes.md as tool tips (CLAIM level, not tested).
 - Mahsa's LinkedIn lists two public posts about mockup tools; they were not read in full.
 - No 3D or mockup tool was used or tested. No paid tool was used.
 
