@@ -73,3 +73,4 @@ Same idea, three more versions. The reel above says seven or nine steps dependin
 
 See also [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/).
 Design reference notes from the owner's images: [references/user-reference-images-2026-12-05.md](references/user-reference-images-2026-12-05.md).
+Part 2 (nine more references): [references/user-reference-images-part2-2026-12-05.md](references/user-reference-images-part2-2026-12-05.md).
