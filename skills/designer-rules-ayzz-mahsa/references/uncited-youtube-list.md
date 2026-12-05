@@ -54,7 +54,7 @@ Titles are public video titles trimmed to 80 characters. Status of each: not rea
 | ids | VXRA |
 | jZXN5ACUK1I | 4 TED Talks that’ll rewire your UI/UX brain🧠#DesignThinking #TE | read at 16:00, see youtube-short-tips-batch2.md |
 | l37Mvhh4Euc | Flat gradients❌ Make perfect gradients every time #figma #shorts - | read at 16:00, see youtube-short-tips-batch2.md |
-| l4MElb-zEMo | Web Animation — Day 19🍹 of 30 Days 30 UI Tutorials🔥#uiux #fi | read at 16:00, see youtube-short-tips-batch2.md |
+| l4MElb-zEMo | Web Animation - Day 19🍹 of 30 Days 30 UI Tutorials🔥#uiux #fi | read at 16:00, see youtube-short-tips-batch2.md |
 | m2E9HWJmxlQ | Present Design in 3d Animated Mockups📱#mockup #animated #webdesig | read, see uncited-youtube-notes.md |
 | nOp9LiiTfZ0 | Drop Shadow❌ Beautiful Shadows✅ #uiuxdesign #figmatips #uiuxdesi | read at 16:00, see youtube-short-tips-batch2.md |
 | o0DPWvRxGc0 | Day 2 of UI Design Series🎉 ( Home App ) - YouTube DESC: 67 views | read at 16:00, see youtube-short-tips-batch2.md |

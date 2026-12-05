@@ -24,7 +24,7 @@ Seen while scrolling:
   device frame (monitor, laptop, phone) placed on a dramatic material background
   (black rock, sky with clouds, orange and blue stripes, red glow).
 - Every project card carries a small uppercase mono corner tag with the brand name and
-  category, like "REYVA SOCIAL — MEDIA AGENCY" or "MOOL LABS — LUXURY SKINCARE".
+  category, like "REYVA SOCIAL - MEDIA AGENCY" or "MOOL LABS - LUXURY SKINCARE".
 - Near the end: a stats row (50+ marketing campaigns completed, 98% client satisfaction,
   75% average increase in search visibility) and a team strip with avatars.
   These numbers are ZzStudio's own claims; we cannot verify them.
