@@ -72,6 +72,7 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - 14:00 IST: eight @uidesignmahsa redesign reels viewed frame by frame (12 frames each) and written up as text storyboards. Frames were not committed (public repo, her work).
 - 14:02 IST: nine Ayaz reels viewed frame by frame and written as text notes (no images stored).
 - 15:00 IST: YouTube long-form frames were not obtainable (video does not play in the lease; downloader needs a YouTube login or cookies, which we do not use). Strategy map added.
-- 15:05 IST: older Ayaz reels note added (5 read, 4 failed to download).
-- 15:10 IST: Mahsa talk reels batch 2 added (8 read, 1 no speech).
-- 15:15 IST: 4 retried Ayaz reels read.
+- 15:05 IST: older Ayaz reels note added. Corrected 15:50: see older-ayaz-reels.md for the per-reel status table (the first version mixed up read and unread).
+- 15:10 IST: Mahsa talk reels batch 2 added: 8 with transcript and caption, 1 with no speech (frames viewed at 15:50).
+- 15:15 IST: 4 retried Ayaz reels downloaded; transcript and caption read at 15:15, frames viewed at 15:50.
+- 15:50 IST: corrected per-reel status, frame notes for 6 reels, coverage report, uncited YouTube list, test evidence with skip reasons.
