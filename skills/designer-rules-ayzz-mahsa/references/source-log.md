@@ -71,3 +71,4 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - 13:50 IST: @yoo_zyqor login (vault) used read-only on instagram.com via config-c for listing only. Four further @uidesignmahsa reels (Gmail, Google Maps, Strava, Duolingo) downloaded and transcribed. The public downloader works without login, so the login only helped to list the reels. Image-only carousel posts could not be downloaded as video (no video formats found) and stay unread.
 - 14:00 IST: eight @uidesignmahsa redesign reels viewed frame by frame (12 frames each) and written up as text storyboards. Frames were not committed (public repo, her work).
 - 14:02 IST: nine Ayaz reels viewed frame by frame and written as text notes (no images stored).
+- 15:00 IST: YouTube long-form frames were not obtainable (video does not play in the lease; downloader needs a YouTube login or cookies, which we do not use). Strategy map added.

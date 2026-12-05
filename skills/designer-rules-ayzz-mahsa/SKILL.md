@@ -63,3 +63,5 @@ could not see is listed as unverified there, not folded into the rules.
 - Ayaz and Mahsa both use AI in some posts (Claude, Higgsfield, Google Stitch). The "they do not use AI" idea is only half true: Ayaz says he uses AI daily, but not for creative work (his words in the DgK9GVniL80 caption). We record both.
 
 See also references/ayaz-frame-by-frame.md (frame-by-frame notes of eight reels) and, for Mahsa, skills/app-redesign-system/references/frame-by-frame-storyboards.md.
+
+Strategy map: references/strategy-map.md.
