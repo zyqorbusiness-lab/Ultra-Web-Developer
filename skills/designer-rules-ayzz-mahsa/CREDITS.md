@@ -9,6 +9,7 @@ Ideas are the designers' own; text here is our paraphrase. No video, image, font
 | @uidesignmahsa posts DgTCYnjtH5T, DgYKZ6ouMRu, DgdVkhwKISs, DgVwolauV5z, DgawyJjTiVn | app redesign method, Stitch and Higgsfield notes | audio transcribed for the 4 redesign reels; DgawyJjTiVn (a parallax site, not a redesign) is caption only |
 | @uidesignmahsa posts DgX8ptngDEg, DgdGPn1DQEw, DgiPyi8Cu1T, Dgad7_CF6Aw, DgVUaJFiBo5, DgfnzxPkVm0, DgVrgH_jAq6 | tool lists and designer-life notes | captions only (image posts not downloaded) |
 | https://zzstudio.design and https://mavelo.io | layout, type, colour facts | fetched and measured in a live browser, 5 Dec 2026 |
+| https://zzstudio.design, https://ayzzthedesigner.framer.website, https://mavelo.io | scroll structure, animation stack, section order | full-page scroll captures in headless Google Chrome 157, screenshots viewed, text notes only, 5 Dec 2026 |
 
 Post URLs: https://www.instagram.com/reel/ or https://www.instagram.com/p/ followed by the id above and a slash.
 Brand names in the redesign reels (Amazon, Monzo, Facebook, Audible, Nike) are the designers' concept subjects, not ours.

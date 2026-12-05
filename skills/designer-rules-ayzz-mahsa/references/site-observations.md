@@ -38,4 +38,4 @@ Method: opened each site in a signed-out cloud Chrome at 1280x720, read computed
 
 ## Not checked
 
-Scroll animations, hover states, page speed, mobile layout, and any subpages. We did not run a performance or accessibility test on either site.
+Hover states, page speed, mobile layout, and any subpages. We did not run a performance or accessibility test on either site. Scroll behaviour was checked separately the same day in Chrome at 1440x900; see `site-scroll-study.md` (adds ayzzthedesigner.framer.website and re-checks these two).
