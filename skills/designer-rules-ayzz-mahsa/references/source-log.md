@@ -74,3 +74,4 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - 15:00 IST: YouTube long-form frames were not obtainable (video does not play in the lease; downloader needs a YouTube login or cookies, which we do not use). Strategy map added.
 - 15:05 IST: older Ayaz reels note added (5 read, 4 failed to download).
 - 15:10 IST: Mahsa talk reels batch 2 added (8 read, 1 no speech).
+- 15:15 IST: 4 retried Ayaz reels read.
