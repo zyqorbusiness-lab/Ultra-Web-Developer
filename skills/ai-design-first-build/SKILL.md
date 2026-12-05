@@ -8,7 +8,7 @@ version: 1.0.0
 
 # AI build, design first (Ayaz)
 
-Sources: Ayaz on YouTube: kau9QOV1G8E and cMeq99fUCao (AI build walkthroughs, about 25 to 33 minutes; I read only the parts quoted as a keyword-filtered pass, not every minute), RqDLSy5NjWY and jB4eWjiaxIE (not read in full / music-only), JXlwfKpDwDI and E_6Z7EUSFu4 (Figma prototype and Figma Motion tutorials, keyword-filtered read). Auto-generated transcripts, 5 Dec 2026.
+Sources: Ayaz on YouTube: kau9QOV1G8E (a complete animated landing page built with an AI coding assistant) and cMeq99fUCao (a cargo website built the same way); both read in full on 5 Dec 2026, except about 7 thousand characters in the middle of cMeq, which repeat the same prompts, RqDLSy5NjWY and jB4eWjiaxIE (not read in full / music-only), JXlwfKpDwDI and E_6Z7EUSFu4 (Figma prototype and Figma Motion tutorials, keyword-filtered read). Auto-generated transcripts, 5 Dec 2026.
 
 ## Two workflows he warns against
 1. One prompt, let the AI design it. It looks "vibe coded" because there is no creative direction, and the same section gets produced for many brands.
@@ -39,3 +39,25 @@ Sources: Ayaz on YouTube: kau9QOV1G8E and cMeq99fUCao (AI build walkthroughs, ab
 - [ ] No section designed by the assistant.
 - [ ] Mobile pass done, hover content visible by default.
 - [ ] Loader and scroll tested in a real browser.
+
+
+## The full loop as he recaps it (kau9QOV1G8E, end of video)
+1. Design the site in Figma (mood boarding, site map and all creative decisions stay the same as in his normal process).
+2. Connect Figma to the coding assistant through its Figma connector, create a workspace folder so code is saved in a folder you own, and paste the Figma file's share link.
+3. First prompt: the stack (he suggests Next.js, a smooth-scroll library such as Lenis, GSAP, Three.js for 3D), then every animation, element by element, in plain spoken language "as you would explain to a designer". No special prompt format. More detail on the first prompt gives a better first result.
+4. Let it build, then review it yourself section by section. Expect a good first version with errors: overlapping elements, a cut-out edge showing, a glow that looks like a flat gradient, a loader that jumps, a hover that rotates the wrong part.
+5. Fix with references, not adjectives: a screenshot of the target, a video made in Figma Motion or a prototype, a screen recording of a site you like (from Awwwards or similar), or a link plus "take this animation for this section". His point: if you can show an animation, the assistant can copy it, just as it copies a design.
+6. Give exact numbers where you can: spacing change, scale from 0 percent to 100 percent, which element stays still.
+7. Redo hand-made assets in Figma when the assistant's version looks fake (his glow made from several vector layers), and drop in real video for a section that needs it (a scroll-played video instead of a picture).
+8. Mobile: ask for a responsive version first. Where it errs, make a rough wireframe frame in Figma for that section and give it as a screenshot. Say "no hover on mobile, so show hover content by default".
+9. Make it live: connect the code to a Git host and a deploy host, then a domain, and optionally a content system so the client can edit text. He offered a separate tutorial on this and does not cover it in this video.
+
+## Specific prompts he wrote (paraphrased)
+- Hero: header drops in from above, buttons scale up, text enters word by word from below with rising opacity (he calls it the Apple-style text reveal), the portrait scales from 0 to 100 percent, background cards scroll along a path and scale down behind the portrait and up as they leave it.
+- Second section: an endless horizontal text line that keeps moving while scrolling; five cards placed in the centre rotating in 3D like a ring as you scroll; the hero portrait drops into the first card and the cards form from it; the fourth card expands into the next section.
+- Case studies: horizontal scroll, light parallax on floating pictures, camera moves into a glowing 3D logo and the process section reveals after it. Process steps connect with an SVG line that fills in on scroll, and each step number scales from 0 when the line reaches it.
+- Testimonials: folder icons that open on hover (give the assistant both the closed and the open state as two frames so it knows the start and end states), and only the plus icon rotates into a cross.
+- Footer: same text reveal, tapes rising and scaling slightly for parallax.
+- Loader: characters rise one by one while a logo fills with the brand colour from 0 to 100 percent, then the loader leaves upward. He gave a screenshot of a grey logo and a yellow logo as the start and end.
+
+Unverified: the model name and settings he mentions are his product details and may be mis-transcribed; none are needed to use the method.

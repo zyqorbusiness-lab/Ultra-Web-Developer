@@ -8,7 +8,7 @@ version: 1.0.0
 
 # Figma scroll and motion recipes
 
-Sources (YouTube transcripts read 5 Dec 2026, auto-generated, steps paraphrased): loader K31LxsNqXfs, footer gVCiAbmQ9DY, mask reveal jtF0aTWXeAI. Related longer videos (not fully summarised here): E_6Z7EUSFu4, JXlwfKpDwDI, WDgI7sqHxSY, j9q6bhbIG4g, 6AoYc5kxGIg, teY8lFVwLKY. His shorts say the whole method is: duplicate the frame, change the state, connect the frames in Prototype with an ease.
+Sources (YouTube transcripts read 5 Dec 2026, auto-generated, steps paraphrased): loader K31LxsNqXfs, footer gVCiAbmQ9DY, mask reveal jtF0aTWXeAI. Long walkthroughs JXlwfKpDwDI (café site designed and animated in Figma, read about two thirds) and E_6Z7EUSFu4 (Figma Motion on an award-style homepage, read the opening and the key parts only). Not yet summarised: WDgI7sqHxSY, j9q6bhbIG4g, 6AoYc5kxGIg, teY8lFVwLKY. His shorts say the whole method is: duplicate the frame, change the state, connect the frames in Prototype with an ease.
 
 ## 1. Staggered page loader (K31LxsNqXfs)
 1. On the hero frame add 4 to 6 rectangles that together cover the frame, in the brand colour, with a 1 px stroke at 40 percent opacity. Put the logo on top.
@@ -34,3 +34,19 @@ Build note (ours): the loader must really track load, not play a fixed fake time
 - [ ] The prototype was screen-recorded and sent to the client with a walkthrough (see [client-design-process](../client-design-process/)).
 - [ ] Each animation says why it exists (what changed, readable without it).
 - [ ] Reduced-motion version designed (our rule, see [accessibility-and-reduced-motion](../accessibility-and-reduced-motion/)).
+
+
+## Design before animating: the café homepage walkthrough (JXlwfKpDwDI)
+Order he follows: site map first (a list of sections), then design every fold, then animate.
+- Decide what the hero shows before the layout. Build the layout around the product shots like a poster. If the client has no good shots, use a 3D product mockup instead of a stock photo (higher quality), apply the brand colours in the mockup file, then export each product as its own PNG layer so each can animate separately.
+- Grid: 12 columns, 72 px margins, 16 px gutters (his numbers for a desktop frame).
+- Header: a frame filled with the page colour at about 2 percent opacity plus background blur, and a 0.5 px border in the brand brown.
+- Depth: a drop shadow looks fake. Draw a shape shadow under each product following its form, fill it with a darker version of the background colour, blur it hard, lower opacity and add a progressive blur. Add a faint shadow picture in the background for a subtle extra depth.
+- Hero content: heading, three social proof numbers (for example flavours, variations, reviews) kept at reduced opacity so they do not compete, one CTA that fits the goal (for a café, "visit us", not "buy"), an icon in the button via an auto-layout button.
+- Personality: a custom illustration and hand-made stickers placed loosely. He says this fills empty space and gives a playful feel.
+- Fold by fold: one section per screen height (his frame was 1660 px high), so a scroll step reveals the next fold. Second section: the selling point headline, an about line, pictures with a stroke that matches the brand, and a product coming down in front of it.
+- Animation, in his words: "a before state and an after state". Figma prototype uses two frames and smart animate; Figma Motion uses one frame with keyframes on position, scale and opacity on a timeline (his example timeline: 100 to 600 ms, then custom bezier easing, hold around 1.6 to 1.8 s, then a 1 to 1.5 s scroll move).
+- Scroll in a prototype: move the whole hero up out of the frame, bring the next section in, connect the two frames. Entrances: before state is scaled down or lower and at zero opacity.
+- At the end record the prototype cleanly and use it three ways: to brief the developer, to show the client, and as portfolio and social content.
+
+Unverified: his sizes (72 px margins, 16 px gutter, 1660 px folds) are from one example, not a rule he states for all sites.
