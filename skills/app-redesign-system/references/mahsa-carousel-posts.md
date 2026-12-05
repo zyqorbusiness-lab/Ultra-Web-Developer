@@ -18,3 +18,6 @@ Status of each, kept separate: CAPTION = written caption read; COVER = first sli
 Design observation (impression, cover slides only): full-bleed dark or photographic backgrounds, one very large white sans headline with a small lead-in line above and a small tag below, a "swipe to start" hint, slide counter, and "follow for more" and "save for later" in the corners. Same layout on every post, so the series is recognisable.
 
 Tool names are from her captions and were not tested. The tools are named as her recommendations only.
+
+## Inner slide check (one post)
+- DgiPyi8Cu1T: slide 2 viewed. It is a screenshot of the first tool's own home page (tagline about research at the pace of change, a study draft prompt, a "fast unmoderated user testing" label). So inner slides appear to be product screenshots of each recommended tool. The browser did not move past slide 2 in my script, so slides 3 to 5 are not viewed. For the other six posts no inner slide was viewed.
