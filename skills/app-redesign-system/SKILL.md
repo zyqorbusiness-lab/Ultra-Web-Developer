@@ -163,6 +163,8 @@ the landing pages that link into these screens.
 |---|---|
 | `SKILL.md` | this method |
 | `CREDITS.md` | sources |
+| `references/mahsa-redesign-notes.md` | rules from the reels |
+| `references/frame-by-frame-storyboards.md` | frame-by-frame notes of eight redesign reels |
 
 ## Sources
 
