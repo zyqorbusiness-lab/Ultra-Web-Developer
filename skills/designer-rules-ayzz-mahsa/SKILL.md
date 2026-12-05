@@ -65,3 +65,4 @@ could not see is listed as unverified there, not folded into the rules.
 See also references/ayaz-frame-by-frame.md (frame-by-frame notes of eight reels) and, for Mahsa, skills/app-redesign-system/references/frame-by-frame-storyboards.md.
 
 Strategy map: references/strategy-map.md.
+More notes: references/older-ayaz-reels.md, references/mahsa-talk-reels.md.
