@@ -6,277 +6,277 @@ TAP version 13
 # Subtest: CLI verify rejects an invalid URL before any network dispatch (exit 2)
 ok 1 - CLI verify rejects an invalid URL before any network dispatch (exit 2)
   ---
-  duration_ms: 1.308261
+  duration_ms: 1.376201
   type: 'test'
   ...
 # Subtest: CLI verify never dispatches a rejected off-domain redirect target (exit 1)
 ok 2 - CLI verify never dispatches a rejected off-domain redirect target (exit 1)
   ---
-  duration_ms: 0.53069
+  duration_ms: 0.53867
   type: 'test'
   ...
 # Subtest: CLI verify passes a real winner page end to end (exit 0)
 ok 3 - CLI verify passes a real winner page end to end (exit 0)
   ---
-  duration_ms: 0.6195
+  duration_ms: 0.67105
   type: 'test'
   ...
 # Subtest: CLI verify: title mark without jury evidence is inconclusive (exit 1)
 ok 4 - CLI verify: title mark without jury evidence is inconclusive (exit 1)
   ---
-  duration_ms: 0.22949
+  duration_ms: 0.2268
   type: 'test'
   ...
 # Subtest: CLI verify: HTTP and network failures are structured (exit 1)
 ok 5 - CLI verify: HTTP and network failures are structured (exit 1)
   ---
-  duration_ms: 0.25809
+  duration_ms: 0.31934
   type: 'test'
   ...
 # Subtest: CLI collect validates --pages and --source before any network dispatch (exit 2)
 ok 6 - CLI collect validates --pages and --source before any network dispatch (exit 2)
   ---
-  duration_ms: 0.181401
+  duration_ms: 0.185931
   type: 'test'
   ...
 # Subtest: CLI collect writes JSON + Markdown with listing-candidate labels (exit 0)
 ok 7 - CLI collect writes JSON + Markdown with listing-candidate labels (exit 0)
   ---
-  duration_ms: 1.91733
+  duration_ms: 1.99693
   type: 'test'
   ...
 # Subtest: CLI collect: --source all with one source ok and the others failed is a defined partial success (exit 0)
 ok 8 - CLI collect: --source all with one source ok and the others failed is a defined partial success (exit 0)
   ---
-  duration_ms: 6.482533
+  duration_ms: 7.041803
   type: 'test'
   ...
 # Subtest: CLI collect: every requested source failed is exit 1
 ok 9 - CLI collect: every requested source failed is exit 1
   ---
-  duration_ms: 3.906201
+  duration_ms: 2.895651
   type: 'test'
   ...
 # Subtest: CLI collect: a source redirect away from its host/path is a structured failure, never parsed (exit 1)
 ok 10 - CLI collect: a source redirect away from its host/path is a structured failure, never parsed (exit 1)
   ---
-  duration_ms: 0.618111
+  duration_ms: 1.035271
   type: 'test'
   ...
 # Subtest: CLI collect: HTTP 200 with nothing parseable is parse-empty (exit 1)
 ok 11 - CLI collect: HTTP 200 with nothing parseable is parse-empty (exit 1)
   ---
-  duration_ms: 0.43055
+  duration_ms: 0.39795
   type: 'test'
   ...
 # Subtest: real CLI process: invalid verify input exits 2 and dispatches nothing
 ok 12 - real CLI process: invalid verify input exits 2 and dispatches nothing
   ---
-  duration_ms: 20.509288
+  duration_ms: 19.975647
   type: 'test'
   ...
 # Subtest: real CLI process: an off-domain redirect target is never dispatched
 ok 13 - real CLI process: an off-domain redirect target is never dispatched
   ---
-  duration_ms: 19.605897
+  duration_ms: 18.965348
   type: 'test'
   ...
 # Subtest: real CLI process: collect writes JSON/Markdown and exits 0 on success
 ok 14 - real CLI process: collect writes JSON/Markdown and exits 0 on success
   ---
-  duration_ms: 18.098007
+  duration_ms: 18.901247
   type: 'test'
   ...
 # Subtest: real CLI process: collect --pages 0 exits 2 and dispatches nothing
 ok 15 - real CLI process: collect --pages 0 exits 2 and dispatches nothing
   ---
-  duration_ms: 16.903147
+  duration_ms: 17.177527
   type: 'test'
   ...
 # Subtest: real CLI process: partial-source failure keeps exit 0 with honest per-source statuses
 ok 16 - real CLI process: partial-source failure keeps exit 0 with honest per-source statuses
   ---
-  duration_ms: 19.788907
+  duration_ms: 19.768167
   type: 'test'
   ...
 # Subtest: real CLI process: verify on a real winner page shape exits 0
 ok 17 - real CLI process: verify on a real winner page shape exits 0
   ---
-  duration_ms: 20.134408
+  duration_ms: 20.084038
   type: 'test'
   ...
 # Subtest: parseAwwwardsListing reads submission cards, skips non-submissions
 ok 18 - parseAwwwardsListing reads submission cards, skips non-submissions
   ---
-  duration_ms: 1.36838
+  duration_ms: 1.501121
   type: 'test'
   ...
 # Subtest: parseAwwwardsListing returns [] on markup it does not know (no fabrication)
 ok 19 - parseAwwwardsListing returns [] on markup it does not know (no fabrication)
   ---
-  duration_ms: 0.133681
+  duration_ms: 0.14041
   type: 'test'
   ...
 # Subtest: parseAwwwardsSite verifies the award mark, jury score and live URL
 ok 20 - parseAwwwardsSite verifies the award mark, jury score and live URL
   ---
-  duration_ms: 0.46813
+  duration_ms: 0.50294
   type: 'test'
   ...
 # Subtest: parseAwwwardsSite does not verify a page without an award mark
 ok 21 - parseAwwwardsSite does not verify a page without an award mark
   ---
-  duration_ms: 0.16897
+  duration_ms: 0.13543
   type: 'test'
   ...
 # Subtest: parseFwaFeed reads winners from the RSS feed
 ok 22 - parseFwaFeed reads winners from the RSS feed
   ---
-  duration_ms: 0.39974
+  duration_ms: 0.42224
   type: 'test'
   ...
 # Subtest: parseCssdaListing extracts site links without inventing award categories
 ok 23 - parseCssdaListing extracts site links without inventing award categories
   ---
-  duration_ms: 0.15995
+  duration_ms: 0.16767
   type: 'test'
   ...
 # Subtest: pinIdFromUrl reads the numeric pin id across pinterest domains
 ok 24 - pinIdFromUrl reads the numeric pin id across pinterest domains
   ---
-  duration_ms: 0.26259
+  duration_ms: 0.26948
   type: 'test'
   ...
 # Subtest: pin-log markdown states the honesty policy and review level
 ok 25 - pin-log markdown states the honesty policy and review level
   ---
-  duration_ms: 0.11411
+  duration_ms: 0.111
   type: 'test'
   ...
 # Subtest: parseAwwwardsSite ignores "Site of the Day" text outside the title evidence
 ok 26 - parseAwwwardsSite ignores "Site of the Day" text outside the title evidence
   ---
-  duration_ms: 0.21465
+  duration_ms: 0.18665
   type: 'test'
   ...
 # Subtest: parseAwwwardsSite does not pass on a title mark without jury corroboration
 ok 27 - parseAwwwardsSite does not pass on a title mark without jury corroboration
   ---
-  duration_ms: 0.21689
+  duration_ms: 0.930131
   type: 'test'
   ...
 # Subtest: parseAwwwardsSite requires an exact end-anchored title suffix
 ok 28 - parseAwwwardsSite requires an exact end-anchored title suffix
   ---
-  duration_ms: 0.26456
+  duration_ms: 0.22218
   type: 'test'
   ...
 # Subtest: parseAwwwardsSite does not corroborate from unrelated scores or axes
 ok 29 - parseAwwwardsSite does not corroborate from unrelated scores or axes
   ---
-  duration_ms: 0.14206
+  duration_ms: 0.18943
   type: 'test'
   ...
 # Subtest: validateAwwwardsSiteUrl accepts only https awwwards.com /sites/<slug> pages
 ok 30 - validateAwwwardsSiteUrl accepts only https awwwards.com /sites/<slug> pages
   ---
-  duration_ms: 0.21968
+  duration_ms: 0.24624
   type: 'test'
   ...
 # Subtest: collect source validators pin each source to its own host and path
 ok 31 - collect source validators pin each source to its own host and path
   ---
-  duration_ms: 0.18473
+  duration_ms: 0.17979
   type: 'test'
   ...
 # Subtest: evaluateVerification rejects redirects off awwwards.com or off the /sites/ page type
 ok 32 - evaluateVerification rejects redirects off awwwards.com or off the /sites/ page type
   ---
-  duration_ms: 0.17472
+  duration_ms: 0.14651
   type: 'test'
   ...
 # Subtest: evaluateVerification fails closed with structured results on HTTP and network failures
 ok 33 - evaluateVerification fails closed with structured results on HTTP and network failures
   ---
-  duration_ms: 0.08183
+  duration_ms: 0.07365
   type: 'test'
   ...
 # Subtest: evaluateVerification verifies only a real winner page through the full chain
 ok 34 - evaluateVerification verifies only a real winner page through the full chain
   ---
-  duration_ms: 0.14384
+  duration_ms: 0.1605
   type: 'test'
   ...
 # Subtest: sourceStatus maps HTTP 200 with zero parsed entries to parse-empty, never ok
 ok 35 - sourceStatus maps HTTP 200 with zero parsed entries to parse-empty, never ok
   ---
-  duration_ms: 0.12871
+  duration_ms: 0.12119
   type: 'test'
   ...
 # Subtest: listing parsers label entries as candidates, not individually verified
 ok 36 - listing parsers label entries as candidates, not individually verified
   ---
-  duration_ms: 0.15798
+  duration_ms: 0.17816
   type: 'test'
   ...
 # Subtest: fetchGuarded never dispatches a request for an invalid initial URL
 ok 37 - fetchGuarded never dispatches a request for an invalid initial URL
   ---
-  duration_ms: 0.15594
+  duration_ms: 0.157431
   type: 'test'
   ...
 # Subtest: fetchGuarded rejects an off-domain redirect target without dispatching it
 ok 38 - fetchGuarded rejects an off-domain redirect target without dispatching it
   ---
-  duration_ms: 0.11919
+  duration_ms: 0.16017
   type: 'test'
   ...
 # Subtest: fetchGuarded rejects a redirect to a non-/sites/ awwwards.com page
 ok 39 - fetchGuarded rejects a redirect to a non-/sites/ awwwards.com page
   ---
-  duration_ms: 0.11009
+  duration_ms: 0.1155
   type: 'test'
   ...
 # Subtest: fetchGuarded follows a valid same-source redirect and records the chain
 ok 40 - fetchGuarded follows a valid same-source redirect and records the chain
   ---
-  duration_ms: 0.10647
+  duration_ms: 0.10823
   type: 'test'
   ...
 # Subtest: fetchGuarded stops redirect loops instead of following forever
 ok 41 - fetchGuarded stops redirect loops instead of following forever
   ---
-  duration_ms: 0.153231
+  duration_ms: 0.15603
   type: 'test'
   ...
 # Subtest: component demo loads clean: accordion-colour-bars
 ok 42 - component demo loads clean: accordion-colour-bars # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.64566
+  duration_ms: 0.728381
   type: 'test'
   ...
 # Subtest: component demo loads clean: app-product-page
 ok 43 - component demo loads clean: app-product-page # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.12157
+  duration_ms: 0.13887
   type: 'test'
   ...
 # Subtest: component demo loads clean: aurora
 ok 44 - component demo loads clean: aurora # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.04994
+  duration_ms: 0.05223
   type: 'test'
   ...
 # Subtest: component demo loads clean: bento-feature-grid
 ok 45 - component demo loads clean: bento-feature-grid # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.04572
+  duration_ms: 0.04841
   type: 'test'
   ...
 # Subtest: component demo loads clean: bottom-nav
 ok 46 - component demo loads clean: bottom-nav # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.095341
+  duration_ms: 0.08585
   type: 'test'
   ...
 # Subtest: component demo loads clean: colourway-morph
@@ -288,283 +288,283 @@ ok 47 - component demo loads clean: colourway-morph # SKIP browser not available
 # Subtest: component demo loads clean: cursor-follower
 ok 48 - component demo loads clean: cursor-follower # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.06982
+  duration_ms: 0.07265
   type: 'test'
   ...
 # Subtest: component demo loads clean: exploded-callouts
 ok 49 - component demo loads clean: exploded-callouts # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.0403
+  duration_ms: 0.04141
   type: 'test'
   ...
 # Subtest: component demo loads clean: flavour-flood
 ok 50 - component demo loads clean: flavour-flood # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.78245
+  duration_ms: 0.84243
   type: 'test'
   ...
 # Subtest: component demo loads clean: floating-glass-cards
 ok 51 - component demo loads clean: floating-glass-cards # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.21225
+  duration_ms: 0.24801
   type: 'test'
   ...
 # Subtest: component demo loads clean: floating-ui-carousel
 ok 52 - component demo loads clean: floating-ui-carousel # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.07205
+  duration_ms: 0.082161
   type: 'test'
   ...
 # Subtest: component demo loads clean: footer-wordmark
 ok 53 - component demo loads clean: footer-wordmark # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.03315
+  duration_ms: 0.03502
   type: 'test'
   ...
 # Subtest: component demo loads clean: giant-type-hero
 ok 54 - component demo loads clean: giant-type-hero # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02614
+  duration_ms: 0.02391
   type: 'test'
   ...
 # Subtest: component demo loads clean: horizontal-gallery
 ok 55 - component demo loads clean: horizontal-gallery # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01968
+  duration_ms: 0.08901
   type: 'test'
   ...
 # Subtest: component demo loads clean: image-trail
 ok 56 - component demo loads clean: image-trail # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01926
+  duration_ms: 0.02434
   type: 'test'
   ...
 # Subtest: component demo loads clean: info-cards
 ok 57 - component demo loads clean: info-cards # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02203
+  duration_ms: 0.031
   type: 'test'
   ...
 # Subtest: component demo loads clean: liquid-glass-card
 ok 58 - component demo loads clean: liquid-glass-card # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01888
+  duration_ms: 0.01976
   type: 'test'
   ...
 # Subtest: component demo loads clean: liquid-glass-refraction
 ok 59 - component demo loads clean: liquid-glass-refraction # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01837
+  duration_ms: 0.01985
   type: 'test'
   ...
 # Subtest: component demo loads clean: magnetic-button
 ok 60 - component demo loads clean: magnetic-button # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01979
+  duration_ms: 0.0206
   type: 'test'
   ...
 # Subtest: component demo loads clean: marquee
 ok 61 - component demo loads clean: marquee # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02028
+  duration_ms: 0.02248
   type: 'test'
   ...
 # Subtest: component demo loads clean: mega-menu
 ok 62 - component demo loads clean: mega-menu # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01905
+  duration_ms: 0.02063
   type: 'test'
   ...
 # Subtest: component demo loads clean: orbit-fan
 ok 63 - component demo loads clean: orbit-fan # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01887
+  duration_ms: 0.01982
   type: 'test'
   ...
 # Subtest: component demo loads clean: page-transition
 ok 64 - component demo loads clean: page-transition # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01916
+  duration_ms: 0.02119
   type: 'test'
   ...
 # Subtest: component demo loads clean: paper-tear
 ok 65 - component demo loads clean: paper-tear # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02832
+  duration_ms: 0.02172
   type: 'test'
   ...
 # Subtest: component demo loads clean: preloader
 ok 66 - component demo loads clean: preloader # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01926
+  duration_ms: 0.01954
   type: 'test'
   ...
 # Subtest: component demo loads clean: price-odometer
 ok 67 - component demo loads clean: price-odometer # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01861
+  duration_ms: 0.01966
   type: 'test'
   ...
 # Subtest: component demo loads clean: pricing-table
 ok 68 - component demo loads clean: pricing-table # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01839
+  duration_ms: 0.01934
   type: 'test'
   ...
 # Subtest: component demo loads clean: quote-carousel
 ok 69 - component demo loads clean: quote-carousel # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02295
+  duration_ms: 0.02427
   type: 'test'
   ...
 # Subtest: component demo loads clean: scroll-3d-stage
 ok 70 - component demo loads clean: scroll-3d-stage # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01821
+  duration_ms: 0.0196
   type: 'test'
   ...
 # Subtest: component demo loads clean: scrub-video
 ok 71 - component demo loads clean: scrub-video # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01879
+  duration_ms: 0.01991
   type: 'test'
   ...
 # Subtest: component demo loads clean: search-expand
 ok 72 - component demo loads clean: search-expand # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02924
+  duration_ms: 0.01918
   type: 'test'
   ...
 # Subtest: component demo loads clean: side-icon-nav
 ok 73 - component demo loads clean: side-icon-nav # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01837
+  duration_ms: 0.02042
   type: 'test'
   ...
 # Subtest: component demo loads clean: split-text
 ok 74 - component demo loads clean: split-text # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01845
+  duration_ms: 0.01961
   type: 'test'
   ...
 # Subtest: component demo loads clean: stat-chips-row
 ok 75 - component demo loads clean: stat-chips-row # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01861
+  duration_ms: 0.01988
   type: 'test'
   ...
 # Subtest: component demo loads clean: sticky-story
 ok 76 - component demo loads clean: sticky-story # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.04403
+  duration_ms: 0.0459
   type: 'test'
   ...
 # Subtest: component demo loads clean: travelling-product
 ok 77 - component demo loads clean: travelling-product # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.02248
+  duration_ms: 0.03202
   type: 'test'
   ...
 # Subtest: component demo loads clean: worlds-sequence
 ok 78 - component demo loads clean: worlds-sequence # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01926
+  duration_ms: 0.02061
   type: 'test'
   ...
 # Subtest: components smoke: browser closes cleanly
 ok 79 - components smoke: browser closes cleanly # SKIP browser not available: Cannot find package 'playwright' imported from /tmp/uwd/tests/components-smoke.test.mjs (install: npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.01735
+  duration_ms: 0.01833
   type: 'test'
   ...
 # Subtest: route --steps lists every step of the tier in order
 ok 80 - route --steps lists every step of the tier in order
   ---
-  duration_ms: 20.152487
+  duration_ms: 18.915938
   type: 'test'
   ...
 # Subtest: route --step prints one step with its gate and the next step
 ok 81 - route --step prints one step with its gate and the next step
   ---
-  duration_ms: 16.953566
+  duration_ms: 19.080847
   type: 'test'
   ...
 # Subtest: route --step accepts a step number
 ok 82 - route --step accepts a step number
   ---
-  duration_ms: 16.246306
+  duration_ms: 17.086017
   type: 'test'
   ...
 # Subtest: route --step with an unknown step exits 2 and names the valid steps
 ok 83 - route --step with an unknown step exits 2 and names the valid steps
   ---
-  duration_ms: 15.920727
+  duration_ms: 18.373507
   type: 'test'
   ...
 # Subtest: overlap probe flags a known text collision as a warning, not a failure
 ok 84 - overlap probe flags a known text collision as a warning, not a failure # SKIP qa-harness browser not installed (npm install + npx playwright install chromium in skills/qa-harness)
   ---
-  duration_ms: 0.08686
+  duration_ms: 0.09896
   type: 'test'
   ...
 # Subtest: overlap probe stays silent on a clean layout with a sticky nav (regression: chrome-layer false positives)
 ok 85 - overlap probe stays silent on a clean layout with a sticky nav (regression: chrome-layer false positives) # SKIP qa-harness browser not installed
   ---
-  duration_ms: 0.04929
+  duration_ms: 0.04842
   type: 'test'
   ...
 # Subtest: tools/validate.mjs passes
 ok 86 - tools/validate.mjs passes
   ---
-  duration_ms: 149.823198
+  duration_ms: 155.09373
   type: 'test'
   ...
 # Subtest: all 37 components have index.html, README.md and parseable JS
 ok 87 - all 37 components have index.html, README.md and parseable JS
   ---
-  duration_ms: 489.001888
+  duration_ms: 505.168944
   type: 'test'
   ...
 # Subtest: guidance search returns relevant results (telemetry opted out)
 ok 88 - guidance search returns relevant results (telemetry opted out)
   ---
-  duration_ms: 175.118377
+  duration_ms: 151.191498
   type: 'test'
   ...
 # Subtest: guidance retrieve returns the dialog guide
 ok 89 - guidance retrieve returns the dialog guide
   ---
-  duration_ms: 27.619231
+  duration_ms: 24.87274
   type: 'test'
   ...
 # Subtest: guidance legacy-scan runs on the component library
 ok 90 - guidance legacy-scan runs on the component library
   ---
-  duration_ms: 1404.49734
+  duration_ms: 1216.131507
   type: 'test'
   ...
 # Subtest: vendored guidance provenance is intact
 ok 91 - vendored guidance provenance is intact
   ---
-  duration_ms: 0.22775
+  duration_ms: 0.2377
   type: 'test'
   ...
 # Subtest: quote-carousel keeps inactive slides inert (focus cannot enter aria-hidden slides)
 ok 92 - quote-carousel keeps inactive slides inert (focus cannot enter aria-hidden slides)
   ---
-  duration_ms: 0.24103
+  duration_ms: 0.15136
   type: 'test'
   ...
 # Subtest: marquee destroy() removes every window-level listener it adds
 ok 93 - marquee destroy() removes every window-level listener it adds
   ---
-  duration_ms: 0.12155
+  duration_ms: 0.1146
   type: 'test'
   ...
 # Subtest: pricing-table returns destroy() that removes its window resize listener
 ok 94 - pricing-table returns destroy() that removes its window resize listener
   ---
-  duration_ms: 0.2821
+  duration_ms: 0.25051
   type: 'test'
   ...
 1..94
@@ -575,5 +575,5 @@ ok 94 - pricing-table returns destroy() that removes its window resize listener
 # cancelled 0
 # skipped 40
 # todo 0
-# duration_ms 2674.746318
+# duration_ms 2496.99291
 exit 0

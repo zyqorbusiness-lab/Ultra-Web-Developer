@@ -72,3 +72,4 @@ Same idea, three more versions. The reel above says seven or nine steps dependin
 - **Hero checklist:** clear headline, a CTA that looks different from everything else, an action phrase on the CTA, visuals worth staying for. Replace "explore 150 recipes" style banners with a curated grid.
 
 See also [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/).
+Design reference notes from the owner's images: [references/user-reference-images-2026-12-05.md](references/user-reference-images-2026-12-05.md).

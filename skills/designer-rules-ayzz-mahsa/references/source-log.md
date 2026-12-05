@@ -78,3 +78,4 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - 15:50 IST: corrected per-reel status, frame notes for 6 reels, coverage report, uncited YouTube list, test evidence with skip reasons.
 - 15:55 IST: 20 uncited YouTube transcripts read (uncited-youtube-notes.md); 42 still not read.
 - 16:00 IST: remaining 42 uncited YouTube transcripts read (youtube-short-tips-batch2.md). All 62 read at transcript level only; no YouTube frames.
+- 15:55 IST: five owner-sent website reference images written as text notes in landing-page-structure/references/user-reference-images-2026-12-05.md (images not stored).
