@@ -6,9 +6,9 @@ Ideas are the designers' own; text here is our paraphrase. No video, image, font
 |---|---|---|
 | @ayzz.thedesigner reels DDRzK7VAc5U, DgfTzuHpcJd, DgM2WzsS0mk, DgSeRKaCfOQ, DgT3iHIzPob, Dgho9V2ilxd, DgPiMYIiR62, DNarG3HiCg_ | process, structure, style, gradient, pricing, AI pipeline, agency story | downloaded with yt-dlp, audio transcribed, contact sheets viewed, captions read, 5 Dec 2026 |
 | @ayzz.thedesigner reels DgHRucQC3SQ, DgK9GVniL80, DDHfjS_AB8l | story-led pages, AI stance, animated Nike concept | captions and 12 sampled frames each, no speech |
-| @uidesignmahsa posts DgTCYnjtH5T, DgYKZ6ouMRu, DgdVkhwKISs, DgVwolauV5z, DgawyJjTiVn | app redesign method, Stitch and Higgsfield notes | audio transcribed for 4, captions read for all |
+| @uidesignmahsa posts DgTCYnjtH5T, DgYKZ6ouMRu, DgdVkhwKISs, DgVwolauV5z, DgawyJjTiVn | app redesign method, Stitch and Higgsfield notes | audio transcribed for the 4 redesign reels; DgawyJjTiVn (a parallax site, not a redesign) is caption only |
 | @uidesignmahsa posts DgX8ptngDEg, DgdGPn1DQEw, DgiPyi8Cu1T, Dgad7_CF6Aw, DgVUaJFiBo5, DgfnzxPkVm0, DgVrgH_jAq6 | tool lists and designer-life notes | captions only (image posts not downloaded) |
 | https://zzstudio.design and https://mavelo.io | layout, type, colour facts | fetched and measured in a live browser, 5 Dec 2026 |
 
-Post URLs: https://www.instagram.com/reel/<id>/ or https://www.instagram.com/p/<id>/ with the ids above.
+Post URLs: https://www.instagram.com/reel/ or https://www.instagram.com/p/ followed by the id above and a slash.
 Brand names in the redesign reels (Amazon, Monzo, Facebook, Audible, Nike) are the designers' concept subjects, not ours.

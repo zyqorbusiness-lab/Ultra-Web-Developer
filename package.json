@@ -1,8 +1,8 @@
 {
-  "name": "beast-website-builder",
+  "name": "ultra-web-developer",
   "version": "2.0.0",
   "private": true,
-  "description": "Zyqor Studio's website-building toolkit: 46 premium design skills + 37 reusable components + vendored Modern Web Guidance (Google Chrome, Apache-2.0) + an evidence-driven build workflow.",
+  "description": "Zyqor Studio's website-building toolkit: 56 skills (46 core + 10 designer-rules) + 37 reusable components + vendored Modern Web Guidance (Google Chrome, Apache-2.0) + an evidence-driven build workflow.",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

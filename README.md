@@ -1,7 +1,7 @@
-# Beast Website Builder
+# Ultra Web Developer
 
 One free toolkit for designing and building premium websites with an AI coding
-agent: **46 design skills** that teach the craft, **37 production UI
+agent: **56 skills** that teach the craft (46 core design, build and tool skills plus 10 designer-rules skills added 5 Dec 2026), **37 production UI
 components** you can drop in, **203 modern-web use-case guides with a search
 CLI** that keep the code current, and a **workflow** that ties them together
 with an evidence gate before anything ships.
@@ -19,8 +19,8 @@ No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
 ## Quickstart
 
 ```bash
-git clone <this repo>
-cd beast-website-builder
+git clone https://github.com/zyqorbusiness-lab/Ultra-Web-Developer.git
+cd Ultra-Web-Developer
 
 # 1. The design route for the site you are about to build
 node skills/premium-website-playbook/scripts/route.mjs --tier premium
@@ -43,8 +43,8 @@ CLI directly does not. Details in [guidance/VENDORED.json](guidance/VENDORED.jso
 
 ## What's inside
 
-- **[skills/](skills/README.md)** - 38 self-contained skills (39 entries
-  including the index README). Each skill is a folder
+- **[skills/](skills/README.md)** - 56 self-contained skills (57 entries
+  including the index README: 46 core skills plus 10 designer-rules skills). Each skill is a folder
   an agent (or a person) can read: `SKILL.md` with rules, numbers and reasons,
   runnable scripts, a working example and a pre-ship checklist. Start with
   [premium-website-playbook](skills/premium-website-playbook/) - it names the
@@ -81,13 +81,15 @@ CLI directly does not. Details in [guidance/VENDORED.json](guidance/VENDORED.jso
   regression tests for the router's `--step` modes and the qa-harness
   collision check (the collision tests use the harness's own browser and skip
   with a message when it is not installed; CI installs it so they always run
-  there). The CI workflow is currently parked at
-  [.github/disabled/ci.yml.disabled](.github/disabled/ci.yml.disabled) (the push token lacked workflow scope);
-  once restored to `.github/workflows/ci.yml` it runs
-  `validate.mjs`, the smoke and regression tests and a guidance legacy-scan on every push
-  (it was green on commit `d438ac6`, 2026-11-19). Forks get the same workflow
-  once it is restored. A reference copy is kept at [tools/ci.yml](tools/ci.yml);
-  keep the parked copy and `tools/ci.yml` in sync.
+  there).
+- **CI status (current state, 5 Dec 2026):** no GitHub Actions workflow is
+  active on this repo, so GitHub shows no checks for any commit. The workflow
+  file is parked at [.github/disabled/ci.yml.disabled](.github/disabled/ci.yml.disabled)
+  because the push token lacked workflow scope; moving it to
+  `.github/workflows/ci.yml` (done by the owner) turns it on. Until then run
+  the same checks locally: `npm run validate` and `npm test`. Saved local
+  results for a given commit are in [docs/verification/](docs/verification/).
+  A reference copy of the workflow is kept at [tools/ci.yml](tools/ci.yml).
 
 ## The method in one paragraph
 

@@ -27,8 +27,8 @@ could not see is listed as unverified there, not folded into the rules.
 | 5 | **One picture can carry five styles.** Change the style by changing contrast, scale, colour count, type pairing and where the text sits, not the picture. See [style-and-light-recipes](../style-and-light-recipes/). | Ayaz, DgM2WzsS0mk |
 | 6 | **Gradients: fake a light source.** Stack a base colour shape, a lighter shape, a white shape, order dark to light, then blur hard. | Ayaz, DgSeRKaCfOQ |
 | 7 | **Design the layout in Figma first.** Rough assets are fine for ideation. Code starts from a finished layout, not from a prompt. | Ayaz, Dgho9V2ilxd |
-| 8 | **Redesign by rank.** Name what is wrong in the current screen, fix it section by section, finish with before/after and a numbered change list. See [app-redesign-system](../app-redesign-system/) and its new reference. | Mahsa, 5 redesign posts |
-| 9 | **Every step has a tool and a stage.** Sketch (Excalidraw, Whimsical, Balsamiq), research (Maze, Clarity, Dovetail), tokens (Storybook, Supernova, Style Dictionary). Sketch fast before high fidelity. | Mahsa, 3 tool posts (captions only) |
+| 8 | **Redesign by rank.** Name what is wrong in the current screen, fix it section by section, finish with before/after and a numbered change list. See [app-redesign-system](../app-redesign-system/) and its new reference. | Mahsa, 4 redesign reels read with audio (Amazon, Monzo, Facebook, Audible) |
+| 9 | **Every step has a tool and a stage.** Sketch (Excalidraw, Whimsical, Balsamiq), research (Maze, Clarity, Dovetail), tokens (Storybook, Supernova, Style Dictionary). Sketch fast before high fidelity. | Mahsa, 7 caption-only posts (tool lists and designer-life notes) |
 | 10 | **Price by project and by value, never by the hour; do not discount, trim the scope.** See [designer-business-rules](../designer-business-rules/). | Ayaz, DgT3iHIzPob |
 | 11 | **Tell a story on the page; keep copy human.** Brand details (even the studio cats), a story arc, and simple pages beat busy ones. | Ayaz, DgHRucQC3SQ, DgK9GVniL80 (on-screen text only, sampled) |
 | 12 | **AI is a tool for assets and drafts. Taste and experience do the creative work.** Treat AI output as a first draft and give it exact sizes, named colours and fonts. See [ai-assisted-asset-pipeline](../ai-assisted-asset-pipeline/). | Ayaz DgK9GVniL80 caption; Mahsa DgVwolauV5z caption |
@@ -53,10 +53,11 @@ could not see is listed as unverified there, not folded into the rules.
 - [ ] Any gradient has a visible light direction (not a flat two-stop fade).
 - [ ] Each app screen has one primary action in the first screen.
 - [ ] The result says what changed, in a numbered list, with before and after.
-- [ ] No AI-looking filler, and no claim we did not verify.
+- [ ] Anything made or edited with AI (images, copy, code) is labelled as such to the client, not presented as hand-made.
+- [ ] No filler copy, and no claim we did not verify.
 
 ## Where this skill is honest about limits
 
-- Instagram showed us 12 posts per profile signed out. Ayaz's profile shows 526 posts. Rules from older posts are not here.
+- Instagram showed us 12 posts per profile signed out (Ayaz: 11 of his own plus 1 from his studio account; Mahsa: 12; all 24 are in source-log.md). Ayaz's profile shows 526 posts. Rules from older Instagram posts are not here; the YouTube channel adds more, see the newer skills.
 - Four of the posts (DDHfjS_AB8l, DgHRucQC3SQ, DgK9GVniL80, DgawyJjTiVn) have no speech, only video and on-screen text. We sampled 12 frames from each, so smaller points may be missing.
 - Ayaz and Mahsa both use AI in some posts (Claude, Higgsfield, Google Stitch). The "they do not use AI" idea is only half true: Ayaz says he uses AI daily, but not for creative work (his words in the DgK9GVniL80 caption). We record both.

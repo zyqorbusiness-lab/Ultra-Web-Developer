@@ -1,6 +1,6 @@
 ---
 name: landing-page-structure
-description: The section order for a landing page or home page that builds trust fast - hero, social proof, problem, solution, features, how it works, FAQ, final CTA, footer - with the job, content formula and numbers for each section, a service-agency variant, and a pre-ship check. From Ayaz (@ayzz.thedesigner) reel DgfTzuHpcJd, checked against the live ZzStudio and Mavelo sites.
+description: The section order for a landing page or home page that builds trust fast - nine rows: hero, social proof, problem, solution, features, how it works, FAQ, final CTA, footer (the reel itself names seven; features and footer are split out by us) - with the job, content formula and numbers for each section, a service-agency variant, and a pre-ship check. From Ayaz (@ayzz.thedesigner) reel DgfTzuHpcJd, checked against the live ZzStudio and Mavelo sites.
 when_to_use: starting any landing page or home page, a page "looks good but does not convert", reordering sections, writing the brief for a client site, reviewing a build before delivery
 license: MIT (text). Sources credited in CREDITS.md.
 version: 1.0.0
@@ -61,3 +61,14 @@ pricing and timeline, final CTA with a booking link. This variant is our reading
 - [ ] Nothing about features appears before the problem is stated.
 - [ ] Every claim and number is true and sourced.
 - [ ] Mobile keeps the same order (re-compose, do not hide proof).
+
+## Other orders Ayaz gives on YouTube (transcripts read 5 Dec 2026)
+
+Same idea, three more versions. The reel above says seven or nine steps depending on how you count; his YouTube shorts say "4 to 12 sections depending on the product" and "the order never changes".
+
+- **Generic order (shorts):** hero with proof, problem, solution, features, how it works, benefits, more proof, final CTA plus a second softer CTA (a free resource).
+- **Real-estate developer (his example):** hero (homes, city, why you, one primary and one secondary CTA), proof as numbers, 5 to 6 featured projects (location, unit type, status, visual), process in 3 to 4 steps, an about paragraph, testimonials (name, photo, project, quote), FAQ, final CTA, footer.
+- **Headline test:** a visitor should know what you sell, who it is for and why it matters within 3 seconds. A quoted statistic in one short (78 percent of 1,000 sites lacked a clear value proposition) is his claim and was not verified.
+- **Hero checklist:** clear headline, a CTA that looks different from everything else, an action phrase on the CTA, visuals worth staying for. Replace "explore 150 recipes" style banners with a curated grid.
+
+See also [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/).

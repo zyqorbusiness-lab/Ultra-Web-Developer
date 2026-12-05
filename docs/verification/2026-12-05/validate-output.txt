@@ -1,0 +1,19 @@
+ok   README.md
+ok   WORKFLOW.md
+ok   AGENTS.md
+ok   LICENSE
+ok   NOTICE
+ok   CREDITS.md
+ok   docs/INTEGRATION.md
+ok   56/56 skills have SKILL.md
+ok   37 components checked for index.html + README.md
+ok   guidance v1.0.0 content 2026_11_09-5bcc021b matches VENDORED.json
+ok   209 raw guidance guide files present (203 use-case guides + 5 category overviews + 1 alias)
+ok   211 component local refs resolve
+ok   no stale site/ layout references
+ok   1029 relative inline markdown links resolve (](...) syntax only; external URLs, reference-style and raw-HTML links not covered)
+ok   playbook route lint
+ok   credit gate
+
+validate: PASS
+exit 0

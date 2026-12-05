@@ -7,7 +7,7 @@ Direct evidence: audio and captions of four redesign reels (Amazon DgTCYnjtH5T, 
 1. Show the current screen and name its problems out loud (keyword-list title, photos hidden behind dots, price and buttons buried).
 2. Fix section by section, top to bottom. One sentence per change, each change has a reason the user would feel.
 3. Show before and after.
-4. Publish the numbered list of changes in the caption (7 items for Monzo and Facebook).
+4. Publish the numbered list of changes in the caption (a numbered list; the Monzo and Facebook captions had 7 items each, the Amazon and Audible captions were not counted).
 5. Label it a concept. Ask which app is next.
 
 ## Seven moves that recur

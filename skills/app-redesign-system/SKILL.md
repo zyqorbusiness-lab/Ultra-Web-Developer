@@ -1,6 +1,6 @@
 ---
 name: app-redesign-system
-description: Redesign a mobile app screen the hierarchy-first way - audit a screenshot, map what matters in order, rebuild with one primary action, card discipline and clean iOS-style spacing and type, then cover every state (empty, loading, error, done). Includes the audit procedure, the hierarchy map, spacing and type numbers, 18 buildable screen patterns mapped to Beast skills and components, anti-patterns and a pre-ship checklist. Technique only; no third-party designs, assets or copy are reproduced.
+description: Redesign a mobile app screen the hierarchy-first way - audit a screenshot, map what matters in order, rebuild with one primary action, card discipline and clean iOS-style spacing and type, then cover every state (empty, loading, error, done). Includes the audit procedure, the hierarchy map, spacing and type numbers, 18 buildable screen patterns mapped to this repo's skills and components, anti-patterns and a pre-ship checklist. Technique only; no third-party designs, assets or copy are reproduced.
 when_to_use: "redesign this app screen", "this app UI looks messy / cluttered", a client sends app screenshots to fix, building any mobile-web app screen (product page, inbox, player, checkout, finance home), when two hero cards are stacked and nothing fits, before writing app UI code
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.0.0
@@ -98,7 +98,7 @@ Full structure for each pattern follows the same shape: top-to-bottom order, hie
 action placement, what not to do. Mahsa links are from post summaries (social search 2026-12-04),
 profile not directly read.
 
-| # | Pattern | Structure in one line | Beast carrier |
+| # | Pattern | Structure in one line | Carrier in this repo |
 |---|---|---|---|
 | 1 | Product detail | media, title, rating, price, variants, facts, sticky CTA | `interactive-product-configurator`, `magnetic-button` (desktop) |
 | 2 | Info 3-card row | 3 equal fact cards (delivery/returns/payment), no hero card | `layout-grid-spacing`, flat cards |
