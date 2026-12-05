@@ -64,12 +64,25 @@ const STEPS = [
   { id: 'deliver', title: 'Deploy and handover', skills: ['client-site-delivery-workflow'], gate: 'Live URL answers 200; Search Console sitemap submitted; handover note + credits + licence sent; evidence attached.' },
 ];
 
+// Companion skills (designer-rules set, added 2026-12-05): optional reading per step. They are not part of the 25-skill
+// core, so the core count and the lint stay unchanged. Each one is a folder under skills/ with its own SKILL.md.
+export const ALSO = {
+  brief: ['client-design-process', 'designer-business-rules'],
+  research: ['inspiration-and-practice-method'],
+  palette: ['ui-polish-eight-mistakes', 'style-and-light-recipes'],
+  type: ['ui-polish-eight-mistakes'],
+  layout: ['landing-page-structure', 'designer-rules-ayzz-mahsa'],
+  assets: ['ai-assisted-asset-pipeline', 'ai-design-first-build'],
+  motion: ['figma-prototype-animation'],
+  deliver: ['client-design-process'],
+};
+
 export function route(brief = {}) {
   const b = { tier: 'advanced', threeD: false, video: false, glass: false, configurator: false, ...brief };
   if (b.tier === 'premium') { b.threeD = brief.threeD ?? true; }
   if (b.tier === 'normal') { b.threeD = false; b.video = false; }
   return STEPS.filter((s) => !s.when || s.when(b)).map((s, i) => ({
-    n: i + 1, id: s.id, title: s.title, gate: s.gate,
+    n: i + 1, id: s.id, title: s.title, gate: s.gate, also: ALSO[s.id] || [],
     skills: s.skills.map((n) => { const k = SKILLS.find((x) => x.name === n); if (!k) throw new Error('unknown skill ' + n); return k; }),
   }));
 }
@@ -121,6 +134,7 @@ if (isCli) {
     const next = r[s.n] || null; // r is 0-indexed, s.n is 1-based: r[s.n] is the step after
     console.log(`Step ${s.n}/${r.length}: ${s.title} (${s.id})`);
     for (const k of s.skills) console.log(`  skill: ${k.name}  ->  ${k.start}`);
+    if (s.also.length) console.log(`  also read (optional companions): ${s.also.join(', ')}`);
     console.log(`  gate:  ${s.gate}`);
     console.log(next ? `Next when the gate passes: ${next.id} (${next.title}). Open its skill(s) only then.` : 'Last step. Ship it.');
     process.exit(0);
@@ -130,6 +144,7 @@ if (isCli) {
   for (const s of r) {
     console.log(`${String(s.n).padStart(2)}. ${s.title}`);
     for (const k of s.skills) console.log(`    skill: ${k.name}  ->  ${k.start}`);
+    if (s.also.length) console.log(`    also:  ${s.also.join(', ')}`);
     console.log(`    gate:  ${s.gate}\n`);
   }
 }

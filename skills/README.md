@@ -108,3 +108,12 @@ reference-to-video 5.0.0 (EffectCraft text+effects pipeline `kit/ec_reel.py`, `z
 
 ## Nov 4 2026 — Motion Kit v5.3 (video skills)
 reference-to-video 5.3.0 (restored the 27 prompts, recipes, ref notes, tick checklist, honesty rule; 10 filled 60 fps breakdowns in `kit/breakdowns/`; 168 music/b-roll/subject/sfx pin links in `kit/pins/` + every older pin reviewed; portability fixes tested from a clean unzip; `kit/RULES_COVERAGE.md` 49 rules), reference-frame-breakdown 1.1.0 (how much was actually viewed), pinterest-reference-research 3.1.0 (what "reviewed" means), and the new [`kit-packaging-and-handoff`](kit-packaging-and-handoff/) (never slim the rules, clean-unzip test, exact claims). No third-party media in the repo - lists are links.
+
+## Designer-rules companions (added 2026-12-05)
+
+| Skill | What it is |
+|---|---|
+| [client-design-process](client-design-process/) | Agency workflow, what to send the client at each stage, platform choice |
+| [ui-polish-eight-mistakes](ui-polish-eight-mistakes/) | Eight design fixes, 60-30-10 versions, sizing numbers, pre-ship audit |
+| [inspiration-and-practice-method](inspiration-and-practice-method/) | Where to find references and how to practise |
+| [ai-design-first-build](ai-design-first-build/) | Design and motion in Figma first, then an AI assistant builds it |

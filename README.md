@@ -81,12 +81,13 @@ CLI directly does not. Details in [guidance/VENDORED.json](guidance/VENDORED.jso
   regression tests for the router's `--step` modes and the qa-harness
   collision check (the collision tests use the harness's own browser and skip
   with a message when it is not installed; CI installs it so they always run
-  there). CI is live
-  on this repo: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs
+  there). The CI workflow is currently parked at
+  [.github/disabled/ci.yml.disabled](.github/disabled/ci.yml.disabled) (the push token lacked workflow scope);
+  once restored to `.github/workflows/ci.yml` it runs
   `validate.mjs`, the smoke and regression tests and a guidance legacy-scan on every push
-  (green on commit `d438ac6`, 2026-11-19). Forks get the same workflow
-  automatically. A reference copy is kept at [tools/ci.yml](tools/ci.yml);
-  edit `.github/workflows/ci.yml` and keep the two in sync.
+  (it was green on commit `d438ac6`, 2026-11-19). Forks get the same workflow
+  once it is restored. A reference copy is kept at [tools/ci.yml](tools/ci.yml);
+  keep the parked copy and `tools/ci.yml` in sync.
 
 ## The method in one paragraph
 

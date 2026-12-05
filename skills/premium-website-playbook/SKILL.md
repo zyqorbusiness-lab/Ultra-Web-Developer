@@ -425,3 +425,19 @@ Don't:
 - W3C WCAG 2.2, https://www.w3.org/TR/WCAG22/ (target size 2.5.8: 24x24 CSS px minimum).
 - This repo's own history (work notes, Oct 28-30 2026) for section 9.
 - [`docs/how-top-designers-build-unique-sites.md`](../../docs/how-top-designers-build-unique-sites.md) (Awwwards study, Oct 30 2026).
+
+
+## Companion skills (designer rules, added 2026-12-05)
+
+Optional reading from the designer-rules set. They sit beside the 25 core skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
+
+| Step | Companion skills |
+|---|---|
+| brief | [client-design-process](../client-design-process/), [designer-business-rules](../designer-business-rules/) |
+| research | [inspiration-and-practice-method](../inspiration-and-practice-method/) |
+| palette | [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/), [style-and-light-recipes](../style-and-light-recipes/) |
+| type | [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/) |
+| layout | [landing-page-structure](../landing-page-structure/), [designer-rules-ayzz-mahsa](../designer-rules-ayzz-mahsa/) |
+| assets | [ai-assisted-asset-pipeline](../ai-assisted-asset-pipeline/), [ai-design-first-build](../ai-design-first-build/) |
+| motion | [figma-prototype-animation](../figma-prototype-animation/) |
+| deliver | [client-design-process](../client-design-process/) |
