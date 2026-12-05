@@ -9,17 +9,17 @@ Status words used here:
 
 | Reel | Duration | TRANSCRIPT | CAPTION | FRAMES | Notes |
 |---|---|---|---|---|---|
-| De1O3orC9x5 | 78.8 s | yes | not read | no | Long story version (CLAIM). Frames not viewed. |
-| De1hUdFCgEJ | 17.0 s | yes (fruit names only) | not read | no | Colours from fruit, part one. Frames not viewed, so palette chips are not recorded. |
-| De4O02zCl1T | 76.0 s | yes | not read | no | PROMO (AI site builder demo). Frames not viewed. |
-| DewJ2cQCP6j | 41.1 s | yes | not read | no | Announcement of a "test AI in design" series (CLAIM). Frames not viewed. |
+| De1O3orC9x5 | 78.8 s | yes | not read | yes | Long story version (CLAIM). See frame notes below. |
+| De1hUdFCgEJ | 17.0 s | yes (fruit names only) | not read | yes | Colours from fruit, part one. Palettes recorded from frames below. |
+| De4O02zCl1T | 76.0 s | yes | not read | yes | PROMO (Relume demo). Flow recorded from frames below. |
+| DewJ2cQCP6j | 41.1 s | yes | not read | yes | Announcement of a "test AI in design" series (CLAIM). See frame notes below. |
 | DeyfWguCIs2 | 65.5 s | transcriber found no speech | not read | yes | Frames viewed, see below. Not counted as speech-read. |
 | DfGx1ouiXWa | 17.8 s | yes (fruit names only) | yes | yes | See below. |
 | DfKO5mTivDB | 91.0 s | yes (intro only) | yes | yes | See below. |
 | DfP4WCOC2Hq | 82.8 s | yes | yes | yes | PROMO. See below. |
 | DfhcSzsCPWZ | 17.3 s | yes (two sentences) | yes | yes | CLAIM of an award. See below. |
 
-Totals: 9 reels. 8 have a usable transcript, 1 has none. 4 have frames viewed plus DeyfWguCIs2 = 5 with frames viewed. 4 have transcript only (frames not viewed).
+Totals: 9 reels. 8 have a usable transcript, 1 has none. All 9 have frames viewed (4 added 5 Dec, 16:20 IST pass: De1O3orC9x5, De1hUdFCgEJ, De4O02zCl1T, DewJ2cQCP6j). 4 captions remain unread (no login-free route; Instagram web fetch is blocked).
 
 ## Content notes
 - De1O3orC9x5 (CLAIM): left a UI/UX job to study in Germany, took warehouse work, a reel blew up, inquiries did not convert because he had no time for calls, quit with no income, two months of sales calls without a client, first client in month three, now a profitable agency with 260k plus Instagram and 10k plus YouTube. The shorter story reel DNarG3HiCg_ gives other details, so numbers differ between reels.
@@ -28,6 +28,33 @@ Totals: 9 reels. 8 have a usable transcript, 1 has none. 4 have frames viewed pl
 - DewJ2cQCP6j (CLAIM): AI does not replace creative thinking; he uses AI daily.
 
 ## Frame notes (approximate times; 12 frames per reel)
+
+### De1O3orC9x5, agency story long version, 78.8 s, step about 6.6 s (CLAIM)
+- Every frame carries the same top quote: "When it feels scary to jump, that's exactly when you jump". Talking head in a wood-panel room, single burned-in word captions at the bottom.
+- B-roll seen: an airplane wing (the move to Germany), him pointing off screen, a monitor showing his agency site's older hero "Building Brands that stand out.", and a screenshot of his Instagram profile card reading 494 posts, 260K+ followers, 416 following at filming time.
+- Nothing in the frames adds process rules beyond the transcript story; the persistent top quote is the format lesson (one line carries the whole reel).
+
+### De1hUdFCgEJ, "Colors from nature part one", 17.0 s, step about 1.4 s
+- Title card "Colors from NATURE, Fruit edition". Same template as part two: fruit cut-out, four rounded chips named by fruit part, then a real-looking design using that palette.
+- Dragon fruit chips: lime green, hot pink, ivory, charcoal; example is a pink and lime fashion page ("Glow Getters").
+- Mango chips: a yellow, orange soda, vanilla, espresso; example is a coffee brand with orange cups and dark packaging.
+- Pomegranate chips: burgundy, carmine, sand, black plum; example is a red dress brand page ("Flamenco").
+- Kiwi chips: lime, pistachio, champagne, walnut; example is a lime HR software page.
+- Blueberry chips: blue, cornflower, periwinkle, pearl; example is a food page whose headline quotes protein and calorie numbers.
+- Hex codes too small to read; chip names read from frames, so exact spellings are approximate.
+
+### De4O02zCl1T, Relume demo, 76.0 s, step about 6.3 s (PROMO)
+- Screen recording of Relume: a brief page ("Dump in everything you've got. We'll turn it into a brief") with Brief, Sitemap, Wireframe, Design tabs.
+- The generated brief is a real document: website goal, target audience, key requirements, supporting docs.
+- The sitemap is a plain section list for a plumber site (navbar, hero, trust signals bar, pricing explained, before and after, membership, reviews, areas served, questions, book now, footer).
+- Then AI-generated wireframes per section, then designed pages, then a publish dialog (Relume subdomain, add custom domain).
+- The transferable order, tool aside: brief as a written document, sitemap as a section list, wireframe per section, design, publish. The tool is paid and sponsored; not used or tested.
+
+### DewJ2cQCP6j, series announcement, 41.1 s, step about 3.4 s (CLAIM)
+- Talking head, word captions: he uses AI every day, feels he is missing out on what is behind great design, and wants to test whether AI "kills jobs" in his own agency.
+- One full-screen title card: "TEST AI in the design space".
+- A monitor shows a green food-brand page as an example subject.
+- No rules; records his stated AI stance (uses AI daily, creative thinking stays human), consistent with reel DgHRucQC3SQ.
 
 ### DfGx1ouiXWa, "Colors from nature part two", 17.8 s, step about 1.5 s
 - 0.0 s: serif title card "Colors from NATURE, Fruit edition" over the speaker (talking head against warm wood panelling).
