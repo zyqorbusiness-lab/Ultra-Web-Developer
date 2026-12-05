@@ -67,13 +67,13 @@ const STEPS = [
 // Companion skills (designer-rules set, added 2026-12-05): optional reading per step. They are not part of the 25-skill
 // core, so the core count and the lint stay unchanged. Each one is a folder under skills/ with its own SKILL.md.
 export const ALSO = {
-  brief: ['client-design-process', 'designer-business-rules'],
+  brief: ['client-design-process', 'designer-business-rules', 'site-audit-rate-and-redesign'],
   research: ['inspiration-and-practice-method'],
   palette: ['ui-polish-eight-mistakes', 'style-and-light-recipes'],
   type: ['ui-polish-eight-mistakes'],
   layout: ['landing-page-structure', 'designer-rules-ayzz-mahsa'],
   assets: ['ai-assisted-asset-pipeline', 'ai-design-first-build'],
-  motion: ['figma-prototype-animation'],
+  motion: ['figma-prototype-animation', 'figma-scroll-motion-recipes'],
   deliver: ['client-design-process'],
 };
 

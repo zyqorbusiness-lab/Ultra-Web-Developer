@@ -441,3 +441,4 @@ Optional reading from the designer-rules set. They sit beside the 25 core skills
 | assets | [ai-assisted-asset-pipeline](../ai-assisted-asset-pipeline/), [ai-design-first-build](../ai-design-first-build/) |
 | motion | [figma-prototype-animation](../figma-prototype-animation/) |
 | deliver | [client-design-process](../client-design-process/) |
+| (extra) | [figma-scroll-motion-recipes](../figma-scroll-motion-recipes/) with motion, [site-audit-rate-and-redesign](../site-audit-rate-and-redesign/) with brief and research for redesigns |

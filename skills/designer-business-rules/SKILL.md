@@ -44,3 +44,8 @@ Honest lessons from his own story (about seven months into his agency): early pr
 - [ ] Discount rule is "reduce scope".
 - [ ] Revision count is written in the proposal.
 - [ ] Availability and counts on the site are true today.
+
+## Added from YouTube (read 5 Dec 2026)
+- Pricing short (7xZByf07wls, 4gII6OmFi0w) restates the beginner/pro list: list standard prices, learn the client's goals and revenue before pricing, price on goals, revenue and ROI, and when a client pushes back reduce scope instead of discounting.
+- Getting clients by your resources (jDUyYH7CgeI): see [inspiration-and-practice-method](../inspiration-and-practice-method/).
+- Agency story (pusC8pbDQoc): about six years of designing, early landing pages for as little as $12, a night warehouse job while studying abroad, a viral video that brought DMs but no paid work for a month, then leaving the job to learn sales and build an agency site and a client proposal system. Seven months on he had a team. His own numbers; unverified.

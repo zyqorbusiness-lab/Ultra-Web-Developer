@@ -35,3 +35,10 @@ Clean, templated sites are now a commodity because anyone can generate them. Int
 ## Beginner mistakes he lists
 
 Practising on projects with no brief; watching tutorials without designing; wrong inspiration sources; designing for nobody in particular.
+
+## More from the older shorts (read 5 Dec 2026)
+- Copy practice (Ks9CEM2gQCE): pick a good design, paste it into Figma, copy it pixel for pixel (font, spacing, alignment, colour, shadow, blur), up to ten a day. For practice only, never for a portfolio or client.
+- Inspiration sites for animated 3D style work (qr0NtswboEA): Awwwards, 60fps.design (app interactions) and Design Spells (app and web interactions). Names are from the auto-caption; check them.
+- Chrome extensions he uses (P07dsU50uo8): WhatFont (identify fonts), a mobile simulator, GoFullPage (whole-page screenshot for the mood board), an image downloader.
+- Portfolio site (moZhlmdNx_8): he hires with agency in mind and says a personal portfolio site feels more serious than Behance or Dribbble links; a free template on a site builder is enough to start.
+- Getting clients by your situation (jDUyYH7CgeI): time but no money, make free content; money but no time, run ads; no wish to show your face, post designs consistently; all three available, make authority content and run ads. Cold DMs work with a portfolio.

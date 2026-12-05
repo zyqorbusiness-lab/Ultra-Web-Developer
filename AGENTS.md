@@ -16,7 +16,7 @@ coding agent. If you are that agent, read these first, in this order:
 
 ## Layout
 
-- `skills/`: 56 self-contained design and build skills (46 core plus 10 designer-rules companions). Start with
+- `skills/`: 58 self-contained design and build skills (46 core plus 12 designer-rules companions). Start with
   `skills/premium-website-playbook/`.
 - `components/`: 37 reusable UI components (plain HTML/CSS/JS, keyboard,
   touch, reduced motion handled). Start from one before writing from scratch.

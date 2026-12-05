@@ -57,3 +57,11 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - Not read: about 270 older shorts (Figma tricks, colour combinations, font lists), ten music-only videos, seven videos with no transcript. His free colour PDF (ayzz.kit.com/color) was not opened. His first colour video (uSbsK2KVXRA) was read once but its transcript was not kept, so the four-step colour system is flagged unverified in ui-polish-eight-mistakes.
 - Mahsa: her LinkedIn profile (https://linkedin.com/in/mahsanasirie) lists two public posts (21 Nov 2026) on mockup tools and "before vs after" habits. A YouTube channel @design_with_mahsa exists but was not confirmed to be hers, so nothing from it is attributed to her.
 - New skills from this pass: client-design-process, ui-polish-eight-mistakes, inspiration-and-practice-method, ai-design-first-build.
+
+## Added 2026-12-05 (second YouTube pass)
+
+- Transcripts fetched for 300 more shorts and videos from the channel (all of its listed Shorts plus a few videos). About 106 had real speech (over 25 words); the rest were empty, music-only or captions of on-screen text. Of those, I read in full only about 30 that carry rules, process, case studies or Figma recipes; the "30 Days 30 UI Tutorials" series, the Figma Motion tutorials and the 3D and mockup tool shorts were skimmed by title only and are not summarised in the repo.
+- The first colour video (uSbsK2KVXRA) was re-read and the four-step colour system is confirmed as described (primary from brand message, secondary or accent, neutrals with about 5 percent brand tint, 60-30-10 with 60 neutral, 30 primary, 10 accent). A free colour guide is mentioned in its description and was not opened.
+- Long videos kau9QOV1G8E, cMeq99fUCao, JXlwfKpDwDI, E_6Z7EUSFu4: whole transcripts were fetched (27 to 34 thousand characters each) but only keyword-filtered passages were read so far.
+- New skills: figma-scroll-motion-recipes, site-audit-rate-and-redesign. Added passages to inspiration-and-practice-method, designer-business-rules, landing-page-structure.
+- Instagram: the saved browser session redirects every page to an account-recovery lock for @zyqor_og, so no older Instagram reels were reached by that route. No account action was taken.

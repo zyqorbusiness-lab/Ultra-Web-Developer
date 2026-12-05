@@ -25,7 +25,7 @@ Source: Ayaz, YouTube "Fix These 8 DESIGN MISTAKES to Look Like a PRO" (QjjUDZQE
 
 ## Colour: his four-step system (uSbsK2KVXRA)
 
-Caveat: I read this video's transcript earlier in the session, but the saved transcript file was not kept, so this section is unverified against a second read. A May 2026 short (PJfbjL_0te8) states 60-30-10 differently (60 neutral, 30 accent, 10 primary) and points to this video. He himself shows several versions, so treat the ratio as flexible.
+Verified by a second read of the transcript on 5 Dec 2026. Note a May 2026 short (PJfbjL_0te8) states 60-30-10 differently (60 neutral, 30 accent, 10 primary) and points to this video. He shows several versions, so treat the ratio as flexible.
 
 1. Primary colour from the brand's vibe or message (blue builds trust, red can mean warmth, love or danger). Clients often already have one.
 2. Secondary or accent: a contrasting colour or a lighter shade of the primary. A colour tool can suggest options.

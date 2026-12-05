@@ -117,3 +117,5 @@ reference-to-video 5.3.0 (restored the 27 prompts, recipes, ref notes, tick chec
 | [ui-polish-eight-mistakes](ui-polish-eight-mistakes/) | Eight design fixes, 60-30-10 versions, sizing numbers, pre-ship audit |
 | [inspiration-and-practice-method](inspiration-and-practice-method/) | Where to find references and how to practise |
 | [ai-design-first-build](ai-design-first-build/) | Design and motion in Figma first, then an AI assistant builds it |
+| [figma-scroll-motion-recipes](figma-scroll-motion-recipes/) | Loader, footer wordmark and mask reveal prototypes in Figma |
+| [site-audit-rate-and-redesign](site-audit-rate-and-redesign/) | Audit flags, rebuild order, case-study questions |
