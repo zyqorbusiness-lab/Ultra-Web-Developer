@@ -180,3 +180,5 @@ the landing pages that link into these screens.
 - This repo: `colour-systems` (palette jobs, contrast), `layout-grid-spacing`, `typography-premium`,
   `responsive-phone-pc-parity`, `anti-ui-slop-uizze`, `accessibility-and-reduced-motion`,
   `build-spec-and-storyboard` (PRE-BUILD-MAP), `WORKFLOW.md` Phase 6 QA gates.
+
+Carousel posts: references/mahsa-carousel-posts.md.

@@ -19,7 +19,7 @@ The Gmail, Maps, Strava and Duolingo reels of Mahsa are among the 8 redesign ree
 Honest gaps:
 - Frames not viewed: the 8 Mahsa talk reels, De1O3orC9x5, De1hUdFCgEJ, De4O02zCl1T, DewJ2cQCP6j. These are talking-head reels or reels whose frames were not opened. They are transcript/caption only.
 - The two no-speech reels (DfeqbjGMu8j on Mahsa's tab, DeyfWguCIs2 on Ayaz's tab): frames were viewed at 15:50, so they are frame-reviewed but not speech-read. DeyfWguCIs2 earlier appeared as "not read"; that is corrected. A third no-speech reel, DgK9GVniL80, has its caption read and frames noted; the caption says he uses AI daily.
-- 8 image-only carousel posts on Ayaz's account: NOT read. They are not video, so the downloader cannot fetch them. Images were not opened. Status: unread.
+- 8 image-only carousel posts: 7 are @uidesignmahsa posts (earlier text wrongly said Ayaz) and 1 is an Ayaz studio announcement. Captions read for all 8, cover slides viewed for all 8, inner slides NOT viewed. Notes in app-redesign-system/references/mahsa-carousel-posts.md. Status: partly read (captions and covers only).
 - Instagram frames for several reels were sampled at 12 per reel, so fast cuts between samples are not seen.
 
 ## YouTube (370 transcript files from the @ayzz.thedesigner channel)
