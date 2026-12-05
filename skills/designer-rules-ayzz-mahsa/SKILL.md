@@ -61,3 +61,5 @@ could not see is listed as unverified there, not folded into the rules.
 - Instagram showed us 12 posts per profile signed out (Ayaz: 11 of his own plus 1 from his studio account; Mahsa: 12; all 24 are in source-log.md). Ayaz's profile shows 526 posts. Rules from older Instagram posts are not here; the YouTube channel adds more, see the newer skills.
 - Four of the posts (DDHfjS_AB8l, DgHRucQC3SQ, DgK9GVniL80, DgawyJjTiVn) have no speech, only video and on-screen text. We sampled 12 frames from each, so smaller points may be missing.
 - Ayaz and Mahsa both use AI in some posts (Claude, Higgsfield, Google Stitch). The "they do not use AI" idea is only half true: Ayaz says he uses AI daily, but not for creative work (his words in the DgK9GVniL80 caption). We record both.
+
+See also references/ayaz-frame-by-frame.md (frame-by-frame notes of eight reels) and, for Mahsa, skills/app-redesign-system/references/frame-by-frame-storyboards.md.
