@@ -50,3 +50,5 @@ Order he follows: site map first (a list of sections), then design every fold, t
 - At the end record the prototype cleanly and use it three ways: to brief the developer, to show the client, and as portfolio and social content.
 
 Unverified: his sizes (72 px margins, 16 px gutter, 1660 px folds) are from one example, not a rule he states for all sites.
+
+More recipes (card ring, category reveal, trim path, lens distortion, text animator, food plates, mask reveal): see references/short-tutorial-recipes.md.
