@@ -8,7 +8,7 @@ version: 1.0.0
 
 # Figma scroll and motion recipes
 
-Sources (YouTube transcripts read 5 Dec 2026, auto-generated, steps paraphrased): loader K31LxsNqXfs, footer gVCiAbmQ9DY, mask reveal jtF0aTWXeAI. Long walkthroughs JXlwfKpDwDI (café site designed and animated in Figma, read about two thirds) and E_6Z7EUSFu4 (Figma Motion on an award-style homepage, read the opening and the key parts only). Not yet summarised: WDgI7sqHxSY, j9q6bhbIG4g, 6AoYc5kxGIg, teY8lFVwLKY. His shorts say the whole method is: duplicate the frame, change the state, connect the frames in Prototype with an ease.
+Sources (YouTube transcripts read 5 Dec 2026, auto-generated, steps paraphrased): loader K31LxsNqXfs, footer gVCiAbmQ9DY, mask reveal jtF0aTWXeAI. Long walkthroughs JXlwfKpDwDI (café site) and E_6Z7EUSFu4 (Figma Motion cargo page), both now read in full. Not yet summarised: WDgI7sqHxSY, j9q6bhbIG4g, 6AoYc5kxGIg, teY8lFVwLKY. His shorts say the whole method is: duplicate the frame, change the state, connect the frames in Prototype with an ease.
 
 ## 1. Staggered page loader (K31LxsNqXfs)
 1. On the hero frame add 4 to 6 rectangles that together cover the frame, in the brand colour, with a 1 px stroke at 40 percent opacity. Put the logo on top.
@@ -51,4 +51,5 @@ Order he follows: site map first (a list of sections), then design every fold, t
 
 Unverified: his sizes (72 px margins, 16 px gutter, 1660 px folds) are from one example, not a rule he states for all sites.
 
+Also: references/day-series-and-motion-walkthrough.md (30 Days series, full Figma Motion walkthrough, agency process).
 More recipes (card ring, category reveal, trim path, lens distortion, text animator, food plates, mask reveal): see references/short-tutorial-recipes.md.
