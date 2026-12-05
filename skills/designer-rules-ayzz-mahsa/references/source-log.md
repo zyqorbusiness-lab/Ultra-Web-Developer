@@ -34,7 +34,7 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 | DgawyJjTiVn | Parallax site with Higgsfield and Claude | caption only (no speech) |
 | DgX8ptngDEg | Design system and token tools | caption only |
 | DgdGPn1DQEw | Whiteboard and wireframe tools | caption only |
-| DgiPyi8Cu1T | UX research tools | caption only |
+| DgiPyi8Cu1T | UX research tools | caption + all 5 slides viewed |
 | Dgad7_CF6Aw | Things I stopped doing | caption only |
 | DgVUaJFiBo5 | Small luxuries of a designer | caption only (lifestyle) |
 | DgfnzxPkVm0 | A day as a UI/UX designer | caption only (lifestyle) |
@@ -44,7 +44,7 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 
 - Anything older than these 12 posts per profile; the accounts' other posts, stories, highlights ("Get Clients", "Roadmap", "Motion Tuts" are highlight titles seen on Ayaz's profile, not opened).
 - The prompts and links they offer by comment keyword.
-- The image content of carousel posts (tool lists, redesign boards). Tool names come from captions.
+- ~~The image content of carousel posts~~ Resolved 5 Dec 16:15 IST: all 37 slides of the 8 carousel posts viewed (see mahsa-carousel-posts.md).
 - On-screen text in the four no-speech reels beyond what 12 sampled frames showed.
 - Whether any tool claim is current (pricing, free limits).
 - The user said both designers do not use AI. Evidence: Ayaz says he does not use it for creative work but uses it daily, and several of both designers' posts show AI-assisted builds. Not the same as "no AI".
@@ -81,3 +81,4 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 - 15:55 IST: five owner-sent website reference images written as text notes in landing-page-structure/references/user-reference-images-2026-12-05.md (images not stored).
 - 16:05 IST: nine more owner-sent website references written as text notes (part 2); images not stored. 14 in total.
 - 16:10 IST: 8 image carousel posts opened read-only: captions and covers only (mahsa-carousel-posts.md). Correction: 7 of them are Mahsa posts, not Ayaz posts.
+- 16:15 IST: carousel inner slides unblocked without the Next button: the post page HTML embeds every slide's full-resolution image address; read them from the page, downloaded the 1080x1440 portraits and viewed every slide (37 total, counts matched). mahsa-carousel-posts.md rewritten with per-slide content. Images viewed, not committed.
