@@ -1,6 +1,6 @@
 # Source log (what was actually read, 5 Dec 2026)
 
-Access route: public Instagram profile pages in a signed-out cloud browser (they listed 12 posts each (Ayaz's profile shows 526 posts; Mahsa's count was not visible); scrolling did not load more signed out), then each post downloaded with yt-dlp (no login). Speech transcribed from the audio track. Reels without speech: 12 frames sampled across the video and read, plus caption. Image or carousel posts could not be downloaded (yt-dlp returned "no video formats"), so those are caption-only.
+Access route: public Instagram profile pages in a signed-out cloud browser (they listed 12 posts each (Ayaz's profile shows 526 posts; Mahsa's count was not visible); scrolling did not load more signed out), then each post downloaded with yt-dlp (no login). Speech transcribed from the audio track. Reels without speech: 12 frames sampled across the video and read, plus caption. Image or carousel posts could not be downloaded with yt-dlp ("no video formats"); their slide images were later read from the post page HTML and all slides were viewed (see the 16:15 IST entry).
 
 Profile facts seen: @ayzz.thedesigner "Abdul Mutakabar Ayaz, UI/UX Designer", 274K followers, founder of @zz.studio.design. @uidesignmahsa "Mahsa Nasiri", 15.4K followers, bio says 8+ years in UX/UI, redesigns, design gems and AI tools.
 
@@ -21,7 +21,7 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 | DgHRucQC3SQ | Storytelling site, "good website should be simple" | 12 frames + caption, no speech |
 | DgK9GVniL80 | AI vs real designer skit | 12 frames + caption, no speech |
 | DNarG3HiCg_ | How he started his agency | audio + caption |
-| (post on @zz.studio.design) DgaJ7gMgj6p | Awwwards Site of the Month nomination | caption only (image) |
+| (post on @zz.studio.design) DgaJ7gMgj6p | Awwwards Site of the Month nomination | caption + both slides (image) |
 
 ## @uidesignmahsa (12 posts reached)
 
@@ -31,14 +31,14 @@ Post URL pattern: https://www.instagram.com/reel/ID/ (reels) or /p/ID/ (posts).
 | DgYKZ6ouMRu | Monzo home redesign | audio + caption |
 | DgdVkhwKISs | Facebook profile redesign | audio + caption |
 | DgVwolauV5z | Audible redesign with Google Stitch | audio + caption |
-| DgawyJjTiVn | Parallax site with Higgsfield and Claude | caption only (no speech) |
-| DgX8ptngDEg | Design system and token tools | caption only |
-| DgdGPn1DQEw | Whiteboard and wireframe tools | caption only |
+| DgawyJjTiVn | Parallax site with Higgsfield and Claude | frames viewed (no speech) + caption |
+| DgX8ptngDEg | Design system and token tools | caption + all 5 slides |
+| DgdGPn1DQEw | Whiteboard and wireframe tools | caption + all 5 slides |
 | DgiPyi8Cu1T | UX research tools | caption + all 5 slides viewed |
-| Dgad7_CF6Aw | Things I stopped doing | caption only |
-| DgVUaJFiBo5 | Small luxuries of a designer | caption only (lifestyle) |
-| DgfnzxPkVm0 | A day as a UI/UX designer | caption only (lifestyle) |
-| DgVrgH_jAq6 | 10K thank you | caption only (no rules) |
+| Dgad7_CF6Aw | Things I stopped doing | caption + all 6 slides |
+| DgVUaJFiBo5 | Small luxuries of a designer | caption + all 6 slides (lifestyle) |
+| DgfnzxPkVm0 | A day as a UI/UX designer | caption + all 6 slides (lifestyle) |
+| DgVrgH_jAq6 | 10K thank you | caption + both slides (no rules) |
 
 ## Unverified or not accessible
 
