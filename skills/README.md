@@ -27,6 +27,12 @@ Sujon, 30 Oct 2026: teach an AI agent, through many detailed skills, exactly how
 | [`award-winning-reference-research`](award-winning-reference-research/) | Collect and verify award-winning references - Awwwards first (Sujon's #1), then FWA, CSSDA, Webby Awards, curated galleries labelled curated, plus Pinterest with honest review status. Award claims only from the gallery's own page/feed, dated; unreachable sources recorded, never fabricated. `award-refs.mjs`, `pin-log.mjs`. |
 | [`award-site-teardown-method`](award-site-teardown-method/) | How to study Awwwards / FWA / CSSDA sites and extract techniques, not content: the teardown card, DevTools recipes (performance, network, layers), motion timing by frame, what to take and never take. `teardown.mjs` reads a live page's stack. |
 | [`client-site-delivery-workflow`](client-site-delivery-workflow/) | Brief → build → QA → deploy (Vercel / sites.tab.bot) → handover, for client and concept sites: intake questions, scope, staging, evidence, Search Console, credits, handover pack. `brief.mjs`, `handover.mjs`. |
+| [`designer-rules-ayzz-mahsa`](designer-rules-ayzz-mahsa/) | Hub: 12 rules from two working designers (@ayzz.thedesigner, @uidesignmahsa), each with its source reel, plus measured notes on their agency sites and an honest list of what could not be read. |
+| [`landing-page-structure`](landing-page-structure/) | The 9-block page order (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer) with the job and formula for each. |
+| [`style-and-light-recipes`](style-and-light-recipes/) | One picture in five styles (bold, minimal, brutalist, cinematic, editorial) and gradients that imitate a real light source. |
+| [`figma-prototype-animation`](figma-prototype-animation/) | Prototype a product-swap hero in Figma frame by frame, then hand the state table to code. |
+| [`ai-assisted-asset-pipeline`](ai-assisted-asset-pipeline/) | Where AI helps (drafts, assets) and where it must not (layout, copy, review); prompt rules; parallax and scroll-video recipes; free vs paid tool status. |
+| [`designer-business-rules`](designer-business-rules/) | Beginner vs pro pricing rules, discount-by-scope, agency-start lessons, scarcity signals that must be true. |
 
 
 ## Video, motion graphics and sound (8 skills, added 3 Nov 2026; v4 the same day)
