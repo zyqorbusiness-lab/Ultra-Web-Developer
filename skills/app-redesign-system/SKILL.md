@@ -167,8 +167,8 @@ the landing pages that link into these screens.
 ## Sources
 
 - @uidesignmahsa, app redesigns (Starbucks Rewards, Google Maps, Amazon, Spotify, Audible, Gmail,
-  Monzo): structure/technique only, from post summaries found by social search on 2026-12-04;
-  profile not directly read. No designs, assets or copy reproduced.
+  Monzo): structure/technique only. Eight reels read directly on 2026-12-05 (audio and captions, see
+  references/mahsa-redesign-notes.md); the rest are second-hand summaries. No designs, assets or copy reproduced.
 - Apple Human Interface Guidelines, Layout (order by importance, group with space, progressive
   disclosure, differentiate controls): https://developer.apple.com/design/human-interface-guidelines/layout
 - Material Design 3 layout guidance (4dp spacing scale, 16dp compact margins, card padding):
