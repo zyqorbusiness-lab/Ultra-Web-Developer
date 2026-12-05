@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stat chips row &middot; Zyqor Components</title>
+<meta name="description" content="A social-proof and numbers row: 3 to 4 stat chips with hairline dividers and an initial-circle avatar cluster. Numbers count up when scrolled into view; reduced motion shows final values at once.">
+<meta name="theme-color" content="#EFE9DC">
+<meta property="og:title" content="Stat chips row &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="stat-chips-row.css">
+<style>:root{--bg:#EFE9DC;--ink:#21332C;--acc:#2F6B5E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/stat-chips-row/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/stat-chips-row" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; stat-chips-row</p>
+  <h1>Stat <span class="serif">chips row</span></h1>
+  <p class="lead">The numbers row under a hero: three or four big figures split by hairlines, with a small cluster of initial circles beside them. Figures count up as the row scrolls into view; screen readers always hear the final value.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Count-up</span><span>Avatar cluster</span><span>Stacks on phone</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<p class="mono" style="color:var(--soft);margin:0 0 18px">Brightpath Tutoring &middot; Example numbers</p>
+<div class="scr" data-stat-chips-row>
+  <div class="scr-cluster">
+    <div class="scr-avatars" role="img" aria-label="Example avatar cluster made of initials only">
+      <span class="scr-avatar" aria-hidden="true">AK</span>
+      <span class="scr-avatar" aria-hidden="true">JM</span>
+      <span class="scr-avatar" aria-hidden="true">RS</span>
+      <span class="scr-avatar" aria-hidden="true">TP</span>
+      <span class="scr-avatar is-more" aria-hidden="true">+9</span>
+    </div>
+    <p class="scr-cluster-text"><b>Example initials</b> only, not real people or photos.</p>
+  </div>
+  <ul class="scr-list">
+    <li class="scr-chip" data-value="12400">
+      <span class="scr-vis" aria-hidden="true"><span class="scr-num">12,400</span><span class="scr-label">Lessons booked</span></span>
+      <span class="scr-sr">12,400 lessons booked</span>
+    </li>
+    <li class="scr-chip" data-value="3200">
+      <span class="scr-vis" aria-hidden="true"><span class="scr-num">3,200</span><span class="scr-label">Active students</span></span>
+      <span class="scr-sr">3,200 active students</span>
+    </li>
+    <li class="scr-chip" data-value="96" data-suffix="%">
+      <span class="scr-vis" aria-hidden="true"><span class="scr-num">96%</span><span class="scr-label">Lessons on time</span></span>
+      <span class="scr-sr">96 percent of lessons on time</span>
+    </li>
+    <li class="scr-chip" data-value="14">
+      <span class="scr-vis" aria-hidden="true"><span class="scr-num">14</span><span class="scr-label">Subjects covered</span></span>
+      <span class="scr-sr">14 subjects covered</span>
+    </li>
+  </ul>
+</div>
+<p class="scr-demo-note">Try it: reload or scroll this row into view and the numbers count up while the initial circles pop in one by one. With reduced motion on, final values appear at once. Brightpath Tutoring is a fictional demo brand and every number here is example data, not a real claim.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>stat-chips-row/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Three or four chips in a row, each a big number over a small label, split by hairline dividers. An optional cluster of initial circles sits beside them; circles use initials only, never photos.</li><li>Each chip carries its final value in <code>data-value</code> (plus optional <code>data-prefix</code>, <code>data-suffix</code>, <code>data-decimals</code>). The visible number in the HTML is the final value, so the row is correct with JS off.</li><li>Accessibility: the animated number and label are wrapped in <code>aria-hidden</code>; a visually hidden <code>.scr-sr</code> span holds the final value as plain text, so screen readers hear the finished number, never the count.</li><li>Keyboard and touch: nothing interactive, nothing to tap.</li><li>Phone (680px and under): chips form a two by two grid with hairlines on top; the cluster wraps above them.</li></ul>
+    <h3>Animation</h3>
+    <ul><li>Count-up (trigger: scroll, via IntersectionObserver at 30 percent visibility, runs once): each number counts from 0 to its final value over 1200ms with an ease-out cubic curve, staggered by 90ms per chip.</li><li>Avatar cluster (same trigger): each initial circle scales from 0.8 and fades in over 450ms ease-out, staggered by 90ms per circle.</li><li><code>prefers-reduced-motion</code>: no count and no pop; final values and circles are simply there.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Numbers-row layout technique (big figure, small label, hairline dividers, initial-circle cluster) rebuilt from scratch. Layout idea only; no designs, assets or copy reproduced.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;stat-chips-row.css&quot;&gt;
+&lt;div class=&quot;scr&quot; data-stat-chips-row&gt;
+  &lt;div class=&quot;scr-cluster&quot;&gt;
+    &lt;div class=&quot;scr-avatars&quot; role=&quot;img&quot; aria-label=&quot;Example avatar cluster made of initials only&quot;&gt;
+      &lt;span class=&quot;scr-avatar&quot; aria-hidden=&quot;true&quot;&gt;AK&lt;/span&gt;
+      &lt;span class=&quot;scr-avatar&quot; aria-hidden=&quot;true&quot;&gt;JM&lt;/span&gt;
+      &lt;span class=&quot;scr-avatar is-more&quot; aria-hidden=&quot;true&quot;&gt;+9&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;scr-cluster-text&quot;&gt;&lt;b&gt;Example initials&lt;/b&gt; only.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;ul class=&quot;scr-list&quot;&gt;
+    &lt;li class=&quot;scr-chip&quot; data-value=&quot;12400&quot;&gt;
+      &lt;span class=&quot;scr-vis&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;scr-num&quot;&gt;12,400&lt;/span&gt;&lt;span class=&quot;scr-label&quot;&gt;Lessons booked&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=&quot;scr-sr&quot;&gt;12,400 lessons booked&lt;/span&gt;
+    &lt;/li&gt;
+    &lt;li class=&quot;scr-chip&quot; data-value=&quot;96&quot; data-suffix=&quot;%&quot;&gt;...&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;stat-chips-row.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { statChipsRow } from &#x27;./stat-chips-row.js&#x27;;
+  const ctl = statChipsRow(document.querySelector(&#x27;.scr&#x27;), { duration: 1200 });
+  // ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>duration (JS)</td><td>1200</td><td>Milliseconds for one number to count from 0 to its final value.</td></tr><tr><td>stagger (JS)</td><td>90</td><td>Milliseconds between one chip (or avatar circle) starting and the next.</td></tr><tr><td>threshold (JS)</td><td>0.3</td><td>How much of the row must be visible before the count starts. Runs once.</td></tr><tr><td>data-value / data-prefix / data-suffix / data-decimals</td><td>per chip</td><td>The final number and how to format it. Grouping uses commas.</td></tr><tr><td>--scr-bg / --scr-ink / --scr-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/stat-chips-row" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="stat-chips-row.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

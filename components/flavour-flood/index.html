@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flavour flood &middot; Zyqor Components</title>
+<meta name="description" content="Switching flavour floods the stage with the new colour from the product outward, the ink swaps mid-flood, the name rolls and the product spins. Dots, buttons, arrow keys and drag all switch. Reduced motion swaps instantly.">
+<meta name="theme-color" content="#5A7A1E">
+<meta property="og:title" content="Flavour flood &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="flavour-flood.css">
+<style>:root{--bg:#EEE7DB;--ink:#1F2B2A;--acc:#B07A1E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/flavour-flood/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/flavour-flood" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; flavour-flood</p>
+  <h1>Flavour <span class="serif">flood</span></h1>
+  <p class="lead">Pick a flavour and the colour pours out of the can until it owns the whole stage. The words change colour mid-flood, the name rolls over, and the can takes a spin into its new colours.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Colour flood</span><span>Name roll</span><span>Drag to switch</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="ff-demo">
+  <div class="ff" data-flavour-flood>
+    <div class="ff-flood" aria-hidden="true"></div>
+    <div class="ff-ghost" aria-hidden="true"><span class="ff-ghost-t">Lime Bolt</span></div>
+    <div class="ff-stage" role="group" aria-roledescription="carousel" aria-label="Volt flavours. Use the arrow keys or the buttons to switch flavour.">
+      <svg class="ff-can" viewBox="0 0 180 300" role="img" aria-label="Volt drink can in the active flavour colours"><rect x="62" y="10" width="56" height="18" rx="6" fill="#C9C9C4"/><path class="ff-canbody" d="M54 32h72l10 22v212a16 16 0 0 1-16 16H60a16 16 0 0 1-16-16V54z"/><rect class="ff-canlabel" x="44" y="118" width="92" height="86" rx="8"/><text x="90" y="152" text-anchor="middle" font-family="var(--display)" font-weight="800" font-size="24" fill="#1F2B2A">VOLT</text><text x="90" y="174" text-anchor="middle" font-family="var(--mono)" font-size="10" letter-spacing="2" fill="#1F2B2A">SPARKLING</text><path class="ff-canbolt" d="M94 182l-13 24h11l-7 20 22-27h-12l9-17z"/></svg>
+    </div>
+    <div class="ff-ui">
+      <div>
+        <p class="ff-idx"><b class="ff-num">01</b> / 03 &middot; Flavour</p>
+        <h2 class="ff-name"><span class="ff-name-t">Lime Bolt</span></h2>
+        <p class="ff-notes">Key lime, yuzu zest and a sharp ginger finish.</p>
+        <ul class="ff-chips"><li>Citrus</li><li>Ginger</li><li>Ice cold</li></ul>
+      </div>
+      <div class="ff-ctl">
+        <div class="ff-dots" role="tablist" aria-label="Choose a flavour">
+          <button class="ff-dot" type="button" role="tab" aria-label="Lime Bolt" aria-selected="true" data-ff-name="Lime Bolt" data-ff-bg="#5A7A1E" data-ff-ink="#F4F7E8" data-ff-acc="#F2B33D" data-ff-can="#7FA32E" data-ff-notes="Key lime, yuzu zest and a sharp ginger finish." data-ff-chips="Citrus|Ginger|Ice cold"><i aria-hidden="true"></i></button>
+          <button class="ff-dot" type="button" role="tab" aria-label="Mango Rush" aria-selected="false" data-ff-name="Mango Rush" data-ff-bg="#A84A29" data-ff-ink="#FFF3E4" data-ff-acc="#F2B33D" data-ff-can="#C05A2E" data-ff-notes="Ripe mango, passion fruit and a pinch of chilli heat." data-ff-chips="Tropical|Chilli|Juicy"><i aria-hidden="true"></i></button>
+          <button class="ff-dot" type="button" role="tab" aria-label="Blue Surge" aria-selected="false" data-ff-name="Blue Surge" data-ff-bg="#274C77" data-ff-ink="#EAF2F8" data-ff-acc="#F2B33D" data-ff-can="#1D3A5F" data-ff-notes="Blue raspberry, cold mint and a flash of lemon." data-ff-chips="Berry|Mint|Electric"><i aria-hidden="true"></i></button>
+        </div>
+        <div class="ff-arrows">
+          <button class="ff-arrow" type="button" data-ff-prev aria-label="Previous flavour"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button class="ff-arrow" type="button" data-ff-next aria-label="Next flavour"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <p class="ff-hint">Drag the can, use the dots, or press the arrow keys</p>
+    <p class="sr-only" data-ff-status aria-live="polite">Flavour 1 of 3: Lime Bolt</p>
+  </div>
+  <p class="ff-note">Volt is a fictional drink from the Zyqor Lab concepts; the can is an inline SVG. The original concept uses loud neon flavours; this component keeps the flood choreography and swaps in deeper, calmer colours that hold AA contrast for the copy. Under reduced motion the switch is instant, with no flood and no spin.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>flavour-flood/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>The flood is a circle <code>clip-path</code> on an overlay in the new background colour, grown from the product centre over 1050ms on a cubic ease. At 32% the ink, accent and product colours swap, so text is never read against the wrong background. When the flood completes, the stage background takes the colour and the overlay resets.</li><li>The product spins a full turn in the switch direction and recolours with the flood. Dragging it rotates it live; a long drag (160px, 70px on touch) or a fast flick switches flavour.</li><li>The flavour name and the ghost word roll: out in the switch direction over 380ms, text swaps, then back in on an expo ease. Notes and chips swap at the same beat.</li><li>Dots are a real <code>tablist</code> with <code>aria-selected</code>; the active dot stretches into a pill. ArrowLeft and ArrowRight on a dot move and focus. Prev and Next buttons step one flavour. A screen-reader status announces each switch.</li><li>Flavour data lives on the dot buttons (<code>data-ff-bg</code>, <code>data-ff-ink</code>, <code>data-ff-acc</code>, <code>data-ff-can</code>, <code>data-ff-notes</code>, <code>data-ff-chips</code>), so adding a flavour is one more button.</li><li><code>prefers-reduced-motion</code>: instant swap. No flood, no spin, no roll.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Choreography adapted from the flavour carousel in <code>site/lab/volt/app.js</code> and <code>style.css</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): the circle flood from the can, the mid-flood ink swap, the name roll, the ghost word, drag to switch and the dot tablist. The original spins a 3D can with GSAP; this component spins an inline SVG with CSS and drives the flood with rAF, and uses calmer AA-safe colours. No site files copied.</li><li>The demo can is an inline SVG drawing. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;flavour-flood.css&quot;&gt;
+&lt;div class=&quot;ff&quot; data-flavour-flood&gt;
+  &lt;div class=&quot;ff-flood&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;ff-ghost&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;span class=&quot;ff-ghost-t&quot;&gt;Lime Bolt&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ff-stage&quot; role=&quot;group&quot;
+       aria-roledescription=&quot;carousel&quot;
+       aria-label=&quot;Flavours. Use the arrow keys or buttons.&quot;&gt;
+    &lt;svg class=&quot;ff-can&quot; viewBox=&quot;0 0 180 300&quot;&gt;
+      &lt;path class=&quot;ff-canbody&quot; d=&quot;...&quot;/&gt;
+    &lt;/svg&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ff-ui&quot;&gt;
+    &lt;div&gt;
+      &lt;p class=&quot;ff-idx&quot;&gt;&lt;b class=&quot;ff-num&quot;&gt;01&lt;/b&gt; / 03&lt;/p&gt;
+      &lt;h2 class=&quot;ff-name&quot;&gt;&lt;span class=&quot;ff-name-t&quot;&gt;Lime Bolt&lt;/span&gt;&lt;/h2&gt;
+      &lt;p class=&quot;ff-notes&quot;&gt;Tasting notes.&lt;/p&gt;
+      &lt;ul class=&quot;ff-chips&quot;&gt;&lt;li&gt;Citrus&lt;/li&gt;&lt;/ul&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;ff-ctl&quot;&gt;
+      &lt;div class=&quot;ff-dots&quot; role=&quot;tablist&quot; aria-label=&quot;Choose a flavour&quot;&gt;
+        &lt;button class=&quot;ff-dot&quot; type=&quot;button&quot; role=&quot;tab&quot;
+          aria-label=&quot;Lime Bolt&quot; aria-selected=&quot;true&quot;
+          data-ff-name=&quot;Lime Bolt&quot; data-ff-bg=&quot;#5A7A1E&quot;
+          data-ff-ink=&quot;#F4F7E8&quot; data-ff-acc=&quot;#F2B33D&quot;
+          data-ff-can=&quot;#7FA32E&quot;
+          data-ff-notes=&quot;Key lime, yuzu zest and ginger.&quot;
+          data-ff-chips=&quot;Citrus|Ginger|Ice cold&quot;&gt;
+          &lt;i aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+        &lt;/button&gt;
+        &lt;!-- one dot per flavour --&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;ff-arrows&quot;&gt;
+        &lt;button class=&quot;ff-arrow&quot; type=&quot;button&quot; data-ff-prev
+                aria-label=&quot;Previous flavour&quot;&gt;...&lt;/button&gt;
+        &lt;button class=&quot;ff-arrow&quot; type=&quot;button&quot; data-ff-next
+                aria-label=&quot;Next flavour&quot;&gt;...&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;sr-only&quot; data-ff-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src=&quot;flavour-flood.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.flavourFlood(
+    document.querySelector('.ff'),
+    { onChange: function (i, f) {} });
+  // ctl.select(1) / ctl.next() / ctl.prev()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onChange (JS)</td><td>none</td><td>Called with the index and flavour data after every switch.</td></tr><tr><td>data-ff-bg / ink / acc / can</td><td>per dot</td><td>Flavour colours: stage background, text ink, accent, product body. Keep ink on bg at AA contrast.</td></tr><tr><td>data-ff-notes / chips</td><td>per dot</td><td>Tasting notes line, and chips separated by <code>|</code>.</td></tr><tr><td>Flood duration (JS)</td><td>1050ms</td><td>Circle growth time. The ink swap happens at 32% of it.</td></tr><tr><td>Drag threshold (JS)</td><td>160px (70px touch)</td><td>Drag distance that switches flavour. A fast flick also switches.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/flavour-flood" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="flavour-flood.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

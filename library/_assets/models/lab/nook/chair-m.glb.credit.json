@@ -1,0 +1,15 @@
+{
+ "title": "Modern Arm Chair 01",
+ "author": "Vibrant Nordic",
+ "author_url": "https://polyhaven.com/all?a=Vibrant%20Nordic",
+ "source_url": "https://polyhaven.com/a/modern_arm_chair_01",
+ "licence": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "\"Modern Arm Chair 01\" by Vibrant Nordic, Poly Haven (https://polyhaven.com/a/modern_arm_chair_01), CC0 1.0 (courtesy credit; no attribution required)",
+ "changes": [
+  "phone variant (-m) of chair-d.glb: 1024px WebP textures, reduced geometry, meshopt (per chair-d.glb.credit.json, 2026-11-15)"
+ ],
+ "downloaded": "2026-10-27",
+ "file": "chair-m.glb",
+ "credit_written_by": "merged-beast asset port 2026-12-05 (derived from sibling credit in source repo; no per-file credit existed there)"
+}

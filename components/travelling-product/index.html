@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Travelling product &middot; Zyqor Components</title>
+<meta name="description" content="One product stays pinned while hero, stats, collection and detail chapters scroll past and rearrange around it. CSS sticky plus IntersectionObserver, same product on the phone, static stacked chapters under reduced motion.">
+<meta name="theme-color" content="#EFE8DA">
+<meta property="og:title" content="Travelling product &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="travelling-product.css">
+<style>:root{--bg:#EFE8DA;--ink:#2E3B33;--acc:#4F7A5A}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/travelling-product/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/travelling-product" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; travelling-product</p>
+  <h1>Travelling <span class="serif">product</span></h1>
+  <p class="lead">One product stays on screen from the first chapter to the last while the layout rearranges around it. Scroll: the pack turns, settles and leans in as each chapter takes over.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>CSS sticky</span><span>IntersectionObserver</span><span>Phone layout</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="tp-demo">
+  <div class="tp" data-travelling-product data-chapter="0">
+    <div class="tp-layout">
+      <div class="tp-stagewrap">
+        <div class="tp-stage">
+          <svg class="tp-product" viewBox="0 0 300 340" role="img" aria-label="Northline Trail Pack in moss green">
+            <path class="tp-pack-deep" d="M118 38 C118 18 182 18 182 38 L182 54 L118 54 Z"/>
+            <rect class="tp-pack-body" x="58" y="52" width="184" height="252" rx="42"/>
+            <rect class="tp-pack-deep" x="58" y="52" width="184" height="52" rx="26"/>
+            <rect class="tp-pack-cream" x="92" y="168" width="116" height="96" rx="18"/>
+            <path class="tp-pack-line" d="M84 132 L216 132 M104 196 L196 196"/>
+            <rect class="tp-pack-deep" x="138" y="118" width="24" height="30" rx="6"/>
+            <path class="tp-pack-line" d="M58 236 C96 252 204 252 242 236"/>
+          </svg>
+          <p class="tp-caption" data-tp-status aria-live="polite">Chapter 1 of 4</p>
+          <nav class="tp-rail" aria-label="Chapters"></nav>
+        </div>
+      </div>
+      <div class="tp-chapters">
+        <article class="tp-chapter">
+          <p class="tp-kicker">Northline &middot; Concept &middot; Chapter 01 Hero</p>
+          <h3>One pack, every chapter</h3>
+          <p>The Trail Pack never leaves the screen. Hero, numbers, colours and close detail all happen around the same object, so the page reads as one product changing state, not four separate sections.</p>
+        </article>
+        <article class="tp-chapter">
+          <p class="tp-kicker">Chapter 02 Stats</p>
+          <h3>Built for the long way</h3>
+          <p>Numbers land while the pack holds still and turns a few degrees. The motion points at the product instead of decorating the page.</p>
+          <div class="tp-stats">
+            <div><b>22 L</b><span>Main volume</span></div>
+            <div><b>840 g</b><span>Empty weight</span></div>
+            <div><b>3</b><span>Outside pockets</span></div>
+          </div>
+        </article>
+        <article class="tp-chapter">
+          <p class="tp-kicker">Chapter 03 Collection</p>
+          <h3>Four trail colours</h3>
+          <p>The collection chapter keeps the same pack and lets the colour dots do the talking. Pair this with the colourway-morph component when the dots need to be real controls.</p>
+          <div class="tp-swatches" aria-hidden="true"><span style="background:#4F7A5A"></span><span style="background:#C6532F"></span><span style="background:#B07A1E"></span><span style="background:#3E6B7E"></span></div>
+        </article>
+        <article class="tp-chapter">
+          <p class="tp-kicker">Chapter 04 Detail</p>
+          <h3>Close enough to check the stitching</h3>
+          <p>The last chapter leans the pack in. On a phone the same pack pins under the top bar and the chapters stack beneath it, with nothing removed.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+  <p class="tp-note">Scroll through the demo, or use the numbered rail buttons to jump between chapters. Northline and the Trail Pack are fictional demo brands; the pinning and chapter tracking are real. Under reduced motion the pack unpins and the chapters stack as a plain list.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>travelling-product/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Pinning is pure CSS <code>position: sticky</code>; JavaScript only decides which chapter is active (IntersectionObserver at the middle of the screen) and writes <code>data-chapter</code> on the root.</li><li>Each chapter gets its own product pose in CSS (scale and rotate), so the layout rearranges around one object that never leaves.</li><li>Phone: the product pins under the top bar at a smaller size and the chapters stack beneath it, with the same poses.</li><li>Rail buttons are real buttons with labels and <code>aria-current="step"</code>; the chapter counter is announced politely.</li><li><code>prefers-reduced-motion</code>: the stage unpins, poses are removed, chapters stack as static text, and rail jumps are instant.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern C (travelling hero object) from the study of <a href="https://www.instagram.com/ayzz.thedesigner" target="_blank" rel="noopener noreferrer">@ayzz.thedesigner</a> in <a href="https://github.com/zyqorbusiness-lab/beast-website-builder/blob/main/docs/how-top-designers-build-unique-sites.md" target="_blank" rel="noopener noreferrer">docs/how-top-designers-build-unique-sites.md</a> section 9. Written from scratch; no code or assets copied.</li><li>The demo product is an inline SVG drawn for this component. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;travelling-product.css&quot;&gt;
+&lt;div class=&quot;tp&quot; data-travelling-product data-chapter=&quot;0&quot;&gt;
+  &lt;div class=&quot;tp-layout&quot;&gt;
+    &lt;div class=&quot;tp-stagewrap&quot;&gt;
+      &lt;div class=&quot;tp-stage&quot;&gt;
+        &lt;svg class=&quot;tp-product&quot; viewBox=&quot;0 0 300 340&quot; role=&quot;img&quot;
+          aria-label=&quot;Trail Pack&quot;&gt;...&lt;/svg&gt;
+        &lt;p data-tp-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+        &lt;nav class=&quot;tp-rail&quot; aria-label=&quot;Chapters&quot;&gt;&lt;/nav&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;tp-chapters&quot;&gt;
+      &lt;article class=&quot;tp-chapter&quot;&gt;&lt;h3&gt;Hero&lt;/h3&gt;&lt;p&gt;...&lt;/p&gt;&lt;/article&gt;
+      &lt;article class=&quot;tp-chapter&quot;&gt;&lt;h3&gt;Stats&lt;/h3&gt;&lt;p&gt;...&lt;/p&gt;&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;travelling-product.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { travellingProduct } from &#x27;./travelling-product.js&#x27;;
+  const ctl = travellingProduct(document.querySelector(&#x27;.tp&#x27;), {
+    onChapter: (i) =&gt; { /* swap caption, play a frame */ },
+  });
+  // ctl.goTo(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>data-chapter</td><td>0</td><td>Written by JS as chapters pass the middle of the screen. Pose each chapter in CSS with <code>.tp[data-chapter="1"] .tp-product</code>.</td></tr><tr><td>onChapter (JS)</td><td>none</td><td>Called with the index and chapter element on every change.</td></tr><tr><td>.tp-rail</td><td>optional</td><td>Numbered buttons that scroll to each chapter. Built by JS, one per chapter.</td></tr><tr><td>.tp-chapter min-height</td><td>72vh (52vh phone)</td><td>Scroll distance per chapter. Keep at least half a screen so poses read clearly.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/travelling-product" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="travelling-product.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

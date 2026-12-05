@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bottom nav &middot; Zyqor Components</title>
+<meta name="description" content="A clean iOS-style bottom tab bar: five labelled tabs, inline SVG icons, filled active state, aria-current, safe-area padding and arrow-key support.">
+<meta name="theme-color" content="#EDE8DC">
+<meta property="og:title" content="Bottom nav &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="bottom-nav.css">
+<style>:root{--bg:#EDE8DC;--ink:#24352E;--acc:#C25E33}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/bottom-nav/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/bottom-nav" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; bottom-nav</p>
+  <h1>Bottom <span class="serif">nav</span></h1>
+  <p class="lead">A clean iOS-style tab bar for mobile web apps: five labelled tabs, inline SVG icons, a filled accent state for the current tab, and safe-area padding so it clears the home indicator.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>aria-current</span><span>Arrow keys</span><span>Safe area</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<div class="bn" data-bottom-nav>
+  <div class="bn-screen">
+    <section class="bn-panel" id="bn-home">
+      <h2>Today</h2>
+      <p class="bn-sub">Friday 12 Dec &middot; 2 entries</p>
+      <ul class="bn-rows">
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6"/></svg></span><span><b>Morning pages</b><span>Three pages before coffee</span></span><span class="bn-time">07:10</span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span><span><b>Studio notes</b><span>Palette test for the spring set</span></span><span class="bn-time">09:42</span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>Evening review</b><span>Not written yet</span></span><span class="bn-time">21:00</span></li>
+      </ul>
+    </section>
+    <section class="bn-panel" id="bn-search" hidden>
+      <h2>Search</h2>
+      <p class="bn-sub">Find entries, tags and places</p>
+      <ul class="bn-rows">
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span><span><b>Recent: harbour</b><span>4 entries</span></span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span><span><b>Recent: invoices</b><span>9 entries</span></span></li>
+      </ul>
+    </section>
+    <section class="bn-panel" id="bn-library" hidden>
+      <h2>Library</h2>
+      <p class="bn-sub">128 entries &middot; 6 notebooks</p>
+      <ul class="bn-rows">
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1zM5 17h14"/></svg></span><span><b>Field notes</b><span>42 entries</span></span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1zM5 17h14"/></svg></span><span><b>Studio</b><span>61 entries</span></span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1zM5 17h14"/></svg></span><span><b>Travel</b><span>25 entries</span></span></li>
+      </ul>
+    </section>
+    <section class="bn-panel" id="bn-saved" hidden>
+      <h2>Saved</h2>
+      <p class="bn-sub">3 entries kept for later</p>
+      <ul class="bn-rows">
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg></span><span><b>Packing list, winter</b><span>Saved Mon</span></span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg></span><span><b>Supplier contacts</b><span>Saved Tue</span></span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg></span><span><b>Reading list</b><span>Saved Wed</span></span></li>
+      </ul>
+    </section>
+    <section class="bn-panel" id="bn-profile" hidden>
+      <h2>Profile</h2>
+      <p class="bn-sub">Sample account for the demo</p>
+      <ul class="bn-rows">
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span><span><b>Account</b><span>Name, email, plan</span></span></li>
+        <li><span class="bn-dot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span><b>Settings</b><span>Sync, export, reminders</span></span></li>
+      </ul>
+    </section>
+  </div>
+  <nav class="bn-bar" aria-label="Primary">
+    <a class="bn-tab" href="index.html#bn-home" aria-current="page">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="bn-fill" d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="bn-tab" href="index.html#bn-search">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle class="bn-fill" cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <span>Search</span>
+    </a>
+    <a class="bn-tab" href="index.html#bn-library">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="bn-fill" d="M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1z"/><path d="M5 17h14"/></svg>
+      <span>Library</span>
+    </a>
+    <a class="bn-tab" href="index.html#bn-saved">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="bn-fill" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>
+      <span>Saved</span>
+      <span class="bn-badge" aria-label="3 saved items">3</span>
+    </a>
+    <a class="bn-tab" href="index.html#bn-profile">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle class="bn-fill" cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+</div>
+<p class="bn-demo-note">Try it: tap the tabs to switch screens; the active tab fills with the accent colour and carries <code>aria-current</code>. Keyboard: Tab to a tab, then Left/Right arrows move and activate. Daybook is a fictional demo app; entries are sample data. On desktop this is a phone-width frame; on a phone it is full-width with the bar stuck to the bottom.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>bottom-nav/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. For a multi-page site, point each tab at its real URL and set <code>aria-current="page"</code> on the current one; the JS panel switching is only needed for single-page demos.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Five tabs maximum, labels always visible. Active tab: accent colour, filled icon, <code>aria-current="page"</code>; inactive tabs are muted outlines.</li><li>Tabs are real links. In the demo they switch panels in place; without JS they still jump to the panel anchors.</li><li>Keyboard: Tab reaches every tab; Left/Right arrows, Home and End move between tabs and activate, like app tabs.</li><li>Safe area: the bar pads its bottom with <code>env(safe-area-inset-bottom)</code>, so it clears the home indicator on phones.</li><li>Bar material: solid background first, blurred translucent layer only where <code>backdrop-filter</code> is supported.</li><li>Touch: each tab is a full-height target (56px+) with a short press scale. <code>prefers-reduced-motion</code>: colour and fill changes are instant; no bounce.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Structure from the Beast app-pattern draft, Pattern 13 (Bottom Navigation), taste-matched to @uidesignmahsa app redesign summaries (post summaries, 2026-12-04; profile not directly read). Technique only; no designs, assets or copy reproduced.</li><li>Tab bar conventions follow Apple Human Interface Guidelines (labelled tabs, safe areas) as cited in the pattern draft. Rebuilt from scratch; no code copied.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;bottom-nav.css&quot;&gt;
+&lt;div class=&quot;bn&quot; data-bottom-nav&gt;
+  &lt;div class=&quot;bn-screen&quot;&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-home&quot;&gt;...&lt;/section&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-search&quot; hidden&gt;...&lt;/section&gt;
+    &lt;!-- one panel per tab --&gt;
+  &lt;/div&gt;
+  &lt;nav class=&quot;bn-bar&quot; aria-label=&quot;Primary&quot;&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;#bn-home&quot; aria-current=&quot;page&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;bn-fill&quot; d=&quot;M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z&quot;/&gt;&lt;/svg&gt;
+      &lt;span&gt;Home&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;#bn-search&quot;&gt;... Search ...&lt;/a&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;#bn-saved&quot;&gt;... Saved ...&lt;span class=&quot;bn-badge&quot;&gt;3&lt;/span&gt;&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;bottom-nav.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { bottomNav } from &#x27;./bottom-nav.js&#x27;;
+  const ctl = bottomNav(document.querySelector(&#x27;.bn&#x27;), {
+    onChange: (tab, i) =&gt; { /* track the screen change */ },
+  });
+  // ctl.activate(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onChange (JS)</td><td>none</td><td>Called with the activated tab and its index whenever the active tab changes.</td></tr><tr><td>.bn-badge</td><td>none</td><td>Small count pill on a tab icon. Hide it with the <code>hidden</code> attribute when the count is zero.</td></tr><tr><td>--bn-bg / --bn-ink / --bn-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/bottom-nav" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="bottom-nav.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

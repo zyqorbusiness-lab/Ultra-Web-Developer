@@ -1,0 +1,542 @@
+[
+ {
+  "url": "https://www.igloo.inc",
+  "name": "Igloo Inc",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "fallback-only (WebGL2 gate in text fetch); cross-ref examples/igloo-inc.md measured 30 Oct 2026",
+  "titleSeen": "Igloo Inc.",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "An incubator as an igloo assembled block by block on a frozen mountain: the shelter you build is the company you grow.",
+  "take": "One object assembled by scroll as the story; KTX2 for heavy textures; HUD layer of small type over full-bleed scene.",
+  "neverTake": "Igloo model/terrain, music, HUD copy, brand.",
+  "whereItGoes": "motion-and-scroll-storytelling (scroll-assembled object); threejs-3d-premium + model-optimisation-phone \u00a75 (KTX2); layout-grid-spacing (corner HUD)."
+ },
+ {
+  "url": "https://landonorris.com",
+  "name": "Lando Norris",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (220 lines, Webflow CDN assets)",
+  "titleSeen": "McLaren Formula 1 Driver \u2014 Lando Norris",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A driver's career as a helmet hall of fame you scroll through: the helmet is the trophy cabinet.",
+  "take": "One 3D hero object inside an otherwise HTML story; base/hover paired imagery for archive grids; lock/inspect mode that hands control back to scroll.",
+  "neverTake": "Helmet designs/photos, McLaren/Lando branding, copy, Rive/3D assets.",
+  "whereItGoes": "threejs-3d-premium (single-object hero); motion-and-scroll-storytelling (scroll story + inspect mode); interactive-product-configurator (object inspection pattern)."
+ },
+ {
+  "url": "https://messenger.abeto.co",
+  "name": "Messenger (abeto)",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "fallback-only (WebGL2 gate in text fetch)",
+  "titleSeen": "Messenger",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A messenger service as a tiny planet you walk on: delivery becomes exploration.",
+  "take": "Walkable miniature world as portfolio/service metaphor; Draco+KTX2 pairing for game-scale assets; movement-as-navigation for one chapter (not whole client site).",
+  "neverTake": "Planet model, characters, game code, art direction assets.",
+  "whereItGoes": "threejs-3d-premium (walkable world); model-optimisation-phone (Draco+KTX2); unique-idea-and-concept (service-as-place)."
+ },
+ {
+  "url": "https://bruno-simon.com",
+  "name": "Bruno Simon",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (170 lines, controls + stack disclosed on page)",
+  "titleSeen": "Bruno's",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A portfolio as a drivable toy island: you learn the person by driving through their world.",
+  "take": "Drivable-world portfolio shape; diegetic content (projects as places); full input parity (keyboard/touch/gamepad); open stack disclosure as trust device.",
+  "neverTake": "Island models, music (even CC0 \u2014 credit + originality), copy, game code beyond MIT terms without reading licence.",
+  "whereItGoes": "threejs-3d-premium (physics world); micro-interactions-and-cursor (input parity); sound-design (Howler pattern); motion-graphics-blender (Blender\u2192web pipeline)."
+ },
+ {
+  "url": "https://lusion.co",
+  "name": "Lusion v3",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (29 lines); cross-ref examples/lusion-co.md measured 30 Oct 2026",
+  "titleSeen": "Lusion - Award Winning 3D and Interactive Web Studio",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A 3D studio as a box of glossy toy parts you can push around: touchable 3D is the pitch.",
+  "take": "One framed stage per hero; matcap materials for cheap gloss; one loud colour on few objects; mono label system.",
+  "neverTake": "Shapes/models, Aeonik (commercial), copy, reel.",
+  "whereItGoes": "threejs-3d-premium (matcap option); colour-systems R1 (small palette, one loud accent); typography-premium (grotesk+mono)."
+ },
+ {
+  "url": "https://orvae.undreamstudio.com",
+  "name": "ORVAE",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (26 lines, chapter copy in DOM)",
+  "titleSeen": "ORVAE \u2014 Where Vision Becomes Legacy",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "An investment firm as a five-chapter journey above the clouds: patience made visible as altitude.",
+  "take": "Five-chapter scroll-camera structure with DOM copy; one metaphor sustained across chapters; concept-project framing (show the idea before the client exists).",
+  "neverTake": "Architecture models, copy, brand.",
+  "whereItGoes": "motion-and-scroll-storytelling (scroll camera chapters); threejs-3d-premium; unique-idea-and-concept (sustained metaphor)."
+ },
+ {
+  "url": "https://activetheory.net",
+  "name": "Active Theory",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "fallback-only ('Your browser is not supported' in text fetch)",
+  "titleSeen": "Not Supported",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A creative studio as a game engine you step inside: the site is the demo reel, running live.",
+  "take": "Asset streaming + scene management discipline; allocation-free render loop habits (scratchpad reuse); interaction-as-navigation for hero chapter only.",
+  "neverTake": "Hydra code, environments, case-study assets, brand.",
+  "whereItGoes": "threejs-3d-premium (streaming/scene mgmt); performance-desktop-max-and-mobile (zero-GC habits); premium-tiers (campaign-scale scoping)."
+ },
+ {
+  "url": "https://jesse-zhou.com",
+  "name": "Jesse Zhou (Jesse's Ramen)",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "loader-only in text fetch ('Cooking Your Ramen\u2026 %') + maker case study",
+  "titleSeen": "Jesse's Ramen",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A developer portfolio as a cyberpunk ramen shop: projects are drinks in the vending machine.",
+  "take": "Baked lighting in Blender \u2192 one texture, zero runtime lights; diegetic UI (content inside the world); START gate as sound/consent door; single-room diorama scope.",
+  "neverTake": "Shop models, neon art, copy, code (check repo licence before any reuse).",
+  "whereItGoes": "threejs-3d-premium (baked-light diorama); motion-graphics-blender (bake pipeline); model-optimisation-phone (KTX2); sound-design (START gate)."
+ },
+ {
+  "url": "https://basement.studio",
+  "name": "basement.studio",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (92 lines, full DOM copy + Sanity assets)",
+  "titleSeen": "basement.studio | We make cool shit that performs.",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A studio as a high-performance machine room: 'cool shit that performs' \u2014 speed is the aesthetic.",
+  "take": "HTML-first with 3D as enhancement layer; Human/Machine toggle as accessibility/performance switch pattern; proof-wall chapter structure.",
+  "neverTake": "Client logos/work, copy, 3D room assets.",
+  "whereItGoes": "responsive-phone-pc-parity (enhancement layer); threejs-3d-premium (layered 3D); premium-tiers (performance as selling point); accessibility-and-reduced-motion (toggle pattern)."
+ },
+ {
+  "url": "https://samsy.ninja",
+  "name": "Samsy (samsy.ninja)",
+  "tier": "Premium 3D",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "fetch failed (no extractable content \u2014 full-canvas site); coverage only",
+  "titleSeen": "(none \u2014 canvas-only)",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A creative technologist as a neon cyberpunk city you walk through in first person.",
+  "take": "WebGPU progressive enhancement (WebGPU where available, WebGL fallback); first-person hero chapter; neon-on-dark grading discipline (one glow family).",
+  "neverTake": "City models, robot, code, art.",
+  "whereItGoes": "threejs-3d-premium (WebGPU path); performance-desktop-max-and-mobile (fps budget honesty); unique-idea-and-concept (city-as-portfolio)."
+ },
+ {
+  "url": "https://why.zero.university",
+  "name": "Why Zero",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "fetch failed (no extractable content); maker case studies used",
+  "titleSeen": "(canvas-only)",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A university that gives no diplomas as frosted glass you must draw on to enter: participation is the argument.",
+  "take": "Gate rhythm (stage\u2192gate\u2192stage); gesture-as-door + preloader; single virtual-scroll source of truth; matcap over real lights; budget-first asset pipeline (1.5GB\u219210MB).",
+  "neverTake": "Hands/models, copy, atlas art, code, brand.",
+  "whereItGoes": "motion-and-scroll-storytelling (gated stages, virtual scroll); threejs-3d-premium (matcap, atlas text warning); model-optimisation-phone (budget pipeline); sound-design (gesture unlock); accessibility-and-reduced-motion (atlas-text risk)."
+ },
+ {
+  "url": "https://ponpon-mania.com",
+  "name": "Ponpon Mania",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (title + credit only \u2014 canvas comic)",
+  "titleSeen": "Ponpon Mania - Interactive Comic",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A comic as a WebGL stage: panels you play instead of pages you turn.",
+  "take": "Draw-call budgeting; Basis/KTX2 for illustrated textures; panel-stage chaptering for story sites.",
+  "neverTake": "Illustrations, characters, story, code.",
+  "whereItGoes": "threejs-3d-premium (draw-call budget); model-optimisation-phone (Basis textures); motion-and-scroll-storytelling (panel chapters); unique-idea-and-concept (comic-as-stage)."
+ },
+ {
+  "url": "https://sleep-well-creatives.com/",
+  "name": "Sleep Well Creative",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (343 lines, full chapter copy)",
+  "titleSeen": "Sleep Well Creatives",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Sleep science as a bedtime story for creatives: each chapter acted out by a hand-painted 3D scene.",
+  "take": "Numbered chapter system with progress counter; collectible insight layer; per-chapter colour grading; Enter-gate for audio; DOM copy + 3D illustration pairing.",
+  "neverTake": "Illustrations/models, copy, audio, brand.",
+  "whereItGoes": "motion-and-scroll-storytelling (scroll-scenes); colour-systems (per-chapter grading); sound-design (Enter gate); typography-premium (numbered editorial); threejs-3d-premium (flat-shaded illustration style)."
+ },
+ {
+  "url": "https://katiasmet.com",
+  "name": "Katia Smet",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (25 lines, project index in DOM)",
+  "titleSeen": "Katia Smet \u2022 Creative developer",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A creative developer's portfolio as a set of living installations: each project described as a place you enter.",
+  "take": "Place-metaphor one-liners in portfolio indexes; hero composition restraint; index transition choreography.",
+  "neverTake": "Project work/imagery, copy, brand.",
+  "whereItGoes": "unique-idea-and-concept (place metaphors); layout-grid-spacing (editorial index); copywriting-for-premium-sites (one-liners); motion-and-scroll-storytelling (index transitions)."
+ },
+ {
+  "url": "https://unhued.4wide.jp/en/",
+  "name": "Unhued",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (22 lines, game shell + controls)",
+  "titleSeen": "Unhued",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A colourless world you explore to collect companions: hue as reward.",
+  "take": "Explicit quality tiers (I/II/III) as performance honesty; camera-mode toggle; grading-as-mechanic.",
+  "neverTake": "World/models, companions, code, art.",
+  "whereItGoes": "threejs-3d-premium (game world); performance-desktop-max-and-mobile (quality tiers); colour-systems (grading as mechanic); responsive-phone-pc-parity (desktop-only warning)."
+ },
+ {
+  "url": "https://2xa.studio/",
+  "name": "2xA Studio",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (106 lines, manifesto + awards in DOM)",
+  "titleSeen": "2xA \u2014 Home",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A design studio as a running program: the site demonstrates computational design by being one.",
+  "take": "Generative hero system with parameters; manifesto chapter before portfolio; playground navigation (tweak the system live).",
+  "neverTake": "Essay copy, generative code/art, brand.",
+  "whereItGoes": "unique-idea-and-concept (site-as-system); threejs-3d-premium (generative hero); copywriting-for-premium-sites (manifesto structure); layout-grid-spacing (dense editorial)."
+ },
+ {
+  "url": "https://www.incredible-space.com/",
+  "name": "Incredible Space",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch minimal (4 lines, Chinese title + tagline)",
+  "titleSeen": "\u4e0d\u53ef\u601d\u8bae\u7a7a\u95f4 (Incredible Space)",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Impossible architecture as a space you scrub through time: buildings that shouldn't exist, navigable.",
+  "take": "Procedural generation for architecture chapters; time-scrub interaction pattern; impossible-geometry hero.",
+  "neverTake": "Procedural code/art, brand.",
+  "whereItGoes": "threejs-3d-premium (procedural worlds); motion-and-scroll-storytelling (time-scrub); unique-idea-and-concept (impossible architecture)."
+ },
+ {
+  "url": "https://garuda2026.offwg.com/",
+  "name": "Garuda 2026: The Locker Room",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (9 lines, entry gate copy)",
+  "titleSeen": "OFFWG | GARUDA 2026 \u2013 Drawn for History",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A football victory as a locker room you step inside: 23 jerseys, 24 illustrators, one cup.",
+  "take": "Scroll-carried object as chapter glue; room-entry gate; many-artists-one-system illustration chapters; poster-chapter rhythm.",
+  "neverTake": "Illustrations, jerseys, copy, brand.",
+  "whereItGoes": "motion-and-scroll-storytelling (carried object); unique-idea-and-concept (room-as-archive); layout-grid-spacing (poster chapters); imagery-assets-licensing (multi-artist credits)."
+ },
+ {
+  "url": "https://aday.daikifujita.com",
+  "name": "A DAY \u2014 Seasons of Youth",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "loader-only in text fetch (loading-scenes.webp)",
+  "titleSeen": "A DAY \u2014 Seasons of Youth",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Youth as a single day from dawn to dusk: seasons told in hours.",
+  "take": "Time-of-day grading arc across chapters; dawn-to-dusk pacing (slow-fast-slow); seasonal transition rhythm.",
+  "neverTake": "Scenes/art, copy, brand.",
+  "whereItGoes": "colour-systems (day-arc grading); motion-and-scroll-storytelling (pacing); unique-idea-and-concept (day-as-life)."
+ },
+ {
+  "url": "https://jjettas.com/",
+  "name": "Justin Jefferson (JJets)",
+  "tier": "Advanced",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (54 lines, stats + gallery in DOM)",
+  "titleSeen": "Justin Jefferson",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "An athlete's career as a highlight reel you scroll: stats as headlines, photos as proof.",
+  "take": "Stat-as-headline chapters; caption-chip gallery; record\u2192record rhythm (each chapter tops the last).",
+  "neverTake": "Photos, stats presentation, brand, copy.",
+  "whereItGoes": "typography-premium (numeral display); layout-grid-spacing (stat chapters, chip gallery); copywriting-for-premium-sites (record rhythm); motion-and-scroll-storytelling (stat reveals)."
+ },
+ {
+  "url": "https://www.superlist.com/",
+  "name": "Superlist",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (85 lines) + teardown.mjs test site (blocked, see index)",
+  "titleSeen": "Superlist \u2014 A little less on your mind",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A to-do app as a calm room for your head: 'a little less on your mind' \u2014 emptiness as feature.",
+  "take": "Numbered benefit chapters; calm palette discipline; FAQ-as-copywriting; screenshot-as-hero proof.",
+  "neverTake": "Copy, screenshots, brand, Framer code.",
+  "whereItGoes": "layout-grid-spacing (numbered chapters); colour-systems (calm palette); copywriting-for-premium-sites (benefit headlines, FAQ voice); premium-tiers (NORMAL done well)."
+ },
+ {
+  "url": "https://stripe.com",
+  "name": "Stripe",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (207 lines)",
+  "titleSeen": "Stripe | Financial Infrastructure to Grow Your Revenue",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Payments infrastructure as the backbone of global commerce: scale made visible as numbers and places.",
+  "take": "Background-canvas-behind-type pattern; proof-stat band; accordion case studies; three integration paths (no-code/platform/build); logo-shape photo motif.",
+  "neverTake": "Copy, photos, brand, wave code.",
+  "whereItGoes": "threejs-3d-premium (background canvas restraint) / motion-and-scroll-storytelling; layout-grid-spacing (stat band, accordion); copywriting-for-premium-sites (paths); colour-systems (one accent)."
+ },
+ {
+  "url": "https://drinkhumo.it/",
+  "name": "HUMO",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (129 lines, Italian)",
+  "titleSeen": "HUMO \u2014 la bevanda umami, salata e proteica",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A drink as the opposite of sweet: 'Le pause hanno quasi sempre lo stesso sapore. Dolce. HUMO no.' \u2014 negation as brand.",
+  "take": "Negation positioning hero; sticker/badge SVG system; ingredient-role storytelling; teach-the-category FAQ; testimonial star chips.",
+  "neverTake": "Copy (Italian), stickers, brand, product photos.",
+  "whereItGoes": "unique-idea-and-concept (negation); colour-systems (warm food palette); copywriting-for-premium-sites (FAQ teaching); micro-interactions-and-cursor (sticker system); premium-tiers (Simple + one accent)."
+ },
+ {
+  "url": "https://www.notion.com",
+  "name": "Notion",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (92 lines)",
+  "titleSeen": "A shared brain for your team and agents | Notion",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A workspace as a shared brain for team + agents: context as the product.",
+  "take": "Benefit-heading system (verb-first); quantified proof claims; photo+logo proof wall; illustration system consistency.",
+  "neverTake": "Copy, illustrations, customer logos/photos, brand.",
+  "whereItGoes": "copywriting-for-premium-sites (benefit headings); layout-grid-spacing (proof wall); colour-systems (mono + photo colour); premium-tiers (Simple SaaS pattern)."
+ },
+ {
+  "url": "https://www.3sixteen.com/",
+  "name": "3sixteen",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (24 lines, product grid)",
+  "titleSeen": "3sixteen",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Menswear as a quiet catalogue: clothes photographed like portfolio pieces, grid as gallery.",
+  "take": "Gallery grid for commerce; subtle animation restraint; name+price label system.",
+  "neverTake": "Photos, products, brand.",
+  "whereItGoes": "layout-grid-spacing (gallery grid); micro-interactions-and-cursor (subtle hovers); premium-tiers (Simple commerce); imagery-assets-licensing (photo credits)."
+ },
+ {
+  "url": "https://www.adopt.ai",
+  "name": "Adopt (Adopt AI)",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (152 lines)",
+  "titleSeen": "AI Native Accounting & Bookkeeping Software | Adopt AI",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Accounting as a ceiling you hit: every way to run finance 'tops out' \u2014 Adopt is the one that doesn't.",
+  "take": "Ceiling-comparison structure (competitors framed fairly, then topped); repeated structural label; trust triad (Proven/Governed/Grounded); free-tier entry product.",
+  "neverTake": "Copy, imagery, brand.",
+  "whereItGoes": "copywriting-for-premium-sites (ceiling argument, trust triad); layout-grid-spacing (comparison bars/cards); unique-idea-and-concept (ceiling metaphor)."
+ },
+ {
+  "url": "https://www.alicedriver.com/",
+  "name": "Alice Driver",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (10 lines, book praise)",
+  "titleSeen": "GET LIFE AND DEATH OF THE AMERICAN WORKER - Alice Driver's Portfolio",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A writer's portfolio as a book jacket: praise first, whitespace as respect for the subject.",
+  "take": "Whitespace editorial for serious subjects; endorsement-as-hero; text-over-image hierarchy.",
+  "neverTake": "Book copy/praise quotes (attributed \u2014 do not reuse), brand.",
+  "whereItGoes": "typography-premium (editorial whitespace); layout-grid-spacing (text-first); colour-systems (mono restraint); premium-tiers (Simple editorial)."
+ },
+ {
+  "url": "https://www.77diamonds.com/",
+  "name": "77 Diamonds",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (69 lines)",
+  "titleSeen": "Bespoke Rings & Fine Jewellery",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A jeweller as a guided atelier: design in 3 steps, experts on call, showrooms to visit.",
+  "take": "Trust-tile row above categories; named signature product; bespoke 3-step simplification; showroom/offline closer.",
+  "neverTake": "Photos, products, brand, campaign copy.",
+  "whereItGoes": "layout-grid-spacing (tile systems); copywriting-for-premium-sites (trust tiles); unique-idea-and-concept (signature cut naming); premium-tiers (Simple commerce)."
+ },
+ {
+  "url": "https://www.alimapure.com/",
+  "name": "Alima Pure",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch minimal (4 lines: title + 'Gift sets now available')",
+  "titleSeen": "Alima Pure Mineral Makeup | All Natural Makeup, Pure Natural Cosmetics",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "Mineral makeup as purity you can read: clean ingredients, accordion details, nothing extra.",
+  "take": "Accordion product details to keep commerce pages minimal; purity copy discipline.",
+  "neverTake": "Photos, products, brand, copy.",
+  "whereItGoes": "layout-grid-spacing (accordion pattern \u2014 see components); copywriting-for-premium-sites (purity claims care); premium-tiers (Simple commerce)."
+ },
+ {
+  "url": "https://abhishekjha.me",
+  "name": "Abhishek Jha",
+  "tier": "Simple",
+  "studied": "2026-12-04",
+  "method": "browser.open text fetch + judgment (teardown.mjs blocked: sandbox chromium ERR_INTERNET_DISCONNECTED)",
+  "fetchStatus": "text-fetch OK (99 lines)",
+  "titleSeen": "Abhishek Jha \u2014 Designer and Developer",
+  "sizes": {
+   "desktop": null,
+   "phone": null
+  },
+  "measuredNote": "Unavailable in this pass; see card. fps/real-phone/real-GPU not verified.",
+  "idea": "A designer as a benchmark: 'Don't settle for just another website. When you can be the benchmark.'",
+  "take": "SVG badge/motif system; marquee identity line; philosophy chapter; separate mobile art-direction assets; benchmark closer.",
+  "neverTake": "Copy, SVGs, photos/video, brand.",
+  "whereItGoes": "typography-premium (badge type, marquee); layout-grid-spacing (philosophy chapters); responsive-phone-pc-parity (mobile asset variants); micro-interactions-and-cursor (motif system); components/marquee."
+ }
+]

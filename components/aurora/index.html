@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurora &middot; Zyqor Components</title>
+<meta name="description" content="A WebGL aurora background: fractal noise warped into slow colour curtains that bend toward your pointer. Half-resolution rendering, pauses off screen, one static frame under reduced motion, and a CSS fallback when WebGL is unavailable.">
+<meta name="theme-color" content="#17423C">
+<meta property="og:title" content="Aurora &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="aurora.css">
+<style>:root{--bg:#17423C;--ink:#F3EDE1;--acc:#D9B56A}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/aurora/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/aurora" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; aurora</p>
+  <h1>Aurora <span class="serif">background</span></h1>
+  <p class="lead">Slow curtains of colour behind your closing section. One shader, no images, no libraries. Move your pointer across the panel and the field bends toward it. Pause it any time.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>WebGL shader</span><span>Pointer bend</span><span>CSS fallback</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="au-demo">
+  <div class="au" data-aurora>
+    <canvas class="au-canvas" aria-hidden="true"></canvas>
+    <div class="au-css" aria-hidden="true"></div>
+    <div class="au-in">
+      <p class="au-k">Contact finale</p>
+      <h3>Let us make the <span class="serif">next one</span> together.</h3>
+      <p>The aurora sits behind the copy, never over it. Text stays on the calmest part of the field because the shader vignettes toward the edges.</p>
+      <a class="au-cta" href="mailto:zyqorbusiness@gmail.com">Start a project <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="au-bar">
+      <button class="au-btn" type="button" data-au-toggle aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.3" fill="currentColor" stroke="none"/></svg><span data-au-toggle-label>Pause</span></button>
+      <button class="au-btn" type="button" data-au-palette="pine" aria-pressed="true">Pine gold</button>
+      <button class="au-btn" type="button" data-au-palette="dusk" aria-pressed="false">Dusk rose</button>
+      <p class="au-status" data-au-status aria-live="polite">Starting the aurora.</p>
+    </div>
+  </div>
+  <p class="au-note">The canvas renders at half resolution and stretches, which is free softness for a background and keeps the frame cost tiny. It pauses when the section leaves the screen. Under reduced motion you get one still frame at a fixed time value, so the section still looks designed. If WebGL is missing or the context is lost, blurred CSS colour fields take over and the copy never moves.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>aurora/</code> (the <code>.js</code> and <code>.css</code> files) into your project and drop the markup into a section. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>One fullscreen triangle, one fragment shader: four octaves of value noise, domain-warped twice, mapped through four palette colours with a soft vignette. Time advances slowly (0.06x), so the curtains drift rather than churn.</li><li>The pointer bends the field: the mouse uniform is lerped at 0.04 per frame, so the warp follows with a lazy lag and settles when you stop.</li><li>Rendering runs at half resolution (option <code>scale</code>) and only while the section intersects the viewport. A lost WebGL context switches to the CSS fallback in place.</li><li>Pause button stops the loop and keeps the last frame. Palette buttons swap the four shader colours without recompiling.</li><li><code>prefers-reduced-motion</code>: a single frame at a fixed time value, no loop, no pointer work. The CSS fallback also stops drifting.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Shader and structure adapted from the contact finale aurora in <code>site/fx.js</code> and <code>site/fx.css</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): the fbm domain warp, half-resolution render, pointer uniform, intersection pause and CSS fallback. Palette colours became uniforms and a second palette was added. No site files copied wholesale.</li><li>No external assets. The fallback fields are pure CSS gradients.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;aurora.css&quot;&gt;
+&lt;div class=&quot;au&quot; data-aurora&gt;
+  &lt;canvas class=&quot;au-canvas&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;
+  &lt;div class=&quot;au-css&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;au-in&quot;&gt;
+    &lt;p class=&quot;au-k&quot;&gt;Contact finale&lt;/p&gt;
+    &lt;h3&gt;Let us make the next one together.&lt;/h3&gt;
+    &lt;p&gt;Copy sits on the calm part of the field.&lt;/p&gt;
+    &lt;a class=&quot;au-cta&quot; href=&quot;mailto:you@example.com&quot;&gt;Start&lt;/a&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;au-bar&quot;&gt;
+    &lt;button class=&quot;au-btn&quot; type=&quot;button&quot; data-au-toggle
+            aria-pressed=&quot;false&quot;&gt;
+      &lt;span data-au-toggle-label&gt;Pause&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class=&quot;au-btn&quot; type=&quot;button&quot;
+            data-au-palette=&quot;pine&quot; aria-pressed=&quot;true&quot;&gt;Pine gold&lt;/button&gt;
+    &lt;button class=&quot;au-btn&quot; type=&quot;button&quot;
+            data-au-palette=&quot;dusk&quot; aria-pressed=&quot;false&quot;&gt;Dusk rose&lt;/button&gt;
+    &lt;p data-au-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=&quot;aurora.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.aurora(
+    document.querySelector('.au'),
+    { palette: 'pine', speed: 1, scale: 0.5 });
+  // ctl.setPalette('dusk') / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>palette (JS)</td><td>pine</td><td>Shader colours: <code>pine</code> (pine, teal, aqua gold) or <code>dusk</code> (plum, rose, peach).</td></tr><tr><td>speed (JS)</td><td>1</td><td>Time multiplier. Lower is calmer. The shader already runs at 0.06x internally.</td></tr><tr><td>scale (JS)</td><td>0.5</td><td>Render resolution as a fraction of CSS size. Half is plenty for a background.</td></tr><tr><td>.au min-height</td><td>520px</td><td>Section height floor. The canvas always fills the section.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/aurora" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="aurora.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Worlds sequence &middot; Zyqor Components</title>
+<meta name="description" content="A pinned multi-chapter scroll sequence: chapters crossfade while a product travels between poses and the background colour follows. HUD, chapter rail and jump buttons included. No WebGL, and reduced motion stacks the chapters.">
+<meta name="theme-color" content="#EFE8D8">
+<meta property="og:title" content="Worlds sequence &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="worlds-sequence.css">
+<style>:root{--bg:#EFE8D8;--ink:#17423C;--acc:#C27236}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/worlds-sequence/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/worlds-sequence" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; worlds-sequence</p>
+  <h1>Worlds <span class="serif">sequence</span></h1>
+  <p class="lead">Five chapters in one pinned scroll. The product travels, turns and changes size between poses, the background colour follows, and a rail on the left always shows where you are. All CSS and JS, no WebGL.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Pinned chapters</span><span>Rail jumps</span><span>HUD</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="ws-demo">
+  <div class="ws" data-worlds-sequence>
+    <div class="ws-pin">
+      <div class="ws-back" aria-hidden="true"></div>
+      <div class="ws-word" aria-hidden="true">FLASK</div>
+      <div class="ws-prod" aria-hidden="true">
+        <svg viewBox="0 0 200 260"><rect x="78" y="8" width="44" height="26" rx="7" fill="var(--ws-ink)"/><path d="M70 40h60l14 34v150a18 18 0 0 1-18 18H74a18 18 0 0 1-18-18V74z" fill="var(--ws-acc)"/><rect x="56" y="120" width="88" height="62" rx="8" fill="#F9F4E8"/><text x="100" y="148" text-anchor="middle" font-family="var(--display)" font-weight="800" font-size="17" fill="#17423C">FLASK</text><text x="100" y="168" text-anchor="middle" font-family="var(--mono)" font-size="10" letter-spacing="2" fill="#17423C">FIELD 750</text></svg>
+      </div>
+
+      <section class="ws-ch" data-ws-ch data-ws-name="Colourway" data-ws-bg="#E1EAEF" data-ws-acc="#1E7FB8" data-ws-x="14" data-ws-y="0" data-ws-s="1" data-ws-r="-6">
+        <p class="ws-k">(01) Colourway morph</p>
+        <div class="ws-copy"><h3>The page follows the product.</h3><p>Pick a colourway and the whole world retints: background, accent and label move together, so the product never looks pasted on.</p></div>
+      </section>
+
+      <section class="ws-ch" data-ws-ch data-ws-name="Giant type" data-ws-bg="#EFE8D8" data-ws-acc="#C27236" data-ws-x="0" data-ws-y="-4" data-ws-s="1.25" data-ws-r="0">
+        <p class="ws-k">(02) Giant type</p>
+        <div class="ws-copy"><h3>Type big enough to stand behind.</h3><p>One word, set huge and outlined, gives the product a stage. The product sits in front and the type does the shouting.</p></div>
+        <div class="ws-stats"><div><b>750 ml</b><span>One fill, all day</span></div><div><b>24 h</b><span>Cold, tested</span></div></div>
+      </section>
+
+      <section class="ws-ch" data-ws-ch data-ws-name="Details" data-ws-bg="#DCE5DF" data-ws-acc="#4F7A5A" data-ws-x="-16" data-ws-y="2" data-ws-s="1.05" data-ws-r="8">
+        <p class="ws-k">(03) Details</p>
+        <div class="ws-copy"><h3>Details you can point at.</h3><p>Each chapter holds one idea. Short copy, one product pose, nothing competing for attention.</p></div>
+      </section>
+
+      <section class="ws-ch" data-ws-ch data-ws-name="Orbit" data-ws-bg="#E9DFCF" data-ws-acc="#B07A1E" data-ws-x="10" data-ws-y="6" data-ws-s="0.85" data-ws-r="-12">
+        <p class="ws-k">(04) Orbit</p>
+        <div class="ws-copy"><h3>Turn it over in your hands.</h3><p>The product keeps moving between chapters, so the page feels like one object being handled, not five separate slides.</p></div>
+      </section>
+
+      <section class="ws-ch ws-ch--dark" data-ws-ch data-ws-name="Yours" data-ws-bg="#17423C" data-ws-acc="#D9643A" data-ws-x="0" data-ws-y="0" data-ws-s="1.1" data-ws-r="0">
+        <p class="ws-k">(05) Yours</p>
+        <div class="ws-copy"><h3>One flask. Five worlds.</h3><p>End the sequence on the ask. The last chapter holds its pose and its call to action until the pin releases.</p><a class="ws-cta" href="#demo">Get the flask</a></div>
+      </section>
+
+      <div class="ws-rail" role="group" aria-label="Chapters"></div>
+      <div class="ws-hud" aria-hidden="true"><b>01 / 05</b><span>Colourway</span><em><i></i></em></div>
+      <p class="ws-hint">Scroll</p>
+      <p class="sr-only" data-ws-status aria-live="polite">Chapter 1 of 5: Colourway</p>
+    </div>
+  </div>
+  <div class="ws-after">
+    <h3>After the sequence</h3>
+    <p>The pin releases and normal page flow resumes. In a real page this is where the product grid, the story or the pricing takes over.</p>
+  </div>
+  <p class="ws-note">Field Flask is a fictional demo product drawn as inline SVG. Swap in your own product image or SVG and set a pose per chapter with <code>data-ws-x</code>, <code>data-ws-y</code>, <code>data-ws-s</code> and <code>data-ws-r</code>. Under reduced motion the stage unpins and the chapters stack in reading order.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>worlds-sequence/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Scroll progress is smoothed with an exponential damp, so chapter fades and the product glide instead of tracking the scrollbar one to one.</li><li>Each chapter fades in and out with smoothstep windows and drifts a few viewport units vertically, so copy peaks mid-chapter where the product pose settles.</li><li>The background colour holds for most of a chapter, then lerps to the next chapter colour near the seam. The accent variable follows the active chapter.</li><li>The product blends between per-chapter poses (x, y, scale, rotation) in the last part of each chapter, with a gentle idle bob on top.</li><li>Rail buttons are real buttons with <code>aria-current</code>; clicking one smooth-scrolls to that chapter. The HUD shows the chapter number, name and overall progress, and a screen-reader status announces chapter changes.</li><li><code>prefers-reduced-motion</code>: the stage unpins, the giant word and chrome hide, and chapters stack in reading order with no transforms.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Structure adapted from the five-world pinned sequence in <code>site/js/worlds.js</code> and <code>site/worlds.css</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): chapter windows, background lerp, HUD, rail jumps and per-chapter poses. The original drives a three.js canvas; this component keeps the same choreography in CSS and JS so it drops into any page. No site files copied.</li><li>The demo product is an inline SVG drawing. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;worlds-sequence.css&quot;&gt;
+&lt;div class=&quot;ws&quot; data-worlds-sequence&gt;
+  &lt;div class=&quot;ws-pin&quot;&gt;
+    &lt;div class=&quot;ws-back&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;ws-word&quot; aria-hidden=&quot;true&quot;&gt;FLASK&lt;/div&gt;
+    &lt;div class=&quot;ws-prod&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 200 260&quot;&gt;...&lt;/svg&gt;
+    &lt;/div&gt;
+    &lt;section class=&quot;ws-ch&quot; data-ws-ch data-ws-name=&quot;Colourway&quot;
+      data-ws-bg=&quot;#E1EAEF&quot; data-ws-acc=&quot;#1E7FB8&quot;
+      data-ws-x=&quot;14&quot; data-ws-y=&quot;0&quot; data-ws-s=&quot;1&quot; data-ws-r=&quot;-6&quot;&gt;
+      &lt;p class=&quot;ws-k&quot;&gt;(01) Colourway morph&lt;/p&gt;
+      &lt;div class=&quot;ws-copy&quot;&gt;
+        &lt;h3&gt;The page follows the product.&lt;/h3&gt;
+        &lt;p&gt;One short line per world.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;!-- one section per chapter --&gt;
+    &lt;div class=&quot;ws-rail&quot; role=&quot;group&quot; aria-label=&quot;Chapters&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;ws-hud&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;b&gt;01 / 05&lt;/b&gt;&lt;span&gt;Colourway&lt;/span&gt;&lt;em&gt;&lt;i&gt;&lt;/i&gt;&lt;/em&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;sr-only&quot; data-ws-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=&quot;worlds-sequence.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.worldsSequence(
+    document.querySelector('.ws'),
+    { onChapter: function (i, ch) { /* chapter changed */ } });
+  // ctl.goTo(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onChapter (JS)</td><td>none</td><td>Called with the index and chapter data when the active chapter changes.</td></tr><tr><td>data-ws-bg / data-ws-acc</td><td>#EFE8D8 / #C27236</td><td>Chapter background and accent colours. Backgrounds lerp near each seam.</td></tr><tr><td>data-ws-x / y / s / r</td><td>0 / 0 / 1 / 0</td><td>Product pose per chapter: x and y in viewport units, scale, rotation in degrees.</td></tr><tr><td>Chapter height (CSS)</td><td>140vh each</td><td>Scroll length per chapter, set by <code>--ws-n</code> and the <code>.ws</code> height rule.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/worlds-sequence" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="worlds-sequence.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

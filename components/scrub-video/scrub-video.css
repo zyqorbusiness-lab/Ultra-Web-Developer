@@ -1,0 +1,39 @@
+/* scrub-video: scrolling drives the video clock in a pinned stage, with a
+   slider and Play button for keyboard and touch. Zyqor Components, MIT.
+   Three colours only, from --bg / --ink / --acc (demo fallbacks below). No
+   black, no purple, no neon, no gradient palette. Icons are inline SVG. */
+.sv{--sv-bg:var(--bg,#EFE8D8);--sv-ink:var(--ink,#17423C);--sv-acc:var(--acc,#C27236);--sv-deep:#17423C;--sv-cream:#F9F4E8;--sv-scroll:2.2;
+  color:var(--sv-ink);font:400 16px/1.55 var(--body,system-ui);
+  height:calc(100vh + var(--sv-scroll) * 100vh)}
+.sv-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(16px,3vw,36px) 0}
+.sv-stage{position:relative;border:1px solid color-mix(in srgb,var(--sv-ink) 16%,transparent);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--sv-bg) 72%,#FBF8F1 28%);aspect-ratio:16/9;max-height:62vh;margin:0 auto;width:100%}
+.sv-video,.sv-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv-video{opacity:0;transition:opacity .3s ease}
+.sv.has-clip .sv-video{opacity:1}
+.sv.has-clip .sv-poster{opacity:0}
+.sv-poster{transition:opacity .3s ease}
+.sv-badge{position:absolute;left:14px;top:14px;font:400 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,var(--sv-cream) 88%,transparent);color:var(--sv-deep);padding:8px 10px;border-radius:999px}
+.sv-controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px;max-width:920px;margin:0 auto;width:100%}
+.sv-play{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--sv-deep);background:var(--sv-deep);color:var(--sv-cream);font:600 15px/1 var(--body,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.sv-play:active{scale:.96}
+.sv-play .icon{width:1.05em;height:1.05em}
+.sv-range{flex:1 1 220px;min-height:48px;accent-color:var(--sv-deep);cursor:pointer}
+.sv-bar{flex:1 1 100%;height:3px;border-radius:2px;background:color-mix(in srgb,var(--sv-ink) 16%,transparent);overflow:hidden}
+.sv-fill{display:block;height:100%;background:var(--sv-acc);transform-origin:0 50%;transform:scaleX(0)}
+.sv-status{font:400 12px/1.4 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--sv-deep);margin:0}
+.sv-hint{color:color-mix(in srgb,var(--sv-ink) 68%,var(--sv-bg));margin:0;font-size:14px}
+.sv-play:focus-visible,.sv-range:focus-visible{outline:2px solid var(--sv-deep);outline-offset:3px}
+@media (max-width:560px){.sv-stage{aspect-ratio:4/5;max-height:58vh}.sv-pin{justify-content:flex-start;padding-top:18px}}
+@media (prefers-reduced-motion:reduce){
+  .sv{height:auto}
+  .sv-pin{position:static;height:auto}
+  .sv-video{transition:none}
+  .sv-poster{transition:none}
+}
+
+/* demo page only */
+.sv-demo{display:grid;gap:clamp(20px,4vw,36px)}
+.sv-note{color:var(--soft);max-width:62ch;margin:0}
+.sv-after{border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,40px);background:color-mix(in srgb,var(--bg) 70%,#fff 30%)}
+.sv-after h3{margin:0 0 8px;font:700 clamp(22px,3vw,32px)/1.05 var(--display)}
+.sv-after p{color:var(--soft);max-width:62ch;margin:0}

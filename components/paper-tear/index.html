@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper tear &middot; Zyqor Components</title>
+<meta name="description" content="A paper layer tears open on scroll to reveal the content beneath. The tear line is a seeded jagged path with pale fibre edges, the halves slide and rotate apart, and a button scrolls through the tear for keyboard users. Reduced motion shows the content directly.">
+<meta name="theme-color" content="#F2E6D3">
+<meta property="og:title" content="Paper tear &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="paper-tear.css">
+<style>:root{--bg:#F2E6D3;--ink:#3B2419;--acc:#C27236}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/paper-tear/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/paper-tear" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; paper-tear</p>
+  <h1>Paper <span class="serif">tear</span></h1>
+  <p class="lead">The roast bag stays sealed until you scroll. Then the paper resists for a moment, gives way, and tears open along a ragged line, fibre edges and all, to reveal what is inside.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Seeded tear line</span><span>Fibre edges</span><span>Open button</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="pt-demo">
+  <div class="pt" data-paper-tear>
+    <div class="pt-stage">
+      <div class="pt-content">
+        <svg class="pt-cup" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="86" rx="62" ry="34" fill="none" stroke="#5E341B" stroke-width="7"/><ellipse cx="100" cy="86" rx="40" ry="19" fill="#45230F"/><path d="M162 80c22 2 26 24 4 32" fill="none" stroke="#5E341B" stroke-width="7" stroke-linecap="round"/><path d="M84 44c-6-8 6-12 0-20M106 44c-6-8 6-12 0-20" fill="none" stroke="#B07A4B" stroke-width="5" stroke-linecap="round"/></svg>
+        <h3>Fresh off the <span class="serif">roast.</span></h3>
+        <p>Small batches, roasted on Tuesdays, sealed the same day. Tear the bag open and the first cup is on us.</p>
+        <a class="pt-cta" href="#demo">Order this roast <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="pt-tear" aria-hidden="true">
+        <div class="pt-tw pt-tw-l"><div class="pt-half"><div class="pt-paper"><div class="pt-paper-in"><b>Ember &amp; Oak</b><span>Sealed for freshness</span></div></div></div><svg class="pt-fib" aria-hidden="true"></svg></div>
+        <div class="pt-tw pt-tw-r"><div class="pt-half"><div class="pt-paper"><div class="pt-paper-in"><b>Ember &amp; Oak</b><span>Sealed for freshness</span></div></div></div><svg class="pt-fib" aria-hidden="true"></svg></div>
+      </div>
+      <div class="pt-cue" aria-hidden="true"><span>Scroll to tear it open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <button class="pt-open" type="button" data-pt-open>Tear it open</button>
+    </div>
+  </div>
+  <div class="pt-after">
+    <h3>After the tear</h3>
+    <p>Once the paper is fully open the layer hides itself, so it never blocks clicks or text selection in the sections that follow.</p>
+  </div>
+  <p class="pt-note">Ember and Oak is a fictional roastery. The tear line is generated from a seed, so it is identical on every load and different if you change the seed. Under reduced motion there is no paper at all: the content shows directly.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>paper-tear/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>The tear line is a seeded jagged path: a sine base with per-step random offsets, rebuilt on resize. Height-only resizes on touch devices (the URL bar sliding) are ignored, so the line never jumps mid-scroll.</li><li>Each half is clipped to its side of the line with <code>clip-path: path()</code>. The fibre edge is an SVG ribbon along the line, roughened with an <code>feTurbulence</code> displacement filter, in the pale colour of torn paper core.</li><li>Scroll progress drives the tear with a resist-then-give ease: the first 12% of scroll barely moves the paper, then the halves slide out and rotate from their outer edges. The content beneath fades and settles in as the tear passes 30%.</li><li>At 100% the tear layer hides itself (<code>visibility: hidden</code>), so it never intercepts clicks. Scrolling back up re-seals the paper, because the whole effect is a pure function of scroll position.</li><li>The Tear it open button smooth-scrolls through the section, which is the keyboard path to the same reveal. The tear layer itself is <code>aria-hidden</code>; the content underneath is always in the accessibility tree.</li><li><code>prefers-reduced-motion</code>: no paper, no pin. The content shows directly and the button hides.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Technique adapted from the roast-paper tear in <code>site/lab/ember/app.js</code> and <code>style.css</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): the seeded jagged path, clip-path halves, fibre ribbons with turbulence displacement, and the resist-then-give easing. The original tears a fixed full-page layer; this component keeps the same machinery inside a section with a sticky stage. No site files copied.</li><li>The demo cup is an inline SVG drawing. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;paper-tear.css&quot;&gt;
+&lt;div class=&quot;pt&quot; data-paper-tear&gt;
+  &lt;div class=&quot;pt-stage&quot;&gt;
+    &lt;div class=&quot;pt-content&quot;&gt;
+      &lt;h3&gt;Fresh off the roast.&lt;/h3&gt;
+      &lt;p&gt;What the tear reveals.&lt;/p&gt;
+      &lt;a class=&quot;pt-cta&quot; href=&quot;#order&quot;&gt;Order&lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;pt-tear&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;div class=&quot;pt-tw pt-tw-l&quot;&gt;
+        &lt;div class=&quot;pt-half&quot;&gt;
+          &lt;div class=&quot;pt-paper&quot;&gt;
+            &lt;div class=&quot;pt-paper-in&quot;&gt;
+              &lt;b&gt;Ember &amp;amp; Oak&lt;/b&gt;
+              &lt;span&gt;Sealed for freshness&lt;/span&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;svg class=&quot;pt-fib&quot; aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;pt-tw pt-tw-r&quot;&gt;...same paper...&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;pt-cue&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;span&gt;Scroll to tear it open&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;pt-open&quot; type=&quot;button&quot; data-pt-open&gt;
+      Tear it open
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=&quot;paper-tear.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.paperTear(
+    document.querySelector('.pt'),
+    { seed: 23, onOpen: function () { /* fully torn */ } });
+  // ctl.open() / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>seed (JS)</td><td>23</td><td>Seed for the tear line. Same seed, same rip, every load.</td></tr><tr><td>onOpen (JS)</td><td>none</td><td>Called once when the tear first reaches 100%.</td></tr><tr><td>.pt height</td><td>300vh</td><td>Scroll length of the tear. Taller means a slower, more deliberate rip.</td></tr><tr><td>--pt-paper</td><td>#6B3E2E</td><td>Paper face colour. The fibre edge colours are set in JS.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/paper-tear" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="paper-tear.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

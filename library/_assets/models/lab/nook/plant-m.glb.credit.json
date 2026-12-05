@@ -1,0 +1,15 @@
+{
+ "title": "Potted Plant 02",
+ "author": "Rico Cilliers",
+ "author_url": "https://polyhaven.com/all?a=Rico%20Cilliers",
+ "source_url": "https://polyhaven.com/a/potted_plant_02",
+ "licence": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "\"Potted Plant 02\" by Rico Cilliers, Poly Haven (https://polyhaven.com/a/potted_plant_02), CC0 1.0 (courtesy credit; no attribution required)",
+ "changes": [
+  "phone variant (-m) of plant-d.glb: 1024px WebP textures, reduced geometry, meshopt (per plant-d.glb.credit.json, 2026-11-15)"
+ ],
+ "downloaded": "2026-10-27",
+ "file": "plant-m.glb",
+ "credit_written_by": "merged-beast asset port 2026-12-05 (derived from sibling credit in source repo; no per-file credit existed there)"
+}

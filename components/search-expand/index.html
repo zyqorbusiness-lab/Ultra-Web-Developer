@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Search expand &middot; Zyqor Components</title>
+<meta name="description" content="An icon button that expands into a search field: focus moves in on open, Esc closes and returns focus, aria-expanded on the toggle, instant under reduced motion.">
+<meta name="theme-color" content="#EDE6DA">
+<meta property="og:title" content="Search expand &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="search-expand.css">
+<style>:root{--bg:#EDE6DA;--ink:#1F3B2D;--acc:#D2643A}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/search-expand/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/search-expand" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; search-expand</p>
+  <h1>Search <span class="serif">expand</span></h1>
+  <p class="lead">An icon button that expands into a search field. Opening moves focus into the input, Esc closes it and hands focus back, and under reduced motion the change is instant.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Keyboard + Esc</span><span>aria-expanded</span><span>Touch press</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel se-demo">
+  <div>
+    <p class="mono">Marigold Books &middot; Concept</p>
+    <div class="se-nav">
+      <span class="se-brand">Marigold <span class="serif">Books</span></span>
+      <nav class="se-links" aria-label="Demo"><a href="index.html#demo">New in</a><a href="index.html#demo">Staff picks</a><a href="index.html#demo">Events</a></nav>
+      <form class="se" role="search" data-search-expand>
+        <button class="se-toggle" type="button" aria-label="Search the catalogue">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        </button>
+        <span class="se-field">
+          <label class="sr-only" for="se-q">Search the catalogue</label>
+          <input class="se-input" id="se-q" type="search" name="q" placeholder="Title or author" autocomplete="off">
+          <button class="se-clear" type="button" aria-label="Clear search" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </span>
+      </form>
+    </div>
+  </div>
+  <div>
+    <p class="se-count" id="se-count" aria-live="polite">6 titles on the shelf</p>
+    <ul class="se-results" id="se-results">
+      <li data-search="the salt road priya nair"><span>The Salt Road</span><span>Priya Nair</span></li>
+      <li data-search="a field guide to clouds tomas berg"><span>A Field Guide to Clouds</span><span>Tomas Berg</span></li>
+      <li data-search="winter in the orchard marta voss"><span>Winter in the Orchard</span><span>Marta Voss</span></li>
+      <li data-search="the night train to lviv oleksandr petrenko"><span>The Night Train to Lviv</span><span>Oleksandr Petrenko</span></li>
+      <li data-search="how to mend a sail june okafor"><span>How to Mend a Sail</span><span>June Okafor</span></li>
+      <li data-search="letters from the harbour ines duarte"><span>Letters from the Harbour</span><span>Ines Duarte</span></li>
+    </ul>
+  </div>
+  <p class="se-note">Try it with the keyboard: Tab to the search button, press Enter, type to filter the shelf, then Esc to close. Focus returns to the button. On a phone the button is a 52px target and the field opens to most of the screen width. Marigold Books is a fictional demo brand; the filtering is real, the shop is not.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>search-expand/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>The toggle is a real <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>; opening moves focus into the input.</li><li>Esc closes the field and returns focus to the toggle. Focus leaving an empty field closes it too.</li><li>While closed, the input and clear button are out of the tab order (<code>tabindex="-1"</code>), so keyboard users never land on an invisible field.</li><li>Touch: the toggle is a 52px target with a short press (scale .96); nothing depends on hover.</li><li><code>prefers-reduced-motion</code>: the width change is instant; focus behaviour is unchanged.</li><li>The clear button appears only when there is text, and keeps focus in the input after clearing.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern from the expanding search in compact nav bars on award sites, rebuilt from scratch; no code copied.</li><li>Focus and Esc behaviour follows the WAI-ARIA disclosure pattern and the button-states system in the <a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/skills/micro-interactions-and-cursor" target="_blank" rel="noopener noreferrer">micro-interactions skill</a>.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;search-expand.css&quot;&gt;
+&lt;form class=&quot;se&quot; role=&quot;search&quot; data-search-expand&gt;
+  &lt;button class=&quot;se-toggle&quot; type=&quot;button&quot; aria-label=&quot;Search&quot;&gt;
+    &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-3.8-3.8&quot;/&gt;&lt;/svg&gt;
+  &lt;/button&gt;
+  &lt;span class=&quot;se-field&quot;&gt;
+    &lt;label class=&quot;sr-only&quot; for=&quot;q&quot;&gt;Search&lt;/label&gt;
+    &lt;input class=&quot;se-input&quot; id=&quot;q&quot; type=&quot;search&quot; name=&quot;q&quot; placeholder=&quot;Search&quot;&gt;
+    &lt;button class=&quot;se-clear&quot; type=&quot;button&quot; aria-label=&quot;Clear search&quot; hidden&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 6l12 12M18 6L6 18&quot;/&gt;&lt;/svg&gt;
+    &lt;/button&gt;
+  &lt;/span&gt;
+&lt;/form&gt;
+&lt;script type=&quot;module&quot; src=&quot;search-expand.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { searchExpand } from &#x27;./search-expand.js&#x27;;
+  const ctl = searchExpand(document.querySelector(&#x27;.se&#x27;), {
+    onSearch: (q) =&gt; { /* run the search */ },
+  });
+  // ctl.open() / ctl.close() / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onSearch (JS)</td><td>none</td><td>Called with the trimmed query on submit; the form submit is prevented when set. Without it the form submits normally.</td></tr><tr><td>closeOnBlur (JS)</td><td>true</td><td>Close when focus leaves an empty field. A field with text stays open.</td></tr><tr><td>--se-open</td><td>min(340px, 72vw)</td><td>Expanded width. Set per instance in CSS.</td></tr><tr><td>--se-bg / --se-ink / --se-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/search-expand" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="search-expand.js"></script>
+<script type="module">
+  // Demo only: filter the fictional shelf as you type, announce the count.
+  const input = document.querySelector('.se-input');
+  const items = [...document.querySelectorAll('#se-results li')];
+  const count = document.querySelector('#se-count');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const li of items) { const hit = !q || li.dataset.search.includes(q); li.hidden = !hit; if (hit) shown++; }
+    count.textContent = q ? `${shown} of ${items.length} titles match` : `${items.length} titles on the shelf`;
+  });
+</script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

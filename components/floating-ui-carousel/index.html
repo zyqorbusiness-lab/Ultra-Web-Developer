@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floating UI carousel &middot; Zyqor Components</title>
+<meta name="description" content="Dashboard cards in a CSS 3D row: centre card flat, side cards angled, with buttons, dots, arrow keys and swipe. No WebGL; reduced motion repositions instantly.">
+<meta name="theme-color" content="#F0EAE0">
+<meta property="og:title" content="Floating UI carousel &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="floating-ui-carousel.css">
+<style>:root{--bg:#F0EAE0;--ink:#26302A;--acc:#9A5B33}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/floating-ui-carousel/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/floating-ui-carousel" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; floating-ui-carousel</p>
+  <h1>Floating <span class="serif">UI carousel</span></h1>
+  <p class="lead">Dashboard cards floating in a 3D row: the centre card flat and full size, its neighbours smaller and angled away. Built with CSS 3D transforms only, no WebGL. Move with the buttons, the dots, arrow keys, a swipe, or by clicking a side card.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>CSS 3D</span><span>Arrow keys + swipe</span><span>Flatter on phone</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<p class="mono" style="color:var(--soft);margin:0 0 18px">Petal Metrics &middot; Example data</p>
+<div class="fuc" data-floating-ui-carousel>
+  <div class="fuc-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Example dashboard cards">
+    <div class="fuc-track">
+      <article class="fuc-card" data-title="Weekly signups">
+        <div class="fuc-card-head">
+          <span class="fuc-dots-win" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3 class="fuc-card-title">Weekly signups</h3>
+          <span class="fuc-tag">Example</span>
+        </div>
+        <div class="fuc-chart" aria-hidden="true">
+          <svg viewBox="0 0 340 150" role="presentation">
+            <path d="M10 132h320" stroke="currentColor" stroke-width="1.6" opacity=".35"/>
+            <rect x="22" y="82" width="30" height="50" rx="5" fill="currentColor" opacity=".45"/>
+            <rect x="68" y="64" width="30" height="68" rx="5" fill="currentColor" opacity=".55"/>
+            <rect x="114" y="74" width="30" height="58" rx="5" fill="currentColor" opacity=".5"/>
+            <rect x="160" y="46" width="30" height="86" rx="5" fill="currentColor" opacity=".7"/>
+            <rect x="206" y="56" width="30" height="76" rx="5" fill="currentColor" opacity=".6"/>
+            <rect x="252" y="30" width="30" height="102" rx="5" fill="currentColor"/>
+            <rect x="298" y="40" width="30" height="92" rx="5" fill="currentColor" opacity=".8"/>
+          </svg>
+        </div>
+        <div class="fuc-foot"><span>Signups this week</span><b>1,284</b></div>
+      </article>
+      <article class="fuc-card" data-title="Revenue trend">
+        <div class="fuc-card-head">
+          <span class="fuc-dots-win" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3 class="fuc-card-title">Revenue trend</h3>
+          <span class="fuc-tag">Example</span>
+        </div>
+        <div class="fuc-chart" aria-hidden="true">
+          <svg viewBox="0 0 340 150" role="presentation">
+            <path d="M10 132h320M10 92h320M10 52h320" stroke="currentColor" stroke-width="1.2" opacity=".22"/>
+            <path d="M14 116 L66 98 L118 106 L170 76 L222 84 L274 52 L326 38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 116 L66 98 L118 106 L170 76 L222 84 L274 52 L326 38 L326 132 L14 132 Z" fill="currentColor" opacity=".12"/>
+            <circle cx="274" cy="52" r="5" fill="currentColor"/>
+            <circle cx="326" cy="38" r="5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="fuc-foot"><span>Last 7 days</span><b>$18,240</b></div>
+      </article>
+      <article class="fuc-card" data-title="Active projects">
+        <div class="fuc-card-head">
+          <span class="fuc-dots-win" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3 class="fuc-card-title">Active projects</h3>
+          <span class="fuc-tag">Example</span>
+        </div>
+        <p class="fuc-kpi">128</p>
+        <p class="fuc-delta"><b>8% higher</b> than last week, example data.</p>
+        <div class="fuc-chart" aria-hidden="true">
+          <svg viewBox="0 0 340 60" role="presentation">
+            <path d="M8 44 L58 36 L108 40 L158 26 L208 30 L258 16 L332 10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="fuc-foot"><span>Open right now</span><b>128 projects</b></div>
+      </article>
+      <article class="fuc-card" data-title="Latest orders">
+        <div class="fuc-card-head">
+          <span class="fuc-dots-win" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3 class="fuc-card-title">Latest orders</h3>
+          <span class="fuc-tag">Example</span>
+        </div>
+        <ul class="fuc-list">
+          <li><span class="fuc-who">Order 1042</span><span class="fuc-what">2 items</span><span class="fuc-chip is-acc">Paid</span></li>
+          <li><span class="fuc-who">Order 1041</span><span class="fuc-what">1 item</span><span class="fuc-chip">Packed</span></li>
+          <li><span class="fuc-who">Order 1040</span><span class="fuc-what">4 items</span><span class="fuc-chip">Packed</span></li>
+          <li><span class="fuc-who">Order 1039</span><span class="fuc-what">1 item</span><span class="fuc-chip">Shipped</span></li>
+        </ul>
+        <div class="fuc-foot"><span>Today so far</span><b>36 orders</b></div>
+      </article>
+      <article class="fuc-card" data-title="Support queue">
+        <div class="fuc-card-head">
+          <span class="fuc-dots-win" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3 class="fuc-card-title">Support queue</h3>
+          <span class="fuc-tag">Example</span>
+        </div>
+        <p class="fuc-kpi">9</p>
+        <p class="fuc-delta">Open tickets, example data. Oldest waiting <b>2 hours</b>.</p>
+        <ul class="fuc-list">
+          <li><span class="fuc-who">Billing question</span><span class="fuc-chip is-acc">New</span></li>
+          <li><span class="fuc-who">Login help</span><span class="fuc-chip">Open</span></li>
+        </ul>
+        <div class="fuc-foot"><span>Median first reply</span><b>34 min</b></div>
+      </article>
+    </div>
+  </div>
+  <div class="fuc-controls">
+    <button class="fuc-btn fuc-prev" type="button" aria-label="Previous card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="fuc-dots" role="group" aria-label="Choose a card"></div>
+    <button class="fuc-btn fuc-next" type="button" aria-label="Next card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <p class="fuc-live fuc-sr" aria-live="polite"></p>
+</div>
+<p class="fuc-demo-note">Try it: use the arrows or dots, click a side card to centre it, swipe or drag on the stage, or focus the stage and press the left and right arrow keys. The row glides with a 3D turn each time. On a phone the row flattens and stays swipeable. Petal Metrics is a fictional demo brand and every number on the cards is example data.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>floating-ui-carousel/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Cards sit on a perspective stage: the centre card is flat and full size, neighbours are scaled down and turned with <code>rotateY</code>. JS only assigns each card a <code>data-pos</code> offset; CSS does the geometry.</li><li>Controls: previous and next buttons, dot buttons, ArrowLeft and ArrowRight (plus Home and End) while the stage is focused, pointer swipe or drag, and clicking a side card to centre it. Loops by default.</li><li>Accessibility: a visually hidden <code>aria-live</code> region announces "Card N of M: title" on every change. Off-centre cards are <code>aria-hidden</code> with focusable children taken out of the tab order; they stay clickable for pointer users.</li><li>Without JS the cards are a plain scroll-snap row and the controls stay hidden, so nothing is unreachable.</li><li>Phone (680px and under): the row flattens (smaller angles, wider centre card) and stays swipeable with no page overflow.</li></ul>
+    <h3>Animation</h3>
+    <ul><li>Card change (trigger: button, dot, key, swipe or side-card click): every card glides to its new slot over 520ms with an ease-out curve, moving with translateX, rotateY and scale together, so the row visibly turns in 3D. Opacity fades on the same 520ms timing.</li><li>Active dot (same trigger): grows to 1.3 times its size and takes the accent colour over 250ms.</li><li>There is no idle drift or autoplay; the row only moves when someone asks it to.</li><li><code>prefers-reduced-motion</code>: the transition is removed, so cards reposition instantly; every control still works.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>3D card row technique (perspective stage, rotateY offsets, centre card flat) rebuilt from scratch in plain CSS transforms. Technique only; no designs, assets or copy reproduced. Charts are original inline SVG.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;floating-ui-carousel.css&quot;&gt;
+&lt;div class=&quot;fuc&quot; data-floating-ui-carousel&gt;
+  &lt;div class=&quot;fuc-stage&quot; tabindex=&quot;0&quot; role=&quot;region&quot; aria-roledescription=&quot;carousel&quot; aria-label=&quot;Example dashboard cards&quot;&gt;
+    &lt;div class=&quot;fuc-track&quot;&gt;
+      &lt;article class=&quot;fuc-card&quot; data-title=&quot;Weekly signups&quot;&gt;
+        &lt;div class=&quot;fuc-card-head&quot;&gt;
+          &lt;span class=&quot;fuc-dots-win&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;
+          &lt;h3 class=&quot;fuc-card-title&quot;&gt;Weekly signups&lt;/h3&gt;
+          &lt;span class=&quot;fuc-tag&quot;&gt;Example&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;fuc-chart&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;fuc-foot&quot;&gt;&lt;span&gt;Signups this week&lt;/span&gt;&lt;b&gt;1,284&lt;/b&gt;&lt;/div&gt;
+      &lt;/article&gt;
+      &lt;!-- more .fuc-card blocks --&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;fuc-controls&quot;&gt;
+    &lt;button class=&quot;fuc-btn fuc-prev&quot; type=&quot;button&quot; aria-label=&quot;Previous card&quot;&gt;...&lt;/button&gt;
+    &lt;div class=&quot;fuc-dots&quot; role=&quot;group&quot; aria-label=&quot;Choose a card&quot;&gt;&lt;/div&gt;
+    &lt;button class=&quot;fuc-btn fuc-next&quot; type=&quot;button&quot; aria-label=&quot;Next card&quot;&gt;...&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;fuc-live fuc-sr&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;floating-ui-carousel.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { floatingUiCarousel } from &#x27;./floating-ui-carousel.js&#x27;;
+  const ctl = floatingUiCarousel(document.querySelector(&#x27;.fuc&#x27;), { loop: true });
+  // ctl.next() / ctl.prev() / ctl.goTo(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>start (JS)</td><td>0</td><td>Index of the card centred on load.</td></tr><tr><td>loop (JS)</td><td>true</td><td>Wrap from last card to first. When false, the end buttons disable at the ends.</td></tr><tr><td>onChange (JS)</td><td>null</td><td>Called with the new index after every change.</td></tr><tr><td>data-title</td><td>card title text</td><td>Name used in dot labels and the live announcement.</td></tr><tr><td>--fuc-bg / --fuc-ink / --fuc-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/floating-ui-carousel" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="floating-ui-carousel.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bento feature grid &middot; Zyqor Components</title>
+<meta name="description" content="An asymmetric bento grid of feature cards: mixed cell spans, one accent-filled card, inline SVG illustrations, scroll-in stagger reveal, stacks to one column on a phone.">
+<meta name="theme-color" content="#F2EDE3">
+<meta property="og:title" content="Bento feature grid &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="bento-feature-grid.css">
+<style>:root{--bg:#F2EDE3;--ink:#24352E;--acc:#8A4A22}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/bento-feature-grid/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/bento-feature-grid" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; bento-feature-grid</p>
+  <h1>Bento <span class="serif">feature grid</span></h1>
+  <p class="lead">Features as one asymmetric grid of cells: a hero cell, a wide cell, a tall cell and one accent-filled card, each with its own small illustration. Cards rise in with a short stagger as you scroll; on a phone the grid stacks to a single column.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Bento grid</span><span>Scroll reveal</span><span>Stacks on phone</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<p class="mono" style="color:var(--soft);margin:0 0 18px">Loopwise &middot; Features</p>
+<div class="bfg" data-bento-feature-grid>
+  <p class="bfg-label" id="bfg-label">What Loopwise does</p>
+  <div class="bfg-grid" role="group" aria-labelledby="bfg-label">
+    <a class="bfg-card is-hero" href="index.html#demo">
+      <p class="bfg-kicker">Shared pages</p>
+      <h3 class="bfg-title">One page for the whole team</h3>
+      <p class="bfg-text">Notes, plans and decisions live on the same page. Everyone sees the same version, and old versions stay one click away.</p>
+      <div class="bfg-art" aria-hidden="true">
+        <svg viewBox="0 0 320 120" role="presentation">
+          <rect x="8" y="14" width="304" height="92" rx="10" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
+          <path d="M24 84 L76 66 L128 74 L180 48 L232 56 L296 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="180" cy="48" r="5" fill="currentColor"/>
+          <circle cx="296" cy="32" r="5" fill="currentColor"/>
+          <path d="M24 34h70M24 46h46" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+        </svg>
+      </div>
+      <span class="bfg-more">See shared pages <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="bfg-card is-wide is-accent" href="index.html#demo">
+      <p class="bfg-kicker">Works offline</p>
+      <h3 class="bfg-title">Keep writing without a signal</h3>
+      <p class="bfg-text">Pages open and save on the device first. When you are back online, changes sync on their own.</p>
+      <span class="bfg-more">How sync works <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <article class="bfg-card">
+      <p class="bfg-kicker">Search</p>
+      <h3 class="bfg-title">Find it in seconds</h3>
+      <p class="bfg-text">Search looks inside every page, not just titles.</p>
+      <div class="bfg-art" aria-hidden="true">
+        <svg viewBox="0 0 120 64" role="presentation">
+          <circle cx="46" cy="30" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <path d="M59 43 L80 58" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M38 30h16M46 22v16" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        </svg>
+      </div>
+    </article>
+    <article class="bfg-card is-tall">
+      <p class="bfg-kicker">History</p>
+      <h3 class="bfg-title">Every edit, kept</h3>
+      <p class="bfg-text">A timeline of who changed what, with one-click restore for any earlier version. Nothing is lost when a page is rewritten.</p>
+      <div class="bfg-art" aria-hidden="true">
+        <svg viewBox="0 0 120 150" role="presentation">
+          <path d="M28 12v126" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+          <circle cx="28" cy="26" r="6" fill="currentColor"/>
+          <circle cx="28" cy="66" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="28" cy="106" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M46 26h56M46 66h40M46 106h50" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+        </svg>
+      </div>
+    </article>
+    <article class="bfg-card">
+      <p class="bfg-kicker">Comments</p>
+      <h3 class="bfg-title">Talk on the page</h3>
+      <p class="bfg-text">Threads sit next to the line they discuss.</p>
+      <div class="bfg-art" aria-hidden="true">
+        <svg viewBox="0 0 120 64" role="presentation">
+          <path d="M14 12h92a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H44l-16 12V46H14a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M24 26h44M24 36h28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+        </svg>
+      </div>
+    </article>
+    <a class="bfg-card is-wide" href="index.html#demo">
+      <p class="bfg-kicker">Templates</p>
+      <h3 class="bfg-title">Start from a ready-made page</h3>
+      <p class="bfg-text">Meeting notes, project briefs and weekly reviews, laid out and ready to fill in.</p>
+      <div class="bfg-art" aria-hidden="true">
+        <svg viewBox="0 0 260 56" role="presentation">
+          <rect x="6" y="8" width="74" height="40" rx="7" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="94" y="8" width="74" height="40" rx="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".65"/>
+          <rect x="182" y="8" width="74" height="40" rx="7" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/>
+          <path d="M18 22h50M18 32h34M106 22h50M194 22h50" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        </svg>
+      </div>
+      <span class="bfg-more">Browse templates <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+</div>
+<p class="bfg-demo-note">Try it: scroll the grid into view and the cards rise in one after another. Hover a card and only its illustration moves; the frame stays still. Cards with an arrow are links. On a phone the grid stacks into one column. Loopwise is a fictional demo brand; the copy is sample content.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>bento-feature-grid/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Four-column grid with mixed spans: <code>.is-hero</code> (2 by 2), <code>.is-wide</code> (2 by 1), <code>.is-tall</code> (1 by 2) and plain cells. One card can be <code>.is-accent</code> for a filled accent background.</li><li>Linked cards are real <code>&lt;a&gt;</code> elements; plain cards use <code>&lt;article&gt;</code>. Illustrations are inline SVG in <code>.bfg-art</code>.</li><li>Keyboard: Tab reaches linked cards in order; Enter follows the link. No custom key handling.</li><li>Phone (680px and under): the grid stacks to a single column; nothing is removed. At 900px and under it uses two columns.</li><li>Touch: the whole linked card is the tap target.</li></ul>
+    <h3>Animation</h3>
+    <ul><li>Scroll-in reveal: each card rises 14px and fades in over 500ms with an ease-out curve, staggered by 70ms per card, triggered by an IntersectionObserver when 15 percent of the card is visible.</li><li>Hover (fine pointers only): the illustration inside the card lifts 4px over 350ms; the card frame never scales or moves. The arrow in linked cards nudges 2px over 250ms.</li><li>No-JS: cards are fully visible; the hidden start state only exists after JS adds its class.</li><li><code>prefers-reduced-motion</code>: cards appear instantly in their final place; hover movement is removed.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Bento layout technique (mixed cell spans, hairline cells, one filled accent cell) rebuilt from scratch in plain CSS grid. Layout idea only; no designs, assets or copy reproduced.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;bento-feature-grid.css&quot;&gt;
+&lt;div class=&quot;bfg&quot; data-bento-feature-grid&gt;
+  &lt;p class=&quot;bfg-label&quot; id=&quot;bfg-label&quot;&gt;What it does&lt;/p&gt;
+  &lt;div class=&quot;bfg-grid&quot; role=&quot;group&quot; aria-labelledby=&quot;bfg-label&quot;&gt;
+    &lt;a class=&quot;bfg-card is-hero&quot; href=&quot;/pages&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;Shared pages&lt;/p&gt;
+      &lt;h3 class=&quot;bfg-title&quot;&gt;One page for the whole team&lt;/h3&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;Short feature text.&lt;/p&gt;
+      &lt;div class=&quot;bfg-art&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/div&gt;
+      &lt;span class=&quot;bfg-more&quot;&gt;See shared pages&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bfg-card is-wide is-accent&quot; href=&quot;/offline&quot;&gt;...&lt;/a&gt;
+    &lt;article class=&quot;bfg-card&quot;&gt;...&lt;/article&gt;
+    &lt;article class=&quot;bfg-card is-tall&quot;&gt;...&lt;/article&gt;
+    &lt;article class=&quot;bfg-card&quot;&gt;...&lt;/article&gt;
+    &lt;a class=&quot;bfg-card is-wide&quot; href=&quot;/templates&quot;&gt;...&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;bento-feature-grid.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { bentoFeatureGrid } from &#x27;./bento-feature-grid.js&#x27;;
+  const ctl = bentoFeatureGrid(document.querySelector(&#x27;.bfg&#x27;), { stagger: 70 });
+  // ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>stagger (JS)</td><td>70</td><td>Milliseconds between one card reveal and the next. Stored per card as --bfg-i times this value in CSS.</td></tr><tr><td>threshold (JS)</td><td>0.15</td><td>How much of a card must be visible before it reveals.</td></tr><tr><td>.is-hero / .is-wide / .is-tall</td><td>demo layout</td><td>Cell spans in the 4-column grid. All spans collapse to one column at 680px and under.</td></tr><tr><td>.is-accent</td><td>one card in demo</td><td>Filled accent background with paper-coloured text.</td></tr><tr><td>--bfg-bg / --bfg-ink / --bfg-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/bento-feature-grid" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="bento-feature-grid.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

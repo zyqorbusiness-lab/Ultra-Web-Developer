@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accordion colour bars &middot; Zyqor Components</title>
+<meta name="description" content="A row of colour bars where the active bar grows and the rest narrow to spines. Click, hover, arrow keys and prev or next buttons switch, and the stage tint, product colour, name and counter follow. Reduced motion switches instantly.">
+<meta name="theme-color" content="#EDE5D8">
+<meta property="og:title" content="Accordion colour bars &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="accordion-colour-bars.css">
+<style>:root{--bg:#EDE5D8;--ink:#2C3020;--acc:#B5512E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/accordion-colour-bars/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/accordion-colour-bars" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; accordion-colour-bars</p>
+  <h1>Accordion <span class="serif">colour bars</span></h1>
+  <p class="lead">One chair, five rooms. Pick a colour and the whole corner follows: the bar grows, the stage tint shifts, the chair changes fabric, and the counter rolls to the new number.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Hover intent</span><span>Arrow keys</span><span>Odometer counter</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="acb-demo">
+  <div class="acb" data-accordion-colour-bars>
+    <div class="acb-grid">
+      <div class="acb-stage">
+        <svg class="acb-prod" viewBox="0 0 240 200" role="img" aria-label="Lounge chair in the active collection colour"><path class="acb-fab" d="M52 158V82c0-28 18-46 46-46h44c28 0 46 18 46 46v76z"/><path class="acb-fab" d="M52 118h136v40H52z" opacity=".82"/><path class="acb-frame" d="M60 158l-8 26M180 158l8 26" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M74 118V82c0-14 9-22 22-22h48c13 0 22 8 22 22v36" fill="none" stroke="#F9F4E8" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>
+        <p class="acb-tag"><b data-acb-name>Olive Grove</b><small>The lounge chair</small></p>
+        <div class="acb-counter">
+          <span class="acb-odo" data-acb-odo aria-label="01">01</span><span class="acb-of">/ 05</span>
+          <div class="acb-arrows">
+            <button class="acb-arr" type="button" data-acb-prev aria-label="Previous colour"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="acb-arr" type="button" data-acb-next aria-label="Next colour"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="acb-acc" role="group" aria-label="Choose a colour collection">
+        <button class="acb-bar on" type="button" aria-pressed="true" aria-label="Olive collection" style="--bc:#6B7440" data-acb-col="#6B7440" data-acb-title="Olive Grove">
+          <span class="acb-n">01</span><span class="acb-v">Olive</span>
+          <span class="acb-body"><span class="acb-k">Collection 01</span><span class="acb-t">Olive Grove</span><span class="acb-p">A grounded green woven like a hedge after rain. Pairs with oak and stone.</span><span class="acb-cta">See the olive chair<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </button>
+        <button class="acb-bar" type="button" aria-pressed="false" aria-label="Rust collection" style="--bc:#B5512E" data-acb-col="#B5512E" data-acb-title="Rust Hour">
+          <span class="acb-n">02</span><span class="acb-v">Rust</span>
+          <span class="acb-body"><span class="acb-k">Collection 02</span><span class="acb-t">Rust Hour</span><span class="acb-p">Warm as the last hour of light. A boucle that turns any corner into a fireplace.</span><span class="acb-cta">See the rust chair<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </button>
+        <button class="acb-bar acb-bar--light" type="button" aria-pressed="false" aria-label="Oat collection" style="--bc:#D6C3A0" data-acb-col="#D6C3A0" data-acb-title="Oat Field">
+          <span class="acb-n">03</span><span class="acb-v">Oat</span>
+          <span class="acb-body"><span class="acb-k">Collection 03</span><span class="acb-t">Oat Field</span><span class="acb-p">Our quietest weave. Undyed wool tones that let the room do the talking.</span><span class="acb-cta">See the oat chair<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </button>
+        <button class="acb-bar" type="button" aria-pressed="false" aria-label="Moss collection" style="--bc:#3E5137" data-acb-col="#3E5137" data-acb-title="Moss Room">
+          <span class="acb-n">04</span><span class="acb-v">Moss</span>
+          <span class="acb-body"><span class="acb-k">Collection 04</span><span class="acb-t">Moss Room</span><span class="acb-p">Deep forest velvet with a soft sheen. Made for long books and longer evenings.</span><span class="acb-cta">See the moss chair<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </button>
+        <button class="acb-bar" type="button" aria-pressed="false" aria-label="Clay collection" style="--bc:#A85A38" data-acb-col="#A85A38" data-acb-title="Clay Studio">
+          <span class="acb-n">05</span><span class="acb-v">Clay</span>
+          <span class="acb-body"><span class="acb-k">Collection 05</span><span class="acb-t">Clay Studio</span><span class="acb-p">A sun-baked terracotta with a dry hand. Calm, earthy, impossible to rush.</span><span class="acb-cta">See the clay chair<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </button>
+      </div>
+    </div>
+    <p class="acb-status" data-acb-status aria-live="polite">Showing collection 1 of 5: Olive Grove</p>
+  </div>
+  <p class="acb-note">Nook is a fictional furniture studio from the Zyqor Lab concepts. The chair is an inline SVG whose fabric fill follows the active bar. On phones the bars stack vertically and the labels turn horizontal. Under reduced motion every switch is instant.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>accordion-colour-bars/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Every bar is a real <code>&lt;button&gt;</code> with <code>aria-pressed</code>. The active bar grows with <code>flex-grow</code> over 850ms on a wipe curve; inactive bars keep a vertical name spine and brighten slightly on hover.</li><li>Hover intent: on fine pointers, resting on a bar for 170ms switches to it, so sweeping across the row does not strobe through every colour. Touch and reduced motion skip hover entirely.</li><li>Keyboard: Tab reaches every bar; ArrowRight, ArrowDown, ArrowLeft, ArrowUp, Home and End move and focus. Prev and Next buttons step one collection.</li><li>Everything follows the switch: the stage background mixes 13% toward the bar colour, the product fill and the <code>--acb-cur</code> variable take the colour, the collection name rolls out and in, and the odometer counter rolls its digits with a 90ms stagger.</li><li>Phones: the bars stack into a column, labels turn horizontal, and the active bar grows downward instead.</li><li><code>prefers-reduced-motion</code>: all transitions off, switches are instant, hover delay disabled.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern adapted from the Nook concept in <code>site/lab/nook/app.js</code>, <code>style.css</code> and <code>index.html</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): the flex-grow accordion bars, hover intent, arrow keys, odometer counter and page tint that follows the colour. The original drives a 3D chair; this component recolours an inline SVG instead. No site files copied.</li><li>The demo chair is an inline SVG drawing. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;accordion-colour-bars.css&quot;&gt;
+&lt;div class=&quot;acb&quot; data-accordion-colour-bars&gt;
+  &lt;div class=&quot;acb-grid&quot;&gt;
+    &lt;div class=&quot;acb-stage&quot;&gt;
+      &lt;svg class=&quot;acb-prod&quot; viewBox=&quot;0 0 240 200&quot;&gt;
+        &lt;path class=&quot;acb-fab&quot; d=&quot;...&quot;/&gt;
+      &lt;/svg&gt;
+      &lt;p class=&quot;acb-tag&quot;&gt;&lt;b data-acb-name&gt;Olive Grove&lt;/b&gt;&lt;/p&gt;
+      &lt;div class=&quot;acb-counter&quot;&gt;
+        &lt;span class=&quot;acb-odo&quot; data-acb-odo aria-label=&quot;01&quot;&gt;01&lt;/span&gt;
+        &lt;span class=&quot;acb-of&quot;&gt;/ 05&lt;/span&gt;
+        &lt;div class=&quot;acb-arrows&quot;&gt;
+          &lt;button class=&quot;acb-arr&quot; type=&quot;button&quot; data-acb-prev
+                  aria-label=&quot;Previous colour&quot;&gt;...&lt;/button&gt;
+          &lt;button class=&quot;acb-arr&quot; type=&quot;button&quot; data-acb-next
+                  aria-label=&quot;Next colour&quot;&gt;...&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;acb-acc&quot; role=&quot;group&quot;
+         aria-label=&quot;Choose a colour collection&quot;&gt;
+      &lt;button class=&quot;acb-bar on&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;
+              style=&quot;--bc:#6B7440&quot; data-acb-col=&quot;#6B7440&quot;
+              data-acb-title=&quot;Olive Grove&quot;&gt;
+        &lt;span class=&quot;acb-n&quot;&gt;01&lt;/span&gt;&lt;span class=&quot;acb-v&quot;&gt;Olive&lt;/span&gt;
+        &lt;span class=&quot;acb-body&quot;&gt;
+          &lt;span class=&quot;acb-k&quot;&gt;Collection 01&lt;/span&gt;
+          &lt;span class=&quot;acb-t&quot;&gt;Olive Grove&lt;/span&gt;
+          &lt;span class=&quot;acb-p&quot;&gt;One or two lines.&lt;/span&gt;
+        &lt;/span&gt;
+      &lt;/button&gt;
+      &lt;!-- one button per colour --&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;p data-acb-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src=&quot;accordion-colour-bars.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.accordionColourBars(
+    document.querySelector('.acb'),
+    { onChange: function (i, bar) {} });
+  // ctl.select(2) / ctl.next() / ctl.prev()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onChange (JS)</td><td>none</td><td>Called with the index and bar after every switch.</td></tr><tr><td>hoverDelay (JS)</td><td>170</td><td>Milliseconds of hover before a bar activates itself. Fine pointers only.</td></tr><tr><td>--bc (per bar)</td><td>required</td><td>Bar background colour. Match it with <code>data-acb-col</code> for the stage tint.</td></tr><tr><td>.acb-bar.on flex-grow</td><td>9</td><td>How much wider the active bar is than a spine. Raise it for a bolder accordion.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/accordion-colour-bars" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="accordion-colour-bars.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

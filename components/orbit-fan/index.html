@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit fan &middot; Zyqor Components</title>
+<meta name="description" content="Items on a ring rotate the active one to the front. Buttons, numbered dots, arrow keys and drag or swipe all move the ring; under reduced motion it becomes a plain grid.">
+<meta name="theme-color" content="#EEE7DB">
+<meta property="og:title" content="Orbit fan &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="orbit-fan.css">
+<style>:root{--bg:#EEE7DB;--ink:#33261C;--acc:#B07A1E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/orbit-fan/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/orbit-fan" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; orbit-fan</p>
+  <h1>Orbit <span class="serif">fan</span></h1>
+  <p class="lead">Six watches sit on a ring. Pick one and the ring turns it to the front, large and straight, while the rest fan out behind it. Drag it, swipe it, or use the buttons.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Drag + swipe</span><span>Arrow keys</span><span>aria-pressed</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="of-demo">
+  <div class="of" data-orbit-fan>
+    <div class="of-stage">
+      <div class="of-ring" aria-hidden="true"></div>
+      <ul class="of-list">
+        <li><button class="of-item" type="button" aria-pressed="true" style="--w:#B07A1E"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="of-face" x="36" y="2" width="28" height="96" rx="10"/><circle class="of-face" cx="50" cy="50" r="34"/><circle class="of-dial" cx="50" cy="50" r="27"/><path class="of-hand" d="M50 50 L50 34 M50 50 L62 56"/></svg><b>Meridian Ochre</b><span>Brushed case, tan strap</span></button></li>
+        <li><button class="of-item" type="button" aria-pressed="false" style="--w:#4F7A5A"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="of-face" x="36" y="2" width="28" height="96" rx="10"/><circle class="of-face" cx="50" cy="50" r="34"/><circle class="of-dial" cx="50" cy="50" r="27"/><path class="of-hand" d="M50 50 L42 36 M50 50 L64 50"/></svg><b>Meridian Moss</b><span>Field dial, canvas strap</span></button></li>
+        <li><button class="of-item" type="button" aria-pressed="false" style="--w:#C6532F"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="of-face" x="36" y="2" width="28" height="96" rx="10"/><circle class="of-face" cx="50" cy="50" r="34"/><circle class="of-dial" cx="50" cy="50" r="27"/><path class="of-hand" d="M50 50 L58 34 M50 50 L40 58"/></svg><b>Meridian Clay</b><span>Warm dial, leather strap</span></button></li>
+        <li><button class="of-item" type="button" aria-pressed="false" style="--w:#3E6B7E"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="of-face" x="36" y="2" width="28" height="96" rx="10"/><circle class="of-face" cx="50" cy="50" r="34"/><circle class="of-dial" cx="50" cy="50" r="27"/><path class="of-hand" d="M50 50 L50 66 M50 50 L36 44"/></svg><b>Meridian Slate</b><span>Cool dial, mesh strap</span></button></li>
+        <li><button class="of-item" type="button" aria-pressed="false" style="--w:#7A5210"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="of-face" x="36" y="2" width="28" height="96" rx="10"/><circle class="of-face" cx="50" cy="50" r="34"/><circle class="of-dial" cx="50" cy="50" r="27"/><path class="of-hand" d="M50 50 L60 38 M50 50 L50 64"/></svg><b>Meridian Umber</b><span>Deep dial, suede strap</span></button></li>
+        <li><button class="of-item" type="button" aria-pressed="false" style="--w:#2F4D38"><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="of-face" x="36" y="2" width="28" height="96" rx="10"/><circle class="of-face" cx="50" cy="50" r="34"/><circle class="of-dial" cx="50" cy="50" r="27"/><path class="of-hand" d="M50 50 L38 38 M50 50 L62 62"/></svg><b>Meridian Pine</b><span>Dark dial, rubber strap</span></button></li>
+      </ul>
+    </div>
+    <div class="of-controls">
+      <button class="of-nav" type="button" data-of-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Previous</button>
+      <div class="of-dots" role="group" aria-label="Choose a watch"></div>
+      <button class="of-nav" type="button" data-of-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="of-status" data-of-status aria-live="polite">Showing: Meridian Ochre (1 of 6)</p>
+    <p class="of-hint">Drag or swipe the ring, tap a watch, or Tab to one and use the arrow keys.</p>
+  </div>
+  <p class="of-note">Meridian is a fictional demo brand; the watches are inline SVG drawings with no external assets. Under reduced motion the ring becomes a plain grid and every watch stays selectable.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>orbit-fan/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Every item is a real <code>&lt;button&gt;</code> with <code>aria-pressed</code>; the front item is pressed, large and straight, the rest fan out behind it by circular distance.</li><li>Prev and Next buttons and numbered dots move the ring one step or jump straight to an item. Dots carry <code>aria-current="true"</code> on the active item.</li><li>Keyboard: Tab reaches every item and control; ArrowLeft, ArrowRight, Home and End move the front item.</li><li>Drag and swipe: pointer events on the stage with a 40px threshold, so a tap still selects and a scroll still scrolls (<code>touch-action: pan-y</code>).</li><li><code>prefers-reduced-motion</code>: the fan becomes a static grid list with no transforms; selection and announcements still work.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern E (orbit and radial fans) from the study of <a href="https://www.instagram.com/ayzz.thedesigner" target="_blank" rel="noopener noreferrer">@ayzz.thedesigner</a> in <a href="https://github.com/zyqorbusiness-lab/beast-website-builder/blob/main/docs/how-top-designers-build-unique-sites.md" target="_blank" rel="noopener noreferrer">docs/how-top-designers-build-unique-sites.md</a> section 9. Written from scratch; no code or assets copied.</li><li>The demo items are inline SVG drawings. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;orbit-fan.css&quot;&gt;
+&lt;div class=&quot;of&quot; data-orbit-fan&gt;
+  &lt;div class=&quot;of-stage&quot;&gt;
+    &lt;div class=&quot;of-ring&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;ul class=&quot;of-list&quot;&gt;
+      &lt;li&gt;&lt;button class=&quot;of-item&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 100 100&quot; aria-hidden=&quot;true&quot;&gt;...&lt;/svg&gt;
+        &lt;b&gt;Meridian Ochre&lt;/b&gt;&lt;span&gt;Brushed case&lt;/span&gt;
+      &lt;/button&gt;&lt;/li&gt;
+      &lt;!-- one item per product --&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;of-controls&quot;&gt;
+    &lt;button class=&quot;of-nav&quot; type=&quot;button&quot; data-of-prev&gt;Previous&lt;/button&gt;
+    &lt;div class=&quot;of-dots&quot; role=&quot;group&quot; aria-label=&quot;Choose&quot;&gt;&lt;/div&gt;
+    &lt;button class=&quot;of-nav&quot; type=&quot;button&quot; data-of-next&gt;Next&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;p data-of-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;orbit-fan.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { orbitFan } from &#x27;./orbit-fan.js&#x27;;
+  const ctl = orbitFan(document.querySelector(&#x27;.of&#x27;), {
+    onChange: (i, item) =&gt; { /* update price, details */ },
+  });
+  // ctl.next() / ctl.prev() / ctl.select(3) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onChange (JS)</td><td>none</td><td>Called with the index and item after every move.</td></tr><tr><td>--of-step</td><td>clamp(92px, 17vw, 168px)</td><td>Horizontal distance between neighbouring items. Smaller on phones so the fan fits.</td></tr><tr><td>.of-stage height</td><td>400px (340px phone)</td><td>Ring height. Under reduced motion the stage grows to fit the grid.</td></tr><tr><td>Drag threshold (JS)</td><td>40px</td><td>Pointer travel needed to step the ring. Taps below it still select.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/orbit-fan" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="orbit-fan.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

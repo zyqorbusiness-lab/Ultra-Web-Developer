@@ -1,0 +1,99 @@
+/* floating-ui-carousel: dashboard cards in a CSS 3D row (no WebGL).
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. Charts are
+   inline SVG. Without JS the cards form a plain scroll-snap row; JS adds
+   .fuc-js and the row becomes a perspective stage with the centre card flat
+   and side cards angled. Off-centre cards are aria-hidden with their
+   focusable children taken out of the tab order (see the JS header). */
+.fuc{--fuc-bg:var(--bg,#F0EAE0);--fuc-ink:var(--ink,#26302A);--fuc-acc:var(--acc,#9A5B33);
+  --fuc-line:color-mix(in srgb,var(--fuc-ink) 16%,transparent);
+  --fuc-soft:color-mix(in srgb,var(--fuc-ink) 64%,var(--fuc-bg));
+  --fuc-surface:color-mix(in srgb,var(--fuc-bg) 62%,#fff 38%);
+  --fuc-w:min(420px,78%);
+  color:var(--fuc-ink);font:400 15px/1.45 var(--body,system-ui,sans-serif)}
+.fuc *{box-sizing:border-box}
+.fuc-stage{position:relative}
+.fuc-stage:focus-visible{outline:2px solid var(--fuc-acc);outline-offset:3px;border-radius:18px}
+/* no-JS fallback: horizontal scroll-snap row, every card reachable */
+.fuc-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:6px 2px 14px;-webkit-overflow-scrolling:touch}
+.fuc-card{flex:0 0 var(--fuc-w);scroll-snap-align:center;display:flex;flex-direction:column;gap:12px;
+  border:1px solid var(--fuc-line);border-radius:18px;background:var(--fuc-surface);
+  padding:18px;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent)}
+.fuc-card-head{display:flex;align-items:center;gap:10px}
+.fuc-dots-win{display:inline-flex;gap:5px;flex:none}
+.fuc-dots-win i{width:9px;height:9px;border-radius:50%;display:block;
+  background:color-mix(in srgb,var(--fuc-ink) 22%,transparent)}
+.fuc-dots-win i:first-child{background:var(--fuc-acc)}
+.fuc-card-title{font:650 16px/1.2 var(--display,system-ui,sans-serif);letter-spacing:-.01em;margin:0}
+.fuc-tag{margin-left:auto;font:400 10px/1 var(--mono,monospace);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--fuc-soft);border:1px solid var(--fuc-line);
+  border-radius:999px;padding:5px 8px;flex:none}
+.fuc-chart{color:var(--fuc-acc)}
+.fuc-chart svg{display:block;width:100%;height:auto}
+.fuc-kpi{font:700 clamp(38px,5vw,54px)/1 var(--display,system-ui,sans-serif);letter-spacing:-.03em;margin:0}
+.fuc-delta{font-size:13px;color:var(--fuc-soft);margin:0}
+.fuc-delta b{color:var(--fuc-acc);font-weight:650}
+.fuc-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.fuc-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--fuc-line);font-size:13.5px}
+.fuc-list li:first-child{border-top:0;padding-top:2px}
+.fuc-list .fuc-who{font-weight:600}
+.fuc-list .fuc-what{color:var(--fuc-soft)}
+.fuc-chip{margin-left:auto;font:400 10px/1 var(--mono,monospace);letter-spacing:.05em;text-transform:uppercase;
+  border:1px solid var(--fuc-line);border-radius:999px;padding:5px 8px;color:var(--fuc-soft);flex:none}
+.fuc-chip.is-acc{border-color:var(--fuc-acc);color:var(--fuc-acc)}
+.fuc-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--fuc-line);
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:var(--fuc-soft)}
+.fuc-foot b{color:var(--fuc-ink);font-weight:650;font-size:15px}
+.fuc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* controls: hidden until JS can run them */
+.fuc-controls{display:none}
+.fuc-js .fuc-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+.fuc-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--fuc-line);
+  background:var(--fuc-surface);color:var(--fuc-ink);display:grid;place-items:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.fuc-btn .icon{width:18px;height:18px}
+.fuc-btn:focus-visible{outline:2px solid var(--fuc-acc);outline-offset:2px}
+.fuc-btn[disabled]{opacity:.38;cursor:default}
+.fuc-dots{display:flex;align-items:center}
+.fuc-dot{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;
+  cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.fuc-dot::after{content:"";width:9px;height:9px;border-radius:50%;
+  background:color-mix(in srgb,var(--fuc-ink) 28%,transparent);
+  transition:transform .25s var(--ease-out,cubic-bezier(.16,1,.3,1)),background .25s}
+.fuc-dot[aria-current="true"]::after{background:var(--fuc-acc);transform:scale(1.3)}
+.fuc-dot:focus-visible{outline:2px solid var(--fuc-acc);outline-offset:-6px;border-radius:50%}
+/* JS 3D stage */
+.fuc-js .fuc-stage{perspective:1200px;overflow:hidden;padding:26px 0 10px;touch-action:pan-y}
+.fuc-js .fuc-track{display:block;overflow:visible;position:relative;height:332px;
+  transform-style:preserve-3d;padding:0}
+.fuc-js .fuc-card{position:absolute;top:0;left:calc(50% - var(--fuc-w) / 2);
+  width:var(--fuc-w);height:332px;flex:none;
+  transition:transform .52s var(--ease-out,cubic-bezier(.16,1,.3,1)),
+    opacity .52s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.fuc-js .fuc-card[data-pos="0"]{transform:none;opacity:1;z-index:5}
+.fuc-js .fuc-card[data-pos="-1"]{transform:translateX(-64%) rotateY(26deg) scale(.86);opacity:.88;z-index:4}
+.fuc-js .fuc-card[data-pos="1"]{transform:translateX(64%) rotateY(-26deg) scale(.86);opacity:.88;z-index:4}
+.fuc-js .fuc-card[data-pos="-2"]{transform:translateX(-116%) rotateY(36deg) scale(.72);opacity:.55;z-index:3}
+.fuc-js .fuc-card[data-pos="2"]{transform:translateX(116%) rotateY(-36deg) scale(.72);opacity:.55;z-index:3}
+.fuc-js .fuc-card[data-pos="-3"],.fuc-js .fuc-card[data-pos="3"],
+.fuc-js .fuc-card[data-pos="-4"],.fuc-js .fuc-card[data-pos="4"]{
+  transform:translateX(0) scale(.6);opacity:0;visibility:hidden;pointer-events:none;z-index:1}
+@media (max-width:680px){
+  .fuc{--fuc-w:82%}
+  .fuc-js .fuc-stage{perspective:900px;padding:18px 0 6px}
+  .fuc-js .fuc-track{height:306px}
+  .fuc-js .fuc-card{height:306px}
+  .fuc-js .fuc-card[data-pos="-1"]{transform:translateX(-46%) rotateY(14deg) scale(.9);opacity:.85}
+  .fuc-js .fuc-card[data-pos="1"]{transform:translateX(46%) rotateY(-14deg) scale(.9);opacity:.85}
+  .fuc-js .fuc-card[data-pos="-2"]{transform:translateX(-84%) rotateY(20deg) scale(.8);opacity:.35}
+  .fuc-js .fuc-card[data-pos="2"]{transform:translateX(84%) rotateY(-20deg) scale(.8);opacity:.35}
+}
+@media (prefers-reduced-motion:reduce){
+  .fuc-js .fuc-card{transition:none}
+  .fuc-dot::after{transition:none}
+}
+
+/* demo page only */
+.fuc-demo-note{color:var(--soft);max-width:62ch;margin:18px 0 0}

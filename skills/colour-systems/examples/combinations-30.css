@@ -1,0 +1,371 @@
+/* combinations-30.css - 30 checked 3-colour palettes for Beast Website Builder.
+   Generated 2026-12-04 by skills/colour-systems/scripts/palette.mjs (every palette: VERDICT PASS).
+   Use: set data-palette="<slug>" on <html>, or copy one block into your :root.
+   Jobs: canvas ~60% background, ink ~30% text/rules, accent rare (CTA, focus, ::selection).
+   Muted / surface / hairline / on-accent are derived tints of the same three colours.
+   After any hand-tuning, re-check: node skills/colour-systems/scripts/palette.mjs --check "canvas,ink,accent" */
+
+/* 1. Pine Workshop - seed 170, light, accent complement - contrast ink 10.43:1, muted 4.94:1, accent 4.56:1, label 4.56:1 */
+[data-palette="pine-workshop"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#093F31;
+  --c-accent:#A4517B;
+  --c-muted:#496F62;
+  --c-surface:#EFE9DF;
+  --c-hairline:#093F3117;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 2. Brick Kiln - seed 25, light, accent split - contrast ink 11.03:1, muted 4.68:1, accent 4.61:1, label 4.61:1 */
+[data-palette="brick-kiln"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#502825;
+  --c-accent:#127A66;
+  --c-muted:#82645F;
+  --c-surface:#F1E8DE;
+  --c-hairline:#50282517;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 3. Walnut Counter - seed 40, light, accent analogous - contrast ink 10.96:1, muted 4.68:1, accent 4.56:1, label 4.56:1 */
+[data-palette="walnut-counter"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#4F2A1D;
+  --c-accent:#946304;
+  --c-muted:#816559;
+  --c-surface:#F1E8DE;
+  --c-hairline:#4F2A1D17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 4. Cedar Boathouse - seed 55, light, accent complement - contrast ink 10.93:1, muted 4.67:1, accent 4.51:1, label 4.51:1 */
+[data-palette="cedar-boathouse"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#4D2C15;
+  --c-accent:#1575A0;
+  --c-muted:#806653;
+  --c-surface:#F1E8DE;
+  --c-hairline:#4D2C1517;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 5. Vineyard Press - seed 85, light, accent split - contrast ink 10.74:1, muted 4.94:1, accent 4.51:1, label 4.51:1 */
+[data-palette="vineyard-press"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#43330A;
+  --c-accent:#1575A0;
+  --c-muted:#746645;
+  --c-surface:#F1E8DD;
+  --c-hairline:#43330A17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 6. Orchard Ledger - seed 100, light, accent analogous - contrast ink 10.65:1, muted 4.92:1, accent 4.61:1, label 4.61:1 */
+[data-palette="orchard-ledger"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#3D360B;
+  --c-accent:#48782A;
+  --c-muted:#6F6846;
+  --c-surface:#F0E9DD;
+  --c-hairline:#3D360B17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 7. Garden Atelier - seed 130, light, accent complement - contrast ink 10.58:1, muted 4.88:1, accent 4.54:1, label 4.54:1 */
+[data-palette="garden-atelier"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#2B3B19;
+  --c-accent:#A25281;
+  --c-muted:#626C50;
+  --c-surface:#F0E9DE;
+  --c-hairline:#2B3B1917;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 8. Forest Study - seed 145, light, accent split - contrast ink 10.53:1, muted 4.91:1, accent 4.68:1, label 4.68:1 */
+[data-palette="forest-study"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#203D21;
+  --c-accent:#446AB1;
+  --c-muted:#5A6D56;
+  --c-surface:#EFE9DE;
+  --c-hairline:#203D2117;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 9. Harbour Glass - seed 185, light, accent analogous - contrast ink 10.39:1, muted 4.95:1, accent 4.54:1, label 4.54:1 */
+[data-palette="harbour-glass"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#033F39;
+  --c-accent:#0C7791;
+  --c-muted:#456F67;
+  --c-surface:#EEE9DF;
+  --c-hairline:#033F3917;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 10. Boathouse Ledger - seed 200, light, accent complement - contrast ink 10.54:1, muted 4.64:1, accent 4.54:1, label 4.54:1 */
+[data-palette="boathouse-ledger"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#063D40;
+  --c-accent:#AC5154;
+  --c-muted:#4E7272;
+  --c-surface:#EFE9DF;
+  --c-hairline:#063D4017;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 11. Lighthouse Desk - seed 215, light, accent split - contrast ink 10.58:1, muted 4.63:1, accent 4.54:1, label 4.54:1 */
+[data-palette="lighthouse-desk"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#043C47;
+  --c-accent:#AA5068;
+  --c-muted:#4D7276;
+  --c-surface:#EEE9DF;
+  --c-hairline:#043C4717;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 12. Chart Room - seed 230, light, accent analogous - contrast ink 10.55:1, muted 4.62:1, accent 4.53:1, label 4.53:1 */
+[data-palette="chart-room"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#093B4E;
+  --c-accent:#4C6BB4;
+  --c-muted:#50717B;
+  --c-surface:#EFE9E0;
+  --c-hairline:#093B4E17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 13. Brass Observatory - seed 245, light, accent complement - contrast ink 10.69:1, muted 5.02:1, accent 4.61:1, label 4.61:1 */
+[data-palette="brass-observatory"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#173852;
+  --c-accent:#9D5D04;
+  --c-muted:#53697A;
+  --c-surface:#EFE9E0;
+  --c-hairline:#17385217;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 14. Copper Foundry - seed 260, light, accent split - contrast ink 10.79:1, muted 5.01:1, accent 4.62:1, label 4.62:1 */
+[data-palette="copper-foundry"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#233554;
+  --c-accent:#A55725;
+  --c-muted:#5C677B;
+  --c-surface:#F0E8E0;
+  --c-hairline:#23355417;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 15. Cellar Table - seed 345, light, accent analogous - contrast ink 11.05:1, muted 4.66:1, accent 4.54:1, label 4.54:1 */
+[data-palette="cellar-table"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#4B283C;
+  --c-accent:#AC5154;
+  --c-muted:#7F646F;
+  --c-surface:#F1E8DF;
+  --c-hairline:#4B283C17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 16. Bakery Counter - seed 355, light, accent complement - contrast ink 11.01:1, muted 4.66:1, accent 4.61:1, label 4.61:1 */
+[data-palette="bakery-counter"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#4D2837;
+  --c-accent:#127A66;
+  --c-muted:#80646B;
+  --c-surface:#F1E8DF;
+  --c-hairline:#4D283717;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 17. Market Hall - seed 10, light, accent split - contrast ink 11.09:1, muted 4.72:1, accent 4.58:1, label 4.58:1 */
+[data-palette="market-hall"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#4F272E;
+  --c-accent:#117C52;
+  --c-muted:#816365;
+  --c-surface:#F1E8DF;
+  --c-hairline:#4F272E17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 18. Granary Ledger - seed 70, light, accent analogous - contrast ink 10.87:1, muted 4.61:1, accent 4.61:1, label 4.61:1 */
+[data-palette="granary-ledger"]{
+  color-scheme:light;
+  --c-canvas:#F7EFE5;
+  --c-ink:#492F0E;
+  --c-accent:#756E12;
+  --c-muted:#7D694E;
+  --c-surface:#F1E8DD;
+  --c-hairline:#492F0E17;
+  --c-on-accent:#F7EFE5;
+}
+
+/* 19. Cellar Vault - seed 25, deep, accent split - contrast ink 11.98:1, muted 4.72:1, accent 7.79:1, label 7.79:1 */
+[data-palette="cellar-vault"]{
+  color-scheme:dark;
+  --c-canvas:#462220;
+  --c-ink:#FAEBE6;
+  --c-accent:#6CD4BA;
+  --c-muted:#A9918D;
+  --c-surface:#4F2D2B;
+  --c-hairline:#FAEBE61F;
+  --c-on-accent:#462220;
+}
+
+/* 20. Kiln Night - seed 40, deep, accent complement - contrast ink 11.97:1, muted 4.69:1, accent 7.70:1, label 7.70:1 */
+[data-palette="kiln-night"]{
+  color-scheme:dark;
+  --c-canvas:#452318;
+  --c-ink:#F9EBE4;
+  --c-accent:#66CEEC;
+  --c-muted:#A89188;
+  --c-surface:#4E2E24;
+  --c-hairline:#F9EBE41F;
+  --c-on-accent:#452318;
+}
+
+/* 21. Vineyard Night - seed 90, deep, accent analogous - contrast ink 11.87:1, muted 4.69:1, accent 7.54:1, label 7.54:1 */
+[data-palette="vineyard-night"]{
+  color-scheme:dark;
+  --c-canvas:#382C07;
+  --c-ink:#F1EFE2;
+  --c-accent:#AECA7E;
+  --c-muted:#9E977F;
+  --c-surface:#423713;
+  --c-hairline:#F1EFE21F;
+  --c-on-accent:#382C07;
+}
+
+/* 22. Forest Night - seed 140, deep, accent split - contrast ink 11.68:1, muted 4.64:1, accent 7.17:1, label 7.17:1 */
+[data-palette="forest-night"]{
+  color-scheme:dark;
+  --c-canvas:#1E3419;
+  --c-ink:#E6F2E8;
+  --c-accent:#9BBEFE;
+  --c-muted:#8C9C8B;
+  --c-surface:#293E25;
+  --c-hairline:#E6F2E81F;
+  --c-on-accent:#1E3419;
+}
+
+/* 23. Greenhouse Night - seed 170, deep, accent complement - contrast ink 11.53:1, muted 4.92:1, accent 6.76:1, label 6.76:1 */
+[data-palette="greenhouse-night"]{
+  color-scheme:dark;
+  --c-canvas:#06372A;
+  --c-ink:#E2F3EF;
+  --c-accent:#F1A2C7;
+  --c-muted:#86A49C;
+  --c-surface:#124135;
+  --c-hairline:#E2F3EF1F;
+  --c-on-accent:#06372A;
+}
+
+/* 24. Harbour Night - seed 200, deep, accent analogous - contrast ink 11.63:1, muted 4.96:1, accent 7.31:1, label 7.31:1 */
+[data-palette="harbour-night"]{
+  color-scheme:dark;
+  --c-canvas:#043537;
+  --c-ink:#E2F2F5;
+  --c-accent:#76C9F8;
+  --c-muted:#85A3A5;
+  --c-surface:#113F41;
+  --c-hairline:#E2F2F51F;
+  --c-on-accent:#043537;
+}
+
+/* 25. Deep Harbour - seed 220, deep, accent split - contrast ink 11.59:1, muted 4.94:1, accent 6.84:1, label 6.84:1 */
+[data-palette="deep-harbour"]{
+  color-scheme:dark;
+  --c-canvas:#043440;
+  --c-ink:#E3F1F8;
+  --c-accent:#F9A1AE;
+  --c-muted:#85A2AB;
+  --c-surface:#113E4A;
+  --c-hairline:#E3F1F81F;
+  --c-on-accent:#043440;
+}
+
+/* 26. Observatory Night - seed 240, deep, accent complement - contrast ink 11.76:1, muted 4.65:1, accent 7.12:1, label 7.12:1 */
+[data-palette="observatory-night"]{
+  color-scheme:dark;
+  --c-canvas:#0F3146;
+  --c-ink:#E6F0FA;
+  --c-accent:#F0AE77;
+  --c-muted:#859AA9;
+  --c-surface:#1B3B4F;
+  --c-hairline:#E6F0FA1F;
+  --c-on-accent:#0F3146;
+}
+
+/* 27. Night Archive - seed 260, deep, accent analogous - contrast ink 11.77:1, muted 4.70:1, accent 7.27:1, label 7.27:1 */
+[data-palette="night-archive"]{
+  color-scheme:dark;
+  --c-canvas:#1D2E49;
+  --c-ink:#EAEEFB;
+  --c-accent:#9BBEFE;
+  --c-muted:#8E98AB;
+  --c-surface:#283852;
+  --c-hairline:#EAEEFB1F;
+  --c-on-accent:#1D2E49;
+}
+
+/* 28. Wine Cellar - seed 345, deep, accent split - contrast ink 12.00:1, muted 4.71:1, accent 7.71:1, label 7.71:1 */
+[data-palette="wine-cellar"]{
+  color-scheme:dark;
+  --c-canvas:#412234;
+  --c-ink:#F9EAEF;
+  --c-accent:#A0CD88;
+  --c-muted:#A6909B;
+  --c-surface:#4A2D3E;
+  --c-hairline:#F9EAEF1F;
+  --c-on-accent:#412234;
+}
+
+/* 29. Furnace Room - seed 15, deep, accent complement - contrast ink 12.05:1, muted 4.73:1, accent 7.84:1, label 7.84:1 */
+[data-palette="furnace-room"]{
+  color-scheme:dark;
+  --c-canvas:#452125;
+  --c-ink:#FBEAE8;
+  --c-accent:#5ED3D3;
+  --c-muted:#A99090;
+  --c-surface:#4E2C30;
+  --c-hairline:#FBEAE81F;
+  --c-on-accent:#452125;
+}
+
+/* 30. Orchard Night - seed 110, deep, accent analogous - contrast ink 11.70:1, muted 4.69:1, accent 7.51:1, label 7.51:1 */
+[data-palette="orchard-night"]{
+  color-scheme:dark;
+  --c-canvas:#30300B;
+  --c-ink:#EDF0E3;
+  --c-accent:#92D094;
+  --c-muted:#989A82;
+  --c-surface:#3A3A17;
+  --c-hairline:#EDF0E31F;
+  --c-on-accent:#30300B;
+}
+
+/* Shared application (same for every palette, from colour-systems SKILL.md section 4) */
+html{background:var(--c-canvas);color:var(--c-ink)}
+::selection{background:var(--c-accent);color:var(--c-on-accent)}
+:focus-visible{outline:2px solid var(--c-accent);outline-offset:3px}

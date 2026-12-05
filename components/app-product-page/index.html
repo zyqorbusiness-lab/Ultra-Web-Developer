@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App product page &middot; Zyqor Components</title>
+<meta name="description" content="A mobile product detail hierarchy: media, title, rating, price, variant pills, key facts and a sticky CTA bar. Phone-width frame on desktop, full-width on a phone.">
+<meta name="theme-color" content="#F2EDE3">
+<meta property="og:title" content="App product page &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="app-product-page.css">
+<style>:root{--bg:#F2EDE3;--ink:#1E3327;--acc:#C85A2E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/app-product-page/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/app-product-page" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; app-product-page</p>
+  <h1>App product <span class="serif">page</span></h1>
+  <p class="lead">A mobile product detail hierarchy in the clean, one-decision-per-screen style: media first, then title, rating and price, variant pills, three key facts, and a sticky bar that always carries the same price as the page.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Radiogroups</span><span>Sticky CTA</span><span>Touch 44px</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<div class="pp" data-app-product-page>
+  <div class="pp-scroll">
+    <div class="pp-top">
+      <button class="pp-iconbtn" type="button" aria-label="Back to results">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <span class="pp-brand">Fjord &amp; Field</span>
+      <span class="pp-top-actions">
+        <button class="pp-iconbtn" type="button" data-pp-share aria-label="Share this product">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>
+        </button>
+        <button class="pp-iconbtn" type="button" data-pp-save aria-label="Save for later">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pp-save-fill" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>
+        </button>
+        <button class="pp-iconbtn" type="button" aria-label="Shopping bag">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8zM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg>
+          <span class="pp-bag-count" hidden>0</span>
+        </button>
+      </span>
+    </div>
+    <div class="pp-media">
+      <span class="pp-media-tag">Front</span>
+      <div class="pp-view" data-view-label="Front">
+        <svg viewBox="0 0 400 320" role="img" aria-label="Merino Trail Jacket, front view (illustration)">
+          <ellipse cx="200" cy="282" rx="110" ry="10" fill="currentColor" opacity=".08"/>
+          <path class="pp-garment" d="M150 78 L118 96 L98 192 L127 198 L133 152 L137 268 L263 268 L267 152 L273 198 L302 192 L282 96 L250 78 L233 66 L167 66 Z"/>
+          <path class="pp-garment-dark" d="M167 66 L233 66 L226 88 L174 88 Z"/>
+          <path class="pp-garment-line" d="M200 88 V268 M148 212 h36 M216 212 h36 M104 178 l24 5 M272 183 l24-5"/>
+        </svg>
+      </div>
+      <div class="pp-view" data-view-label="Zip detail" hidden>
+        <svg viewBox="0 0 400 320" role="img" aria-label="Zip and pocket detail (illustration)">
+          <rect class="pp-garment" x="90" y="40" width="220" height="240" rx="10"/>
+          <path class="pp-garment-line" d="M200 40 V280 M186 60 h28 M186 84 h28 M186 108 h28 M186 132 h28 M186 156 h28 M186 180 h28 M186 204 h28 M186 228 h28"/>
+          <rect class="pp-garment-dark" x="188" y="238" width="24" height="34" rx="5"/>
+          <path class="pp-garment-line" d="M110 120 h52 M238 120 h52"/>
+        </svg>
+      </div>
+      <div class="pp-view" data-view-label="Back" hidden>
+        <svg viewBox="0 0 400 320" role="img" aria-label="Merino Trail Jacket, back view (illustration)">
+          <ellipse cx="200" cy="282" rx="110" ry="10" fill="currentColor" opacity=".08"/>
+          <path class="pp-garment" d="M150 78 L118 96 L98 192 L127 198 L133 152 L137 268 L263 268 L267 152 L273 198 L302 192 L282 96 L250 78 L233 66 L167 66 Z"/>
+          <path class="pp-garment-dark" d="M167 66 L233 66 L228 84 L172 84 Z"/>
+          <path class="pp-garment-line" d="M140 118 Q200 134 260 118 M104 178 l24 5 M272 183 l24-5"/>
+          <circle cx="200" cy="200" r="13" fill="none" class="pp-garment-line"/>
+        </svg>
+      </div>
+      <button class="pp-media-nav pp-media-prev" type="button" aria-label="Previous view">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="pp-media-nav pp-media-next" type="button" aria-label="Next view">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="pp-dots" role="group" aria-label="Product views">
+        <button class="pp-dot" type="button" aria-label="View 1: front" aria-current="true"></button>
+        <button class="pp-dot" type="button" aria-label="View 2: zip detail" aria-current="false"></button>
+        <button class="pp-dot" type="button" aria-label="View 3: back" aria-current="false"></button>
+      </div>
+    </div>
+    <div class="pp-body">
+      <div>
+        <h2 class="pp-title">Merino Trail Jacket</h2>
+        <p class="pp-rating">
+          <span class="pp-stars" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+            <svg class="pp-star-dim" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+          </span>
+          <span><span class="sr-only">Rated 4.8 out of 5 from </span>4.8 &middot; 2,431 reviews</span>
+        </p>
+        <p class="pp-price-row">
+          <span class="pp-price" data-pp-price>$148</span>
+          <span class="pp-compare">$185</span>
+          <span class="pp-price-note">incl. taxes</span>
+        </p>
+      </div>
+      <fieldset class="pp-group">
+        <legend class="pp-group-label">Colour &middot; <span data-pp-colour-label>Forest</span></legend>
+        <div class="pp-swatches" role="radiogroup" aria-label="Colour" data-pp-colours>
+          <button class="pp-swatch" type="button" role="radio" aria-checked="true" aria-label="Forest" data-name="Forest" data-colour="#2E5E46" style="--pp-swatch:#2E5E46"></button>
+          <button class="pp-swatch" type="button" role="radio" aria-checked="false" aria-label="Clay" data-name="Clay" data-colour="#B4552D" style="--pp-swatch:#B4552D"></button>
+          <button class="pp-swatch" type="button" role="radio" aria-checked="false" aria-label="Stone" data-name="Stone" data-colour="#8A7B5C" style="--pp-swatch:#8A7B5C"></button>
+          <button class="pp-swatch" type="button" role="radio" aria-checked="false" aria-label="Slate" data-name="Slate" data-colour="#4A5A5E" style="--pp-swatch:#4A5A5E"></button>
+        </div>
+      </fieldset>
+      <fieldset class="pp-group">
+        <legend class="pp-group-label">Size &middot; <span data-pp-size-label>M</span></legend>
+        <div class="pp-pills" role="radiogroup" aria-label="Size" data-pp-sizes>
+          <button class="pp-pill" type="button" role="radio" aria-checked="false" data-price="$148">S</button>
+          <button class="pp-pill" type="button" role="radio" aria-checked="true" data-price="$148">M</button>
+          <button class="pp-pill" type="button" role="radio" aria-checked="false" data-price="$154">L</button>
+          <button class="pp-pill" type="button" role="radio" aria-checked="false" data-price="$154">XL</button>
+        </div>
+      </fieldset>
+      <ul class="pp-facts">
+        <li>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-.01M17.5 19a1.8 1.8 0 1 0 0-.01"/></svg>
+          <span><b>Free delivery</b> &middot; arrives Fri 12 Dec</span>
+        </li>
+        <li>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6"/></svg>
+          <span><b>30-day returns</b> &middot; free return label</span>
+        </li>
+        <li>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4"/></svg>
+          <span><b>3-year warranty</b> &middot; repairs included</span>
+        </li>
+      </ul>
+      <div>
+        <p class="pp-desc">A midweight merino shell for shoulder-season trails: breathes on the climb, blocks wind on the ridge, and packs into its own pocket.</p>
+        <p class="pp-desc pp-desc-more" hidden>Cut with articulated sleeves and a two-way zip, with hand pockets placed clear of a hip belt. The merino blend resists odour over multi-day trips and is machine washable on a wool cycle. Sample copy for the demo.</p>
+        <button class="pp-more" type="button" aria-expanded="false">
+          <span data-pp-more-text>Read more</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+      <p class="pp-status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="pp-bar">
+    <span class="pp-bar-price"><b data-pp-price>$148</b><span>incl. taxes</span></span>
+    <button class="pp-cta" type="button">Add to bag</button>
+  </div>
+</div>
+<p class="pp-demo-note">Try it: switch colour and size (the price in the bar follows), step through the three views, open Read more, then Add to bag. Keyboard: Tab to a swatch or size, then arrow keys move inside the group. Fjord &amp; Field is a fictional demo brand; the product, price and rating are sample data, and the jacket is a drawn illustration, not a photograph.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>app-product-page/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. The demo frame is phone-width and centred on desktop; on a phone it goes full-width and the CTA bar sticks to the viewport bottom.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Hierarchy top to bottom: media, title, rating, price, variants, key facts, description, sticky bar. One primary action: the filled button in the bar.</li><li>Colour swatches and size pills are real radiogroups: arrow keys, Home and End move and select; only the checked option is in the tab order.</li><li>Size carries <code>data-price</code>; every <code>[data-pp-price]</code> element updates together, so the bar never shows a different number from the page.</li><li>Media views switch with dots or prev/next buttons; the view label and <code>aria-current</code> stay in sync. Swap the SVG views for real photos in production.</li><li>Read more is a disclosure with <code>aria-expanded</code>; Save is a toggle with <code>aria-pressed</code>; Share copies the URL when the clipboard allows it.</li><li>Touch: every control is at least 44px with a short press scale; nothing depends on hover. <code>prefers-reduced-motion</code> makes colour and chevron changes instant.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Structure from the Beast app-pattern draft, Pattern 1 (Product Detail Hierarchy) and Pattern 14 (Sticky CTA Bar), taste-matched to @uidesignmahsa app redesign summaries (post summaries, 2026-12-04; profile not directly read). Technique only; no designs, assets or copy reproduced.</li><li>Layout discipline follows Apple Human Interface Guidelines (order by importance, progressive disclosure) and Material Design 3 spacing, as cited in the pattern draft. Rebuilt from scratch; no code copied.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;app-product-page.css&quot;&gt;
+&lt;div class=&quot;pp&quot; data-app-product-page&gt;
+  &lt;div class=&quot;pp-scroll&quot;&gt;
+    &lt;div class=&quot;pp-top&quot;&gt;... back / brand / share / save / bag ...&lt;/div&gt;
+    &lt;div class=&quot;pp-media&quot;&gt;
+      &lt;div class=&quot;pp-view&quot; data-view-label=&quot;Front&quot;&gt;&lt;img src=&quot;front.jpg&quot; alt=&quot;...&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;pp-view&quot; data-view-label=&quot;Detail&quot; hidden&gt;...&lt;/div&gt;
+      &lt;button class=&quot;pp-media-nav pp-media-prev&quot; type=&quot;button&quot; aria-label=&quot;Previous view&quot;&gt;...&lt;/button&gt;
+      &lt;button class=&quot;pp-media-nav pp-media-next&quot; type=&quot;button&quot; aria-label=&quot;Next view&quot;&gt;...&lt;/button&gt;
+      &lt;div class=&quot;pp-dots&quot;&gt;&lt;button class=&quot;pp-dot&quot; type=&quot;button&quot; aria-current=&quot;true&quot;&gt;&lt;/button&gt;...&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;pp-body&quot;&gt;
+      &lt;h2 class=&quot;pp-title&quot;&gt;Product name&lt;/h2&gt;
+      &lt;p class=&quot;pp-price-row&quot;&gt;&lt;span class=&quot;pp-price&quot; data-pp-price&gt;$148&lt;/span&gt;&lt;/p&gt;
+      &lt;div class=&quot;pp-swatches&quot; role=&quot;radiogroup&quot; aria-label=&quot;Colour&quot; data-pp-colours&gt;
+        &lt;button class=&quot;pp-swatch&quot; type=&quot;button&quot; role=&quot;radio&quot; aria-checked=&quot;true&quot;
+          aria-label=&quot;Forest&quot; data-name=&quot;Forest&quot; data-colour=&quot;#2E5E46&quot; style=&quot;--pp-swatch:#2E5E46&quot;&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;pp-pills&quot; role=&quot;radiogroup&quot; aria-label=&quot;Size&quot; data-pp-sizes&gt;
+        &lt;button class=&quot;pp-pill&quot; type=&quot;button&quot; role=&quot;radio&quot; aria-checked=&quot;true&quot; data-price=&quot;$148&quot;&gt;M&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;ul class=&quot;pp-facts&quot;&gt;... delivery / returns / warranty ...&lt;/ul&gt;
+      &lt;p class=&quot;pp-desc&quot;&gt;Short description.&lt;/p&gt;
+      &lt;p class=&quot;pp-desc pp-desc-more&quot; hidden&gt;The rest.&lt;/p&gt;
+      &lt;button class=&quot;pp-more&quot; type=&quot;button&quot;&gt;&lt;span data-pp-more-text&gt;Read more&lt;/span&gt;&lt;/button&gt;
+      &lt;p class=&quot;pp-status&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;pp-bar&quot;&gt;
+    &lt;span class=&quot;pp-bar-price&quot;&gt;&lt;b data-pp-price&gt;$148&lt;/b&gt;&lt;span&gt;incl. taxes&lt;/span&gt;&lt;/span&gt;
+    &lt;button class=&quot;pp-cta&quot; type=&quot;button&quot;&gt;Add to bag&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;app-product-page.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { appProductPage } from &#x27;./app-product-page.js&#x27;;
+  const ctl = appProductPage(document.querySelector(&#x27;.pp&#x27;), {
+    onAdd: ({ count, size, colour }) =&gt; { /* add to the real bag */ },
+  });
+  // ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onAdd (JS)</td><td>none</td><td>Called on Add to bag with the running count and the selected size and colour. The demo badge and status line update either way.</td></tr><tr><td>data-price</td><td></td><td>Price text for that size; written into every <code>[data-pp-price]</code> element.</td></tr><tr><td>data-colour</td><td></td><td>CSS colour for the garment illustration (<code>--pp-garment</code>). With photos, swap the view images instead.</td></tr><tr><td>--pp-bg / --pp-ink / --pp-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/app-product-page" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="app-product-page.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

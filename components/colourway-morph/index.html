@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colourway morph &middot; Zyqor Components</title>
+<meta name="description" content="A variant switcher where picking a colourway floods the background, headline, buttons and product with that colour in one 600ms morph. Real buttons with aria-pressed, arrow-key support, instant under reduced motion.">
+<meta name="theme-color" content="#EDE6DA">
+<meta property="og:title" content="Colourway morph &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="colourway-morph.css">
+<style>:root{--bg:#EDE6DA;--ink:#1F3B2D;--acc:#C6532F}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/colourway-morph/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/colourway-morph" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; colourway-morph</p>
+  <h1>Colourway <span class="serif">morph</span></h1>
+  <p class="lead">Pick a colourway and the whole stage floods with it: background, headline, buttons and the product change together in one 600ms morph. Under reduced motion the change is instant.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>aria-pressed</span><span>Arrow keys</span><span>Touch press</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cm-demo">
+  <div class="cm" data-colourway-morph>
+    <div class="cm-stage">
+      <p class="cm-eyebrow">Vela Studio &middot; Concept</p>
+      <h2 class="cm-title">Vela Court <span data-cm-name>Clay</span></h2>
+      <p class="cm-blurb" data-cm-blurb>A court runner in fired clay, with a cream sole and a deep clay heel. One colour runs the whole page.</p>
+      <svg class="cm-product" viewBox="0 0 560 220" role="img" aria-label="Vela Court runner in the selected colourway">
+        <path class="cm-shoe-body" d="M36 148 C60 118 96 96 138 84 L196 68 C214 63 230 68 244 80 L286 116 C312 138 348 150 392 152 L470 154 C506 155 528 166 528 180 L528 186 L36 186 Z"/>
+        <path class="cm-shoe-deep" d="M36 148 C52 128 76 112 104 100 L118 150 L110 186 L36 186 Z"/>
+        <path class="cm-shoe-deep" d="M392 152 L470 154 C506 155 528 166 528 180 L528 186 L400 186 Z"/>
+        <path class="cm-shoe-line" d="M150 150 C230 128 330 128 430 150"/>
+        <path class="cm-shoe-line" d="M210 84 L236 108 M238 80 L264 104 M266 84 L290 106"/>
+        <rect class="cm-shoe-sole" x="30" y="186" width="504" height="16" rx="8"/>
+      </svg>
+      <div class="cm-controls">
+        <div class="cm-swatches" role="group" aria-label="Colourway">
+          <button class="cm-swatch" type="button" aria-pressed="true" style="--sw:#C6532F" data-accent="#C6532F" data-strong="#8A3418" data-tint="#F3E2D6" data-label="Clay" data-name="Clay" data-blurb="A court runner in fired clay, with a cream sole and a deep clay heel. One colour runs the whole page."><span class="cm-dot" aria-hidden="true"></span>Clay</button>
+          <button class="cm-swatch" type="button" aria-pressed="false" style="--sw:#4F7A5A" data-accent="#4F7A5A" data-strong="#2F4D38" data-tint="#E2EADF" data-label="Moss" data-name="Moss" data-blurb="The same runner in moss green. The headline, buttons and stage tint follow the shoe, not the other way round."><span class="cm-dot" aria-hidden="true"></span>Moss</button>
+          <button class="cm-swatch" type="button" aria-pressed="false" style="--sw:#B07A1E" data-accent="#B07A1E" data-strong="#7A5210" data-tint="#F2E8CF" data-label="Ochre" data-name="Ochre" data-blurb="Ochre for dry courts and late light. Text stays on the strong step of the hue, so contrast never drops."><span class="cm-dot" aria-hidden="true"></span>Ochre</button>
+          <button class="cm-swatch" type="button" aria-pressed="false" style="--sw:#3E6B7E" data-accent="#3E6B7E" data-strong="#26454F" data-tint="#DFE9EC" data-label="Slate" data-name="Slate" data-blurb="Slate blue-grey, the quiet one. The morph still takes 600ms, so the page feels like one object changing state."><span class="cm-dot" aria-hidden="true"></span>Slate</button>
+        </div>
+        <a class="cm-cta" href="index.html#demo">Add to bag<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <p class="cm-status" data-cm-status aria-live="polite">Colourway: Clay (1 of 4)</p>
+    </div>
+  </div>
+  <p class="cm-note">Try it with the keyboard: Tab to a swatch, then use the arrow keys. The selected swatch carries <code>aria-pressed="true"</code> and the status line announces the change. Vela Studio and the Vela Court are fictional demo brands; the morph is real, the shop is not.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>colourway-morph/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Each swatch is a real <code>&lt;button&gt;</code> with <code>aria-pressed</code>; only one is pressed at a time.</li><li>Selecting a variant sets <code>--cm-accent</code>, <code>--cm-strong</code> and <code>--cm-tint</code> on the root, so the stage, headline, buttons and product fill morph together over 600ms with <code>cubic-bezier(.65,0,.35,1)</code>.</li><li>Keyboard: Tab reaches every swatch; ArrowLeft, ArrowRight, Home and End move the selection inside the group.</li><li>Touch: swatches are 48px targets with a short press (scale .96); nothing depends on hover.</li><li><code>prefers-reduced-motion</code>: the colour change is instant; selection behaviour is unchanged.</li><li>Three colours on screen at once: the ink, a cream, and one variant hue in three steps. Text always sits on the strong step, so contrast holds for every variant.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern A (colourway morph) from the study of <a href="https://www.instagram.com/ayzz.thedesigner" target="_blank" rel="noopener noreferrer">@ayzz.thedesigner</a> in <a href="https://github.com/zyqorbusiness-lab/beast-website-builder/blob/main/docs/how-top-designers-build-unique-sites.md" target="_blank" rel="noopener noreferrer">docs/how-top-designers-build-unique-sites.md</a> section 9. Written from scratch; no code or assets copied.</li><li>The demo product is an inline SVG drawn for this component. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;colourway-morph.css&quot;&gt;
+&lt;div class=&quot;cm&quot; data-colourway-morph&gt;
+  &lt;div class=&quot;cm-stage&quot;&gt;
+    &lt;h2 class=&quot;cm-title&quot;&gt;Vela Court &lt;span data-cm-name&gt;Clay&lt;/span&gt;&lt;/h2&gt;
+    &lt;p data-cm-blurb&gt;A court runner in fired clay.&lt;/p&gt;
+    &lt;div class=&quot;cm-swatches&quot; role=&quot;group&quot; aria-label=&quot;Colourway&quot;&gt;
+      &lt;button class=&quot;cm-swatch&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;
+        style=&quot;--sw:#C6532F&quot; data-accent=&quot;#C6532F&quot; data-strong=&quot;#8A3418&quot;
+        data-tint=&quot;#F3E2D6&quot; data-label=&quot;Clay&quot; data-name=&quot;Clay&quot;
+        data-blurb=&quot;A court runner in fired clay.&quot;&gt;
+        &lt;span class=&quot;cm-dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Clay
+      &lt;/button&gt;
+      &lt;!-- one button per colourway --&gt;
+    &lt;/div&gt;
+    &lt;p data-cm-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;colourway-morph.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { colourwayMorph } from &#x27;./colourway-morph.js&#x27;;
+  const ctl = colourwayMorph(document.querySelector(&#x27;.cm&#x27;), {
+    onChange: (i, btn) =&gt; { /* update price, gallery, cart */ },
+  });
+  // ctl.select(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>data-accent / data-strong / data-tint</td><td>required per swatch</td><td>The variant hue in three steps: solid for the product, strong for text and buttons, tint for the stage background.</td></tr><tr><td>data-label / data-name / data-blurb</td><td>button text</td><td>Announced label, headline suffix and blurb swapped on select.</td></tr><tr><td>onChange (JS)</td><td>none</td><td>Called with the index and button after every selection.</td></tr><tr><td>--cm-dur / --cm-ease</td><td>.6s / cubic-bezier(.65,0,.35,1)</td><td>Morph timing. Keep the wipe curve so every colour lands together.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/colourway-morph" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="colourway-morph.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

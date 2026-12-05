@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid glass refraction &middot; Zyqor Components</title>
+<meta name="description" content="One glass material for pills, buttons, segmented controls, round buttons and cards, with real edge refraction on Chromium desktop: each element gets its own signed-distance displacement map so the rim bends what is behind it. Frosted blur everywhere else.">
+<meta name="theme-color" content="#EEE7DB">
+<meta property="og:title" content="Liquid glass refraction &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="liquid-glass-refraction.css">
+<style>:root{--bg:#EEE7DB;--ink:#17423C;--acc:#B07A1E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/liquid-glass-refraction/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/liquid-glass-refraction" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; liquid-glass-refraction</p>
+  <h1>Liquid glass <span class="serif">refraction</span></h1>
+  <p class="lead">One glass material for the whole interface. On Chromium the rim of every pill and button really bends what sits behind it, because each element gets a displacement map built from its own rounded shape. Move your pointer: the light follows. Scroll: the rim light turns.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>SDF refraction</span><span>Pointer specular</span><span>Scroll rim light</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="lgr-demo">
+  <div class="lgr-stage" id="lgrStage">
+    <div class="lgr-back" aria-hidden="true">
+      <b style="left:-10px;top:40px">GLASS</b>
+      <b style="right:-30px;bottom:10px">LENS</b>
+      <i style="width:220px;height:220px;right:8%;top:-60px;background:#D9643A"></i>
+      <i style="width:140px;height:140px;left:38%;bottom:-40px;background:#B07A1E"></i>
+      <i style="width:90px;height:90px;left:6%;bottom:22%;background:#4F7A5A"></i>
+    </div>
+    <div class="lgr-ui">
+      <nav class="lgr lgr-pill lgr-rim lgr-nav" aria-label="Demo">
+        <span>Atelier</span>
+        <a href="#demo">Work</a>
+        <a href="#demo">Studio</a>
+        <a class="lgr lgr-btn lgr--accent lgr-cta" href="#demo">Start a project</a>
+      </nav>
+      <div class="lgr-row">
+        <button class="lgr lgr-btn lgr--accent lgr-bigbtn" type="button">Get started</button>
+        <button class="lgr lgr-btn lgr--dark lgr-ghostbtn" type="button">See the work</button>
+        <div class="lgr lgr-seg lgr-segdemo" role="group" aria-label="View" id="lgrSeg">
+          <button type="button" aria-pressed="true">Grid</button>
+          <button type="button" aria-pressed="false">List</button>
+          <button type="button" aria-pressed="false">Map</button>
+        </div>
+        <button class="lgr lgr-btn lgr-round lgr-roundbtn" type="button" aria-label="Search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button class="lgr lgr-btn lgr-round lgr-roundbtn" type="button" aria-label="Next"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="lgr-row">
+        <article class="lgr lgr-card lgr-carddemo">
+          <h3>Glass card</h3>
+          <p>Big tiles keep the frosted blur by default. Add <code>lgr-refract</code> when a card is small enough for the lens edge to read well.</p>
+        </article>
+        <article class="lgr lgr-card lgr--dark lgr-darkcard">
+          <h3>Ink glass</h3>
+          <p>The dark tint for night sections and footers. Same rim, same specular, deeper body.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="lgr-row">
+    <button class="lgr-switch" type="button" id="lgrToggle" aria-pressed="true"><span class="dot" aria-hidden="true"></span><span>Edge refraction</span></button>
+    <p class="lgr-note" id="lgrStatus">Checking this browser for refraction support.</p>
+  </div>
+  <p class="lgr-note">Refraction needs Chromium on a desktop pointer. Everywhere else the same elements keep a clean frosted blur, which is the honest fallback: the material still reads as glass, it just stops bending the backdrop. Phones get a lighter blur and no pointer work, and reduced transparency switches the material to an opaque surface with the same shape and rim.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>liquid-glass-refraction/</code> (the <code>.js</code> and <code>.css</code> files) into your project, add the classes, and load the script once. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>. Call <code>ZyqorGlassRefraction.refresh()</code> after adding glass elements dynamically.</p>
+    <h3>Behaviour</h3>
+    <ul><li>One material, many shapes: <code>lgr-pill</code>, <code>lgr-btn</code>, <code>lgr-seg</code>, <code>lgr-round</code>, <code>lgr-card</code> and <code>lgr-menu</code> share the same background, rim and shadow recipe. Tints: <code>lgr--dark</code>, <code>lgr--accent</code>, <code>lgr--ink</code>, <code>lgr--clear</code>.</li><li>Edge refraction: for each refracting element the script builds a displacement map from the signed distance to its rounded box (canvas, cached per size and radius) and feeds it to <code>backdrop-filter</code> through an SVG <code>feDisplacementMap</code>. The rim samples inward, so straight lines behind the edge bend like a lens. A <code>ResizeObserver</code> rebuilds the map when an element changes size.</li><li>Pointer light: a specular highlight tracks the pointer across visible glass (intersection-gated, one rAF per move), and a conic rim gradient turns from 110deg to 180deg as the page scrolls.</li><li>Pressable glass lifts on hover and squashes on press. The active segment of a switch gets a brighter inner lens.</li><li>Gates: no refraction on coarse pointers or narrow screens, under reduced motion or reduced transparency, or when the browser signals Save-Data. Add <code>data-lgr-flat</code> to any ancestor to keep its glass flat on purpose.</li><li>Fallbacks: no <code>backdrop-filter</code> support gives a solid premium surface; reduced transparency gives an opaque surface with the same shape; forced-colors mode draws a plain bordered box.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Material and technique adapted from <code>site/assets/glass/liquid-glass.css</code> and <code>liquid-glass.js</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): the SDF edge map, per-size filter cache, pointer specular and scroll rim. Renamed to the <code>lgr-</code> namespace and retuned to this toolkit's shadow rules. No site files copied wholesale.</li><li>Different from <code>liquid-glass-card</code> in this toolkit: that component is one draggable card with a single shared filter and a tilt. This one is the full material system with per-element maps and variants.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;liquid-glass-refraction.css&quot;&gt;
+
+&lt;nav class=&quot;lgr lgr-pill lgr-rim&quot;&gt;
+  &lt;span&gt;Atelier&lt;/span&gt;
+  &lt;a href=&quot;#work&quot;&gt;Work&lt;/a&gt;
+  &lt;a class=&quot;lgr lgr-btn lgr--accent&quot; href=&quot;#start&quot;&gt;Start&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;button class=&quot;lgr lgr-btn lgr--accent&quot; type=&quot;button&quot;&gt;Get started&lt;/button&gt;
+
+&lt;div class=&quot;lgr lgr-seg&quot; role=&quot;group&quot; aria-label=&quot;View&quot;&gt;
+  &lt;button type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;Grid&lt;/button&gt;
+  &lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;List&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;article class=&quot;lgr lgr-card&quot;&gt;...&lt;/article&gt;
+&lt;article class=&quot;lgr lgr-card lgr--dark&quot;&gt;...&lt;/article&gt;
+
+&lt;script src=&quot;liquid-glass-refraction.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  // after adding glass dynamically:
+  ZyqorGlassRefraction.refresh();
+  // ZyqorGlassRefraction.refract tells you if this
+  // browser got the lens edge or the frosted fallback.
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Token</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>--lgr-tint</td><td>--bg</td><td>Surface colour mixed into the glass body.</td></tr><tr><td>--lgr-ink</td><td>--ink</td><td>Depth colour for inner shading and the segmented lens.</td></tr><tr><td>--lgr-accent</td><td>--acc</td><td>CTA tint for <code>lgr--accent</code> and the focus outline.</td></tr><tr><td>--lgr-alpha</td><td>48% (per shape)</td><td>Tint strength. Pills and menus run higher, cards lower.</td></tr><tr><td>--lgr-blur / --lgr-sat</td><td>14px / 175%</td><td>Backdrop blur and saturation. Cards and menus blur more.</td></tr><tr><td>data-lgr-flat</td><td>absent</td><td>On any ancestor: keeps that subtree flat (blur only, no lens edge).</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/liquid-glass-refraction" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="liquid-glass-refraction.js"></script>
+<script>
+(function () {
+  var seg = document.getElementById('lgrSeg');
+  if (seg) seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  });
+  var stage = document.getElementById('lgrStage');
+  var toggle = document.getElementById('lgrToggle');
+  var status = document.getElementById('lgrStatus');
+  function report() {
+    var on = window.ZyqorGlassRefraction && ZyqorGlassRefraction.refract;
+    var flat = stage.hasAttribute('data-lgr-flat');
+    status.textContent = !on ? 'This browser gets the frosted fallback (refraction needs Chromium on a desktop pointer).'
+      : flat ? 'Refraction is off: flat frosted glass. Compare the edges over the big type.'
+      : 'Refraction is on: look at the pill and button rims over the big type and colour discs.';
+  }
+  if (toggle) toggle.addEventListener('click', function () {
+    var flat = stage.hasAttribute('data-lgr-flat');
+    if (flat) stage.removeAttribute('data-lgr-flat'); else stage.setAttribute('data-lgr-flat', '');
+    toggle.setAttribute('aria-pressed', String(flat));
+    if (window.ZyqorGlassRefraction) ZyqorGlassRefraction.refresh(stage);
+    report();
+  });
+  setTimeout(report, 300);
+})();
+</script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

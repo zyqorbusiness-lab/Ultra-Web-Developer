@@ -1,0 +1,15 @@
+{
+ "title": "Ceramic Vase 02",
+ "author": "James Ray Cock",
+ "author_url": "https://polyhaven.com/all?a=James%20Ray%20Cock",
+ "source_url": "https://polyhaven.com/a/ceramic_vase_02",
+ "licence": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "\"Ceramic Vase 02\" by James Ray Cock, Poly Haven (https://polyhaven.com/a/ceramic_vase_02), CC0 1.0 (courtesy credit; no attribution required)",
+ "changes": [
+  "phone variant (-m) of vase-d.glb: 1024px WebP textures, reduced geometry, meshopt (per vase-d.glb.credit.json, 2026-11-15)"
+ ],
+ "downloaded": "2026-10-27",
+ "file": "vase-m.glb",
+ "credit_written_by": "merged-beast asset port 2026-12-05 (derived from sibling credit in source repo; no per-file credit existed there)"
+}

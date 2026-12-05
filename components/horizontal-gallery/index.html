@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horizontal gallery &middot; Zyqor Components</title>
+<meta name="description" content="A pinned horizontal scroll gallery on wide screens: vertical scroll travels the track sideways with per-card parallax, drag, buttons, progress and a counter. On phones and under reduced motion it becomes a native scroll-snap row.">
+<meta name="theme-color" content="#ECE6DA">
+<meta property="og:title" content="Horizontal gallery &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="horizontal-gallery.css">
+<style>:root{--bg:#ECE6DA;--ink:#1F2B2A;--acc:#D8613A}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/horizontal-gallery/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/horizontal-gallery" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; horizontal-gallery</p>
+  <h1>Horizontal <span class="serif">gallery</span></h1>
+  <p class="lead">Keep scrolling down and the work travels sideways. The section pins, the track glides with a soft lag, and the artwork inside each card drifts against the travel. On a phone it is simply a swipeable row.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Pinned track</span><span>Drag to scroll</span><span>Card parallax</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="hg-demo">
+  <div class="hg" data-horizontal-gallery role="region" aria-label="Selected work gallery">
+    <div class="hg-pin">
+      <div class="hg-track">
+        <article class="hg-card">
+          <div class="hg-shot" style="--hg-card:#DCE5DF"><div class="hg-art"><svg viewBox="0 0 200 160" aria-hidden="true"><path d="M30 130V70c0-24 16-40 40-40h60c24 0 40 16 40 40v60" fill="none" stroke="#17423C" stroke-width="7" stroke-linecap="round"/><path d="M30 104h140M52 104V70c0-13 8-20 20-20h56c12 0 20 7 20 20v34" fill="none" stroke="#17423C" stroke-width="5" stroke-linecap="round"/><path d="M38 130l-6 18M162 130l6 18" stroke="#17423C" stroke-width="6" stroke-linecap="round"/></svg><b>01</b></div></div>
+          <div class="hg-meta"><h3>Nook, furniture studio</h3><p>One chair in five colour collections. The page tint, the counter and the chair follow the swatch you pick.</p><ul class="hg-tags"><li>Concept</li><li>Colour system</li></ul></div>
+        </article>
+        <article class="hg-card">
+          <div class="hg-shot" style="--hg-card:#F3E2D6"><div class="hg-art"><svg viewBox="0 0 200 160" aria-hidden="true"><rect x="78" y="14" width="44" height="20" rx="6" fill="#8A3418"/><path d="M70 38h60l12 30v76a14 14 0 0 1-14 14H72a14 14 0 0 1-14-14V68z" fill="#C6532F"/><path d="M100 74l-14 26h12l-8 22 24-30h-13l10-18z" fill="#F9F4E8"/></svg><b>02</b></div></div>
+          <div class="hg-meta"><h3>Volt, sparkling drink</h3><p>A can travels from the wordmark into a flavour carousel, and each flavour floods the page with its colour.</p><ul class="hg-tags"><li>Concept</li><li>Colour flood</li></ul></div>
+        </article>
+        <article class="hg-card">
+          <div class="hg-shot" style="--hg-card:#EFE8D8"><div class="hg-art"><svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="86" rx="62" ry="34" fill="none" stroke="#5E341B" stroke-width="7"/><ellipse cx="100" cy="86" rx="40" ry="19" fill="#45230F"/><path d="M162 80c22 2 26 24 4 32" fill="none" stroke="#5E341B" stroke-width="7" stroke-linecap="round"/><path d="M84 44c-6-8 6-12 0-20M106 44c-6-8 6-12 0-20" fill="none" stroke="#B07A4B" stroke-width="5" stroke-linecap="round"/></svg><b>03</b></div></div>
+          <div class="hg-meta"><h3>Ember and Oak, roastery</h3><p>A paper layer tears open on scroll, a cup travels between sections, and the roast level recolours the page.</p><ul class="hg-tags"><li>Concept</li><li>Paper tear</li></ul></div>
+        </article>
+        <article class="hg-card">
+          <div class="hg-shot" style="--hg-card:#E1EAEF"><div class="hg-art"><svg viewBox="0 0 200 160" aria-hidden="true"><circle cx="100" cy="80" r="52" fill="none" stroke="#0E3550" stroke-width="7"/><path d="M100 28v104M48 80h104" stroke="#0E3550" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="80" r="14" fill="#1E7FB8"/></svg><b>04</b></div></div>
+          <div class="hg-meta"><h3>Signal Studio, agency</h3><p>A card deck folds from a stack into a fan, with a calm and loud page mode that re-forms the whole hero.</p><ul class="hg-tags"><li>Concept</li><li>Card deck</li></ul></div>
+        </article>
+        <article class="hg-card">
+          <div class="hg-shot" style="--hg-card:#E9DFCF"><div class="hg-art"><svg viewBox="0 0 200 160" aria-hidden="true"><path d="M40 128L100 34l60 94z" fill="none" stroke="#17423C" stroke-width="7" stroke-linejoin="round"/><circle cx="100" cy="96" r="16" fill="#B07A1E"/><path d="M24 140h152" stroke="#17423C" stroke-width="6" stroke-linecap="round"/></svg><b>05</b></div></div>
+          <div class="hg-meta"><h3>Your project here</h3><p>The gallery ends on the ask. Five cards is a good length: enough to feel like a journey, short enough to finish.</p><ul class="hg-tags"><li>Next</li><li>Yours</li></ul></div>
+        </article>
+      </div>
+      <div class="hg-bar">
+        <span class="hg-count" data-hg-count aria-live="polite">01 / 05</span>
+        <div class="hg-prog" aria-hidden="true"><span class="hg-fill"></span></div>
+        <button class="hg-nav" type="button" data-hg-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Previous</button>
+        <button class="hg-nav" type="button" data-hg-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <p class="hg-hint">Keep scrolling, drag the track, or use the buttons. On a phone, swipe the row.</p>
+    </div>
+  </div>
+  <div class="hg-after">
+    <h3>After the gallery</h3>
+    <p>The pin releases and the page continues. Because the pin is CSS sticky rather than a scripted fixed swap, there is no layout jump when it starts or ends.</p>
+  </div>
+  <p class="hg-note">The card artwork is inline SVG drawn for this demo. Swap in real screenshots or photos inside <code>.hg-art</code> and the parallax still applies. Under reduced motion, and below the breakpoint, the gallery is a plain scroll-snap row with no pin and no transforms.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>horizontal-gallery/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Wide screens: the section gets the scroll length as its own height and the pin sticks inside it with CSS <code>position: sticky</code>. No fixed positioning swap, so no layout shift when the pin starts or ends, and the browser keeps the pin on the compositor.</li><li>Vertical scroll becomes horizontal travel with an exponential damp, so the track glides and settles instead of locking to the scrollbar. Artwork inside each card drifts against the travel for a parallax read.</li><li>Drag to scroll with the mouse: the drag moves the page scroll at 1.4x, and a click after a real drag is swallowed so card links do not fire by accident.</li><li>Previous and Next buttons scroll to card positions. The counter announces the current card with <code>aria-live="polite"</code>, and the progress bar tracks overall travel.</li><li>Narrow screens (860px and below) and <code>prefers-reduced-motion</code>: no pin and no transforms. The track is a native horizontal scroll-snap row, the buttons scroll cards into view, and the bar follows <code>scrollLeft</code>.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Technique adapted from the pinned project gallery in <code>site/fx.js</code> and <code>site/fx.css</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT): sticky pin instead of a scripted pin, scroll-length section, drag to scroll, per-card media parallax, progress bar and counter. Rebuilt without GSAP so it has no dependencies. No site files copied.</li><li>The demo artwork is inline SVG. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;horizontal-gallery.css&quot;&gt;
+&lt;div class=&quot;hg&quot; data-horizontal-gallery role=&quot;region&quot;
+     aria-label=&quot;Selected work gallery&quot;&gt;
+  &lt;div class=&quot;hg-pin&quot;&gt;
+    &lt;div class=&quot;hg-track&quot;&gt;
+      &lt;article class=&quot;hg-card&quot;&gt;
+        &lt;div class=&quot;hg-shot&quot;&gt;
+          &lt;div class=&quot;hg-art&quot;&gt;&lt;svg&gt;...&lt;/svg&gt;&lt;b&gt;01&lt;/b&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;hg-meta&quot;&gt;
+          &lt;h3&gt;Project name&lt;/h3&gt;
+          &lt;p&gt;One or two lines about the work.&lt;/p&gt;
+          &lt;ul class=&quot;hg-tags&quot;&gt;&lt;li&gt;Concept&lt;/li&gt;&lt;/ul&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      &lt;!-- one article per card --&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;hg-bar&quot;&gt;
+      &lt;span data-hg-count aria-live=&quot;polite&quot;&gt;01 / 05&lt;/span&gt;
+      &lt;div class=&quot;hg-prog&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;span class=&quot;hg-fill&quot;&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;hg-nav&quot; type=&quot;button&quot; data-hg-prev&gt;Previous&lt;/button&gt;
+      &lt;button class=&quot;hg-nav&quot; type=&quot;button&quot; data-hg-next&gt;Next&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=&quot;horizontal-gallery.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.horizontalGallery(
+    document.querySelector('.hg'),
+    { breakpoint: 860, onCard: function (i, card) {} });
+  // ctl.goTo(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>breakpoint (JS)</td><td>860</td><td>Viewport width in px above which the gallery pins. Below it, the scroll-snap row is used.</td></tr><tr><td>onCard (JS)</td><td>none</td><td>Called with the index and card when the current card changes.</td></tr><tr><td>.hg-card width</td><td>min(62vw, 680px) pinned</td><td>Card size in pinned mode. The scroll length follows automatically.</td></tr><tr><td>Drag factor (JS)</td><td>1.4</td><td>How much page scroll one pixel of mouse drag produces.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/horizontal-gallery" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="horizontal-gallery.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

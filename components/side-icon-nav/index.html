@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Side icon nav &middot; Zyqor Components</title>
+<meta name="description" content="A slim vertical icon rail with a sliding active indicator, tooltips on hover and focus, roving tabindex, and a bottom bar on a phone.">
+<meta name="theme-color" content="#EFE9DC">
+<meta property="og:title" content="Side icon nav &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="side-icon-nav.css">
+<style>:root{--bg:#EFE9DC;--ink:#21332C;--acc:#2F6B5E}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/side-icon-nav/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/side-icon-nav" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; side-icon-nav</p>
+  <h1>Side <span class="serif">icon nav</span></h1>
+  <p class="lead">A slim icon rail for app style pages: six destinations, one sliding active indicator, labels on hover and on focus. Clicking or arrowing switches the panel next to it. On a phone the rail becomes a bottom bar with visible labels.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Sliding indicator</span><span>Roving tabindex</span><span>Tooltips</span><span>Bottom bar on phone</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<p class="mono" style="color:var(--soft);margin:0 0 18px">Fernline App &middot; Browser card</p>
+<div class="sin-demo-browser">
+  <div class="sin-demo-bar" aria-hidden="true">
+    <span class="sin-demo-dot d1"></span><span class="sin-demo-dot d2"></span><span class="sin-demo-dot d3"></span>
+    <span class="sin-demo-url">fernline.example/app</span>
+  </div>
+  <div class="sin" data-side-icon-nav>
+    <nav class="sin-rail" aria-label="Fernline app">
+      <span class="sin-ind" aria-hidden="true"></span>
+      <button class="sin-btn" type="button" aria-current="page" aria-controls="sin-panel-home" aria-label="Home">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>
+        <span class="sin-tip" aria-hidden="true">Home</span><span class="sin-label">Home</span>
+      </button>
+      <button class="sin-btn" type="button" aria-controls="sin-panel-search" aria-label="Search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg>
+        <span class="sin-tip" aria-hidden="true">Search</span><span class="sin-label">Search</span>
+      </button>
+      <button class="sin-btn" type="button" aria-controls="sin-panel-explore" aria-label="Explore">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+        <span class="sin-tip" aria-hidden="true">Explore</span><span class="sin-label">Explore</span>
+      </button>
+      <button class="sin-btn" type="button" aria-controls="sin-panel-saved" aria-label="Saved">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+        <span class="sin-tip" aria-hidden="true">Saved</span><span class="sin-label">Saved</span>
+      </button>
+      <button class="sin-btn" type="button" aria-controls="sin-panel-profile" aria-label="Profile">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg>
+        <span class="sin-tip" aria-hidden="true">Profile</span><span class="sin-label">Profile</span>
+      </button>
+      <button class="sin-btn" type="button" aria-controls="sin-panel-settings" aria-label="Settings">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <span class="sin-tip" aria-hidden="true">Settings</span><span class="sin-label">Settings</span>
+      </button>
+    </nav>
+    <div class="sin-main">
+      <section class="sin-panel" id="sin-panel-home" aria-label="Home">
+        <h3>Good morning</h3>
+        <p class="sin-sub">Today in the garden, example data.</p>
+        <ul class="sin-demo-rows">
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-4-3-7-8-7 0 5 3 8 8 7z"/></svg></span><span><b>Water the beds</b><span>Herbs and the new border</span></span><span class="sin-demo-meta">Today</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 8c4-3 8 3 12 0v8c-4 3-8-3-12 0"/></svg></span><span><b>Prune the roses</b><span>Cut back to an outward bud</span></span><span class="sin-demo-meta">Sat</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 9h-13zM8 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01"/></svg></span><span><b>Order mulch</b><span>Two bags cover the front border</span></span><span class="sin-demo-meta">List</span></li>
+        </ul>
+      </section>
+      <section class="sin-panel" id="sin-panel-search" aria-label="Search" hidden>
+        <h3>Search plants</h3>
+        <p class="sin-sub">Example results for a sunny border.</p>
+        <ul class="sin-demo-rows">
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-4-3-7-8-7 0 5 3 8 8 7z"/></svg></span><span><b>Lavender</b><span>Full sun, dry soil</span></span><span class="sin-demo-meta">Sun</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-4-3-7-8-7 0 5 3 8 8 7z"/></svg></span><span><b>Hostas</b><span>Shade, steady moisture</span></span><span class="sin-demo-meta">Shade</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-4-3-7-8-7 0 5 3 8 8 7z"/></svg></span><span><b>Japanese maple</b><span>Sheltered corner, acid soil</span></span><span class="sin-demo-meta">Tree</span></li>
+        </ul>
+      </section>
+      <section class="sin-panel" id="sin-panel-explore" aria-label="Explore" hidden>
+        <h3>Explore ideas</h3>
+        <p class="sin-sub">Example collections to browse.</p>
+        <ul class="sin-demo-rows">
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span><span><b>Small patios</b><span>Layouts under 20 square metres</span></span><span class="sin-demo-meta">12 ideas</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span><span><b>Shade corners</b><span>Plants that like the north wall</span></span><span class="sin-demo-meta">9 ideas</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span><span><b>Herb spirals</b><span>One bed, four microclimates</span></span><span class="sin-demo-meta">6 ideas</span></li>
+        </ul>
+      </section>
+      <section class="sin-panel" id="sin-panel-saved" aria-label="Saved" hidden>
+        <h3>Saved</h3>
+        <p class="sin-sub">Example saved items.</p>
+        <ul class="sin-demo-rows">
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span><b>Courtyard plan</b><span>Saved from Explore</span></span><span class="sin-demo-meta">Plan</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span><b>Rain chain ideas</b><span>For the porch gutter</span></span><span class="sin-demo-meta">Idea</span></li>
+        </ul>
+      </section>
+      <section class="sin-panel" id="sin-panel-profile" aria-label="Profile" hidden>
+        <h3>Profile</h3>
+        <p class="sin-sub">Example account details.</p>
+        <ul class="sin-demo-rows">
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21c1-4 4-6 7-6s6 2 7 6"/></svg></span><span><b>Fernline account</b><span>One garden, one plan</span></span><span class="sin-demo-meta">Free</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span><b>Visits</b><span>Next visit in the calendar</span></span><span class="sin-demo-meta">1 booked</span></li>
+        </ul>
+      </section>
+      <section class="sin-panel" id="sin-panel-settings" aria-label="Settings" hidden>
+        <h3>Settings</h3>
+        <p class="sin-sub">Example preferences.</p>
+        <ul class="sin-demo-rows">
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span><b>Notifications</b><span>Watering reminders only</span></span><span class="sin-demo-meta">On</span></li>
+          <li><span class="sin-demo-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span><b>Units</b><span>Metres and litres</span></span><span class="sin-demo-meta">Metric</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+<p class="sin-demo-note">Try it: click or tap an icon and watch the indicator slide to it while the panel fades in. Hover or Tab to an icon to see its label. Keyboard: Tab lands on the active icon, arrow keys move between icons, Home and End jump to the ends. On a phone the rail becomes a bottom bar with labels under the icons. Fernline is a fictional demo brand; all panel content is example data.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>side-icon-nav/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>A slim left rail of icon buttons (inline SVG) switches a content panel. The active item carries <code>aria-current="page"</code> and a sliding indicator pill behind it.</li><li>Labels: every button has an <code>aria-label</code>, a tooltip that fades in on hover and on focus, and a visible text label in the phone bar.</li><li>Keyboard: roving tabindex, so Tab lands on the active item only. ArrowUp and ArrowDown (ArrowLeft and ArrowRight in the phone bar), Home and End move and activate. Enter and Space activate the focused item.</li><li>Phone (680px and under): the rail becomes a bottom bar. A bottom bar keeps all six targets at least 44px wide in thumb reach and leaves the panel above it untouched, which is why it wins over a top row here.</li><li>Touch: every item is at least 44px, with a short press scale and safe-area padding in the phone bar.</li><li><code>prefers-reduced-motion</code>: the indicator jumps instantly and panels switch with no fade.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern from the Beast taste-board round 2 brief (vertical icon rail inside a rounded browser card), rebuilt from scratch. Technique only; no designs, assets or copy reproduced.</li><li>Roving tabindex and arrow key behaviour follow the WAI-ARIA Authoring Practices toolbar pattern.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;side-icon-nav.css&quot;&gt;
+&lt;div class=&quot;sin&quot; data-side-icon-nav&gt;
+  &lt;nav class=&quot;sin-rail&quot; aria-label=&quot;App&quot;&gt;
+    &lt;span class=&quot;sin-ind&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+    &lt;button class=&quot;sin-btn&quot; type=&quot;button&quot; aria-current=&quot;page&quot;
+      aria-controls=&quot;panel-home&quot; aria-label=&quot;Home&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;...&lt;/svg&gt;
+      &lt;span class=&quot;sin-tip&quot; aria-hidden=&quot;true&quot;&gt;Home&lt;/span&gt;
+      &lt;span class=&quot;sin-label&quot;&gt;Home&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;!-- more .sin-btn items --&gt;
+  &lt;/nav&gt;
+  &lt;div class=&quot;sin-main&quot;&gt;
+    &lt;section class=&quot;sin-panel&quot; id=&quot;panel-home&quot;&gt;...&lt;/section&gt;
+    &lt;!-- more .sin-panel sections, hidden --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;side-icon-nav.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { sideIconNav } from &#x27;./side-icon-nav.js&#x27;;
+  const ctl = sideIconNav(document.querySelector(&#x27;.sin&#x27;), {
+    onChange: (btn, i) =&gt; console.log(i),
+  });
+  // ctl.activate(2) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>onChange (JS)</td><td>null</td><td>Called with (button, index) after each switch.</td></tr><tr><td>aria-controls</td><td>required</td><td>Each button names the panel it shows. Panels hide with the hidden attribute.</td></tr><tr><td>.sin-ind</td><td>created if missing</td><td>The sliding active indicator. JS sizes and moves it to the active button.</td></tr><tr><td>--sin-bg / --sin-ink / --sin-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/side-icon-nav" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="side-icon-nav.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

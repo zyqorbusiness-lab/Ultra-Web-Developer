@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exploded callouts &middot; Zyqor Components</title>
+<meta name="description" content="A product diagram whose layers separate on toggle or scroll, with thin lines and pill labels pointing at each part. Labels are real text, the toggle is a real button, separation is instant under reduced motion.">
+<meta name="theme-color" content="#EDE6DA">
+<meta property="og:title" content="Exploded callouts &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="exploded-callouts.css">
+<style>:root{--bg:#EDE6DA;--ink:#1F3B2D;--acc:#A8641F}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/exploded-callouts/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/exploded-callouts" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; exploded-callouts</p>
+  <h1>Exploded <span class="serif">callouts</span></h1>
+  <p class="lead">The lamp comes apart in place: shade, bulb, stem and base separate along one axis while thin lines and pill labels point at each part. One button puts it back together.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>aria-expanded</span><span>Scroll trigger</span><span>Real text labels</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="ec-demo">
+  <div class="ec" data-exploded-callouts>
+    <div class="ec-head">
+      <h3>Halo Table Lamp</h3>
+      <button class="ec-toggle" type="button" aria-expanded="false"><span data-ec-label>Explode the view</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="ec-figure" role="group" aria-label="Halo Table Lamp diagram with labelled parts">
+      <svg class="ec-diagram" viewBox="0 0 360 430" role="img" aria-label="Diagram of the Halo Table Lamp: shade, bulb, stem and base">
+        <line class="ec-guide" x1="180" y1="18" x2="180" y2="412"/>
+        <g class="ec-layer ec-layer-shade">
+          <path class="ec-fill-acc" d="M104 148 L142 52 L218 52 L256 148 Z"/>
+          <rect class="ec-fill-deep" x="96" y="148" width="168" height="12" rx="6"/>
+        </g>
+        <g class="ec-layer ec-layer-bulb">
+          <circle class="ec-fill-cream" cx="180" cy="196" r="30"/>
+          <circle class="ec-fill-acc" cx="180" cy="196" r="30" opacity="0.35"/>
+          <rect class="ec-fill-deep" x="168" y="158" width="24" height="14" rx="4"/>
+        </g>
+        <g class="ec-layer ec-layer-stem">
+          <rect class="ec-fill-deep" x="172" y="226" width="16" height="128" rx="8"/>
+          <circle class="ec-fill-acc" cx="180" cy="292" r="12"/>
+        </g>
+        <g class="ec-layer ec-layer-base">
+          <rect class="ec-fill-deep" x="104" y="356" width="152" height="18" rx="9"/>
+          <rect class="ec-fill-acc" x="124" y="374" width="112" height="10" rx="5"/>
+        </g>
+      </svg>
+      <ul class="ec-pills">
+        <li class="ec-pill ec-pill-shade"><b aria-hidden="true">1</b><span>Spun shade, lifts off for cleaning</span></li>
+        <li class="ec-pill ec-pill-bulb"><b aria-hidden="true">2</b><span>Warm bulb, replaceable by hand</span></li>
+        <li class="ec-pill ec-pill-stem"><b aria-hidden="true">3</b><span>Stem with touch dimmer ring</span></li>
+        <li class="ec-pill ec-pill-base"><b aria-hidden="true">4</b><span>Weighted base, felt underside</span></li>
+      </ul>
+    </div>
+    <p class="ec-status" data-ec-status aria-live="polite">Assembled view</p>
+  </div>
+  <p class="ec-note">Press the button with mouse, touch or keyboard (Tab, then Enter). The diagram also explodes once when it scrolls into view, unless you prefer reduced motion, in which case it waits for the button and separates instantly. Halo Studio is a fictional demo brand; the diagram is an inline SVG with no external assets. On a phone the labels stack under the diagram in number order.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>exploded-callouts/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>The toggle is a real <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>; pressing it separates the layers over 600ms with <code>cubic-bezier(.65,0,.35,1)</code> and fades in the pill labels.</li><li>Labels are real HTML text in a list, each joined to its part by a thin line. On phones the lines drop away and the labels stack under the diagram in number order, so nothing is lost.</li><li>The diagram explodes once when it first scrolls into view (IntersectionObserver), unless the user has already used the toggle.</li><li>Keyboard: the toggle is the only control, so Tab and Enter or Space do everything.</li><li><code>prefers-reduced-motion</code>: separation is instant and nothing auto-opens on scroll.</li><li>Layer travel is plain CSS transforms on SVG groups, so any product diagram works: give each part a class and a distance.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern F (callouts and exploded views) from the study of <a href="https://www.instagram.com/ayzz.thedesigner" target="_blank" rel="noopener noreferrer">@ayzz.thedesigner</a> in <a href="https://github.com/zyqorbusiness-lab/beast-website-builder/blob/main/docs/how-top-designers-build-unique-sites.md" target="_blank" rel="noopener noreferrer">docs/how-top-designers-build-unique-sites.md</a> section 9. Written from scratch; no code or assets copied.</li><li>The demo diagram is an inline SVG drawn for this component. No external assets.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;exploded-callouts.css&quot;&gt;
+&lt;div class=&quot;ec&quot; data-exploded-callouts&gt;
+  &lt;div class=&quot;ec-head&quot;&gt;
+    &lt;h3&gt;Halo Table Lamp&lt;/h3&gt;
+    &lt;button class=&quot;ec-toggle&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot;&gt;
+      &lt;span data-ec-label&gt;Explode the view&lt;/span&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 9l6 6 6-6&quot;/&gt;&lt;/svg&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;ec-figure&quot; role=&quot;group&quot; aria-label=&quot;Lamp diagram&quot;&gt;
+    &lt;svg class=&quot;ec-diagram&quot; viewBox=&quot;0 0 360 430&quot; role=&quot;img&quot;
+      aria-label=&quot;Shade, bulb, stem and base&quot;&gt;
+      &lt;line class=&quot;ec-guide&quot; x1=&quot;180&quot; y1=&quot;18&quot; x2=&quot;180&quot; y2=&quot;412&quot;/&gt;
+      &lt;g class=&quot;ec-layer ec-layer-shade&quot;&gt;...&lt;/g&gt;
+      &lt;g class=&quot;ec-layer ec-layer-bulb&quot;&gt;...&lt;/g&gt;
+      &lt;g class=&quot;ec-layer ec-layer-stem&quot;&gt;...&lt;/g&gt;
+      &lt;g class=&quot;ec-layer ec-layer-base&quot;&gt;...&lt;/g&gt;
+    &lt;/svg&gt;
+    &lt;ul class=&quot;ec-pills&quot;&gt;
+      &lt;li class=&quot;ec-pill ec-pill-shade&quot;&gt;&lt;b aria-hidden=&quot;true&quot;&gt;1&lt;/b&gt;&lt;span&gt;Spun shade&lt;/span&gt;&lt;/li&gt;
+      &lt;!-- one pill per part --&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;p data-ec-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;exploded-callouts.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { explodedCallouts } from &#x27;./exploded-callouts.js&#x27;;
+  const ctl = explodedCallouts(document.querySelector(&#x27;.ec&#x27;), {
+    autoOnView: false, onToggle: (open) =&gt; { /* track it */ },
+  });
+  // ctl.explode() / ctl.assemble() / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>autoOnView (JS)</td><td>true</td><td>Explode once when the diagram first scrolls into view. Skipped under reduced motion or after manual use.</td></tr><tr><td>onToggle (JS)</td><td>none</td><td>Called with true or false after every explode or assemble.</td></tr><tr><td>.ec-layer-* transforms</td><td>shade -64, bulb -30, stem +8, base +44px</td><td>Travel distance per part. Set per product in CSS.</td></tr><tr><td>.ec-pill positions</td><td>one class per part</td><td>Where each label sits on desktop. On phones labels stack in list order.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/exploded-callouts" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="exploded-callouts.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

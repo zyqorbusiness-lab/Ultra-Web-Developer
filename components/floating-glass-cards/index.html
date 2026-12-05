@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floating glass cards &middot; Zyqor Components</title>
+<meta name="description" content="Hero overlay stat and feature cards in frosted glass: gentle float, optional pointer parallax, stack below the stage on a phone.">
+<meta name="theme-color" content="#E8EDE6">
+<meta property="og:title" content="Floating glass cards &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="floating-glass-cards.css">
+<style>:root{--bg:#E8EDE6;--ink:#1E3029;--acc:#C0562F}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/floating-glass-cards/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/floating-glass-cards" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; floating-glass-cards</p>
+  <h1>Floating <span class="serif">glass cards</span></h1>
+  <p class="lead">Two to four frosted glass cards floating over a hero stage: a stat, a feature, a small call to action. The glass blurs what is behind it, drifts a few pixels on a slow loop, and stacks into normal flow below the stage on a phone.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Backdrop blur</span><span>Staggered entrance</span><span>Pointer parallax</span><span>Stacks on phone</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<p class="mono" style="color:var(--soft);margin:0 0 18px">Fernline Gardens &middot; Hero</p>
+<div class="fgc" data-floating-glass-cards>
+  <div class="fgc-stage">
+    <div class="fgc-demo-scene" aria-hidden="true">
+      <div class="fgc-demo-sky"></div>
+      <div class="fgc-demo-sun"></div>
+      <div class="fgc-demo-hill"></div>
+      <div class="fgc-demo-arch"></div>
+      <div class="fgc-demo-arch2"></div>
+    </div>
+    <div class="fgc-demo-hero">
+      <p class="mono">Fernline Gardens</p>
+      <h2>Gardens that grow with the house</h2>
+      <p>Planting plans, paths and small structures, designed for the light your plot actually gets.</p>
+    </div>
+    <span class="fgc-demo-tag">Example data</span>
+    <div class="fgc-cards">
+      <article class="fgc-card" data-pos="tr" data-depth="0.7" style="--fgc-delay:0s">
+        <p class="fgc-kicker">Typical build window</p>
+        <p class="fgc-value">14 <small>days</small></p>
+        <p class="fgc-text">Sample figure for layout only. Replace with your own measured number.</p>
+      </article>
+      <article class="fgc-card" data-pos="bl" data-depth="1" style="--fgc-delay:.07s">
+        <div class="fgc-row">
+          <span class="fgc-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-4-3-7-8-7 0 5 3 8 8 7z"/></svg></span>
+          <span>
+            <span class="fgc-title">Planting plan included</span>
+            <span class="fgc-text" style="display:block">A season by season list you can hand to any gardener.</span>
+          </span>
+        </div>
+      </article>
+      <a class="fgc-card" data-pos="br" data-depth="1.3" style="--fgc-delay:.14s" href="index.html#demo">
+        <div class="fgc-row">
+          <span>
+            <span class="fgc-title">Book a garden visit</span>
+            <span class="fgc-text" style="display:block">One hour on site, sketch included.</span>
+          </span>
+          <svg class="fgc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+<p class="fgc-demo-note">Try it: reload the page and the three cards rise and fade in one after another, then keep drifting gently. Move the pointer over the stage and the cards shift a few pixels, each at its own depth. Tab reaches the link card. On a phone the three cards stack below the stage in reading order. Fernline Gardens is a fictional demo brand; every figure here is example data.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>floating-glass-cards/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Two to four glass cards sit at the corners of a hero stage (<code>data-pos="tl|tr|bl|br"</code>). The glass uses <code>backdrop-filter</code> blur and saturate, with a solid <code>color-mix</code> fallback where backdrop filter is unsupported or reduced transparency is requested.</li><li>On load each card rises 14px and fades in over 0.6s, staggered by <code>--fgc-delay</code> per card (70ms apart in this demo), then floats on a slow 7 second loop (4px up and down). The entrance is pure CSS with backwards fill, so the cards are visible with no JS.</li><li>Optional pointer parallax moves each card up to 6px, scaled by <code>data-depth</code>. It runs only on fine pointers and never under reduced motion.</li><li>Cards can be plain <code>&lt;article&gt;</code> elements or real links. Link cards get a visible focus outline and a 44px minimum height.</li><li>Phone (680px and under): the cards leave the stage and stack in normal flow below it, in reading order. Nothing overlaps.</li><li><code>prefers-reduced-motion</code>: no entrance, no float, no parallax. The cards are simply visible in place.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Pattern from the Beast taste-board round 2 brief (floating glass stat cards over a hero), rebuilt from scratch. Technique only; no designs, assets or copy reproduced.</li><li>Glass fallback approach follows the repo liquid-glass-card component conventions (backdrop filter with a solid fallback, reduced transparency respected).</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;floating-glass-cards.css&quot;&gt;
+&lt;div class=&quot;fgc&quot; data-floating-glass-cards&gt;
+  &lt;div class=&quot;fgc-stage&quot;&gt;
+    &lt;!-- your hero scene and headline here --&gt;
+    &lt;div class=&quot;fgc-cards&quot;&gt;
+      &lt;article class=&quot;fgc-card&quot; data-pos=&quot;tr&quot; data-depth=&quot;0.7&quot;&gt;
+        &lt;p class=&quot;fgc-kicker&quot;&gt;Typical build window&lt;/p&gt;
+        &lt;p class=&quot;fgc-value&quot;&gt;14 &lt;small&gt;days&lt;/small&gt;&lt;/p&gt;
+        &lt;p class=&quot;fgc-text&quot;&gt;Replace with your own measured number.&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;a class=&quot;fgc-card&quot; data-pos=&quot;br&quot; href=&quot;/book&quot;&gt;
+        &lt;span class=&quot;fgc-title&quot;&gt;Book a visit&lt;/span&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;floating-glass-cards.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { floatingGlassCards } from &#x27;./floating-glass-cards.js&#x27;;
+  const ctl = floatingGlassCards(document.querySelector(&#x27;.fgc&#x27;), { maxShift: 6 });
+  // ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>parallax (JS)</td><td>true</td><td>Pointer parallax on fine pointers. Set false to keep the cards still.</td></tr><tr><td>maxShift (JS)</td><td>6</td><td>Maximum parallax travel in pixels, before the per-card depth multiplier.</td></tr><tr><td>--fgc-delay</td><td>0s</td><td>Entrance stagger per card, set inline. This demo uses 0s, 0.07s and 0.14s.</td></tr><tr><td>data-pos</td><td>none</td><td>Corner placement on desktop: tl, tr, bl or br. Ignored on a phone, where cards stack.</td></tr><tr><td>data-depth</td><td>1</td><td>Parallax multiplier per card, for example 0.7 for a far card and 1.3 for a near one.</td></tr><tr><td>--fgc-bg / --fgc-ink / --fgc-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/floating-glass-cards" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="floating-glass-cards.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

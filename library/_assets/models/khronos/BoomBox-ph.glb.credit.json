@@ -1,0 +1,15 @@
+{
+ "title": "BoomBox",
+ "author": "Microsoft (Public, 2017, Everything, CC0-1.0)",
+ "author_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BoomBox",
+ "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BoomBox",
+ "licence": "CC0 1.0",
+ "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "attribution": "\"BoomBox\" by Microsoft (Public), Khronos glTF Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BoomBox), CC0 1.0 (courtesy credit)",
+ "changes": [
+  "phone variant (-ph) of BoomBox-hd.glb: 1024px WebP textures, reduced geometry, meshopt (per BoomBox-hd.glb.credit.json, 2026-11-15)"
+ ],
+ "downloaded": "2026-10-27",
+ "file": "BoomBox-ph.glb",
+ "credit_written_by": "merged-beast asset port 2026-12-05 (derived from sibling credit in source repo; no per-file credit existed there)"
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Info cards &middot; Zyqor Components</title>
+<meta name="description" content="A delivery and info 3-card row: one idea per card, one emphasised card, expandable proof lines, stacks to rows on a phone.">
+<meta name="theme-color" content="#EFE9DC">
+<meta property="og:title" content="Info cards &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="info-cards.css">
+<style>:root{--bg:#EFE9DC;--ink:#21332C;--acc:#B56A32}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/info-cards/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/info-cards" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; info-cards</p>
+  <h1>Info <span class="serif">cards</span></h1>
+  <p class="lead">Three parallel facts that decide a purchase &mdash; delivery, returns, warranty &mdash; as one equal row of cards. One card is emphasised with a chip and an accent ring, never by size; each card expands to a short proof list.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Accordion</span><span>Arrow keys</span><span>Stacks on phone</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="cx-panel">
+<p class="mono" style="color:var(--soft);margin:0 0 18px">Harbour Supply &middot; Checkout</p>
+<div class="ic" data-info-cards>
+  <p class="ic-label" id="ic-label">Delivery &amp; returns</p>
+  <div class="ic-row" role="group" aria-labelledby="ic-label">
+    <article class="ic-card is-emph">
+      <span class="ic-chip">Fastest</span>
+      <button class="ic-head" type="button" aria-expanded="true" aria-controls="ic-more-delivery">
+        <span class="ic-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.8 1.8 0 1 0 0-.01M17.5 19a1.8 1.8 0 1 0 0-.01"/></svg></span>
+        <span class="ic-title">Arrives Fri 12 Dec</span>
+        <span class="ic-detail">Free over $50, otherwise $4.95</span>
+        <svg class="ic-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ic-more" id="ic-more-delivery">
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span><b>Order by 8 pm</b> for Friday delivery</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Tracked, with a 2-hour window on the day</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Pickup from 400+ points, free</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="ic-card">
+      <button class="ic-head" type="button" aria-expanded="false" aria-controls="ic-more-returns">
+        <span class="ic-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6"/></svg></span>
+        <span class="ic-title">30-day returns</span>
+        <span class="ic-detail">Free label, refund in 3 days</span>
+        <svg class="ic-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ic-more" id="ic-more-returns" hidden>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span><b>Print the label</b> from your order email</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Drop off or book a home pickup</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Refund to the original card in 3 working days</span></li>
+        </ul>
+      </div>
+    </article>
+    <article class="ic-card">
+      <button class="ic-head" type="button" aria-expanded="false" aria-controls="ic-more-warranty">
+        <span class="ic-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4"/></svg></span>
+        <span class="ic-title">3-year warranty</span>
+        <span class="ic-detail">Repairs included, no receipt needed</span>
+        <svg class="ic-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ic-more" id="ic-more-warranty" hidden>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span><b>Covers defects</b> in materials and making</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Repair first, replace if it cannot be fixed</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Start a claim from the order page</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+  <p class="ic-foot"><a href="index.html#demo">See all delivery options</a></p>
+</div>
+<p class="ic-demo-note">Try it: tap or click a card to expand its proof list; only one stays open. Keyboard: Tab to a card, Enter to toggle, arrow keys move between cards. On a phone the row stacks into three full-width rows. Harbour Supply is a fictional demo brand; dates and prices are sample data.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>info-cards/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Three equal cards, one idea each: icon, short label, one-line detail. The emphasised card gets an accent ring and a small chip (for example "Fastest"), never a bigger size.</li><li>Each card head is a real <code>&lt;button&gt;</code> with <code>aria-expanded</code> and <code>aria-controls</code>; expanding reveals a short proof list. One card open at a time by default.</li><li>Keyboard: Tab reaches each card; arrow keys, Home and End move between card heads; Enter or Space toggles.</li><li>Phone (680px and under): the row stacks into full-width rows with the icon leading; nothing is removed.</li><li>Touch: the whole card head is the tap target, at least 44px tall, with a short press scale.</li><li><code>prefers-reduced-motion</code>: the chevron turn is instant; content is identical.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Structure from the Beast app-pattern draft, Pattern 2 (Delivery / Info 3-Card Row), taste-matched to @uidesignmahsa app redesign summaries (post summaries, 2026-12-04; profile not directly read). Technique only; no designs, assets or copy reproduced.</li><li>Card discipline (one idea per card, group with space) follows Apple Human Interface Guidelines and Material Design 3 card padding, as cited in the pattern draft. Rebuilt from scratch; no code copied.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;info-cards.css&quot;&gt;
+&lt;div class=&quot;ic&quot; data-info-cards&gt;
+  &lt;p class=&quot;ic-label&quot; id=&quot;ic-label&quot;&gt;Delivery &amp;amp; returns&lt;/p&gt;
+  &lt;div class=&quot;ic-row&quot; role=&quot;group&quot; aria-labelledby=&quot;ic-label&quot;&gt;
+    &lt;article class=&quot;ic-card is-emph&quot;&gt;
+      &lt;span class=&quot;ic-chip&quot;&gt;Fastest&lt;/span&gt;
+      &lt;button class=&quot;ic-head&quot; type=&quot;button&quot; aria-expanded=&quot;true&quot; aria-controls=&quot;m1&quot;&gt;
+        &lt;span class=&quot;ic-icon&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;...&lt;/svg&gt;&lt;/span&gt;
+        &lt;span class=&quot;ic-title&quot;&gt;Arrives Fri 12 Dec&lt;/span&gt;
+        &lt;span class=&quot;ic-detail&quot;&gt;Free over $50&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;div class=&quot;ic-more&quot; id=&quot;m1&quot;&gt;&lt;ul&gt;&lt;li&gt;Proof line&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;
+    &lt;/article&gt;
+    &lt;!-- two more .ic-card blocks, .ic-more hidden --&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;ic-foot&quot;&gt;&lt;a href=&quot;/delivery&quot;&gt;See all delivery options&lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;info-cards.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import { infoCards } from &#x27;./info-cards.js&#x27;;
+  const ctl = infoCards(document.querySelector(&#x27;.ic&#x27;), { singleOpen: true });
+  // ctl.toggle(0) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>singleOpen (JS)</td><td>true</td><td>Opening one card closes the others. Set false to let several proof lists stay open.</td></tr><tr><td>.is-emph</td><td>first card in demo</td><td>Accent ring + chip on the recommended card. Emphasis by ring and chip only, never by size.</td></tr><tr><td>--ic-bg / --ic-ink / --ic-acc</td><td>from --bg / --ink / --acc</td><td>The three colours. No black, purple or neon backgrounds.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/info-cards" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="info-cards.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

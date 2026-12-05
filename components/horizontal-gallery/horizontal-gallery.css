@@ -1,0 +1,48 @@
+/* horizontal-gallery: a pinned horizontal scroll gallery on wide screens,
+   a native scroll-snap row on phones and under reduced motion.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no neon. Icons are inline SVG. */
+.hg{--hg-bg:var(--bg,#ECE6DA);--hg-ink:var(--ink,#1F2B2A);--hg-acc:var(--acc,#D8613A);--hg-cream:#F9F4E8;--hg-deep:#17423C;
+  color:var(--hg-ink);font:400 16px/1.55 var(--body,system-ui);position:relative}
+.hg-pin{display:flex;flex-direction:column;justify-content:center;gap:22px}
+.hg.is-pinned .hg-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:24px 0}
+.hg-track{display:flex;gap:clamp(16px,3vw,36px);padding:6px clamp(20px,5vw,64px);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hg-track::-webkit-scrollbar{display:none}
+.hg.is-pinned .hg-track{overflow:visible;scroll-snap-type:none;width:max-content;will-change:transform;padding:6px 7vw}
+.hg.is-dragging .hg-track{cursor:grabbing}
+.hg.is-dragging .hg-track a{pointer-events:none}
+.hg-card{flex:none;width:min(78vw,560px);scroll-snap-align:start;border:1px solid color-mix(in srgb,var(--hg-ink) 16%,transparent);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--hg-bg) 66%,#FBF8F1 34%);margin:0}
+.hg.is-pinned .hg-card{width:min(62vw,680px)}
+.hg-shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--hg-card,#DCE5DF)}
+.hg-art{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
+.hg-art svg{width:46%;height:auto}
+.hg-art b{position:absolute;left:18px;bottom:26px;font:800 clamp(34px,5vw,64px)/1 var(--display,system-ui);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--hg-ink) 38%,transparent)}
+.hg-meta{padding:20px 22px 22px}
+.hg-meta h3{margin:0 0 6px;font:700 clamp(22px,2.6vw,30px)/1.05 var(--display,system-ui);letter-spacing:-.02em}
+.hg-meta p{margin:0;color:color-mix(in srgb,var(--hg-ink) 68%,var(--hg-bg));font-size:15px;line-height:1.55;max-width:44ch}
+.hg-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;list-style:none;padding:0}
+.hg-tags li{font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--hg-ink) 22%,transparent);padding:7px 10px;border-radius:999px}
+.hg-bar{display:flex;align-items:center;gap:18px;padding:0 clamp(20px,5vw,64px);font:600 12px/1 var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase}
+.hg.is-pinned .hg-bar{padding:0 7vw}
+.hg-prog{flex:1;height:2px;background:color-mix(in srgb,var(--hg-ink) 16%,transparent);position:relative;overflow:hidden;border-radius:2px}
+.hg-fill{position:absolute;inset:0;background:var(--hg-acc);transform-origin:0 50%;transform:scaleX(0)}
+.hg-count{font-variant-numeric:tabular-nums;min-width:64px}
+.hg-nav{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--hg-deep);background:var(--hg-deep);color:var(--hg-cream);font:600 14px/1 var(--body,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.hg-nav:active{scale:.96}
+.hg-nav .icon{width:1.05em;height:1.05em}
+.hg-nav:focus-visible{outline:2px solid var(--hg-deep);outline-offset:3px}
+.hg-hint{color:color-mix(in srgb,var(--hg-ink) 68%,var(--hg-bg));margin:0;font-size:14px;padding:0 clamp(20px,5vw,64px)}
+.hg.is-pinned .hg-hint{padding:0 7vw}
+@media (max-width:560px){.hg-card{width:min(84vw,560px)}.hg-bar{flex-wrap:wrap}.hg-prog{flex:1 1 100%;order:3}}
+@media (prefers-reduced-motion:reduce){
+  .hg-pin{position:static;height:auto}
+  .hg-track{overflow-x:auto;scroll-snap-type:x mandatory;width:auto;transform:none!important}
+  .hg-art{transform:none!important}
+}
+
+/* demo page only */
+.hg-demo{display:grid;gap:clamp(20px,4vw,36px)}
+.hg-note{color:var(--soft);max-width:62ch;margin:0}
+.hg-after{border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,40px);background:color-mix(in srgb,var(--bg) 70%,#fff 30%)}
+.hg-after h3{margin:0 0 8px;font:700 clamp(22px,3vw,32px)/1.05 var(--display)}
+.hg-after p{color:var(--soft);max-width:62ch;margin:0}

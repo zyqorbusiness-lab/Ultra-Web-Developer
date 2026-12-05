@@ -1,0 +1,22 @@
+{
+  "name": "beast-website-builder",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Zyqor Studio's website-building toolkit: 46 premium design skills + 37 reusable components + vendored Modern Web Guidance (Google Chrome, Apache-2.0) + an evidence-driven build workflow.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "guidance": "node tools/guidance.mjs",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "update-guidance": "node tools/update-guidance.mjs",
+    "serve:showcase": "node tools/serve.mjs showcase/zyqor-portfolio",
+    "join-parts": "node tools/join-parts.mjs"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "framer-motion": "^15.0.1"
+  }
+}

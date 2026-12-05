@@ -1,0 +1,15 @@
+{
+ "title": "MaterialsVariantsShoe",
+ "author": "Shopify (Shopify, 2021, Everthing, CC-BY-4.0)",
+ "author_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe",
+ "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe",
+ "licence": "CC BY 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+ "attribution": "\"MaterialsVariantsShoe\" \u00a9 2021 Shopify (artist Shopify), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Khronos glTF Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe). Changed by Zyqor Studio.",
+ "changes": [
+  "phone variant (-ph) of MaterialsVariantsShoe-hd.glb: 1024px WebP textures, reduced geometry, meshopt (per MaterialsVariantsShoe-hd.glb.credit.json, 2026-11-15)"
+ ],
+ "downloaded": "2026-10-27",
+ "file": "MaterialsVariantsShoe-ph.glb",
+ "credit_written_by": "merged-beast asset port 2026-12-05 (derived from sibling credit in source repo; no per-file credit existed there)"
+}

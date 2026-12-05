@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scrub video &middot; Zyqor Components</title>
+<meta name="description" content="Scrolling drives the video clock in a pinned stage. Seeks are coalesced so fast flicks stay smooth, the poster holds until a real frame paints, and a slider plus Play button cover keyboard and touch. Reduced motion turns scrubbing off.">
+<meta name="theme-color" content="#EFE8D8">
+<meta property="og:title" content="Scrub video &middot; Zyqor Components">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="scrub-video.css">
+<style>:root{--bg:#EFE8D8;--ink:#17423C;--acc:#C27236}</style>
+
+<link rel="canonical" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyqor-portfolio.vercel.app/components/scrub-video/">
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/scrub-video" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; scrub-video</p>
+  <h1>Scrub <span class="serif">video</span></h1>
+  <p class="lead">Scroll and the clip plays under your thumb, frame by frame. Scroll back and it rewinds. The stage stays pinned while the page travels, and the clip clock follows with a soft lag so fast flicks never stutter.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>Scroll scrub</span><span>Slider + Play</span><span>Seek coalescing</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="sv-demo">
+  <div class="sv" data-scrub-video>
+    <div class="sv-pin">
+      <div class="sv-stage">
+        <img class="sv-poster" src="media/poster.webp" alt="" width="640" height="360">
+        <video class="sv-video" src="media/demo.mp4" poster="media/poster.webp" muted playsinline preload="auto" aria-label="Demo clip: a sun disc crosses a pine to clay sky while a counter ticks from 00 to 89"></video>
+        <span class="sv-badge">Scroll to scrub</span>
+      </div>
+      <div class="sv-controls">
+        <button class="sv-play" type="button" data-sv-play aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z" fill="currentColor" stroke="none"/></svg><span data-sv-play-label>Play</span></button>
+        <input class="sv-range" type="range" min="0" max="1000" value="0" step="1" data-sv-range aria-label="Clip position">
+        <div class="sv-bar" aria-hidden="true"><span class="sv-fill"></span></div>
+        <p class="sv-status" data-sv-status aria-live="polite">0% through the clip</p>
+        <p class="sv-hint">Keep scrolling: the stage pins and the clip follows. Or drag the slider, or press Play.</p>
+      </div>
+    </div>
+  </div>
+  <div class="sv-after">
+    <h3>After the flight</h3>
+    <p>The pin releases here. In a real page this is where the next section takes over, and the last frame of the clip can match the first frame of whatever follows, so the handoff feels like one continuous shot.</p>
+  </div>
+  <p class="sv-note">The demo clip is generated in code (90 frames, a sun disc and a frame counter) so the scrub is easy to see. Encode real clips with a short keyframe interval (ffmpeg <code>-g 4</code>), no audio, faststart. Under reduced motion the section unpins, scrubbing stops, and the slider and Play button still work.</p>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>scrub-video/</code> (the <code>.js</code> and <code>.css</code> files) into your project and point the video at your own clip. No build step and no framework. The script is a classic script, so it also runs from <code>file://</code>.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Scroll progress through the tall section maps to the clip clock. The current time lerps toward the target (0.18 per frame), so the flight feels weighted instead of locked to the scrollbar.</li><li>Seeks are coalesced: while the decoder reports <code>seeking</code>, no new seek is issued. The target keeps moving, so the clip snaps to the latest position the moment the decoder frees up.</li><li>The poster image stays visible until the first <code>seeked</code> event, so phones never flash a blank stage. On the first touch the clip is primed with a muted play and pause, which is what iOS needs before it will paint seeked frames.</li><li>The scrub loop sleeps when the clip has caught up and wakes on the next scroll, so an idle page does no per-frame work.</li><li>Keyboard and touch: the range slider sets the frame directly (arrow keys included), and Play runs the clip on its native clock. The status line announces progress with <code>aria-live="polite"</code>.</li><li><code>prefers-reduced-motion</code>: the section unpins and scroll scrubbing is off. The poster shows, the slider still sets the frame, and Play still plays.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Technique adapted from the scroll-scrubbed camera flight in <code>site/scrub-engine.js</code> of the Zyqor Studio portfolio source (Sujon Hoque, MIT), which itself builds on scroll-world by cyw (MIT). Written as a clean standalone component; no site files copied.</li><li>The demo clip and poster are generated in code for this component (see <code>media/*.credit.json</code>). No third-party footage.</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;scrub-video.css&quot;&gt;
+&lt;div class=&quot;sv&quot; data-scrub-video&gt;
+  &lt;div class=&quot;sv-pin&quot;&gt;
+    &lt;div class=&quot;sv-stage&quot;&gt;
+      &lt;img class=&quot;sv-poster&quot; src=&quot;poster.webp&quot; alt=&quot;&quot;&gt;
+      &lt;video class=&quot;sv-video&quot; src=&quot;clip.mp4&quot; poster=&quot;poster.webp&quot;
+             muted playsinline preload=&quot;auto&quot;
+             aria-label=&quot;What the clip shows&quot;&gt;&lt;/video&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;sv-controls&quot;&gt;
+      &lt;button class=&quot;sv-play&quot; type=&quot;button&quot; data-sv-play
+              aria-pressed=&quot;false&quot;&gt;
+        &lt;span data-sv-play-label&gt;Play&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;input class=&quot;sv-range&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1000&quot;
+             value=&quot;0&quot; data-sv-range aria-label=&quot;Clip position&quot;&gt;
+      &lt;div class=&quot;sv-bar&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;span class=&quot;sv-fill&quot;&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;p data-sv-status aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src=&quot;scrub-video.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- or by hand --&gt;
+&lt;script&gt;
+  var ctl = ZyqorComponents.scrubVideo(
+    document.querySelector('.sv'),
+    { scroll: 2.2, onProgress: function (p) { /* 0..1 */ } });
+  // ctl.seek(0.5) / ctl.destroy()
+&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>scroll (JS)</td><td>2.2</td><td>Extra viewport heights of scroll the flight takes. Bigger means a slower, longer flight. Also settable as <code>--sv-scroll</code> in CSS.</td></tr><tr><td>onProgress (JS)</td><td>none</td><td>Called with progress 0..1 on every scroll read.</td></tr><tr><td>Seek step (JS)</td><td>0.008s (0.02s touch)</td><td>Smallest time change worth a decode. Coarser on phones keeps scrubbing smooth.</td></tr><tr><td>.sv-stage aspect</td><td>16:9 (4:5 phone)</td><td>Stage shape. Match your clip, or keep 16:9 and let <code>object-fit: cover</code> crop.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://zyqor-portfolio.vercel.app/library/">Concept library</a></li><li><a href="https://github.com/zyqorbusiness-lab/beast-website-builder/tree/main/components/scrub-video" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script src="scrub-video.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

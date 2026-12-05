@@ -1,0 +1,64 @@
+/* bottom-nav: clean iOS-style bottom tab bar for mobile web apps.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. Icons inline SVG.
+   Labels always visible; active tab = accent + filled icon; safe-area padding. */
+.bn{--bn-bg:var(--bg,#EDE8DC);--bn-ink:var(--ink,#24352E);--bn-acc:var(--acc,#C25E33);
+  --bn-line:color-mix(in srgb,var(--bn-ink) 16%,transparent);
+  --bn-soft:color-mix(in srgb,var(--bn-ink) 58%,var(--bn-bg));
+  --bn-surface:color-mix(in srgb,var(--bn-bg) 62%,#fff 38%);
+  color:var(--bn-ink);background:var(--bn-bg);
+  font:400 15px/1.45 var(--body,system-ui,sans-serif);
+  max-width:420px;margin:0 auto;border:1px solid var(--bn-line);border-radius:28px;
+  overflow:hidden;display:flex;flex-direction:column;
+  height:min(760px,92dvh)}
+.bn *{box-sizing:border-box}
+.bn-screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:20px 16px 24px}
+.bn-panel[hidden]{display:none}
+.bn-panel h2{font:700 22px/1.15 var(--display,system-ui,sans-serif);letter-spacing:-.02em;margin:0 0 4px}
+.bn-panel .bn-sub{color:var(--bn-soft);font-size:13px;margin:0 0 18px}
+.bn-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.bn-rows li{display:flex;align-items:center;gap:12px;background:var(--bn-surface);
+  border:1px solid var(--bn-line);border-radius:14px;padding:14px;min-height:56px}
+.bn-rows .bn-dot{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--bn-acc) 14%,var(--bn-surface));color:var(--bn-acc)}
+.bn-rows .bn-dot .icon{width:18px;height:18px}
+.bn-rows b{display:block;font:600 14px/1.3 var(--body,system-ui,sans-serif)}
+.bn-rows span{display:block;font-size:12px;color:var(--bn-soft)}
+.bn-rows .bn-time{margin-left:auto;font-size:12px;color:var(--bn-soft);font-variant-numeric:tabular-nums;flex:none}
+/* tab bar */
+.bn-bar{flex:none;display:flex;background:var(--bn-bg);border-top:1px solid var(--bn-line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+@supports (backdrop-filter:blur(1px)){
+  .bn-bar{background:color-mix(in srgb,var(--bn-bg) 88%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+}
+.bn-tab{position:relative;flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;border-radius:12px;color:var(--bn-soft);text-decoration:none;
+  font:500 11px/1.1 var(--body,system-ui,sans-serif);padding:6px 2px;
+  -webkit-tap-highlight-color:transparent;transition:scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1)),color .2s}
+.bn-tab:active{scale:.95}
+.bn-tab .icon{width:24px;height:24px}
+.bn-tab .bn-fill{fill:none;transition:fill .2s}
+.bn-tab[aria-current=page]{color:var(--bn-acc);font-weight:600}
+.bn-tab[aria-current=page] .bn-fill{fill:currentColor}
+.bn-tab:focus-visible{outline:2px solid var(--bn-acc);outline-offset:-2px}
+.bn-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:var(--bn-acc);color:var(--bn-bg);
+  font:700 11px/18px var(--body,system-ui,sans-serif);text-align:center}
+.bn-badge[hidden]{display:none}
+@media (max-width:560px){
+  .bn{max-width:none;border:0;border-radius:0;height:auto}
+  .bn-screen{overflow:visible}
+  .bn-bar{position:sticky;bottom:0}
+}
+@media (hover:hover) and (pointer:fine){
+  .bn-tab:hover{color:var(--bn-ink)}
+  .bn-tab[aria-current=page]:hover{color:var(--bn-acc)}
+}
+@media (prefers-reduced-motion:reduce){
+  .bn-tab,.bn-tab .bn-fill{transition:none}
+}
+
+/* demo page only */
+.bn-demo-note{color:var(--soft);max-width:62ch;margin:18px auto 0;text-align:center}
