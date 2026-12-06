@@ -22,7 +22,7 @@ dead sites are marked, not skipped silently.
 | 3 | [era-residence](https://www.awwwards.com/sites/era-residence) | covered 6 Dec 2026 ([coverage](era-residence/COVERAGE.md)) | SOTD Aug 31, 2026 |
 | 4 | [lama-lama-2](https://www.awwwards.com/sites/lama-lama-2) | covered 6 Dec 2026 ([coverage](lama-lama/COVERAGE.md)) | SOTD Jul 20, 2026 |
 | 5 | [son-daven](https://www.awwwards.com/sites/son-daven) | covered 6 Dec 2026 ([coverage](son-daven/COVERAGE.md)) | SOTD Jun 5, 2026 |
-| 6 | [floema](https://www.awwwards.com/sites/floema) | pending | |
+| 6 | [floema](https://www.awwwards.com/sites/floema) | covered 6 Dec 2026 ([coverage](floema/COVERAGE.md)) | SOTD May 13, 2026 |
 | 7 | [oryzo-ai](https://www.awwwards.com/sites/oryzo-ai) | pending | |
 | 8 | [gq-ap-the-extraordinary-lab](https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab) | pending | |
 | 9 | [the-renaissance-edition](https://www.awwwards.com/sites/the-renaissance-edition) | pending | |
