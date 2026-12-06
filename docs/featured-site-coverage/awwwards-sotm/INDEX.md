@@ -173,7 +173,7 @@ Expansion picks (50 sites, archive row, slug, score): #89 locomotive-1 8.22, #11
 | 128 | [ifly50](https://www.awwwards.com/sites/ifly50) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.19/10, Awwwards detail page, surveyed 6 Dec 2026) | |
 | 129 | [make-me-pulse-2016-wishes](https://www.awwwards.com/sites/make-me-pulse-2016-wishes) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 130 | [le-dernier-gaulois](https://www.awwwards.com/sites/le-dernier-gaulois) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
-| 131 | [because-recollection](https://www.awwwards.com/sites/because-recollection) | selected for the top-50 set (SOTD score 8.66/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 131 | [because-recollection](https://www.awwwards.com/sites/because-recollection) | selected for the top-50 set (SOTD score 8.66/10, Awwwards detail page, surveyed 6 Dec 2026) | covered 2026-12-06: SOTD Dec 17, 2015, 8.66/10; SOTM not verified (no winner article found); live site dead (TLS fails), 2015 Wayback capture renders landing, credited |
 | 132 | [sons-of-gallipoli](https://www.awwwards.com/sites/sons-of-gallipoli) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 133 | [zero-landfill](https://www.awwwards.com/sites/zero-landfill) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 134 | [sennheiser-reshaping-excellence](https://www.awwwards.com/sites/sennheiser-reshaping-excellence) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
