@@ -10,7 +10,7 @@
 - Awwwards color palette: `#ffc1ff` (1 color listed)
 - Awwwards description: "Get the good times flowing with our newest brainchild Slosh Seltzer, an in house maximalist design exploration."
 - Type: fictional-brand design exploration (the site itself states it is "not a real alcohol product")
-- Captured: December 6, 2026, cloud browser (own screenshots). Site live but the age gate would not open in this renderer (see below).
+- Captured: December 6, 2026, cloud browser (own screenshots). Site live but the age gate would not open in this renderer (see below). Both screenshot files are genuine PNG (8-bit RGB, 1920x993, `.png` extension matches content): verified by magic-byte check on the local files, on the committed git blobs, and on GitHub raw as served on Dec 6, 2026.
 
 ## Verified on the live site (own captures)
 
@@ -23,7 +23,7 @@ Entry blocker (this session): the "I'M READY TO PARTY" button never opened the s
 
 - Age gate as brand theater: the legal gate is the loudest moment of the site — giant condensed type, a joke sub-line and a self-aware disclaimer, instead of a dull modal.
 - Circular stamp loader with a percent counter: loading copy ("PREPARING YOUR GOOD TIMES") set on a rotating text ring doubles as a brand badge.
-- Maximalist single-color commitment: one pink (`#ffc1ff`) carries the whole site with a single red accent, matching the Awwwards one-color palette.
+- Maximalist single-color commitment (observed in the loader and age-gate captures only): both verified states commit to one pink (`#ffc1ff`) with a single red accent. Awwwards lists a one-color palette (`#ffc1ff`) for this site; whether the rest of the site holds to it is unverified (nothing past the age gate was reachable in this session).
 
 ## Unverified / not covered
 
