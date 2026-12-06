@@ -11,6 +11,10 @@ This page turns that rule into a checkable gate. A build is not done when
 it works; it is done when every item below passes against the owner's
 references, and the owner has judged it from screenshots.
 
+Several items below come from the cross-site rules measured on the five
+fully covered featured sites:
+[featured-site-coverage/LESSONS.md](featured-site-coverage/LESSONS.md).
+
 ## How to run the gate
 
 1. Pick the reference set first (3–5 references per project, Beast rule):
@@ -41,6 +45,9 @@ references, and the owner has judged it from screenshots.
       ([PRE-BUILD-MAP.md](../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md)):
       where every button, card, visual and animation sits, and when.
 - [ ] Nothing decorative without a job ("clean website = good website").
+- [ ] The close is designed: the final CTA and footer get a deliberate
+      treatment (a theme flip or a bold brand sign-off), not a shrunken
+      repeat of the nav.
 
 ### 2. Colour theory
 - [ ] One saturated colour per screen, set by the product/subject;
@@ -65,10 +72,15 @@ references, and the owner has judged it from screenshots.
       targets; no horizontal overflow at 390/360.
 - [ ] Type scale is deliberate: giant display type where the reference
       calls for it, tight leading, no orphaned tiny text.
+- [ ] Headlines are short statements the client would say out loud;
+      feature names and buzzwords live in the grey support line, if at all.
 
 ### 4. Animation
 - [ ] Every animation has a job (entrance, guidance, feedback, delight)
       and a named trigger (load / scroll / hover / tap).
+- [ ] Motion budget is declared before building: motion lives in ONE loud
+      layer (the scroll system OR the content/demo itself); every other
+      layer stays calm.
 - [ ] Signature motions present where the reference calls for them:
       travelling product, colourway morph, giant-type entrance, floating
       cards stagger-in, count-ups, marquee, carousel moves.
