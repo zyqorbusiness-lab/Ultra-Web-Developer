@@ -2,6 +2,7 @@
 
 - Awwwards page: https://www.awwwards.com/sites/slosh-seltzer
 - Live URL: https://sloshseltzer.com/
+- Site of the Month: June 2024 (from the official Awwwards SOTM archive: https://www.awwwards.com/websites/sites_of_the_month/)
 - Site of the Day: June 5, 2024 — score 7.69/10 (from the Awwwards page)
 - Studio: Active Theory (from the Awwwards page credits)
 - Category tags: Design Agencies, Food & Drink, Web & Interactive, Colorful, Graphic design, Transitions, Microinteractions
@@ -29,7 +30,6 @@ Entry blocker (this session): the "I'M READY TO PARTY" button never opened the s
 - Everything past the age gate: the can-opening entry, the Mouse Fluid highlight (mouse-interaction fluid effect), the Landing and Carousel highlight, FLAVORS and CHEERS sections, and the footer — none reachable in this renderer; all unverified, not captured.
 - Whether the enter button works in a normal browser (loader stuck at 100% here suggests initialization never completed in this renderer).
 - The "tab of the can" opening interaction and scroll-driven sequence (DOM instruction string only).
-- Exact SOTM month (the Awwwards detail page shows only the SOTD date; no month label for this entry in our archive reads).
 - Sound design (no sound tag listed; not tested).
 - All motion timing (stills only; loader rotation observed but not timed).
 - Mobile layout, reduced-motion fallbacks.
