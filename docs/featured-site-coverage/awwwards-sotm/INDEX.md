@@ -20,7 +20,7 @@ dead sites are marked, not skipped silently.
 | 1 | [santioni-spirits](https://www.awwwards.com/sites/santioni-spirits) | covered 6 Dec 2026 ([coverage](santioni-spirits/COVERAGE.md)) | SOTD Oct 5, 2026 (most recent SOTM) |
 | 2 | [why-zero](https://www.awwwards.com/sites/why-zero) | covered 6 Dec 2026 ([coverage](why-zero/COVERAGE.md)) | SOTD Sep 7, 2026 |
 | 3 | [era-residence](https://www.awwwards.com/sites/era-residence) | covered 6 Dec 2026 ([coverage](era-residence/COVERAGE.md)) | SOTD Aug 31, 2026 |
-| 4 | [lama-lama-2](https://www.awwwards.com/sites/lama-lama-2) | pending | SOTD Jul 20, 2026 |
+| 4 | [lama-lama-2](https://www.awwwards.com/sites/lama-lama-2) | covered 6 Dec 2026 ([coverage](lama-lama/COVERAGE.md)) | SOTD Jul 20, 2026 |
 | 5 | [son-daven](https://www.awwwards.com/sites/son-daven) | pending | |
 | 6 | [floema](https://www.awwwards.com/sites/floema) | pending | |
 | 7 | [oryzo-ai](https://www.awwwards.com/sites/oryzo-ai) | pending | |
