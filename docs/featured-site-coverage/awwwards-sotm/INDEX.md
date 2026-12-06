@@ -29,7 +29,7 @@ dead sites are marked, not skipped silently.
 | 10 | [brunos-portfolio](https://www.awwwards.com/sites/brunos-portfolio) | covered 6 Dec 2026 ([coverage](brunos-portfolio/COVERAGE.md)) | SOTD Jan 21, 2026 |
 | 11 | [mindmarket](https://www.awwwards.com/sites/mindmarket) | covered 6 Dec 2026 ([coverage](mindmarket/COVERAGE.md)) | SOTD Dec 29, 2025 |
 | 12 | [lando-norris](https://www.awwwards.com/sites/lando-norris) | covered 6 Dec 2026 ([coverage](lando-norris/COVERAGE.md)) | SOTD Nov 17, 2025 |
-| 13 | [ponpon-mania](https://www.awwwards.com/sites/ponpon-mania) | pending | |
+| 13 | [ponpon-mania](https://www.awwwards.com/sites/ponpon-mania) | covered 6 Dec 2026 ([coverage](ponpon-mania/COVERAGE.md)) | SOTD Oct 22, 2025 |
 | 14 | [terminal-industries](https://www.awwwards.com/sites/terminal-industries) | pending | |
 | 15 | [cartier-watches-wonders-2025](https://www.awwwards.com/sites/cartier-watches-wonders-2025) | pending | |
 | 16 | [tracing-art](https://www.awwwards.com/sites/tracing-art) | pending | |
