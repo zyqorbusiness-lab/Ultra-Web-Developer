@@ -39,7 +39,7 @@ dead sites are marked, not skipped silently.
 | 20 | [siena-film-foundation](https://www.awwwards.com/sites/siena-film-foundation) | covered 6 Dec 2026 ([coverage](siena-film-foundation/COVERAGE.md)) | SOTD Mar 18, 2025 |
 | 21 | [dropbox-brand](https://www.awwwards.com/sites/dropbox-brand) | covered 6 Dec 2026 ([coverage](dropbox-brand/COVERAGE.md)) | SOTD Feb 12, 2025 |
 | 22 | [immersive-garden-website](https://www.awwwards.com/sites/immersive-garden-website) | covered 6 Dec 2026 ([coverage](immersive-garden-website/COVERAGE.md)) | SOTD Jan 7, 2025 |
-| 23 | [david-whyte-experience](https://www.awwwards.com/sites/david-whyte-experience) | pending | |
+| 23 | [david-whyte-experience](https://www.awwwards.com/sites/david-whyte-experience) | covered 6 Dec 2026 ([coverage](david-whyte-experience/COVERAGE.md)) | SOTD Dec 31, 2024 |
 | 24 | [thelinestudio-com](https://www.awwwards.com/sites/thelinestudio-com) | pending | |
 | 25 | [kriss-ai](https://www.awwwards.com/sites/kriss-ai) | pending | |
 | 26 | [watson](https://www.awwwards.com/sites/watson) | pending | |
