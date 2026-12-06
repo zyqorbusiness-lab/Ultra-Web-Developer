@@ -34,6 +34,7 @@ Counts come from a script over the saved files. "Has speech" means more than 25 
 - The uncited speech videos are listed in references/uncited-youtube-list.md with a read / NOT read status each. all 62 are now read at transcript level (no frames).
 - Older shorts read only in passages: stays flagged in source-log.md.
 - 11 transcripts are song lyrics only and are unusable.
+- 2026-12-06 update: 12 newer shorts not in the original transcript harvest were frame-reviewed via cloud-browser contact sheets and written up in references/youtube-shorts-batch3.md. 11 of 12 are fully covered (frames + caption/description); the 12th ID (CwwoJ_OFY) is invalid and unreadable. Gaps inside batch 3 (step 4 of the portfolio short, exact grid numbers, spoken-only pairing rules) are marked UNVERIFIED in that file.
 
 ## 3D and mockup items
 - Instagram: DfeqbjGMu8j (mockup showreel, frames viewed, no rule), DfP4WCOC2Hq (PROMO, 3D and CAD software, frames viewed), Ayaz reels in ayaz-frame-by-frame.md that show 3D or AI asset tools (several PROMO or CLAIM).
