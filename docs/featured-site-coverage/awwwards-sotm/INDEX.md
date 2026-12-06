@@ -225,7 +225,7 @@ Expansion picks (50 sites, archive row, slug, score): #89 locomotive-1 8.22, #11
 | 180 | [made-in-a-free-world-slavery-footprint](https://www.awwwards.com/sites/made-in-a-free-world-slavery-footprint) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.00/10, Awwwards detail page, surveyed 6 Dec 2026) | |
 | 181 | [moment-skis](https://www.awwwards.com/sites/moment-skis) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 182 | [360-c2-b0-langstrasse-zurich](https://www.awwwards.com/sites/360-c2-b0-langstrasse-zurich) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
-| 183 | [soulwire](https://www.awwwards.com/sites/soulwire) | selected for the top-50 set (SOTD score 8.24/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 183 | [soulwire](https://www.awwwards.com/sites/soulwire) | selected for the top-50 set (SOTD score 8.24/10, Awwwards detail page, surveyed 6 Dec 2026) covered 2026-12-06 (awarded design not seen): SOTM not verified; SOTD Aug 24, 2011, 8.24/10; live site is a later redesign; 2011 Wayback capture rendered only the nav bar; no patterns |
 | 184 | [sony-piiq](https://www.awwwards.com/sites/sony-piiq) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.04/10, Awwwards detail page, surveyed 6 Dec 2026) | |
 | 185 | [ultranoir-2](https://www.awwwards.com/sites/ultranoir-2) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.08/10, Awwwards detail page, surveyed 6 Dec 2026) | |
 | 186 | [four-rooms-raffael-stuken](https://www.awwwards.com/sites/four-rooms-raffael-stuken) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
