@@ -2,7 +2,7 @@
 
 Finished builds kept as proof and reference. Open any `index.html` directly, or serve the folder with a static server.
 
-- [`zyqor-portfolio/`](zyqor-portfolio/index.html) — Sujon Hoque's own portfolio: five scroll worlds, selected work, real projects, pricing. Includes [`lab/`](zyqor-portfolio/lab/index.html), 13 brand concepts (cadence, dew, ember, fumee, hush, meridian, nook, rise, signal, stride, umami, volt, volta) on a shared `_kit`.
+- (The owner's portfolio mirror `zyqor-portfolio/` was removed on 6 Dec 2026; its source of truth and deploy live in the `zyqorbusiness-lab/best-website-designer` repo.)
 - [`dominos-redesign/`](dominos-redesign/index.html) — unofficial Domino's redesign concept; 3D pizza builder, credited Wikimedia photos.
 - [`humdinger/`](humdinger/index.html) — Humdinger H-1 pocket groovebox concept; three.js device built in code.
 - [`studio-ui/`](studio-ui/index.html) — Small Parts UI gallery; component studies in one page.

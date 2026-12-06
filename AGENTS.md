@@ -24,9 +24,10 @@ it links everything in the repo step by step. Then read these, in this order:
 - `guidance/`: vendored Modern Web Guidance (Google, Apache-2.0). Query it
   before writing UI code: `npm run guidance -- search "<platform pattern>"`,
   and scan finished code with `npm run guidance -- legacy-scan <dir>`.
-- `library/`, `showcase/`: preserved concept library and showcase pages
-  (incl. `showcase/zyqor-portfolio/`, the owner's flagship site + 13 Lab
-  concepts).
+- `library/`, `showcase/`: preserved concept library and showcase pages.
+  (The owner's portfolio used to be mirrored at `showcase/zyqor-portfolio/`;
+  removed 6 Dec 2026 - its source of truth is the
+  `zyqorbusiness-lab/best-website-designer` repo, which deploys it.)
 - `examples/`: framework starters (React + framer-motion) that mirror the
   vanilla components for React projects.
 - `docs/`: design notes, integration map, QA checklist, case studies.

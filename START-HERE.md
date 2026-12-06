@@ -34,7 +34,6 @@ The website-building steps below run in real process order: **strategy -> refere
 - [CHANGELOG.md](CHANGELOG.md): kya badla, kab badla. Kab use kare: naya version ya update note karna ho.
 - [CREDITS.md](CREDITS.md) + [NOTICE](NOTICE) + [LICENSE](LICENSE): credits, third-party notices, licence. Kab use kare: koi bhi vendored/reused material add ho to credit yahan update karo.
 - [package.json](package.json): npm scripts (test, guidance). Kab use kare: `npm test` ya `npm run guidance` chalana ho.
-- [vercel.json](vercel.json): Vercel deploy config. Kab use kare: deploy settings badalni hon.
 - [favicon.svg](favicon.svg): repo ka favicon. Kab use kare: showcase/library pages ka icon.
 
 ## Step 0. Read the rules and the discipline (always)
