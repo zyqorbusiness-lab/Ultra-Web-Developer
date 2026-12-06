@@ -4,7 +4,7 @@ For an AI agent working in this repo. Read this page first, then follow the step
 
 The owner's rules outrank everything here: [docs/owner-rules.md](docs/owner-rules.md). Short version: structure, colour theory, UI/UX and animation come first; the result must not look AI-made; nothing is "done" until the quality gate passes and the owner has seen screenshots or video.
 
-The website-building steps below run in real process order: **strategy -> references -> structure -> colour theory -> typography -> layout -> motion -> quality gate -> delivery**. Do not start colour or layout before the strategy and structure are written down.
+The website-building steps below run in real process order: **strategy -> references -> structure -> colour theory -> typography -> layout -> motion -> build -> quality gate -> delivery**. Do not start colour or layout before the strategy and structure are written down.
 
 ## Repo map: kya hai / kab use kare (every top-level folder and root file)
 
@@ -43,7 +43,7 @@ The website-building steps below run in real process order: **strategy -> refere
 1. [docs/owner-rules.md](docs/owner-rules.md): the owner's standing rules from chat. Use: before any build or review.
 2. [AGENTS.md](AGENTS.md) and [WORKFLOW.md](WORKFLOW.md): how to work in this repo and the build loop (brief, design, build, measured QA, ship).
 3. [skills/gravitas-thinking/SKILL.md](skills/gravitas-thinking/SKILL.md): ground before changing anything, say what you could not verify.
-4. [docs/quality-gate.md](docs/quality-gate.md): the checklist a build must pass. Read it now so the target is known; run it at Step 8.
+4. [docs/quality-gate.md](docs/quality-gate.md): the checklist a build must pass. Read it now so the target is known; run it at Step 9.
 
 ## Step 1. Strategy first: route, idea, words, business frame
 
@@ -97,7 +97,7 @@ Type is set after colour, on the same adjectives as the voice brief. Output: the
 
 ## Step 6. Layout and UI polish (with the anti-slop check)
 
-Layout assembles structure + colour + type on a grid. Then polish until nothing reads as AI-default. The owner calls AI-default design "ant design slope" in chat; alias names: ant design slope, anti AI slop, anti-slop.
+Layout assembles structure + colour + type on a grid. Then polish until nothing reads as AI-default. The owner calls AI-default design "ant design slope" in chat; alias names: ant design slope, anti AI slop, anti-slop. Output of this step: every screen laid out on the grid with real spacing numbers, polished, and passing the anti-slop checklist.
 
 - [skills/layout-grid-spacing/SKILL.md](skills/layout-grid-spacing/SKILL.md): layout and spacing as numbers, so choices are not guesses.
 - [skills/product-hero-system/SKILL.md](skills/product-hero-system/SKILL.md): product hero the Ayaz way: one saturated colour set by the product, giant heavy type behind the object; also the SaaS variant where the app UI itself is the hero.
@@ -105,20 +105,18 @@ Layout assembles structure + colour + type on a grid. Then polish until nothing 
 - [skills/ui-polish-eight-mistakes/SKILL.md](skills/ui-polish-eight-mistakes/SKILL.md): eight beginner mistakes and their pro fixes.
 - [skills/emil-design-engineering/SKILL.md](skills/emil-design-engineering/SKILL.md): 21 sub-skills for UI polish, animation decisions and the details that make an interface feel made. Use: last polish pass.
 - [skills/taste-skill/SKILL.md](skills/taste-skill/SKILL.md): the "taste" skill, a vendored anti-slop frontend rule set (MIT). Use: when starting a professional site build.
-- [skills/anti-ui-slop-uizze/SKILL.md](skills/anti-ui-slop-uizze/SKILL.md): countable checklist that catches AI-default design (purple gradients, glass on everything, template heroes, filler copy). Use: before and after every UI pass, and again at the quality gate (Step 8).
+- [skills/anti-ui-slop-uizze/SKILL.md](skills/anti-ui-slop-uizze/SKILL.md): countable checklist that catches AI-default design (purple gradients, glass on everything, template heroes, filler copy). Use: before and after every UI pass, and again at the quality gate (Step 9).
 - Where the anti-slop skills came from: the owner asked for them on 4 Dec. The paid hosted services behind two of them (Uizze, ThinkUI) were not bought; only pointer notes and free content are here.
 
 ## Step 7. Motion
 
-Motion is designed after the static layout reads well, and prototyped before it is coded.
+Motion is designed after the static layout reads well, and prototyped before it is coded. Output of this step: the motion plan - which single layer carries the motion, the tokens (durations, easings), a Figma prototype of the key moves, and a reduced-motion path for every animation.
 
 - [skills/motion-and-scroll-storytelling/SKILL.md](skills/motion-and-scroll-storytelling/SKILL.md): motion tokens, three easing curves, scroll stories (GSAP ScrollTrigger and Lenis), the motion-budget rule (one loud layer only). Use: for any scroll or reveal animation.
 - [skills/micro-interactions-and-cursor/SKILL.md](skills/micro-interactions-and-cursor/SKILL.md): hover, press, focus and cursor details for every control.
 - [skills/figma-prototype-animation/SKILL.md](skills/figma-prototype-animation/SKILL.md) and [skills/figma-scroll-motion-recipes/SKILL.md](skills/figma-scroll-motion-recipes/SKILL.md): prototype the motion in Figma before coding it.
-- [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry the design and motion from Figma into code and compare.
 - [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md): every animation needs a reduced-motion path. Do not skip.
 - [skills/scroll-video-hero/SKILL.md](skills/scroll-video-hero/SKILL.md) and [skills/threejs-3d-premium/SKILL.md](skills/threejs-3d-premium/SKILL.md): scroll-scrubbed video and 3D.
-- [components/README.md](components/README.md): 37 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
 - [docs/motion-references/README.md](docs/motion-references/README.md): motion references broken down frame by frame.
 - Measured animation stack of the creators' own sites (all Framer, none using GSAP or three.js, one using Lenis): [site-scroll-study.md](skills/designer-rules-ayzz-mahsa/references/site-scroll-study.md).
 
@@ -128,16 +126,25 @@ Motion is designed after the static layout reads well, and prototyped before it 
 - Framer Motion guidance inside the Emil pack: [animation-performance](skills/emil-design-engineering/skills/animation-performance/SKILL.md), [improve-animations](skills/emil-design-engineering/skills/improve-animations/SKILL.md), [pick-ui-library](skills/emil-design-engineering/skills/pick-ui-library/SKILL.md). Use: to decide what to animate, how fast, and which library.
 - Rule: vanilla first for static sites; use Framer Motion only for React projects. Keep animation on transform and opacity, and follow the motion tokens in the motion skill above.
 
-## Step 8. Quality gate: build with real assets, then measure, then secure
+## Step 8. Build: turn the spec into code with real assets
 
+Design is finished; now implement it. Output of this step: every page built from the Step 3 spec, with licensed real assets, matching the Figma prototype.
+
+- [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry the design and motion from Figma into code and compare.
+- [components/README.md](components/README.md): 37 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
 - [skills/asset-sources-and-licence-check/SKILL.md](skills/asset-sources-and-licence-check/SKILL.md) and [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts) and the licence check before anything ships.
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
+- `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+## Step 9. Quality gate: measure, then secure
+
+The build is not done when it works; it is done when it measures clean. Output of this step: a passed quality gate - QA harness clean at all sizes, performance budgets met, security scanned, and the checklist filled with evidence.
+
 - [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
 - [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
 - [skills/model-optimisation-phone/SKILL.md](skills/model-optimisation-phone/SKILL.md): turn one glTF/GLB into one optimised GLB that looks identical on desktop and phone, with a pixel-measured proof.
 - [skills/vercel-web-design-guidelines/SKILL.md](skills/vercel-web-design-guidelines/SKILL.md): interface guidelines for reviewing UI code (accessibility, forms, motion, performance). Use: to review a finished build.
 - [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md): the QA checklist that goes with the quality gate.
-- `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 - Repo checks: `node tools/validate.mjs` and `npm test`. Latest evidence and its limits: [docs/verification/README.md](docs/verification/README.md).
 
 ### Security (for any app with logins, an API or user data)
@@ -147,7 +154,9 @@ Motion is designed after the static layout reads well, and prototyped before it 
   - [server-side authorisation checklist](skills/backend-security-gate/references/server-side-authz-checklist.md), [attack plan](skills/backend-security-gate/references/attack-plan-own-app.md), [fix-and-retest loop](skills/backend-security-gate/references/fix-and-retest-loop.md), [source study of the three open-source security repos](skills/backend-security-gate/references/source-study.md).
   - `node skills/backend-security-gate/scripts/authz-matrix.mjs matrix.json`: free access-control check, refuses non-local hosts.
 
-## Step 9. Delivery
+## Step 10. Delivery
+
+Output of this step: the site shipped, search set up, and the hand-off kit in the client's hands.
 
 - [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/kit-packaging-and-handoff/SKILL.md](skills/kit-packaging-and-handoff/SKILL.md): ship, search setup, hand-off.
 - Full skills index: [skills/README.md](skills/README.md). Full docs index: [docs/README.md](docs/README.md).
