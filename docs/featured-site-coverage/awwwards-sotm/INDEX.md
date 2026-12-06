@@ -136,7 +136,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 90 | [lusion](https://www.awwwards.com/sites/lusion) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 91 | [dogstudio-1](https://www.awwwards.com/sites/dogstudio-1) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 92 | [2018-year-in-review](https://www.awwwards.com/sites/2018-year-in-review) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 93 | [nomadic-tribe](https://www.awwwards.com/sites/nomadic-tribe) | selected for the top-50 set (SOTD score 8.3/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 93 | [nomadic-tribe](https://www.awwwards.com/sites/nomadic-tribe) | covered 6 Dec 2026 ([coverage](nomadic-tribe/COVERAGE.md)) | SOTM Feb 2019 (official winner article); SOTD Feb 19, 2019, 8.3/10 |
 | 94 | [everest](https://www.awwwards.com/sites/everest) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 95 | [twenty-one-pilots-bandito](https://www.awwwards.com/sites/twenty-one-pilots-bandito) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 96 | [orano](https://www.awwwards.com/sites/orano) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
