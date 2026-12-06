@@ -126,7 +126,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 80 | [madeleine-dalla](https://www.awwwards.com/sites/madeleine-dalla) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 81 | [the-year-of-greta](https://www.awwwards.com/sites/the-year-of-greta) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 82 | [apple-airpods-pro](https://www.awwwards.com/sites/apple-airpods-pro) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 83 | [canals](https://www.awwwards.com/sites/canals) | selected for the top-50 set (SOTD score 8.28/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 83 | [canals](https://www.awwwards.com/sites/canals) | covered 6 Dec 2026 ([coverage](canals/COVERAGE.md)); site dead - no DNS record, archive blank, evidence from Awwwards-hosted assets | SOTM Dec 2019 (official winner article); SOTD Dec 23, 2019, 8.28/10 |
 | 84 | [bruno-simon-portfolio](https://www.awwwards.com/sites/bruno-simon-portfolio) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 85 | [editorial-new](https://www.awwwards.com/sites/editorial-new) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 86 | [ma](https://www.awwwards.com/sites/ma) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
