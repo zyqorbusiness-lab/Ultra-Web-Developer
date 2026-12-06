@@ -115,7 +115,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 69 | [umami-land](https://www.awwwards.com/sites/umami-land) | covered 6 Dec 2026 ([coverage](umami-land/COVERAGE.md)); site retired - live URL redirects to google.com, evidence from the Wayback-archived build | SOTM Feb 2021 (official winner article); SOTD Feb 1, 2021, 8.23/10 |
 | 70 | [sea-shepherd-no-fishing-net](https://www.awwwards.com/sites/sea-shepherd-no-fishing-net) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 71 | [medal-of-honor-above-beyond](https://www.awwwards.com/sites/medal-of-honor-above-beyond) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 72 | [kode](https://www.awwwards.com/sites/kode) | selected for the top-50 set (SOTD score 8.3/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 72 | [kode](https://www.awwwards.com/sites/kode) | covered 6 Dec 2026 ([coverage](kode/COVERAGE.md)) | SOTM Nov 2020 (official winner article); SOTD Nov 26, 2020, 8.3/10 |
 | 73 | [chile20](https://www.awwwards.com/sites/chile20) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 74 | [2degc-earth](https://www.awwwards.com/sites/2degc-earth) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 75 | [ali-ali](https://www.awwwards.com/sites/ali-ali) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
