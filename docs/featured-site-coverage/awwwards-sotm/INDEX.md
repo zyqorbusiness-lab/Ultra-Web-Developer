@@ -37,8 +37,8 @@ take ranks 99 and 100 and rows 112 and 149 (ranks 101 and 102) are out; #7 oryzo
 next after the tie. The score is Awwwards' own merit signal, not the owner's
 eye; he can swap entries in or out on review, and this file is the record.
 
-Progress (reconciled on this basis, 44 + 24 = 68 coverage folders): **44 of the 100 are covered**,
-56 are selected and still to cover (the rows marked "selected for the
+Progress (reconciled on this basis, 45 + 24 = 69 coverage folders): **45 of the 100 are covered**,
+55 are selected and still to cover (the rows marked "selected for the
 top-100 set"), and 24 further sites have a coverage file but rank below the cut
 (rows marked "NOT in the top-100 set ... coverage file kept, not counted").
 36+64=100. Out-of-set but covered (files kept): #2 why-zero (7.73, rank 145); #3 era-residence (7.61, rank 183); #4 lama-lama-2 (7.51, rank 191); #5 son-daven (7.62, rank 178); #6 floema (7.65, rank 171); #7 oryzo-ai (7.86, rank 103); #8 gq-ap-the-extraordinary-lab (7.74, rank 143); #11 mindmarket (7.85, rank 106); #13 ponpon-mania (7.64, rank 173); #14 terminal-industries (7.68, rank 159); #15 cartier-watches-wonders-2025 (7.64, rank 174); #16 tracing-art (7.68, rank 160); #17 montfort (7.62, rank 179); #18 anime-js (7.62, rank 180); #21 dropbox-brand (7.67, rank 164); #23 david-whyte-experience (7.63, rank 176); #24 thelinestudio-com (7.76, rank 139); #25 kriss-ai (7.45, rank 195); #26 watson (7.58, rank 187); #27 zentry (7.67, rank 165); #29 slosh-seltzer (7.69, rank 156); #30 inkfish (7.53, rank 190); #32 bennett-clive (7.71, rank 151); #34 aim-ai-modernism-of-kharkiv (7.67, rank 166).
@@ -122,7 +122,7 @@ The 100 in rank order (rank. row slug score): 1. #131 because-recollection 8.66,
 | 73 | [chile20](https://www.awwwards.com/sites/chile20) | in the top-100 set (rank 66 of 206, SOTD score 7.96/10; Awwwards detail page, surveyed 6 Dec 2026) || covered 2026-12-06 ([coverage](chile20/COVERAGE.md)): SOTM Oct 2020 (official article title and date 2020-11-17); SOTD Oct 22, 2020, 7.96/10; live adidaschile20.com loads but the 3D scene did not render in my frame; patterns from 3 Awwwards stills only |
 | 74 | [2degc-earth](https://www.awwwards.com/sites/2degc-earth) | in the top-100 set (rank 84 of 206, SOTD score 7.92/10; Awwwards detail page, surveyed 6 Dec 2026) || covered 2026-12-06 ([coverage](2degc-earth/COVERAGE.md)): SOTM Sep 2020 (official article title only); SOTD Sep 23, 2020, 7.92/10; live www.2-c.earth loads but only the click-to-enter gate was seen; patterns from 3 Awwwards stills only |
 | 75 | [ali-ali](https://www.awwwards.com/sites/ali-ali) | out of the top-100 set (rank 148 of 206, SOTD score 7.73/10) |  |
-| 76 | [pioneer-corn-revolutionized](https://www.awwwards.com/sites/pioneer-corn-revolutionized) | selected for the top-100 set (rank 27 of 206, SOTD score 8.18/10; Awwwards detail page, surveyed 6 Dec 2026) |  |
+| 76 | [pioneer-corn-revolutionized](https://www.awwwards.com/sites/pioneer-corn-revolutionized) | in the top-100 set (rank 27 of 206, SOTD score 8.18/10; Awwwards detail page, surveyed 6 Dec 2026) || covered 2026-12-06 ([coverage](pioneer-corn-revolutionized/COVERAGE.md)): SOTM Jul 2020 (official article title only); SOTD Jul 8, 2020; live cornrevolution.resn.global hero seen (glitch-state headline), nothing past the hero; patterns from 3 Awwwards stills plus 1 live frame |
 | 77 | [delassus](https://www.awwwards.com/sites/delassus) | out of the top-100 set (rank 150 of 206, SOTD score 7.72/10) |  |
 | 78 | [alan-menken](https://www.awwwards.com/sites/alan-menken) | selected for the top-100 set (rank 46 of 206, SOTD score 8.04/10; Awwwards detail page, surveyed 6 Dec 2026) |  |
 | 79 | [powerhouse-company](https://www.awwwards.com/sites/powerhouse-company) | selected for the top-100 set (rank 71 of 206, SOTD score 7.95/10; Awwwards detail page, surveyed 6 Dec 2026) |  |
