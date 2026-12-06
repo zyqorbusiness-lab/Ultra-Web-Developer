@@ -2,7 +2,7 @@
 
 A pinned horizontal scroll gallery on wide screens: vertical scroll travels the track sideways with per-card parallax, drag, buttons, progress and a counter. On phones and under reduced motion it becomes a native scroll-snap row.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/horizontal-gallery/](https://zyqor-concepts.sites.tab.bot/components/horizontal-gallery/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

@@ -2,7 +2,7 @@
 
 Dot + lagging ring, label over work, sticky ring on links, hides over inputs, off on touch.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/cursor-follower/](https://zyqor-concepts.sites.tab.bot/components/cursor-follower/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

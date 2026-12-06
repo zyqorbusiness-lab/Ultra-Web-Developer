@@ -329,7 +329,7 @@ Sound belongs where it is the brand (a music school's strings, a hi-fi deck); el
 |---|---|
 | `examples/index.html` | magnetic CTA, cursor with labels, border light + tilt, copy with press feedback, squish toggle, odometer, accordion, toast, opt-in sound with equaliser mute, form states, skeleton; self-tests for dead buttons and target sizes |
 | `../interactive-product-configurator/` | drag-to-build configurators (pizza builder lead example, concept P041) |
-| `../../components/` | 15 production components (live: https://zyqor-concepts.sites.tab.bot/components/) |
+| `../../components/` | 15 production components (open each folder's `index.html` locally) |
 | [`../../components/search-expand/`](../../components/search-expand/) | expanding search button: toggle, focus-in on open, Esc closes, aria-expanded |
 
 ## 16. Button-states system (reference implementation)

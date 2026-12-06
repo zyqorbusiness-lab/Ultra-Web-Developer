@@ -9,26 +9,26 @@ not be observed or measured. He has explicitly allowed these screenshots
 in the public repo. They remain the creators' work: study only, do not
 redistribute or reuse designs, copy, or assets in any build.
 
+Review note (2026-12-06): after reviewing the coverage, the owner kept
+only two26.studio. The coverage of the other four sites (zzstudio.design,
+ayzzthedesigner.framer.website, mavelo.io, attio.com) was removed at his
+request - folders, screenshots and all.
+
 ## Status
 
 | Site | Owner | Status | Folder |
 |---|---|---|---|
-| zzstudio.design | Ayaz (ZzStudio agency) | Captured 2026-12-06: 11 section shots + animation notes | [zzstudio-design/](zzstudio-design/COVERAGE.md) |
-| ayzzthedesigner.framer.website | Ayaz (personal portfolio) | Captured 2026-12-06: 6 section shots + animation notes | [ayzz-portfolio/](ayzz-portfolio/COVERAGE.md) |
-| mavelo.io | Mahsa (Mavelo design subscription) | Captured 2026-12-06: 12 section shots + animation notes | [mavelo-io/](mavelo-io/COVERAGE.md) |
 | two26.studio | Two26 Studio (shown in Ayaz's reels, presented there as his studio's SOTD-winning work) | Captured 2026-12-06: 6 section shots + animation notes | [two26-studio/](two26-studio/COVERAGE.md) |
-| attio.com | Attio (shown in Mahsa's reel as a good-design example) | Captured 2026-12-06: 7 section shots + animation notes | [attio-com/](attio-com/COVERAGE.md) |
 
 ## Reel-site inventory (the 6 Dec scope)
 
 The owner's 6 Dec correction: the target is every website that appears
 INSIDE the two accounts' reels, not the creators' own sites. The full
 sweep result, reel by reel, with identification status and credits:
-[reel-site-inventory.md](reel-site-inventory.md). The creators' own
-three sites above stay as bonus coverage.
+[reel-site-inventory.md](reel-site-inventory.md).
 
-Cross-site rules distilled from all five covered sites:
-[LESSONS.md](LESSONS.md).
+Cross-site rules distilled from the kept coverage and the repo's
+pre-existing sources: [LESSONS.md](LESSONS.md).
 
 ## Featured in reels/posts but with no live URL found
 

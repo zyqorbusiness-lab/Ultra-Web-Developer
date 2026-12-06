@@ -2,7 +2,7 @@
 
 Dashboard cards in a CSS 3D row: centre card flat, side cards angled, with buttons, dots, arrow keys and swipe. No WebGL; reduced motion repositions instantly.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/floating-ui-carousel/](https://zyqor-concepts.sites.tab.bot/components/floating-ui-carousel/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

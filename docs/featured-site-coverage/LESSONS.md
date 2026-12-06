@@ -1,82 +1,75 @@
-# Lessons across the five covered sites
+# Lessons from the featured-site coverage
 
-Cross-site rules distilled from the five sites fully covered in this folder
-([zzstudio.design](zzstudio-design/COVERAGE.md),
-[ayzz portfolio](ayzz-portfolio/COVERAGE.md),
-[mavelo.io](mavelo-io/COVERAGE.md),
-[two26.studio](two26-studio/COVERAGE.md),
-[attio.com](attio-com/COVERAGE.md)).
-Every rule below cites what was actually seen on the live pages; per-site
-details and the unverified lists stay in each COVERAGE.md.
+Rules distilled from the coverage the owner kept -
+[two26.studio](two26-studio/COVERAGE.md) - backed where possible by the
+repo's pre-existing independent sources. Review note (2026-12-06): the
+owner kept only two26.studio; the other four covered sites were removed
+at his request, and every rule that rested on them alone was removed or
+re-anchored here and in the skills.
 
 ## 1. One loud colour is the whole palette
 
 - two26.studio: one orange-red on a peach field, everything else neutral.
-- attio.com: near-white page, black text, ONE blue accent, grey support text.
-- The creators' own sites follow the same pattern (dark field + one accent).
+- Independent pre-existing source: [skills/colour-systems](../../skills/colour-systems/SKILL.md)
+  already teaches "one saturated colour per screen; in 3D, one material
+  owns the saturation", from the Abeto (Igloo) and Bruno Simon case
+  studies.
 
-Rule for our builds: pick the accent first, then forbid a second loud colour.
-Award-level palettes are smaller than client palettes, not bigger.
+Rule for our builds: pick the accent first, then forbid a second loud
+colour. Award-level palettes are smaller than client palettes, not bigger.
 
 ## 2. Motion budget is spent in one place
 
 - two26.studio spends its whole budget on a full Lenis smooth-scroll setup
   (body scroll locked, all scrolling through JS) plus hand-drawn character
   animation. Type and layout stay simple underneath.
-- attio.com spends nothing on scroll (standard document scroll) and puts the
-  motion inside the product mock itself: a looping scripted AI-chat demo in
-  the hero, plus quiet fade/translate reveals.
 
-Rule: choose WHERE motion lives (scroll system OR content demo), never both
-loudly. The other layer must stay calm.
+Rule: choose WHERE motion lives (the scroll system, the content demo, or
+the characters), and keep every other layer calm. two26 shows the loud
+side of the trade: one motion layer carrying everything, nothing else
+competing.
 
-## 3. The product is the hero image
+## 3. Show the real work, not decoration
 
-- attio.com's hero is the actual app running a scripted scenario
-  ("How do I win my deal with GreenLeaf?"), not an abstract illustration.
-- two26.studio's hero and mid-page sections are the studio's real client work
-  (HeyGluco testimonial, project shots).
+- two26.studio's hero and mid-page sections are the studio's real client
+  work (the HeyGluco testimonial, project shots), not stock or abstract
+  visuals.
 
-Rule: show the thing working. If there is no product, show real work. Stock
-or decorative visuals are the tell of a template site.
+Rule: show the thing itself - real work, real product. Stock or
+decorative visuals are the tell of a template site.
 
-## 4. Headlines are statements, not labels
+## 4. The close is designed
 
-- attio.com: "Welcome to agentic revenue.", "Spot the shift early.", "The
-  move's ready. You make the call." Short declarative sentences; the grey
-  subline carries the explanation.
-- two26.studio speaks in brand voice, equally short.
+- two26.studio uses its footer as a second brand moment (logo, cats,
+  award badge), not a shrunken repeat of the nav.
 
-Rule: write the headline as a sentence the client would say out loud. Feature
-names and buzzwords belong in the small grey line below, if at all.
-
-## 5. The close flips the theme
-
-- attio.com runs near-white for the whole page, then the final CTA and footer
-  flip to a full dark theme - a hard boundary that marks "the pitch is over,
-  here is the action".
-- two26.studio uses its footer as a second brand moment (logo, cats, award
-  badge).
-
-Rule: treat the page end as its own designed section, not a leftover. A
-theme flip or a bold footer sign-off both work; a shrunken repeat of the nav
+Rule: treat the page end as its own designed section - a bold footer
+sign-off or a deliberate theme change both work; a leftover nav strip
 does not.
 
-## 6. Trust comes in a fixed order
+## 5. Trust comes in a fixed order
 
-Across the marketing sites the sequence barely changes: announcement/nav ->
-one-sentence pitch -> product or work -> how it works (steps, motions) ->
-proof (numbers, testimonials, awards) -> CTA -> full sitemap footer.
-attio.com follows it exactly; the creator sites compress it but keep the
-order.
+- Independent pre-existing source: the section order (hero, proof,
+  problem, solution, features, how it works, FAQ, final CTA, footer)
+  comes from Ayaz's reel DgfTzuHpcJd, written up in
+  [skills/landing-page-structure](../../skills/landing-page-structure/SKILL.md)
+  before any site coverage existed.
 
 Rule: reorder sections only with a reason. This order is what visitors
 pattern-match against.
 
-## What stays unverified across the folder
+## What was removed on 2026-12-06
 
-- Exact animation durations and easing curves were not frame-measured on any
-  site.
+These rules rested solely on sites whose coverage the owner removed, so
+they no longer stand on repo evidence and were taken out of the quality
+gate, the skills and the designer-rules hub:
+
+- "Headlines are statements, not labels" (rested on attio.com alone).
+- The SaaS "app UI as the hero" variant (rested on attio.com alone).
+
+## What stays unverified
+
+- Exact animation durations and easing curves were not frame-measured.
 - Hover states, subpages and mobile layouts are out of scope for this pass.
 - Sites shown in reels that could not be identified or visited are listed in
   [reel-site-inventory.md](reel-site-inventory.md), not guessed.

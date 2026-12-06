@@ -138,12 +138,6 @@ Rules: 3-8 words; one idea; no question marks unless it is the customer's real q
 reads confident; avoid the brand name in the H1 of the home page if the logo already says it (but the `<title>` must
 carry it, see `seo-and-meta`). Use `text-wrap: balance`.
 
-A headline is a statement, not a label. If the title could sit in a nav bar or a feature grid ("Solutions",
-"Platform", "Agentic CRM"), it fails: write the short sentence the client would say out loud and let the eyebrow or
-body carry the feature name. Measured on attio.com (6 Dec 2026), where every section headline is a declarative
-sentence ("Spot the shift early.") and the grey support line does the explaining
-(`docs/featured-site-coverage/attio-com/COVERAGE.md`).
-
 The italic-serif keyword move (Drive T4: one word in an italic serif inside a tight sans headline) works only on a
 word that carries the meaning: "Six live sites. *Go on,* open one."
 

@@ -2,7 +2,7 @@
 
 Line-mask rise, letter flip and scroll-scrub reading highlight; re-measures lines, screen-reader safe.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/split-text/](https://zyqor-concepts.sites.tab.bot/components/split-text/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

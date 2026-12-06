@@ -2,7 +2,7 @@
 
 Items on a ring rotate the active one to the front. Buttons, numbered dots, arrow keys and drag or swipe all move the ring.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/orbit-fan/](https://zyqor-concepts.sites.tab.bot/components/orbit-fan/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

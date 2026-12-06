@@ -2,7 +2,7 @@
 
 A social-proof and numbers row: 3 to 4 stat chips with hairline dividers and an initial-circle avatar cluster. Numbers count up when scrolled into view; reduced motion shows final values at once.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/stat-chips-row/](https://zyqor-concepts.sites.tab.bot/components/stat-chips-row/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

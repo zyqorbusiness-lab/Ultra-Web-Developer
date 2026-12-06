@@ -2,7 +2,7 @@
 
 Circle reveal from the click point between pages (native View Transitions + fallback) and for a theme switch.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/page-transition/](https://zyqor-concepts.sites.tab.bot/components/page-transition/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

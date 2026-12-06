@@ -2,7 +2,7 @@
 
 Switching flavour floods the stage with the new colour from the product outward, the ink swaps mid-flood, the name rolls and the product spins. Dots, buttons, arrow keys and drag all switch. Reduced motion swaps instantly.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/flavour-flood/](https://zyqor-concepts.sites.tab.bot/components/flavour-flood/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

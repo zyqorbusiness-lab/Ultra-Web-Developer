@@ -2,7 +2,7 @@
 
 Pricing tiers with a squish pill, an odometer price and real keyboard tabs.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/pricing-table/](https://zyqor-concepts.sites.tab.bot/components/pricing-table/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

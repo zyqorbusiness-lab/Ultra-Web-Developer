@@ -2,7 +2,7 @@
 
 A delivery and info 3-card row: one idea per card, one emphasised card, expandable proof lines, stacks to rows on a phone.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/info-cards/](https://zyqor-concepts.sites.tab.bot/components/info-cards/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

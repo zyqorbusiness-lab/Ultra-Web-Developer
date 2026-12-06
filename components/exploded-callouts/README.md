@@ -2,7 +2,7 @@
 
 A product diagram whose layers separate on toggle or scroll, with thin lines and pill labels pointing at each part.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/exploded-callouts/](https://zyqor-concepts.sites.tab.bot/components/exploded-callouts/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

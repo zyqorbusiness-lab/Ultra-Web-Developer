@@ -62,8 +62,8 @@ pricing and timeline, final CTA with a booking link. This variant is our reading
 - [ ] Every claim and number is true and sourced.
 - [ ] Mobile keeps the same order (re-compose, do not hide proof).
 - [ ] The close is designed: the final CTA and footer get a deliberate treatment (a theme flip or a
-      bold brand sign-off), not a shrunken repeat of the nav. Measured on attio.com (hard flip to a
-      dark theme for CTA + footer) and two26.studio (footer as a second brand moment) - see
+      bold brand sign-off), not a shrunken repeat of the nav. Measured on two26.studio (footer as a
+      second brand moment: logo, cats, award badge) - see
       `docs/featured-site-coverage/LESSONS.md`.
 
 ## Other orders Ayaz gives on YouTube (transcripts read 5 Dec 2026)

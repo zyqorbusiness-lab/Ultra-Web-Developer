@@ -2,7 +2,7 @@
 
 One glass material for pills, buttons, segmented controls, round buttons and cards, with real edge refraction on Chromium desktop: each element gets its own signed-distance displacement map so the rim bends what is behind it. Frosted blur everywhere else.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/liquid-glass-refraction/](https://zyqor-concepts.sites.tab.bot/components/liquid-glass-refraction/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

@@ -2,7 +2,7 @@
 
 Digits roll like a mechanical counter, staggered left to right, with currency prefix, suffix, decimals and thousands grouping. Optional count-up on scroll into view. Screen readers hear one clean number. Reduced motion sets values instantly.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/price-odometer/](https://zyqor-concepts.sites.tab.bot/components/price-odometer/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

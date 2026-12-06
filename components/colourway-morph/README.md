@@ -2,7 +2,7 @@
 
 A variant switcher where picking a colourway floods the background, headline, buttons and product with that colour in one 600ms morph.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/colourway-morph/](https://zyqor-concepts.sites.tab.bot/components/colourway-morph/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

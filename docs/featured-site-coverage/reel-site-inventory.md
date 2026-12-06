@@ -9,7 +9,7 @@ Status legend: COVERED = visited live and fully documented in this folder. IDENT
 | Site | Shown in reel | Reel by | Status |
 |---|---|---|---|
 | https://two26.studio/ | `DgHRucQC3SQ`, `DfhcSzsCPWZ` | Ayaz | COVERED: [two26-studio/COVERAGE.md](two26-studio/COVERAGE.md) |
-| https://attio.com/ | `DfaGU0fFe86` | Mahsa | COVERED: attio-com/COVERAGE.md + 7 screenshots|
+| https://attio.com/ | `DfaGU0fFe86` | Mahsa | IDENTIFIED 2026-12-06; covered, then coverage removed 2026-12-06 at owner request |
 
 Notes:
 

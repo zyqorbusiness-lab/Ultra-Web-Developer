@@ -1,6 +1,6 @@
 # How top designers build unique websites
 
-A study for Zyqor Studio, written Oct 30 2026. The question (Sujon, Oct 30): *kaisa unique website banate hain*, how do the best designers make sites that do not look like templates? This is the answer, from looking at the work itself, step by step: **idea → story → layout → motion → 3D → sound → micro-interactions → phone and speed**. Each step names real award-winning sites (linked and credited), what they actually do, and the technique worth stealing. The techniques are rebuilt from scratch in [`site/components/`](../components/) (live: https://zyqor-concepts.sites.tab.bot/components/).
+A study for Zyqor Studio, written Oct 30 2026. The question (Sujon, Oct 30): *kaisa unique website banate hain*, how do the best designers make sites that do not look like templates? This is the answer, from looking at the work itself, step by step: **idea → story → layout → motion → 3D → sound → micro-interactions → phone and speed**. Each step names real award-winning sites (linked and credited), what they actually do, and the technique worth stealing. The techniques are rebuilt from scratch in [`site/components/`](../components/).
 
 > Inspiration only. No code, images, fonts or text from these sites are copied into this repo. Screenshots taken for the study stay private (`work/beast/research_top_sites/`, not published).
 

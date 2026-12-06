@@ -2,7 +2,7 @@
 
 37 detailed, reusable UI components, each with a live demo page that works the same on desktop and phone, plain HTML/CSS/JS (no framework, no build step), keyboard and touch support, `prefers-reduced-motion` handling and credits.
 
-**Live gallery:** https://zyqor-concepts.sites.tab.bot/components/
+**Gallery:** open any component folder's `index.html` locally.
 
 They were made after a study of current award-level sites (Awwwards Sites of the Year and Sites of the Day, CSS Design Awards) and of Sujon's own design guide; the study is in [`docs/how-top-designers-build-unique-sites.md`](../docs/how-top-designers-build-unique-sites.md). Every component is written from scratch: techniques are learned, no code or assets are copied.
 

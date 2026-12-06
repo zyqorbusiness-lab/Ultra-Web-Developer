@@ -2,7 +2,7 @@
 
 A row of colour bars where the active bar grows and the rest narrow to spines. Click, hover, arrow keys and prev or next buttons switch, and the stage tint, product colour, name and counter follow. Reduced motion switches instantly.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/accordion-colour-bars/](https://zyqor-concepts.sites.tab.bot/components/accordion-colour-bars/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

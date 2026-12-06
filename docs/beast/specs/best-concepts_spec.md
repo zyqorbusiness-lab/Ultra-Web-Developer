@@ -1,6 +1,6 @@
 # "Best Concepts": the button + the page (plan, for Sujon's review)
 
-Portfolio: https://zyqor-portfolio.vercel.app/ · repo zyqorbusiness-lab/best-website-designer, folder `site/`.
+Portfolio: the owner's live portfolio site · repo zyqorbusiness-lab/best-website-designer, folder `site/`.
 Principle (his words): "kam par flawless > zyada par average". The page lists only concepts that pass every gate below. It starts small on purpose.
 
 ## 1. Selection gate (a concept is listed only if ALL are true)
@@ -19,10 +19,10 @@ Principle (his words): "kam par flawless > zyada par average". The page lists on
 ### Proposed shortlist: 5 (4 now + the new one when it passes)
 | # | Concept | Live link | One line for the card | Why it's in |
 |---|---|---|---|---|
-| 1 | **Hotcoal Kitchen** (P041, Premium) | https://zyqor-portfolio.vercel.app/library/p/P041/ | Build your own wood-fired pizza: drag real toppings onto the base, then fire it. | The strongest piece: a real interactive product moment, real photo-scan ingredients, a full-height story. OFL fonts (Fraunces, Inter Tight). |
-| 2 | **Ironbark Barbers** (N048) | https://zyqor-portfolio.vercel.app/library/n/N048/ | A real barber chair turns on a ring of six services; pump the seat to pick one. | Bold first screen, a memorable 3D interaction, a long and well-built page. OFL (Anton, Inter Tight). |
-| 3 | **Glint Eyewear** (N014) | https://zyqor-portfolio.vercel.app/library/n/N014/ | Real spectacles over a live eye chart; the lenses refract the chart as you change the power. | The cleverest interaction in the library; a calm premium layout. OFL (Archivo, Inter Tight). |
-| 4 | **Loomhouse Tailors** (N001) | https://zyqor-portfolio.vercel.app/library/n/N001/ | Hover a fabric swatch and the hero floods with that cloth from your cursor. | The most fashion-premium look; the longest polished page of the Normal tier. OFL (Instrument Serif, Inter Tight). |
+| 1 | **Hotcoal Kitchen** (P041, Premium) | live on the portfolio host under `/library/p/P041/` | Build your own wood-fired pizza: drag real toppings onto the base, then fire it. | The strongest piece: a real interactive product moment, real photo-scan ingredients, a full-height story. OFL fonts (Fraunces, Inter Tight). |
+| 2 | **Ironbark Barbers** (N048) | live on the portfolio host under `/library/n/N048/` | A real barber chair turns on a ring of six services; pump the seat to pick one. | Bold first screen, a memorable 3D interaction, a long and well-built page. OFL (Anton, Inter Tight). |
+| 3 | **Glint Eyewear** (N014) | live on the portfolio host under `/library/n/N014/` | Real spectacles over a live eye chart; the lenses refract the chart as you change the power. | The cleverest interaction in the library; a calm premium layout. OFL (Archivo, Inter Tight). |
+| 4 | **Loomhouse Tailors** (N001) | live on the portfolio host under `/library/n/N001/` | Hover a fabric swatch and the hero floods with that cloth from your cursor. | The most fashion-premium look; the longest polished page of the Normal tier. OFL (Instrument Serif, Inter Tight). |
 | 5 | **Humdinger** (new 3D concept, once built and QA-passed) | /showcase/humdinger/ | A pocket groovebox you can actually play: the 3D device flips, opens up and makes real sound. | The Buttermax-level flagship he asked for today. Listed first once it passes the gate. |
 
 ### Looked at and NOT listed (honest reasons)
@@ -50,7 +50,7 @@ Principle (his words): "kam par flawless > zyada par average". The page lists on
 - **Footer note:** "Every brand here is invented. Assets credited on each concept page." + "Want one like this for your business? Start a project" → the portfolio's #contact.
 - Reveal: cards rise 20 px + fade (480 ms, expo-out), one at a time. Reduced motion: no autoplay video, posters only.
 - Weight: page shell ≤ 150 KB; each video ≤ 1.2 MB (desktop) / 700 KB (phone), loaded lazily.
-- SEO: title "Best concepts · Zyqor Studio", description, canonical `https://zyqor-portfolio.vercel.app/best/`, an `alternate` to m.html, og image = a 1200×630 collage of the 5 heroes. **Add `https://zyqor-portfolio.vercel.app/best/` (and `/showcase/humdinger/`) to `site/sitemap.xml`.**
+- SEO: title "Best concepts · Zyqor Studio", description, canonical on the portfolio host for `/best/`, an `alternate` to m.html, og image = a 1200×630 collage of the 5 heroes. **Add `/best/` (and `/showcase/humdinger/`) to `site/sitemap.xml`.**
 - QA: the same gate (0 console errors 1440/390/360, no overflow, external links in a new tab).
 
 ## 5. Things only Sujon decides
@@ -62,7 +62,7 @@ Principle (his words): "kam par flawless > zyada par average". The page lists on
 ---
 
 ## 6. Build notes (Oct 31 2026, as built)
-- Page: `site/best/index.html` + `best.css` + `best.js` at https://zyqor-portfolio.vercel.app/best/ . Order: Humdinger (passed the gate), Hotcoal P041, Ironbark N048, Glint N014, Loomhouse N001. Each card: a looping, muted screen recording made from that concept's own page (desktop 1280x800 page, about 7.5 s; phone build 390x844 cropped to 4:5), number, name, CONCEPT chip + tier chip, one line, 3 tags, "Open live site" (new tab). Clips load only when a card is 40 % on screen and pause off-screen; with reduced motion only the poster frames show.
+- Page: `site/best/index.html` + `best.css` + `best.js` on the portfolio host at `/best/`. Order: Humdinger (passed the gate), Hotcoal P041, Ironbark N048, Glint N014, Loomhouse N001. Each card: a looping, muted screen recording made from that concept's own page (desktop 1280x800 page, about 7.5 s; phone build 390x844 cropped to 4:5), number, name, CONCEPT chip + tier chip, one line, 3 tags, "Open live site" (new tab). Clips load only when a card is 40 % on screen and pause off-screen; with reduced motion only the poster frames show.
 - Recordings: frame by frame in headless Chrome with the page clock slowed 5x (so motion stays smooth), encoded H.264; every clip is far under the 1.2 MB / 700 KB budget.
 - Deviation: ONE responsive page instead of index.html + m.html. It has no 3D and no heavy media, so a single page with a phone layout under 860 px is simpler and identical on both; it still picks the phone recording and poster on phones.
 - Header button: desktop `site/index.html` nav gets an outline pill "Best concepts" with a 4-point star before "Start a project" (ivory fill, pine outline, fills ochre on hover, star turns 45 deg); under 1380 px wide it reads "Best". It is not a `.btn`, so the liquid-glass map does not turn it into a second ochre CTA. Phone `site/m/index.html`: a 40 px round star button before "Start a project", with the word "Best" from 421 px up (at 390 px the word pushed "Start a project" onto two lines). Both pages also get "See the 5 best ->" under the library intro.

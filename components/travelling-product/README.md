@@ -2,7 +2,7 @@
 
 One product stays pinned while hero, stats, collection and detail chapters scroll past and rearrange around it.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/travelling-product/](https://zyqor-concepts.sites.tab.bot/components/travelling-product/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

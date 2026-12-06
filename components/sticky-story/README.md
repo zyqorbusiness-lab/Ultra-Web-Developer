@@ -2,7 +2,7 @@
 
 Pinned media with chapter wipes, progress line, numbered rail; same on phone.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/sticky-story/](https://zyqor-concepts.sites.tab.bot/components/sticky-story/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

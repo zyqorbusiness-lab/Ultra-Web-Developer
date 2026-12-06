@@ -2,7 +2,7 @@
 
 Desktop mega panels with hover intent + keyboard; phone full-screen accordion sheet with focus trap.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/mega-menu/](https://zyqor-concepts.sites.tab.bot/components/mega-menu/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

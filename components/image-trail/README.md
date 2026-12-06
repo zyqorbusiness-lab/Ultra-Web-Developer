@@ -2,7 +2,7 @@
 
 Pointer image trail and a hover-reveal project list that turns into a tap accordion on phones.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/image-trail/](https://zyqor-concepts.sites.tab.bot/components/image-trail/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

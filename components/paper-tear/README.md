@@ -2,7 +2,7 @@
 
 A paper layer tears open on scroll to reveal the content beneath. The tear line is a seeded jagged path with pale fibre edges, the halves slide and rotate apart, and a button scrolls through the tear for keyboard users. Reduced motion shows the content directly.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/paper-tear/](https://zyqor-concepts.sites.tab.bot/components/paper-tear/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

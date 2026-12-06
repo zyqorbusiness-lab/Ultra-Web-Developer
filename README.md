@@ -105,12 +105,10 @@ was *not* tested. The full loop: [WORKFLOW.md](WORKFLOW.md).
 ## Honest scope
 
 - 14 of the original 15 component demos are byte-equivalent to the live
-  [gallery](https://zyqor-portfolio.vercel.app/components/) with their shared
-  assets re-homed into `_shared/`; run them locally with any static server
-  (`npx serve components`).
+  gallery, with their shared assets re-homed into `_shared/`; run them
+  locally with any static server (`npx serve components`).
 - This repo is the **toolkit**. The portfolio that showcases it lives in the
-  [source repo](https://github.com/zyqorbusiness-lab/best-website-designer)
-  and at [zyqor-portfolio.vercel.app](https://zyqor-portfolio.vercel.app/) -
+  [source repo](https://github.com/zyqorbusiness-lab/best-website-designer) -
   neither is copied or changed by this repo.
 - Skills teach and scripts check; no tool guarantees an award-winning site.
   The skills' own claim is narrower: every shipped example passed its QA

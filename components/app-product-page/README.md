@@ -2,7 +2,7 @@
 
 A mobile product detail hierarchy: media, title, rating, price, variant pills, key facts and a sticky CTA bar. Phone-width frame centred on desktop, full-width on a phone.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/app-product-page/](https://zyqor-concepts.sites.tab.bot/components/app-product-page/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

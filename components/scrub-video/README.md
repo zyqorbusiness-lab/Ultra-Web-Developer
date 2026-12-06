@@ -2,7 +2,7 @@
 
 Scrolling drives the video clock in a pinned stage. Seeks are coalesced so fast flicks stay smooth, the poster holds until a real frame paints, and a slider plus Play button cover keyboard and touch.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/scrub-video/](https://zyqor-concepts.sites.tab.bot/components/scrub-video/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

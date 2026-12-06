@@ -2,7 +2,7 @@
 
 Edge refraction via SVG displacement (Chromium), blur fallback, specular highlight, tilt, draggable.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/liquid-glass-card/](https://zyqor-concepts.sites.tab.bot/components/liquid-glass-card/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

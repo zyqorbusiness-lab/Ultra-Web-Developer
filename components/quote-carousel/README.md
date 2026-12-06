@@ -2,7 +2,7 @@
 
 Native scroll-snap swipe, mouse drag with inertia, accessible autoplay with Pause; real quotes, no fake reviews.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/quote-carousel/](https://zyqor-concepts.sites.tab.bot/components/quote-carousel/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

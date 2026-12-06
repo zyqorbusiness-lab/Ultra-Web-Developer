@@ -2,7 +2,7 @@
 
 Counts real bytes of the model/HDRI/images, never flashes on cached loads, panel-wipe exit.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/preloader/](https://zyqor-concepts.sites.tab.bot/components/preloader/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

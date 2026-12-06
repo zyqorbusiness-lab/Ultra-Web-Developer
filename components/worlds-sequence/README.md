@@ -2,7 +2,7 @@
 
 A pinned multi-chapter scroll sequence: chapters crossfade while a product travels between poses and the background colour follows. HUD, chapter rail and jump buttons included. No WebGL, and reduced motion stacks the chapters.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/worlds-sequence/](https://zyqor-concepts.sites.tab.bot/components/worlds-sequence/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

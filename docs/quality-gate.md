@@ -11,8 +11,8 @@ This page turns that rule into a checkable gate. A build is not done when
 it works; it is done when every item below passes against the owner's
 references, and the owner has judged it from screenshots.
 
-Several items below come from the cross-site rules measured on the five
-fully covered featured sites:
+Several items below come from the cross-site rules measured on the kept
+featured-site coverage:
 [featured-site-coverage/LESSONS.md](featured-site-coverage/LESSONS.md).
 
 ## How to run the gate
@@ -72,8 +72,6 @@ fully covered featured sites:
       targets; no horizontal overflow at 390/360.
 - [ ] Type scale is deliberate: giant display type where the reference
       calls for it, tight leading, no orphaned tiny text.
-- [ ] Headlines are short statements the client would say out loud;
-      feature names and buzzwords live in the grey support line, if at all.
 
 ### 4. Animation
 - [ ] Every animation has a job (entrance, guidance, feedback, delight)

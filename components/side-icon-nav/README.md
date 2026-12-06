@@ -2,7 +2,7 @@
 
 A slim vertical icon rail with a sliding active indicator, tooltips on hover and focus, roving tabindex, and a bottom bar on a phone.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/side-icon-nav/](https://zyqor-concepts.sites.tab.bot/components/side-icon-nav/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

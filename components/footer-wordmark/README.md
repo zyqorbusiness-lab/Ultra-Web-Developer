@@ -2,7 +2,7 @@
 
 Giant per-letter rising wordmark, Gmail-on-desktop / mailto-on-phone, copy email, local time, legal links.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/footer-wordmark/](https://zyqor-concepts.sites.tab.bot/components/footer-wordmark/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

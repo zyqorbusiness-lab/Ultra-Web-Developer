@@ -136,7 +136,7 @@ One builder, about 3–4 hours: the device in code (1 h), the scroll story deskt
 ---
 
 ## 10. Build notes (Oct 31 2026, as built)
-Live: https://zyqor-portfolio.vercel.app/showcase/humdinger/ (desktop `index.html`, phone `m.html`, same `js/scene.js`).
+Live on the owner's portfolio host under `/showcase/humdinger/` (desktop `index.html`, phone `m.html`, same `js/scene.js`).
 
 What was built, beat by beat
 - Loader: 16 dots fill with real progress (modules parsed, fonts ready, 3D scene built, first frame drawn), then 4 lime sine-edged bands sweep in. Skipped (300 ms fade) on a repeat visit in the same session; a plain fade with reduced motion. A 7 s safety timer never holds the page.

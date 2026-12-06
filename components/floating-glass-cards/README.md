@@ -2,7 +2,7 @@
 
 Hero overlay stat and feature cards in frosted glass: gentle float, optional pointer parallax, stack below the stage on a phone.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/floating-glass-cards/](https://zyqor-concepts.sites.tab.bot/components/floating-glass-cards/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

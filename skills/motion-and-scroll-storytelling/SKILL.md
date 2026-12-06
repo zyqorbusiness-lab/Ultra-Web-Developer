@@ -62,7 +62,7 @@ checked at 1440 / 390 / 360 and with reduced motion.
 | MO-R10 | **Classical principles**: anticipation, follow-through, small overshoot only on small controls, acceleration and deceleration, stagger, masking. Avoid constant linear motion, everything at once, identical timing everywhere, repetitive zooms. | Master Motion Graphics prompt §5. |
 | MO-R11 | **Scroll drives time, not the camera** for flights: a pre-rendered move scrubbed by scroll is smoother and more cinematic than a live camera you steer. | scroll-world (SKILL L21-26). |
 | MO-R12 | **Respect `prefers-reduced-motion`** with a version that still tells the story (section 9). | WCAG 2.3.3; vestibular disorders. |
-| MO-R13 | **Spend the motion budget in one layer.** Motion lives in the scroll system OR in the content/demo itself; every other layer stays calm. | Measured on the two live reel-featured sites (6 Dec 2026): two26.studio puts everything into a full Lenis scroll system + character animation over simple type; attio.com uses plain document scroll and puts all motion inside a scripted product demo. Both read premium; neither runs both layers loud. See `docs/featured-site-coverage/LESSONS.md`. |
+| MO-R13 | **Spend the motion budget in one layer.** Pick where motion lives (the scroll system, the content, or the characters); every other layer stays calm. | Measured live on two26.studio (6 Dec 2026): everything goes into a full Lenis scroll system + character animation over simple type and layout; nothing else competes. See `docs/featured-site-coverage/LESSONS.md`. |
 
 ### Motion that reads as AI (banned)
 

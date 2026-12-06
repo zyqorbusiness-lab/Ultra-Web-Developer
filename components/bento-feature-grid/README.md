@@ -2,7 +2,7 @@
 
 An asymmetric bento grid of feature cards: mixed cell spans, one accent-filled card, inline SVG illustrations, scroll-in stagger reveal, stacks to one column on a phone.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/bento-feature-grid/](https://zyqor-concepts.sites.tab.bot/components/bento-feature-grid/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

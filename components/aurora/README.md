@@ -2,7 +2,7 @@
 
 A WebGL aurora background: fractal noise warped into slow colour curtains that bend toward your pointer. Half-resolution rendering, pauses off screen, one static frame under reduced motion, and a CSS fallback when WebGL is unavailable.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/aurora/](https://zyqor-concepts.sites.tab.bot/components/aurora/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

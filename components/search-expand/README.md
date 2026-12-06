@@ -2,7 +2,7 @@
 
 An icon button that expands into a search field: focus moves in on open, Esc closes and returns focus, `aria-expanded` on the toggle, instant under reduced motion.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/search-expand/](https://zyqor-concepts.sites.tab.bot/components/search-expand/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

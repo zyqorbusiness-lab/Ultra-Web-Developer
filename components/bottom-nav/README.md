@@ -2,7 +2,7 @@
 
 A clean iOS-style bottom tab bar: five labelled tabs, inline SVG icons, filled active state, `aria-current`, safe-area padding and arrow-key support.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/bottom-nav/](https://zyqor-concepts.sites.tab.bot/components/bottom-nav/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

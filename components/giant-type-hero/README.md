@@ -2,7 +2,7 @@
 
 A viewport-wide condensed word behind the product. The word and its colour swap per variant.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/giant-type-hero/](https://zyqor-concepts.sites.tab.bot/components/giant-type-hero/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 

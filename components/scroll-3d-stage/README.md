@@ -2,7 +2,7 @@
 
 Real CC0 scan + HDRI; camera and model move through chapter keyframes with scroll; lazy, poster fallback.
 
-**Live demo:** [zyqor-concepts.sites.tab.bot/components/scroll-3d-stage/](https://zyqor-concepts.sites.tab.bot/components/scroll-3d-stage/) (desktop and phone)
+**Demo:** open `index.html` in this folder (desktop and phone).
 
 ## Files
 
