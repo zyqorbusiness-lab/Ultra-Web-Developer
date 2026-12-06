@@ -13,7 +13,7 @@ The website-building steps below run in real process order: **strategy -> refere
 - [skills/](skills/README.md): saare 59 design/build skills yahan hain, har ek ka apna SKILL.md. Kab use kare: jab bhi koi page, hero, colour, motion ya client kaam ho, pehle yahan ka matching skill kholo.
 - [components/](components/README.md): 37 ready-made animated components (plain HTML/CSS/JS). Kab use kare: koi naya UI piece banana ho to pehle yahan se uthao, phir customise karo; scratch se mat likho.
 - [docs/](docs/README.md): saari studies, references, QA checklists aur notes. Kab use kare: reference dhundhna ho, taste dekhna ho, ya quality gate pass karna ho.
-- [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): un websites ka full study jo do reference accounts ke reels mein dikhi hain, plus Awwwards Sites of the Month ki ongoing study (owner ne scope top-50 best rakha hai; 40 covered - poori list neeche "Covered award sites" section mein). Kab use kare: award-level site ka structure aur motion dekhna ho.
+- [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): un websites ka full study jo do reference accounts ke reels mein dikhi hain, plus Awwwards Sites of the Month ki ongoing study (owner ne scope top-50 best rakha hai; 41 covered - poori list neeche "Covered award sites" section mein). Kab use kare: award-level site ka structure aur motion dekhna ho.
 - [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): owner ki taste profile, 148 matched sites, aur 14 reference photos. Kab use kare: naye project ke liye 3-5 references chunne hon.
 - [assets/](assets/): ready design assets - colour palettes, fonts, glass styles, HDRI lighting. Kab use kare: build mein real colour/font/lighting asset chahiye ho, koi paid source ke bina.
 - [library/](library/README.md): owner ka personal component library system (apne saved UI pieces, template ke saath). Kab use kare: apna banaya hua component save karna ho ya reuse karna ho.
@@ -36,7 +36,7 @@ The website-building steps below run in real process order: **strategy -> refere
 - [package.json](package.json): npm scripts (test, guidance). Kab use kare: `npm test` ya `npm run guidance` chalana ho.
 - [favicon.svg](favicon.svg): repo ka favicon. Kab use kare: showcase/library pages ka icon.
 
-## Covered award sites: SOTM study (40 covered of a 50-site set)
+## Covered award sites: SOTM study (41 covered of a 50-site set)
 
 Sites of the Month study, narrowed by the owner on 6 Dec 2026 to the 50 best of the 206 (34 already covered + 16 highest-scoring; selection criteria in the INDEX). Every covered site gets a folder under [docs/featured-site-coverage/awwwards-sotm/](docs/featured-site-coverage/awwwards-sotm/INDEX.md) with its own screenshots (credited), animation notes and an unverified list. Quality filter: only genuinely good patterns are borrowable; weak findings stay in the coverage docs as observations. Every new covered site is added here in the same batch. Full queue and per-site status: [INDEX.md](docs/featured-site-coverage/awwwards-sotm/INDEX.md).
 
@@ -80,6 +80,7 @@ Sites of the Month study, narrowed by the owner on 6 Dec 2026 to the 50 best of 
 - #72 [kode](docs/featured-site-coverage/awwwards-sotm/kode/COVERAGE.md) — SOTM Nov 2020; SOTD Nov 26, 2020. Key patterns: The club as a game map; Quest framing for a tour; Avatar personalization as the onboarding payoff.
 - #83 [canals](docs/featured-site-coverage/awwwards-sotm/canals/COVERAGE.md) — SOTM Dec 2019; SOTD Dec 23, 2019. Key patterns: Editorial scroll as the structure; One loud color pairing; The menu as a full-bleed chapter list. Note: site dead (no DNS record); evidence from Awwwards-hosted assets.
 - #93 [nomadic-tribe](docs/featured-site-coverage/awwwards-sotm/nomadic-tribe/COVERAGE.md) — SOTM Feb 2019; SOTD Feb 19, 2019. Key patterns: Comic-book chapter plates; Loading as drawing; Gesture variety per chapter.
+- #113 [ouigo-let-s-play](docs/featured-site-coverage/awwwards-sotm/ouigo-let-s-play/COVERAGE.md) — SOTM Jun 2017; SOTD Jun 12, 2017. Key patterns: Product benefit as the toy box; One table, one scene; Score chase as the loop; Brand colors as lighting. (Live site dead; evidence via 2017 Wayback capture, credited.)
 
 ## Step 0. Read the rules and the discipline (always)
 

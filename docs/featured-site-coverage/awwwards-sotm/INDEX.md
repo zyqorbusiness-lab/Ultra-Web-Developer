@@ -156,7 +156,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 110 | [welcome-to-hogwarts](https://www.awwwards.com/sites/welcome-to-hogwarts) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 111 | [gleec-chat](https://www.awwwards.com/sites/gleec-chat) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 112 | [dunkirk-webvr](https://www.awwwards.com/sites/dunkirk-webvr) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 113 | [ouigo-let-s-play](https://www.awwwards.com/sites/ouigo-let-s-play) | selected for the top-50 set (SOTD score 8.4/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 113 | [ouigo-let-s-play](https://www.awwwards.com/sites/ouigo-let-s-play) | selected for the top-50 set (SOTD score 8.4/10, Awwwards detail page, surveyed 6 Dec 2026) | covered 2026-12-06: SOTM Jun 2017 (official case-study article); SOTD Jun 12, 2017, 8.4/10; live letsplay.ouigo.com dead (TLS handshake fails), 2017 Wayback capture renders the pinball table, credited |
 | 114 | [we-the-fans](https://www.awwwards.com/sites/we-the-fans) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 115 | [mendo-book-store](https://www.awwwards.com/sites/mendo-book-store) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 116 | [a-world-with-no-heroes](https://www.awwwards.com/sites/a-world-with-no-heroes) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
