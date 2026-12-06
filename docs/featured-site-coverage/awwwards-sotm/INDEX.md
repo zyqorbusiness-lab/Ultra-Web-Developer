@@ -35,7 +35,7 @@ dead sites are marked, not skipped silently.
 | 16 | [tracing-art](https://www.awwwards.com/sites/tracing-art) | covered 6 Dec 2026 ([coverage](tracing-art/COVERAGE.md)) | SOTD Jul 22, 2025 |
 | 17 | [montfort](https://www.awwwards.com/sites/montfort) | covered 6 Dec 2026 ([coverage](montfort/COVERAGE.md)) | SOTD Jun 23, 2025 |
 | 18 | [anime-js](https://www.awwwards.com/sites/anime-js) | covered 6 Dec 2026 ([coverage](anime-js/COVERAGE.md)) | SOTD May 6, 2025 |
-| 19 | [navigate](https://www.awwwards.com/sites/navigate) | pending | |
+| 19 | [navigate](https://www.awwwards.com/sites/navigate) | covered 6 Dec 2026 ([coverage](navigate/COVERAGE.md)) | SOTD Apr 16, 2025 |
 | 20 | [siena-film-foundation](https://www.awwwards.com/sites/siena-film-foundation) | pending | |
 | 21 | [dropbox-brand](https://www.awwwards.com/sites/dropbox-brand) | pending | |
 | 22 | [immersive-garden-website](https://www.awwwards.com/sites/immersive-garden-website) | pending | |
