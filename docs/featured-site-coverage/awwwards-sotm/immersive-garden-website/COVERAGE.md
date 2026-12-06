@@ -2,6 +2,7 @@
 
 - Awwwards page: https://www.awwwards.com/sites/immersive-garden-website
 - Live URL: https://immersive-g.com/
+- Site of the Month: January 2025 (from the official Awwwards SOTM archive: https://www.awwwards.com/websites/sites_of_the_month/)
 - Site of the Day: January 7, 2025 — score 8/10 (from the Awwwards page)
 - Studio: Immersive Garden (from the Awwwards page credits)
 - Category tags: Web & Interactive, Experimental, Animation, 3D, Gestures / Interaction, UI design, Project Page, Contentful
@@ -15,7 +16,7 @@
 
 1. `preloader-counter.png` — preloader: light gray screen with the IG monogram, "IMMERSIVE GARDEN — Innovative digital experiences studio" and a numeric load counter (captured at 100).
 2. `hero-bas-relief-white.png` — hero: white-on-white bas-relief floral sculpture filling the screen (Bas-relief highlight), "Innovative digital experiences studio" centered, Menu top right, "See all projects" bottom left, "Scroll down" hint; the relief scene rotates between compositions (a second capture shows a bird among flowers).
-3. `projects-preloader-state.png` — the /projects route runs the same preloader (counter at 34) before revealing content; each route transition goes through the loading state.
+3. `projects-preloader-state.png` — the /projects route runs the same preloader (counter at 34) before revealing content. Observed on the homepage and /projects routes only; whether every route transition goes through the loading state is unverified (the 18 individual project pages were not visited).
 4. `projects-listing.png` — /projects: minimal two-column index, small gray category labels (Web Experience, E-Shop, Corporate) set against large serif project titles: Amazon New World, Artisans d'Idées, Aten7, Cartier End of Year 23, Chartogne Taillet, Cartier in Time, Cartier Watches and Wonders 24, Dioriviera, Gleec, Longines Spirit Zulu Time, Louis Vuitton VIA, Masar Destination, Midwam and more; "Back" centered at top (Projects Listing highlight).
 5. `menu-ink-wipe-transition.png` — Menu click triggers a black ink/fluid wipe spreading from the top-right across the relief hero (Menu Transition highlight, mid-state).
 6. `menu-black-marble-relief.png` — the transition resolves to a full-screen black marble bas-relief (a peacock among branches) with "Close" top right — the menu backdrop is a dark twin of the hero relief.
@@ -38,4 +39,4 @@ Project URLs read from the DOM: /projects/louis-vuitton-1, david-whyte-experienc
 - Individual project pages (18 URLs listed above).
 - Sound ("Click to enable sound" hint seen during the menu transition) — not tested.
 - Mobile layout, reduced-motion fallbacks.
-- Exact SOTM month (not shown on the Awwwards detail page; not verified from another source).
+- Whether every route transition goes through the loading state (observed only on the homepage and /projects routes; the 18 individual project pages were not visited).
