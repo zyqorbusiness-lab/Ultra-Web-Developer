@@ -14,8 +14,8 @@ redistribute or reuse designs, copy, or assets in any build.
 | Site | Owner | Status | Folder |
 |---|---|---|---|
 | zzstudio.design | Ayaz (ZzStudio agency) | Captured 2026-12-06: 11 section shots + animation notes | [zzstudio-design/](zzstudio-design/COVERAGE.md) |
-| ayzzthedesigner.framer.website | Ayaz (personal portfolio) | Pending | |
-| mavelo.io | Mahsa (Mavelo design subscription) | Pending | |
+| ayzzthedesigner.framer.website | Ayaz (personal portfolio) | Captured 2026-12-06: 6 section shots + animation notes | [ayzz-portfolio/](ayzz-portfolio/COVERAGE.md) |
+| mavelo.io | Mahsa (Mavelo design subscription) | Captured 2026-12-06: 12 section shots + animation notes | [mavelo-io/](mavelo-io/COVERAGE.md) |
 
 ## Featured in reels/posts but with no live URL found
 
