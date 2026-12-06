@@ -27,6 +27,9 @@ sweep result, reel by reel, with identification status and credits:
 [reel-site-inventory.md](reel-site-inventory.md). The creators' own
 three sites above stay as bonus coverage.
 
+Cross-site rules distilled from all five covered sites:
+[LESSONS.md](LESSONS.md).
+
 ## Featured in reels/posts but with no live URL found
 
 These were seen only as screen recordings inside reels or posts; no public
