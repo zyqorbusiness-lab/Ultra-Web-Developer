@@ -15,6 +15,8 @@ The owner's rules outrank everything here: [docs/owner-rules.md](docs/owner-rule
 
 - [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md): the master route from brief to ship, step by step. Run `node skills/premium-website-playbook/scripts/route.mjs --tier <normal|advanced|premium>` and open only the skill for the current step.
 - [skills/premium-tiers-normal-advanced-premium/SKILL.md](skills/premium-tiers-normal-advanced-premium/SKILL.md): what separates the three tiers. Use: to choose a tier with the owner's budget in mind.
+- [skills/unique-idea-and-concept/SKILL.md](skills/unique-idea-and-concept/SKILL.md): find the ONE big idea the site is built around, then turn it into a story, a metaphor and a chapter storyboard. Use: before any layout.
+- [skills/build-spec-and-storyboard/SKILL.md](skills/build-spec-and-storyboard/SKILL.md): write the full build spec and storyboard before any code. Use: after the idea, before the build.
 
 ## Step 2. Find references (before designing)
 
@@ -24,6 +26,8 @@ The owner's rules outrank everything here: [docs/owner-rules.md](docs/owner-rule
 - [docs/taste-profile/taste-board-2.md](docs/taste-profile/taste-board-2.md): 14 reference images the owner sent on 4 Dec, as text notes.
 - Reference images the owner sent on 5 Dec (14 website designs), written as notes in our own words, with creator credit where visible, no images stored: [part 1](skills/landing-page-structure/references/user-reference-images-2026-12-05.md) and [part 2](skills/landing-page-structure/references/user-reference-images-part2-2026-12-05.md). Use: for layout and hero ideas.
 - [skills/award-winning-reference-research/SKILL.md](skills/award-winning-reference-research/SKILL.md) and [skills/award-site-teardown-method/SKILL.md](skills/award-site-teardown-method/SKILL.md): how to collect award references and break them down (technique, never copied assets).
+- [skills/pinterest-reference-research/SKILL.md](skills/pinterest-reference-research/SKILL.md): Pinterest-first research for references and real asset files. Use: for edits and reels, and when a build needs real material.
+- [docs/research-playbook.md](docs/research-playbook.md): how the reference research rounds in this repo were run. Use: to add more references without lowering the bar.
 
 ## Step 3. Avoid AI-looking design (the "anti AI slop" area)
 
@@ -35,6 +39,9 @@ The owner calls this "ant design slope" in chat. It means: do not ship the gener
 - [skills/emil-design-engineering/SKILL.md](skills/emil-design-engineering/SKILL.md): 21 sub-skills for UI polish, animation decisions and the details that make an interface feel made. Use: last polish pass.
 - [skills/ui-polish-eight-mistakes/SKILL.md](skills/ui-polish-eight-mistakes/SKILL.md): eight beginner mistakes and their pro fixes.
 - [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md), [skills/typography-premium/SKILL.md](skills/typography-premium/SKILL.md), [skills/layout-grid-spacing/SKILL.md](skills/layout-grid-spacing/SKILL.md): colour theory, type and layout as numbers, so choices are not guesses.
+- [skills/unique-concepts/SKILL.md](skills/unique-concepts/SKILL.md): generate genuinely different concepts instead of "hero plus three cards" with a new colour.
+- [skills/product-hero-system/SKILL.md](skills/product-hero-system/SKILL.md): product hero the Ayaz way: one saturated colour set by the product, giant heavy type behind the object.
+- [skills/liquid-glass-ui/SKILL.md](skills/liquid-glass-ui/SKILL.md): a drop-in liquid-glass UI kit (nav pill, cards, buttons, controls) for when the brief calls for glass.
 - Where the five skills above came from: the owner asked for them on 4 Dec. The paid hosted services behind two of them (Uizze, ThinkUI) were not bought; only pointer notes and free content are here.
 
 ## Step 4. Structure and strategy from the two reference designers
@@ -45,6 +52,10 @@ The owner calls this "ant design slope" in chat. It means: do not ship the gener
 - [skills/app-redesign-system/SKILL.md](skills/app-redesign-system/SKILL.md): Mahsa's hierarchy-first app redesign method; [carousel post notes](skills/app-redesign-system/references/mahsa-carousel-posts.md).
 - [skills/site-audit-rate-and-redesign/SKILL.md](skills/site-audit-rate-and-redesign/SKILL.md): how to audit and redesign an existing site. Use: when the owner asks to improve a site that already exists.
 - [skills/client-design-process/SKILL.md](skills/client-design-process/SKILL.md), [skills/designer-business-rules/SKILL.md](skills/designer-business-rules/SKILL.md), [skills/client-delivery-kit/SKILL.md](skills/client-delivery-kit/SKILL.md): client-facing process and pricing rules.
+- [skills/style-and-light-recipes/SKILL.md](skills/style-and-light-recipes/SKILL.md): Ayaz's two small recipes: five styles from one picture, and gradients that imitate light.
+- [skills/inspiration-and-practice-method/SKILL.md](skills/inspiration-and-practice-method/SKILL.md): how Ayaz says to find inspiration and practise (agency sites and live-site galleries, not Dribbble shots).
+- [skills/copywriting-for-premium-sites/SKILL.md](skills/copywriting-for-premium-sites/SKILL.md): write the words so the site sounds like a specific business, written by a person (facts-sheet interview, voice brief).
+- [docs/how-the-best-start.md](docs/how-the-best-start.md) and [docs/how-top-designers-build-unique-sites.md](docs/how-top-designers-build-unique-sites.md): studies of how strong designers start and how unique sites get built. Use: alongside the two designers' rules.
 
 ## Step 5. Animation
 
@@ -68,6 +79,10 @@ The owner calls this "ant design slope" in chat. It means: do not ship the gener
 
 - [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
 - [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
+- [skills/model-optimisation-phone/SKILL.md](skills/model-optimisation-phone/SKILL.md): turn one glTF/GLB into one optimised GLB that looks identical on desktop and phone, with a pixel-measured proof.
+- [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes).
+- [skills/asset-sources-and-licence-check/SKILL.md](skills/asset-sources-and-licence-check/SKILL.md) and [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts) and the licence check before anything ships.
+- [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md): the QA checklist that goes with the quality gate.
 - `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 - Repo checks: `node tools/validate.mjs` and `npm test`. Latest evidence and its limits: [docs/verification/README.md](docs/verification/README.md).
 
@@ -83,6 +98,18 @@ The owner calls this "ant design slope" in chat. It means: do not ship the gener
 - [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/kit-packaging-and-handoff/SKILL.md](skills/kit-packaging-and-handoff/SKILL.md): ship, search setup, hand-off.
 - Full skills index: [skills/README.md](skills/README.md). Full docs index: [docs/README.md](docs/README.md).
 
+## Reels and promo videos (a separate arm of this repo)
+
+For the owner's reel and short-promo work, not website builds.
+
+- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic.
+- [skills/video-editing-reels/SKILL.md](skills/video-editing-reels/SKILL.md): the reference-first editing workflow and beat plans.
+- [skills/reference-frame-breakdown/SKILL.md](skills/reference-frame-breakdown/SKILL.md): break a reference video into frames and study them.
+- [skills/motion-graphics-blender/SKILL.md](skills/motion-graphics-blender/SKILL.md) and [skills/effectcraft-compositing/SKILL.md](skills/effectcraft-compositing/SKILL.md): real 3D objects in Blender, AE-style compositing in the free EffectCraft.
+- [skills/sound-design/SKILL.md](skills/sound-design/SKILL.md): which sound on which visual event, and a scripted mix.
+- [skills/artcraft-tools/SKILL.md](skills/artcraft-tools/SKILL.md): the free, open-source ArtCraft desktop suite that mirrors the Adobe/Office stack.
+- [docs/motion-references/README.md](docs/motion-references/README.md): reel references broken down frame by frame (linked from Step 5 too).
+
 ## Limits that always apply
 
 - Public repo: no raw images or frames of other people's work. Text notes in our own words, with credit and a label for impression versus measured.
@@ -96,3 +123,4 @@ The owner calls this "ant design slope" in chat. It means: do not ship the gener
 - The React and Framer Motion starter was not run in the latest test pass.
 - The backend security gate has only been run against a small test server, never a real app. The three open-source repos behind it were read in part and not run.
 - Tests run locally only. CI is parked.
+- Audit note (6 Dec 2026): the 14 JPG reference photos sent on 4 Dec were found pushed to GitHub even though the owner had decided they stay off GitHub. They were removed from the repo HEAD the same day; older commits may still contain them (a history purge needs a force-push and was not done unilaterally).

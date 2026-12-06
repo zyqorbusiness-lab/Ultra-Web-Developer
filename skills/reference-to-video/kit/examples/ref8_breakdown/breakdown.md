@@ -4,6 +4,7 @@ Source: https://www.instagram.com/reel/DfR63QgTvNj/  ·  1080x1920  ·  30 fps  
 FPS note: source is 30 fps: sampling at 60 fps repeats frames - each real frame appears ~2.0x. Repeats are marked '=' on the sheets and are NOT new information.
 Measured: 7 cuts · 1 flashes · 32 animation segments · 55 audio onsets (sfx/beat candidates)
 Graph: motion_graph.png · Sheets: sheets/sec_NNN.jpg (60 frames each)
+Not committed: motion_graph.png and the sheet JPGs are frames of another creator's reel and this is a public repo, so they are intentionally left out; the per-second text notes below carry the findings.
 
 ## What to copy (summary)
 
@@ -32,7 +33,7 @@ Graph: motion_graph.png · Sheets: sheets/sec_NNN.jpg (60 frames each)
 
 ## Second by second
 
-### 00:00  — [sheet](sheets/sec_000.jpg)
+### 00:00  — `sheets/sec_000.jpg` (not committed)
 measured: 30 unique frames · motion 16.12 (peak 33.68) · audio hits [0.15, 0.37] · colours #C59C7F(23%) #5E504E(20%) #0A0D16(20%) #2D2B33(19%)
 - **effect:** opens mid-sentence: talking head + a thumbnail card already sliding up from bottom; cool-blue tint on first ~6 frames then warm grade
 - **animation:** card slides up from below frame and settles (0.05-0.6 s), slight scale overshoot
@@ -48,7 +49,7 @@ measured: 30 unique frames · motion 16.12 (peak 33.68) · audio hits [0.15, 0.3
 - **camera:** static locked-off, slight digital push
 - **sfx:** soft swoosh under the card rise (audio onset ~0.05 s)
 
-### 00:01  — [sheet](sheets/sec_001.jpg)
+### 00:01  — `sheets/sec_001.jpg` (not committed)
 measured: 30 unique frames · motion 9.29 (peak 22.62) · colours #51433C(23%) #BE976F(22%) #070B13(20%) #191B22(19%)
 - **effect:** second card 'Video Editor' pops beside the first; hand-cursor emoji taps each card
 - **animation:** card 2 pops in 1.13-1.25 s (scale 80->105->100 %), hand cursor bobs on the cards
@@ -64,7 +65,7 @@ measured: 30 unique frames · motion 9.29 (peak 22.62) · colours #51433C(23%) #
 - **camera:** static
 - **sfx:** pop on card 2 (~1.13 s); click on cursor tap
 
-### 00:02  — [sheet](sheets/sec_002.jpg)
+### 00:02  — `sheets/sec_002.jpg` (not committed)
 measured: 30 unique frames · motion 11.66 (peak 25.72) · audio hits [2.39] · colours #4F453D(23%) #C1986C(22%) #070A11(20%) #1A1D24(18%)
 - **effect:** cards tilt and fly out to the left; a sad/confused 3D emoji (with '?' bubble) pops up chest-centre; cool-blue colour flash 2.63-2.75 s; then 'SOLVE' types in with a glitch/scramble decode
 - **animation:** cards exit 2.0-2.25 s (rotate + slide), emoji pops 2.27-2.45 s scale 0->110->100 %, SOLVE scramble-decodes 2.73-2.82 s
@@ -80,7 +81,7 @@ measured: 30 unique frames · motion 11.66 (peak 25.72) · audio hits [2.39] · 
 - **camera:** static
 - **sfx:** whoosh on card exit, pop on emoji, glitch/digital tick on SOLVE
 
-### 00:03  — [sheet](sheets/sec_003.jpg)
+### 00:03  — `sheets/sec_003.jpg` (not committed)
 measured: 30 unique frames · motion 4.45 (peak 24.99) · audio hits [3.22] · colours #4D423B(24%) #05071D(22%) #B39670(21%) #191A27(17%)
 - **effect:** 'ho Chuki hai' small italic line types on under SOLVE; RGB-split / chromatic glitch shake 3.47-3.72 s; a blue glowing orb grows at chest 3.63 s
 - **animation:** sub-line types on letter by letter 3.0-3.2 s; glitch jitter 4-6 frames with RGB offset; orb scales up from centre
@@ -96,7 +97,7 @@ measured: 30 unique frames · motion 4.45 (peak 24.99) · audio hits [3.22] · c
 - **camera:** micro shake during glitch
 - **sfx:** glitch zap on 3.47 s, low whoosh as orb grows
 
-### 00:04  — [sheet](sheets/sec_004.jpg)
+### 00:04  — `sheets/sec_004.jpg` (not committed)
 measured: 30 unique frames · motion 6.53 (peak 9.75) · audio hits [4.12, 4.74, 4.9] · colours #030319(22%) #453733(22%) #B78A5F(21%) #231D28(21%)
 - **effect:** blue glowing circle badge with a butterfly (CapCut-style app icon) floats at chest, pulsing glow
 - **animation:** badge holds and breathes (scale 100-104 %) while speaker talks; glow intensity pulses
@@ -112,7 +113,7 @@ measured: 30 unique frames · motion 6.53 (peak 9.75) · audio hits [4.12, 4.74,
 - **camera:** static
 - **sfx:** low hum/riser under the badge (onsets ~4.0 s)
 
-### 00:05  — [sheet](sheets/sec_005.jpg)
+### 00:05  — `sheets/sec_005.jpg` (not committed)
 measured: 30 unique frames · motion 9.49 (peak 19.18) · audio hits [5.77] · colours #FDFDFD(30%) #030305(28%) #1F1D1F(27%) #8A6C54(13%)
 - **effect:** PUSH TRANSITION: the whole talking-head frame slides DOWN off-screen and reveals a clean white set; an iPhone mockup drops in from the top playing the same clip inside an editing-app UI; a hand cursor emoji rides on the phone's top edge
 - **animation:** frame push-down 5.05-5.65 s (~0.6 s), phone enters from top and lands with a small settle
@@ -128,7 +129,7 @@ measured: 30 unique frames · motion 9.49 (peak 19.18) · audio hits [5.77] · c
 - **camera:** static
 - **sfx:** whoosh on the push (~5.05 s)
 
-### 00:06  — [sheet](sheets/sec_006.jpg)
+### 00:06  — `sheets/sec_006.jpg` (not committed)
 measured: 30 unique frames · motion 5.29 (peak 16.36) · audio hits [6.01, 6.27, 6.75] · colours #322C27(25%) #060609(22%) #D7CEC4(20%) #010101(19%)
 - **effect:** captions inside the phone change on every word, keyword in lime italic; phone scales up slightly to fill more of the frame
 - **animation:** phone grows ~100->110 % over the second; each caption word pops (scale 90->100 %, 3 frames)
@@ -144,7 +145,7 @@ measured: 30 unique frames · motion 5.29 (peak 16.36) · audio hits [6.01, 6.27
 - **camera:** slow push-in on the phone
 - **sfx:** tiny tick per caption word (soft)
 
-### 00:07  — [sheet](sheets/sec_007.jpg)
+### 00:07  — `sheets/sec_007.jpg` (not committed)
 measured: 28 unique frames · motion 6.83 (peak 21.56) · audio hits [7.15] · colours #F9F7F4(25%) #060609(21%) #010101(18%) #4F443A(17%)
 - **effect:** caption 'problem' in lime italic; phone ZOOMS OUT (scale 110->85 %) at 7.45-7.75 s revealing the full app UI and a filter/thumbnail strip at the bottom
 - **animation:** zoom-out 0.3 s then hold; caption swap on the word
@@ -160,7 +161,7 @@ measured: 28 unique frames · motion 6.83 (peak 21.56) · audio hits [7.15] · c
 - **camera:** digital zoom-out on the phone
 - **sfx:** soft whoosh on the zoom-out (~7.45 s)
 
-### 00:08  — [sheet](sheets/sec_008.jpg)
+### 00:08  — `sheets/sec_008.jpg` (not committed)
 measured: 28 unique frames · motion 6.51 (peak 27.43) · audio hits [8.16] · colours #FDFDFD(39%) #211E21(32%) #090A0B(20%) #8A786E(6%)
 - **effect:** screen-recording jump-cuts INSIDE the phone: preview -> caption 'Templates' picker (8.1 s) -> new take with red recording bar (8.6 s) -> 'Editor loading...' -> 'Highlight words' panel (8.9 s)
 - **animation:** phone stays still; only the screen content cuts (3 jump-cuts in 0.8 s); slight phone scale-up 8.6-8.7 s
@@ -176,7 +177,7 @@ measured: 28 unique frames · motion 6.51 (peak 27.43) · audio hits [8.16] · c
 - **camera:** static
 - **sfx:** UI click per screen jump (onsets ~8.1, 8.6 s)
 
-### 00:09  — [sheet](sheets/sec_009.jpg)
+### 00:09  — `sheets/sec_009.jpg` (not committed)
 measured: 27 unique frames · motion 5.22 (peak 13.96) · audio hits [9.61] · colours #1C1C1F(43%) #FDFDFD(28%) #080809(16%) #574C4A(10%)
 - **effect:** hold on the 'Highlight words' list (each caption line, keyword chips highlighted); phone zooms in ~108 % at 9.6-9.75 s; red recording header returns
 - **animation:** hold 0.6 s, then quick scale-up punch
@@ -192,7 +193,7 @@ measured: 27 unique frames · motion 5.22 (peak 13.96) · audio hits [9.61] · c
 - **camera:** punch-in zoom
 - **sfx:** pop/click on the punch-in
 
-### 00:10  — [sheet](sheets/sec_010.jpg)
+### 00:10  — `sheets/sec_010.jpg` (not committed)
 measured: 27 unique frames · motion 3.37 (peak 22.29) · audio hits [10.45, 10.86] · colours #FDFDFD(45%) #090C0D(32%) #412F2E(15%) #A4B4AB(5%)
 - **effect:** GLITCH TRANSITION 10.30-10.55 s: phone breaks into horizontal slices displaced left/right with red + cyan RGB-split, 4-5 frames, then lands on the finished caption preview (now graded with a teal/cyan cast that fades out by 10.7 s)
 - **animation:** slice displacement stepped every 2 frames, then settle
@@ -208,7 +209,7 @@ measured: 27 unique frames · motion 3.37 (peak 22.29) · audio hits [10.45, 10.
 - **camera:** static
 - **sfx:** digital glitch burst ~10.3 s (0.25 s)
 
-### 00:11  — [sheet](sheets/sec_011.jpg)
+### 00:11  — `sheets/sec_011.jpg` (not committed)
 measured: 30 unique frames · motion 6.6 (peak 16.28) · audio hits [11.05, 11.97] · colours #FBFBFB(25%) #060609(22%) #111011(19%) #010101(16%)
 - **effect:** replay of the finished captions inside the phone; phone slowly scales up (push-in) so the captions read bigger
 - **animation:** phone push-in 100->112 % across the second; caption word swaps every ~0.3 s
@@ -224,7 +225,7 @@ measured: 30 unique frames · motion 6.6 (peak 16.28) · audio hits [11.05, 11.9
 - **camera:** slow push-in
 - **sfx:** none except voice
 
-### 00:12  — [sheet](sheets/sec_012.jpg)
+### 00:12  — `sheets/sec_012.jpg` (not committed)
 measured: 28 unique frames · motion 5.74 (peak 23.39) · audio hits [12.16, 12.32, 12.53] · colours #312B26(26%) #060608(22%) #010101(20%) #D2C8BE(19%)
 - **effect:** caption preview repeats: 'sabse badi' -> 'problem' (12.35 s) -> 'problem solve' (12.9 s); phone zooms OUT at 12.75 s
 - **animation:** word swaps on the voice; phone scale 112->95 % in ~0.2 s at 12.75
@@ -240,7 +241,7 @@ measured: 28 unique frames · motion 5.74 (peak 23.39) · audio hits [12.16, 12.
 - **camera:** zoom-out
 - **sfx:** soft whoosh on the zoom-out
 
-### 00:13  — [sheet](sheets/sec_013.jpg)
+### 00:13  — `sheets/sec_013.jpg` (not committed)
 measured: 30 unique frames · motion 9.35 (peak 29.48) · audio hits [13.01, 13.91] · colours #1E1A1D(31%) #FCFCFC(26%) #040405(23%) #5C4742(12%)
 - **effect:** same app tour as 8 s, faster: templates picker (13.07) -> recording (13.6) -> editor loading (13.77) -> highlight words (13.87); phone bumps in scale at 13.4 s
 - **animation:** 3 jump-cuts inside the screen in 0.8 s; phone punch-in 13.4 s
@@ -256,7 +257,7 @@ measured: 30 unique frames · motion 9.35 (peak 29.48) · audio hits [13.01, 13.
 - **camera:** punch-in
 - **sfx:** UI clicks
 
-### 00:14  — [sheet](sheets/sec_014.jpg)
+### 00:14  — `sheets/sec_014.jpg` (not committed)
 measured: 20 unique frames · motion 2.39 (peak 20.2) · audio hits [14.64] · colours #1D1C1F(36%) #050405(27%) #DCD0CB(14%) #763837(12%)
 - **effect:** hold on 'Highlight words' list with the red 'You're offline' bar on top; at 14.9 s phone zooms out and list expands (more keyword chips appear)
 - **animation:** hold ~0.9 s, then scale-down 0.15 s
@@ -272,7 +273,7 @@ measured: 20 unique frames · motion 2.39 (peak 20.2) · audio hits [14.64] · c
 - **camera:** zoom-out at 14.9
 - **sfx:** tap click ~14.9 s
 
-### 00:15  — [sheet](sheets/sec_015.jpg)
+### 00:15  — `sheets/sec_015.jpg` (not committed)
 measured: 21 unique frames · motion 4.2 (peak 16.66) · audio hits [15.76] · colours #1F1F21(38%) #FDFDFD(34%) #08090A(16%) #896460(10%)
 - **effect:** phone recentres (slides up slightly) and holds on the full highlight-words list; a cursor/finger tap dot moves on the right side at 15.9 s
 - **animation:** settle 15.0-15.4 s then hold (the only near-still second in the video)
@@ -288,7 +289,7 @@ measured: 21 unique frames · motion 4.2 (peak 16.66) · audio hits [15.76] · c
 - **camera:** static
 - **sfx:** none
 
-### 00:16  — [sheet](sheets/sec_016.jpg)
+### 00:16  — `sheets/sec_016.jpg` (not committed)
 measured: 13 unique frames · motion 6.92 (peak 54.44) · audio hits [16.03, 16.8] · colours #FDFDFD(36%) #0B1211(25%) #1D1E20(22%) #89827A(8%)
 - **effect:** hold on highlight list, then HARD CUT at 16.60 s to a new set-up: full-body cut-out of the speaker (no background, pure white) leaning on a giant phone and pointing at it; phone shows the app home 'Good evening, Sanidhya'
 - **animation:** cut-out has a subtle breathing scale; phone content scrolls to the gallery at 16.93 s
@@ -304,7 +305,7 @@ measured: 13 unique frames · motion 6.92 (peak 54.44) · audio hits [16.03, 16.
 - **camera:** static wide
 - **sfx:** whoosh/pop on the new set-up 16.6 s
 
-### 00:17  — [sheet](sheets/sec_017.jpg)
+### 00:17  — `sheets/sec_017.jpg` (not committed)
 measured: 30 unique frames · motion 6.76 (peak 24.65) · audio hits [17.18, 17.66] · colours #F9FCFB(29%) #040404(23%) #272328(22%) #111314(13%)
 - **effect:** inside the phone: gallery picker (17.0) -> select (17.3 'Done') -> black loading (17.6-17.9) -> 'Frame your video' with the clip thumbnail (17.9)
 - **animation:** screen-content cuts only; the speaker and phone are still
@@ -320,7 +321,7 @@ measured: 30 unique frames · motion 6.76 (peak 24.65) · audio hits [17.18, 17.
 - **camera:** static
 - **sfx:** tap clicks on each UI step (~17.3, 17.9 s)
 
-### 00:18  — [sheet](sheets/sec_018.jpg)
+### 00:18  — `sheets/sec_018.jpg` (not committed)
 measured: 24 unique frames · motion 7.27 (peak 26.53) · audio hits [18.6, 18.88] · colours #1C1B1E(36%) #FDFDFD(31%) #040405(20%) #827E76(8%)
 - **effect:** 'Frame your video' -> 'Make it yours' (18.43) -> captions generated (18.93): result shows bold red/white 'editor' caption style
 - **animation:** phone does a small scale bump at 18.4; speaker shifts pose (re-time / different take) at 18.5
@@ -336,7 +337,7 @@ measured: 24 unique frames · motion 7.27 (peak 26.53) · audio hits [18.6, 18.8
 - **camera:** static
 - **sfx:** click on 'Create captions', pop when result appears (~18.93 s)
 
-### 00:19  — [sheet](sheets/sec_019.jpg)
+### 00:19  — `sheets/sec_019.jpg` (not committed)
 measured: 28 unique frames · motion 10.07 (peak 26.07) · audio hits [19.4, 19.67] · colours #FDFDFD(35%) #282225(33%) #0A0B0D(20%) #9A8B81(9%)
 - **effect:** CAMERA PUSH INTO THE PHONE: 19.5-19.85 s the frame scales up fast toward the screen until the phone fills the frame and the speaker exits right; caption on the inner video 'video editor' -> 'ki sabse badi'
 - **animation:** scale ~100->230 % in ~0.35 s
@@ -352,7 +353,7 @@ measured: 28 unique frames · motion 10.07 (peak 26.07) · audio hits [19.4, 19.
 - **camera:** fast digital push-in
 - **sfx:** whoosh on the push 19.5 s
 
-### 00:20  — [sheet](sheets/sec_020.jpg)
+### 00:20  — `sheets/sec_020.jpg` (not committed)
 measured: 30 unique frames · motion 4.58 (peak 8.41) · audio hits [20.0, 20.16, 20.74, 20.91] · colours #1F181A(26%) #EEEEEC(24%) #040405(19%) #16171B(16%)
 - **effect:** phone fills the frame; inner video shows the generated captions changing per word: 'problem solve' (big red 'solve' template), 'ho chuki hai', 'Kyunki mujhe mila'
 - **animation:** caption pops per word on the inner video; template list stays still
@@ -368,7 +369,7 @@ measured: 30 unique frames · motion 4.58 (peak 8.41) · audio hits [20.0, 20.16
 - **camera:** static (held close)
 - **sfx:** voice only
 
-### 00:21  — [sheet](sheets/sec_021.jpg)
+### 00:21  — `sheets/sec_021.jpg` (not committed)
 measured: 30 unique frames · motion 2.42 (peak 7.19) · audio hits [21.45] · colours #1F2122(37%) #FDFDFD(22%) #030303(17%) #1A1215(16%)
 - **effect:** caption template switches live: user taps a different template (21.0) and the inner captions change style to heavy condensed CAPS with lime-green keyword ('KYUNKI MUJHE MILA', 'EK AISA TOOL', 'JISME TUM APNE PHONE')
 - **animation:** template tile highlight moves (tap), captions restyle on the next word
@@ -384,7 +385,7 @@ measured: 30 unique frames · motion 2.42 (peak 7.19) · audio hits [21.45] · c
 - **camera:** static
 - **sfx:** tap click ~21.0 s, ~21.8 s
 
-### 00:22  — [sheet](sheets/sec_022.jpg)
+### 00:22  — `sheets/sec_022.jpg` (not committed)
 measured: 30 unique frames · motion 11.17 (peak 16.28) · audio hits [22.34, 22.65] · colours #1D191D(41%) #FDFDFD(24%) #06090A(19%) #625A53(10%)
 - **effect:** inner captions 'SE HI PROFESSIONAL', 'STYLE AUTO', 'CAPTION GENERATE', 'KAR SAKTE HE'; at 22.35-22.6 the camera pulls back OUT of the phone to the white set with the cut-out speaker (reverse of the 19.5 s push)
 - **animation:** pull-out scale ~230->100 % in ~0.25 s
@@ -400,7 +401,7 @@ measured: 30 unique frames · motion 11.17 (peak 16.28) · audio hits [22.34, 22
 - **camera:** fast pull-back
 - **sfx:** whoosh on the pull-out ~22.35 s
 
-### 00:23  — [sheet](sheets/sec_023.jpg)
+### 00:23  — `sheets/sec_023.jpg` (not committed)
 measured: 30 unique frames · motion 12.99 (peak 48.25) · audio hits [23.06] · colours #2C2124(33%) #FDFDFD(32%) #0A0D14(20%) #96877D(11%)
 - **effect:** captions 'WO BHI GREAT EFFECTS AND ANIMATION KE SAATH'; then 23.73-24.0 s a ZOOM-BLUR + ROTATION transition: frame tilts ~20°, scales up, radial motion blur and strong RGB chromatic fringing, sliding into the next shot
 - **animation:** rotate 0->~25° + scale 100->180 % in ~0.27 s with blur ramping up
@@ -416,7 +417,7 @@ measured: 30 unique frames · motion 12.99 (peak 48.25) · audio hits [23.06] ·
 - **camera:** virtual camera roll + push
 - **sfx:** whoosh rising into a hit at 24.03 s
 
-### 00:24  — [sheet](sheets/sec_024.jpg)
+### 00:24  — `sheets/sec_024.jpg` (not committed)
 measured: 30 unique frames · motion 17.9 (peak 64.08) · cut at [24.033] · flash at [24.033] · colours #21232F(26%) #614C4C(24%) #B18F79(22%) #0F1022(17%)
 - **effect:** the spin-blur lands on the talking head (24.03 hard cut under the blur): a warm/blue swirl un-rotates and de-blurs into a close-up face 24.0-24.45 s; mint-green glowing scribble circles are hand-drawn around the glasses 24.43-24.70 s (an animated doodle on the face); then 'Professional' small white text + 'CAPTIONS' builds with a pixel/scramble reveal at 24.55-24.95
 - **animation:** un-spin + de-blur 0.45 s, camera settles from a tilted close-up to a medium shot by 24.6 s; text pixel-dissolve in
@@ -432,7 +433,7 @@ measured: 30 unique frames · motion 17.9 (peak 64.08) · cut at [24.033] · fla
 - **camera:** settling roll + push back
 - **sfx:** impact/whoosh tail at 24.03, digital glitch on the text build ~24.55
 
-### 00:25  — [sheet](sheets/sec_025.jpg)
+### 00:25  — `sheets/sec_025.jpg` (not committed)
 measured: 30 unique frames · motion 9.41 (peak 23.35) · audio hits [25.44] · colours #262427(28%) #4F4640(22%) #080D15(22%) #9D7759(13%)
 - **effect:** 'Professional CAPTIONS' holds 0.5 s then glitches out (25.5-25.6, with a quick cool flash); a gaming-PC product image pops in at chest (25.73-25.83)
 - **animation:** text holds, then pixel-glitch out 4 frames; PC image scale-pop 0->105->100 %
@@ -448,7 +449,7 @@ measured: 30 unique frames · motion 9.41 (peak 23.35) · audio hits [25.44] · 
 - **camera:** static
 - **sfx:** glitch on 25.5, pop on the PC image 25.73
 
-### 00:26  — [sheet](sheets/sec_026.jpg)
+### 00:26  — `sheets/sec_026.jpg` (not committed)
 measured: 30 unique frames · motion 11.82 (peak 68.11) · cut at [26.833, 26.9] · audio hits [26.21] · colours #3A2222(27%) #0F0E12(25%) #77523F(19%) #CB8E5E(17%)
 - **effect:** PC sticker floats at chest; speaker smiles; WARM LIGHT-LEAK / BURN at 26.55-27.2: red-orange leak sweeps from the bottom and blows out to white
 - **animation:** sticker gentle float; light leak rises from the bottom 26.55 -> full white 26.95
@@ -464,7 +465,7 @@ measured: 30 unique frames · motion 11.82 (peak 68.11) · cut at [26.833, 26.9]
 - **camera:** static
 - **sfx:** riser/whoosh into the burn ~26.6
 
-### 00:27  — [sheet](sheets/sec_027.jpg)
+### 00:27  — `sheets/sec_027.jpg` (not committed)
 measured: 28 unique frames · motion 14.98 (peak 59.28) · cut at [27.167, 27.2, 27.3] · audio hits [27.93] · colours #130F18(27%) #52252F(25%) #9F6044(18%) #E4A16E(17%)
 - **effect:** white-out holds 27.03-27.1, then flash cuts back (27.17, 27.2, 27.3 = three quick cuts through an orange tint) to the talking head; 27.5 s an Instagram-profile notification card pixel-dissolves in at chest with a purple glow behind it
 - **animation:** 3 hard cuts in 0.13 s (strobe-like), card pixel build 27.5-27.65 s
@@ -480,7 +481,7 @@ measured: 28 unique frames · motion 14.98 (peak 59.28) · cut at [27.167, 27.2,
 - **camera:** static
 - **sfx:** impact on the return 27.17, digital pixel sound on the card
 
-### 00:28  — [sheet](sheets/sec_028.jpg)
+### 00:28  — `sheets/sec_028.jpg` (not committed)
 measured: 30 unique frames · motion 8.81 (peak 24.01) · colours #BE9365(22%) #4E403B(22%) #090B12(19%) #1C1B23(18%)
 - **effect:** IG notification card holds at chest (purple glow fades out by 28.4); at 28.85 the card disappears and a blue 'Comment' pill button grows from a small dot
 - **animation:** card holds; button scales 0->100 % over ~0.25 s (28.87-29.1)
@@ -496,7 +497,7 @@ measured: 30 unique frames · motion 8.81 (peak 24.01) · colours #BE9365(22%) #
 - **camera:** static
 - **sfx:** pop on the button ~28.87
 
-### 00:29  — [sheet](sheets/sec_029.jpg)
+### 00:29  — `sheets/sec_029.jpg` (not committed)
 measured: 30 unique frames · motion 7.53 (peak 12.17) · audio hits [29.36, 29.69] · colours #1F1C20(32%) #05050A(22%) #493B32(18%) #E0B071(13%)
 - **effect:** 'Comment' button pops its label, holds ~0.6 s, then turns into an empty dark text field (29.7-29.9) - the CTA morphs into a comment box
 - **animation:** label fade-in 29.1; morph button -> input field 0.2 s
@@ -512,7 +513,7 @@ measured: 30 unique frames · motion 7.53 (peak 12.17) · audio hits [29.36, 29.
 - **camera:** static
 - **sfx:** soft click on the morph
 
-### 00:30  — [sheet](sheets/sec_030.jpg)
+### 00:30  — `sheets/sec_030.jpg` (not committed)
 measured: 30 unique frames · motion 5.45 (peak 10.69) · audio hits [30.01, 30.18, 30.39, 30.68, 30.94] · colours #B79061(22%) #44372E(21%) #05060B(20%) #221E20(19%)
 - **effect:** typing animation in the field 'Your Fav. Emoji' (one letter per 2-3 frames) with a blinking cursor; a row of emoji pops in one by one under it; a toggle on the right
 - **animation:** type-on 30.0-30.6 s; emoji stagger pop ~2 frames apart
@@ -528,7 +529,7 @@ measured: 30 unique frames · motion 5.45 (peak 10.69) · audio hits [30.01, 30.
 - **camera:** static
 - **sfx:** keyboard ticks per letter, tiny pops for the emoji
 
-### 00:31  — [sheet](sheets/sec_031.jpg)
+### 00:31  — `sheets/sec_031.jpg` (not committed)
 measured: 30 unique frames · motion 12.86 (peak 175.59) · cut at [31.833] · audio hits [31.31, 31.61, 31.84] · colours #E9DEC6(23%) #7E5E41(20%) #1B1C21(19%) #08080C(19%)
 - **effect:** hand-cursor emoji taps the emoji row then the toggle (31.0-31.7); HARD CUT at 31.83 s to a clean white END CARD: round avatar + 'Sanidhya | Tech Mentor | Editor' + '@sanidhyadecodes', a second avatar with an app icon card
 - **animation:** cursor moves left->right with taps; end card elements scale up from 60 % (staggered)
@@ -544,7 +545,7 @@ measured: 30 unique frames · motion 12.86 (peak 175.59) · cut at [31.833] · a
 - **camera:** static
 - **sfx:** tap clicks; pop on the end card
 
-### 00:32  — [sheet](sheets/sec_032.jpg)
+### 00:32  — `sheets/sec_032.jpg` (not committed)
 measured: 24 unique frames · motion 7.76 (peak 17.37) · audio hits [32.46] · colours #F4F4F4(81%) #908E9B(11%) #ECF8FA(3%) #F4F4F2(3%)
 - **effect:** end card: app icon card + IG-gradient 'Download' pill pops beside the small avatar; whole card slow push-in
 - **animation:** icon card pop 32.05-32.15; slow scale-up 100->125 % to the end

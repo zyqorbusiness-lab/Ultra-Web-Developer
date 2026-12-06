@@ -3,9 +3,10 @@
 Why this exists: after the ayzz + mahsa taste round, the owner sent 14 more
 design reference images (WhatsApp, 2026-12-04 15:25 IST). At the owner's
 explicit instruction (2026-12-04 15:30 IST, after a public-repo copyright
-warning), the images themselves are kept in
-[reference-photos/](reference-photos/README.md) with credits, for the
-owner's private study only. **This analysis file still reproduces no
+warning), the images themselves are **not** in this repo (public repo, not our
+work); their filenames and credits are listed in
+[reference-photos/README.md](reference-photos/README.md), and the owner
+has the originals in his WhatsApp chat. **This analysis file still reproduces no
 design, copy or asset from any of them** — technique only: layout, type,
 colour, hero device, cards/chips, buttons, sections, and what to take /
 never take.
