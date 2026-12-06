@@ -3,7 +3,7 @@ name: artcraft-tools
 description: The ArtCraft suite — free, open-source (Rust) desktop apps that mirror the Adobe/Office stack — what each app does, the concrete job it does in a Zyqor web-design + motion-graphics workflow, which paid app it resembles, how mature it is (date-stamped), and the real procedure for using it (install, open, export, hand off to the next tool). EffectCraft (the After Effects alternative) is the one with a headless CLI we script today.
 when_to_use: "free Adobe alternative", "free After Effects / Premiere / Photoshop", "ArtCraft", choosing tools for a no-subscription studio setup, deciding whether a Craft app is ready for a client deadline
 license: MIT (text)
-version: 2.0.0
+version: 2.1.0
 ---
 
 # ArtCraft tools (free Adobe alternatives)
@@ -38,7 +38,9 @@ host no files and must never be a download source.
 The lineup grew from 7 apps at launch (early Oct 2026) to 15 by Nov 3
 2026, and independent Dec 2026 reviews count 17 (adding AniCraft and
 one more). The 15 below are the set Sujon adopted; AniCraft (2D vector
-animation, early alpha) is listed at the end for completeness. The
+animation, early alpha) and MaterialCraft (procedural materials,
+verified on the official site 2026-12-06) are listed at the end for
+completeness. The
 official site does not claim any app "replaces" a specific Adobe or
 Microsoft product — the "resembles" column is our comparison based on
 features and file formats.
@@ -60,6 +62,7 @@ features and file formats.
 | [GridCraft](https://getartcraft.com/apps/gridcraft) | Spreadsheets: 500+ functions, dynamic arrays, PivotTables, charts, .xlsx | Lead lists, budgets, content calendars | Excel | In development |
 | [TextureCraft](https://getartcraft.com/apps/texturecraft) | 3D texture painting: PBR layers, masks, baked maps, smart materials, export for any engine | Custom PBR materials for Blender/three.js models | Substance Painter | In development |
 | [Craft Anything](https://getartcraft.com/apps/craft-anything) | Study websites/apps/games/files with evidence-backed tools, then build your own with a coding agent | Teardowns of award sites before building (pairs with [award-site-teardown-method](../award-site-teardown-method/)) | (no Adobe equivalent) | Early alpha |
+| [MaterialCraft](https://getartcraft.com/apps/materialcraft) | Procedural tileable PBR materials: node graph (noises, patterns, filters), live 2D + on-model 3D preview, export maps for any engine | Tileable materials/textures for Blender and three.js scenes without painting by hand | Substance Designer | In development (checked 2026-12-06 on its official page) |
 | AniCraft | 2D vector animation | Animated icons/stickers if a project needs them | Animate | Early alpha (counted in Dec 2026 reviews; not in Sujon's Nov 3 set) |
 
 Also from ArtCraft: **ArtCraft Studio** (https://app.getartcraft.com) —
@@ -127,10 +130,14 @@ effectcraft-cli render --project p.ecproj --comp Hero --out silent.mp4 --format 
 3. Its MCP server lets an agent draw — verify any agent-drawn shape
    visually before it ships; agent output is a draft, not a logo.
 
-### TextureCraft — PBR maps for 3D
+### TextureCraft / MaterialCraft — PBR surfaces for 3D
 
-1. Paint PBR layers/masks on the model; bake the maps the target
-   engine needs.
+1. TextureCraft: paint PBR layers/masks on the model; bake the maps
+   the target engine needs. MaterialCraft: build tileable materials
+   procedurally in its node graph (noises, patterns, filters), watch
+   them live in 2D and on a 3D model. Use TextureCraft when the
+   surface must follow the model's shape; MaterialCraft when the
+   surface repeats (walls, floors, fabric, terrain).
 2. Export maps into the materials described in
    [motion-graphics-blender](../motion-graphics-blender/) and
    [threejs-3d-premium](../threejs-3d-premium/); test the model in the
@@ -214,10 +221,13 @@ through the normal research skills.
 | Agent-drawn VectorCraft output shipped unreviewed | Broken paths, off-brand shapes | Visual check at final size before use |
 | Generated ArtCraft Studio asset with no credit | Licence hole in a client deliverable | Credit file + licence check like any asset |
 
-## Sources (checked 2026-12-05)
+## Sources (checked 2026-12-05; MaterialCraft row re-checked 2026-12-06)
 
 - Official: getartcraft.com app pages + github.com/storytold (maturity
   labels, features, EffectCraft CLI/MCP, PhotoCraft PSD/PSB support).
+  MaterialCraft page verified 2026-12-06: node-graph procedural PBR
+  materials, live 2D/3D preview, export for any engine, "in
+  development", free and open source, macOS/Windows/Linux/Web.
 - Independent, Oct–Dec 2026: AxeeTech ArtCraft review (versions:
   PhotoCraft 0.7.0, VectorCraft 0.9.0, FilmCraft 0.6.0, LightCraft
   0.6.0, PdfCraft 0.6.0, EffectCraft 0.8.0, WordCraft 0.5.0);
