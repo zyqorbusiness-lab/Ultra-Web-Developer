@@ -109,7 +109,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 63 | [2021-virtual-webbys](https://www.awwwards.com/sites/2021-virtual-webbys) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 64 | [the-harmonic-state](https://www.awwwards.com/sites/the-harmonic-state) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 65 | [aristide-portfolio-2021](https://www.awwwards.com/sites/aristide-portfolio-2021) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 66 | [prometheus-fuels](https://www.awwwards.com/sites/prometheus-fuels) | selected for the top-50 set (SOTD score 8.4/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 66 | [prometheus-fuels](https://www.awwwards.com/sites/prometheus-fuels) | covered 6 Dec 2026 ([coverage](prometheus-fuels/COVERAGE.md)); live site is a later redesign, not the awarded 2021 WebGL build | SOTM May 2021 (official winner article); SOTD May 4, 2021, 8.4/10 + Dev Award 7.61/10 |
 | 67 | [superlist](https://www.awwwards.com/sites/superlist) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 68 | [into-the-storm](https://www.awwwards.com/sites/into-the-storm) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 69 | [umami-land](https://www.awwwards.com/sites/umami-land) | selected for the top-50 set (SOTD score 8.23/10, Awwwards detail page, surveyed 6 Dec 2026) | |
