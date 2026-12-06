@@ -25,7 +25,7 @@ dead sites are marked, not skipped silently.
 | 6 | [floema](https://www.awwwards.com/sites/floema) | covered 6 Dec 2026 ([coverage](floema/COVERAGE.md)) | SOTD May 13, 2026 |
 | 7 | [oryzo-ai](https://www.awwwards.com/sites/oryzo-ai) | covered 6 Dec 2026 ([coverage](oryzo-ai/COVERAGE.md)) | SOTD Apr 13, 2026 |
 | 8 | [gq-ap-the-extraordinary-lab](https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab) | covered 6 Dec 2026 ([coverage](gq-ap-the-extraordinary-lab/COVERAGE.md)) | SOTD Mar 26, 2026 |
-| 9 | [the-renaissance-edition](https://www.awwwards.com/sites/the-renaissance-edition) | pending | |
+| 9 | [the-renaissance-edition](https://www.awwwards.com/sites/the-renaissance-edition) | covered 6 Dec 2026 ([coverage](the-renaissance-edition/COVERAGE.md)) | SOTD Feb 9, 2026 |
 | 10 | [brunos-portfolio](https://www.awwwards.com/sites/brunos-portfolio) | pending | |
 | 11 | [mindmarket](https://www.awwwards.com/sites/mindmarket) | pending | |
 | 12 | [lando-norris](https://www.awwwards.com/sites/lando-norris) | pending | |
