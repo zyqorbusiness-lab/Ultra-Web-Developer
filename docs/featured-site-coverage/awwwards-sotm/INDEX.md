@@ -166,7 +166,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 120 | [paper-planes](https://www.awwwards.com/sites/paper-planes) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 121 | [discover-your-patronus](https://www.awwwards.com/sites/discover-your-patronus) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 122 | [kikk-festival2016](https://www.awwwards.com/sites/kikk-festival2016) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 123 | [converse-diamonds](https://www.awwwards.com/sites/converse-diamonds) | selected for the top-50 set (SOTD score 8.29/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 123 | [converse-diamonds](https://www.awwwards.com/sites/converse-diamonds) | selected for the top-50 set (SOTD score 8.29/10, Awwwards detail page, surveyed 6 Dec 2026) | covered 2026-12-06: SOTM Aug 2016 (official winner article); SOTD Aug 25, 2016, 8.29/10; live counterclimate.converse.com dead (no DNS), Wayback capture boots but never renders, scene evidence from Awwwards-hosted SOTD stills, credited |
 | 124 | [solarin](https://www.awwwards.com/sites/solarin) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 125 | [resn-co-nz](https://www.awwwards.com/sites/resn-co-nz) | selected for the top-50 set (SOTD score 8.57/10, Awwwards detail page, surveyed 6 Dec 2026) | |
 | 126 | [a-bear-s-eye-view-of-yellowstone](https://www.awwwards.com/sites/a-bear-s-eye-view-of-yellowstone) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
