@@ -28,7 +28,6 @@
 
 ## Unverified
 
-- Exact SOTM month (archive position 1, newest).
 - Animation durations, delays, easings; whether the smoke is Lottie or shader.
 - How the rest of the experience scenes are navigated (no scroll/drag response found).
 - Hover states, mobile layout, and any pages beyond the two views.
