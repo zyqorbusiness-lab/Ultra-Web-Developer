@@ -121,10 +121,6 @@ Before any external gallery, check what is already measured and logged:
    here.
 2. [`docs/taste-profile/deep-cards/index.md`](../../docs/taste-profile/deep-cards/index.md)
    — 15 deep teardown cards.
-3. The owner's live portfolio (zyqor-portfolio.vercel.app) is the structure
-   standard for portfolio work: 5-world scroll hero, numbered sections
-   (01)–(06), one line per world, real projects with live links
-   ([`docs/owner-rules.md`](../../docs/owner-rules.md) sections 4, 11).
 
 ## 3. What to extract from a reference (the decision, not the pixels)
 

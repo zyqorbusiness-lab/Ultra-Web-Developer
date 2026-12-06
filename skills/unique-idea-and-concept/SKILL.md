@@ -11,7 +11,7 @@ version: 1.0.0
 > **Which skill when:** this one finds the ONE idea a single site is built around and storyboards it. For generating many concept directions (a concept library, pitch options), use [unique-concepts](../unique-concepts/).
 
 Sujon, 30 Oct 2026: *"kaisa ek unique premium advanced website banta hai"*. The answer from studying Awwwards
-winners (`docs/how-top-designers-build-unique-sites.md`): they do not start from a layout. They start from **one
+winners (an award-site study since removed at the owner's request): they do not start from a layout. They start from **one
 idea that belongs to the client**, and every colour, chapter, motion and interaction serves that idea.
 
 This skill is the step before everything else. Its sibling [`unique-concepts`](../unique-concepts/) has the
@@ -303,6 +303,6 @@ Real proof:               [what proves it, honestly]
 - Sujon's Drive: *web-design-promo-checklist.txt* ("Visual storytelling"); *Master-Award-Website-Guide-Improved-v4.2* Part E Structure 03 (five-chapter product arc), Part F item 13 §1-§2, §5-§6 (named style, reference analysis, brief, flow); *DESIGN-LIBRARY-INDEX.md* (per-project styles, choreography not content, concepts labelled); *Website-Building-Guide-New-Site.md* §6 (order of work).
 - Drive points L5, Q1-Q3, M12, D1, D5, H1, H2, H5 (mapping in `docs/beast/SKILLS_SOURCE_MAP.md`).
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: camera grammar by concept and the locked-isometric variant (SKILL L411-436, prompts L92-115), pacing and linger (SKILL L438-441), copy choreography and copy limits (engine L244-256, prompts L164-170), one shared style preamble (prompts L3-43), ask the subject openly (SKILL L80-88), always ask about mobile (SKILL L129-136). Points T7, T8, T15, T17, T18, T22 in `docs/beast/SCROLL_WORLD_POINTS.md`.
-- Award sites, Awwwards pages read Oct 30 2026: Messenger (abeto), Don't Board Me (The First The Last), A24 (Ravi Klaassens), Opal Tadpole (Claudio Guglieri and team), Igloo Inc (abeto); see `docs/how-top-designers-build-unique-sites.md` §1-§2.
+- Award sites, Awwwards pages read Oct 30 2026: Messenger (abeto), Don't Board Me (The First The Last), A24 (Ravi Klaassens), Opal Tadpole (Claudio Guglieri and team), Igloo Inc (abeto).
 - @ayzz.thedesigner (Abdul Mutakabar Ayaz), public Instagram posts studied Oct 27 2026: patterns A-K, described, nothing copied.
 - The existing `unique-concepts` skill (Zyqor Studio) and the methods it credits (Zwicky's morphological box, Eno and Schmidt's Oblique Strategies, SCAMPER, Kleon's *Steal Like an Artist*).

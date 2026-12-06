@@ -361,7 +361,7 @@ this repo, a `.credit.json` beside the file (the credit gate fails without it).
 - Sujon's Drive: *Master-Award-Website-Guide-Improved-v4.2* Part E §1 (agency-standard type), §2 Step 4 (fluid scale values), §4 (industry font rows), §7 Part C rules 1-2 (italic keyword, masked lines), Structure 10 (kinetic manifesto), §12; Part F items 13-14 (heading + body, 2-3 weights, Fontshare licence note); *web-design-promo-checklist.txt* ("Typography", "Details that make it feel premium"); *Website-Building-Guide-New-Site.md* §2, §4a-4e, §5b, §8.
 - Drive points T1-T9, M5, X7 (see `docs/beast/SKILLS_SOURCE_MAP.md`).
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: copy rules (eyebrow 2-4 words, title 3-6 words, one plain sentence) and `--sw-font-*` tokens through a cascade layer; its `ui-rounded` system display font is the counter-example (no premium face).
-- Awwwards Sites of the Year and Sites of the Day read on Oct 30 2026 (font observations in `docs/how-top-designers-build-unique-sites.md`).
+- Awwwards Sites of the Year and Sites of the Day read on Oct 30 2026 (study doc since removed at the owner's request).
 - SIL Open Font License 1.1, https://openfontlicense.org ; ITF Free Font License as summarised in this repo's `docs/CREDITS_NOTES.md`; Fontshare, https://www.fontshare.com.
 - W3C CSS Fonts Level 4 (`font-optical-sizing`, `size-adjust`, `ascent-override`), CSS Text Level 4 (`text-wrap: balance | pretty`, `hanging-punctuation`); Fontaine (https://github.com/unjs/fontaine) and Capsize (https://seek-oss.github.io/capsize/) for fallback metrics; fontTools `pyftsubset` and glyphhanger for subsetting.
 - Robert Bringhurst, *The Elements of Typographic Style* (measure of 45-75 characters).

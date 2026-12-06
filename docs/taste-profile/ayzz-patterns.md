@@ -1,6 +1,6 @@
 # ayzz patterns — build notes (2026-12-04)
 
-Source: [how-top-designers-build-unique-sites.md](../how-top-designers-build-unique-sites.md)
+Source: the owner's @ayzz.thedesigner study (Oct 27 2026, 499 public posts). The full study doc was removed on 6 Dec 2026 at the owner's request; this file keeps the patterns.
 §9 (499 posts studied Oct 27 2026) + recent reel themes from social search
 2026-12-04 (car dealership redesign, Indigo, Prime Swing 3D golf ball,
 AMRYA skincare, Taurus Arena). Profile not directly read this round.

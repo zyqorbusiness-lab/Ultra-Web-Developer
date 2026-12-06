@@ -218,7 +218,7 @@ CC BY attributions that must stay visible, font files shipped, third-party hosts
 - [ ] No passwords anywhere in the note or the repo (DW-R7).
 
 Send HANDOVER.md (or the same content as a PDF) with the live link, the desktop and phone screenshots, and the fix
-window agreed in the quote. `examples/HANDOVER.zyqor-portfolio.md` is the real note for this repo's portfolio.
+window agreed in the quote.
 
 ---
 
@@ -287,7 +287,6 @@ Don't:
 | `scripts/brief.mjs` | `--new` writes brief.json + BRIEF.md; `--check` validates fields, tier features, privacy page, photo plan, approvals; `--quote` prints the scope line. Importable as an ES module (the tracker page uses it). |
 | `scripts/handover.mjs` | builds HANDOVER.md from the site folder, credit files, brief, QA reports and live URL checks |
 | `examples/brief.json` | a filled brief (fictional tire shop, NORMAL tier) that passes the check |
-| `examples/HANDOVER.zyqor-portfolio.md` | the handover note generated for this repo's portfolio on 30 Oct 2026 |
 | `examples/index.html` | delivery tracker: six stages with 18 gates and a live scope line; 6 self-tests |
 | `CREDITS.md` | sources |
 

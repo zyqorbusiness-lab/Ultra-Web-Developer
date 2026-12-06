@@ -157,8 +157,8 @@ Google supports this "separate URLs" setup when the pair is annotated both ways:
 - Both pages carry the same title, description, headings, OG tags and JSON-LD.
 - If you are starting fresh: build one responsive page instead. It is simpler and it is what Google recommends.
 
-**Two hosts, one canonical.** This portfolio is served at `zyqor-portfolio.sites.tab.bot` and at
-`zyqor-portfolio.vercel.app`. Every page's canonical names one host (today: sites.tab.bot), so Google indexes that one
+**Two hosts, one canonical.** If the same files are served from two hosts, every page's canonical must name one
+host, so Google indexes that one
 and treats the other as a duplicate. To switch the main host, change the canonical/og:url host on every page and
 regenerate the sitemap with the new `--base`; never mix hosts in canonicals.
 
@@ -256,9 +256,9 @@ Search Console is free and is the only place Google tells you what it sees. Do t
 | You control | Property | Verify with |
 |---|---|---|
 | a domain you own (`kessler-tire.com`) | **Domain** property (covers http/https, www and every subdomain) | a DNS TXT record at the registrar |
-| a host you do not own (`*.vercel.app`, `*.sites.tab.bot`, `*.github.io`) | **URL-prefix** property (`https://zyqor-portfolio.vercel.app/`) | HTML tag or HTML file (DNS is not possible) |
+| a host you do not own (`*.vercel.app`, `*.sites.tab.bot`, `*.github.io`) | **URL-prefix** property (`https://your-site.vercel.app/`) | HTML tag or HTML file (DNS is not possible) |
 
-**Steps (URL-prefix, the common case for Zyqor's hosted sites):**
+**Steps (URL-prefix, the common case for hosted sites):**
 
 1. Open https://search.google.com/search-console and sign in with the Google account that should own it (for Zyqor
    Studio: the studio account). Add property -> URL prefix -> paste the exact home URL with `https://` and the trailing `/`.
@@ -380,44 +380,6 @@ Don't:
 | `examples/robots.txt`, `examples/sitemap.xml` | minimal correct files |
 | `CREDITS.md` | sources |
 
-
-## Switching the canonical host (Oct 30 2026, zyqor-portfolio)
-The same files were served from two hosts (`zyqor-portfolio.sites.tab.bot` and `zyqor-portfolio.vercel.app`) and every page said the first was canonical. Search Console was verified on the second. Two hosts that both claim to be the real one split ranking; a canonical that points away from the verified property means the verified property is told "do not index me".
-
-What changed (one commit, 112 HTML files + `sitemap.xml` + `robots.txt`):
-| where | before | after |
-|---|---|---|
-| `<link rel="canonical">` | sites.tab.bot URL | vercel.app URL, same path |
-| `<link rel="alternate">` (phone `m.html` <-> desktop) | sites.tab.bot | vercel.app |
-| `og:url`, `og:image`, `twitter:image` | sites.tab.bot | vercel.app |
-| JSON-LD `url`, `@id`, `image`, `logo` | sites.tab.bot | vercel.app |
-| `sitemap.xml` `<loc>` | sites.tab.bot | vercel.app |
-| `robots.txt` `Sitemap:` line | sites.tab.bot | vercel.app |
-| visible text and in-page links | unchanged | unchanged |
-| `google-site-verification` meta | kept | kept |
-
-The script only touches `<link>` / `<meta>` tags and JSON-LD keys, never body text:
-```python
-OLD, NEW = 'https://zyqor-portfolio.sites.tab.bot', 'https://zyqor-portfolio.vercel.app'
-tag = re.compile(r'<(link|meta)\b[^>]*>', re.I)
-def fix(m):
-    t = m.group(0)
-    if re.search(r'rel="(canonical|alternate)"|property="og:(url|image)"|name="twitter:image"', t):
-        return t.replace(OLD, NEW)
-    return t
-html = tag.sub(fix, html)
-html = re.sub(r'("(?:url|@id|image|logo)"\s*:\s*")' + re.escape(OLD), r'\1' + NEW, html)
-```
-Checks after the push:
-- `grep -rl 'rel="canonical" href="https://zyqor-portfolio.sites.tab.bot' site | wc -l` gives 0;
-- the live `robots.txt` names the new sitemap; the live home `<link rel="canonical">` is the new host;
-- the verification meta is still in `site/index.html` (a lost verification tag un-verifies the property);
-- then in Search Console: submit the sitemap on the verified property and request indexing for the home page.
-
-The second host keeps serving the same files. That is fine: its pages now point their canonical at the verified host, which is exactly what a mirror should do.
-
-### Adding a page later
-Every new concept page needs its canonical, alternate and `og:url` on the canonical host from day one, plus one `<url>` line in `sitemap.xml`. P042 (Tally Pad) was the first page written this way.
 
 ## Sources
 

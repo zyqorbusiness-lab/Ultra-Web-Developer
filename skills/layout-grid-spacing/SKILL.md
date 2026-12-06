@@ -362,5 +362,5 @@ centerpiece").
 - Sujon's Drive: *Master-Award-Website-Guide-Improved-v4.2* Part E §2 Steps 1 and 3 (whitespace, spatial tokens), §5 (14 structures), Structures 02, 04, 05, 07, 10, 11, 12, §8.2 (smart nav), §8.3 (3-second test), §8.10 (footer); *web-design-promo-checklist.txt* (Spacing system, Composition, Visual storytelling, Responsive design); *Website-Building-Guide-New-Site.md* §4a-4c, §5, §6 rule 4.
 - Drive points L1-L15, P5, P6, M15, X5 (mapping in `docs/beast/SKILLS_SOURCE_MAP.md`).
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: compose for the centre (`object-position: center 42%`), `dvh` + safe-area insets, ignore height-only resizes on touch.
-- Award examples: FORMAT by Obys, landonorris.com by OFF+BRAND, ESR Bespoke by NIGHTJAR, Pangram Pangram by Locomotive (Awwwards pages read 30 Oct 2026; `docs/how-top-designers-build-unique-sites.md` §3).
+- Award examples: FORMAT by Obys, landonorris.com by OFF+BRAND, ESR Bespoke by NIGHTJAR, Pangram Pangram by Locomotive (Awwwards pages read 30 Oct 2026; study doc since removed at the owner's request).
 - W3C: CSS Grid Level 2 (subgrid), CSS Containment Level 3 (container queries), CSS Values 4 (`svh`/`dvh`), WCAG 2.2 SC 2.5.8 Target Size (Minimum) and 2.5.5 (Enhanced, 44 px).

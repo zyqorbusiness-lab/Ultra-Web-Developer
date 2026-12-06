@@ -76,7 +76,7 @@ To use it, copy `orbit-fan.js` and `orbit-fan.css`. Everything else is the demo.
 
 ## Credits
 
-- Pattern E (orbit and radial fans) from the study of [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner) in [docs/how-top-designers-build-unique-sites.md](../../docs/how-top-designers-build-unique-sites.md) section 9. Written from scratch; no code or assets copied.
+- Pattern E (orbit and radial fans) from the study of [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner), patterns summarised in [docs/taste-profile/ayzz-patterns.md](../../docs/taste-profile/ayzz-patterns.md). Written from scratch; no code or assets copied.
 - The demo items (Meridian, a fictional demo brand) are inline SVG drawings. No external assets.
 
 ## Licence

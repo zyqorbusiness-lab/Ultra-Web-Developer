@@ -60,7 +60,7 @@ For colour that means:
 
 | # | Rule | Why |
 |---|---|---|
-| R1 | **Three colours per site.** Canvas, ink, accent. Everything else is a tint or alpha of those three. | Sujon, 27 Oct 2026: *"Ek website par 3 colour sabse best lagta hai."* Award palettes are smaller than client palettes, not bigger (measured on 20 Awwwards winners, see `docs/how-top-designers-build-unique-sites.md`). |
+| R1 | **Three colours per site.** Canvas, ink, accent. Everything else is a tint or alpha of those three. | Sujon, 27 Oct 2026: *"Ek website par 3 colour sabse best lagta hai."* Award palettes are smaller than client palettes, not bigger (measured on 20 Awwwards winners, Oct 2026; study doc since removed). |
 | R2 | **Every colour has a fixed job.** Canvas = background (about 60%), ink = text, rules and dark surfaces (about 30%), accent = primary CTA, active state, focus ring, live dot, `::selection` (small). | His checklist: *"Har color ka purpose fixed ho."* When a colour has two jobs the eye cannot learn what it means. |
 | R3 | **The accent is rare.** Aim for 1-5% of any screen, never more than 10%. | Master Award System §2: 60 / 30 / 9 / 1. Rarity is what makes it read as "the thing to press". |
 | R4 | **No black.** A dark canvas must read as a colour: deep pine, oxblood, ink blue, olive, at OKLCH lightness 0.26-0.34 with chroma 0.04 or more. | Sujon, 27 Oct 2026: *"no black and purple, ye sab AI-feel colour hai."* `#070709`-style "obsidian" is the default dark of every generator. |
@@ -116,7 +116,7 @@ the canvas (`--c-surface`), or the accent at reduced alpha for a background wash
 
 ### 2.5 Colour early: how top creators lock colour before 3D (researched, 2026-12-05)
 
-Full evidence: [`docs/how-the-best-start.md`](../../docs/how-the-best-start.md) §3.
+The full evidence doc was removed on 6 Dec 2026 at the owner's request.
 The pattern at the top is consistent: **palette from brand/product first,
 3D graded to match — never the reverse.**
 
@@ -429,10 +429,10 @@ Then re-shoot the no-WebGL poster, because it still shows the old dark stage. Hi
 - Björn Ottosson, "A perceptual color space for image processing" (OKLab), https://bottosson.github.io/posts/oklab/ (conversion matrices used in `palette.mjs`).
 - W3C, CSS Color Module Level 4 (`oklch()`, `color(display-p3)`), https://www.w3.org/TR/css-color-4/ ; Media Queries Level 4 `color-gamut`.
 - W3C, WCAG 2.2: 1.4.1 Use of Color, 1.4.3 Contrast (Minimum), 1.4.6 Contrast (Enhanced), 1.4.11 Non-text Contrast, https://www.w3.org/TR/WCAG22/ ; relative luminance definition.
-- Awwwards Sites of the Year palettes as read on Oct 30 2026 (Lusion, Messenger, Lando Norris), summarised in `docs/how-top-designers-build-unique-sites.md`. Lando Norris's `#D2FF00` is shown there as an award palette; under this skill's rules it is the neon case and is not used.
+- Awwwards Sites of the Year palettes as read on Oct 30 2026 (Lusion, Messenger, Lando Norris), summarised in a study doc since removed at the owner's request. Lando Norris's `#D2FF00` is shown there as an award palette; under this skill's rules it is the neon case and is not used.
 - @ayzz.thedesigner (Abdul Mutakabar Ayaz), public Instagram posts studied Oct 27 2026: the colourway-morph technique (pattern A), described, nothing copied.
 - Researched colour-early practice (accessed 2026-12-05), full write-up in
-  `docs/how-the-best-start.md` §3: Abeto, *Igloo Inc: Case Study*,
+  From a process study since removed at the owner's request: Abeto, *Igloo Inc: Case Study*,
   Awwwards (moodboard-first, one colour world, aberration as event);
   Bruno Simon, *Bruno's Portfolio Case Study*, Awwwards (palette texture
   via UV); Laarpi, *WebGL for Designers* (albedo/HDRI/tone mapping);

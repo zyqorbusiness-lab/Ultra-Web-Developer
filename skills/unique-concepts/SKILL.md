@@ -279,7 +279,7 @@ came out of the best one.
 
 ## 10b. How top designers build unique sites (study, Oct 2026)
 
-The full study, with every site linked and credited, is [`docs/how-top-designers-build-unique-sites.md`](../../docs/how-top-designers-build-unique-sites.md). The short version, as steps to run on every concept:
+These steps condense an award-site study that was removed on 6 Dec 2026 at the owner's request. Run them on every concept:
 
 | Step | What award winners do | Example (credited) | Zyqor component |
 |---|---|---|---|

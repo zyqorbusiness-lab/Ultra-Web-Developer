@@ -146,7 +146,7 @@ Check by eye at 100% on a retina screen: a visible artefact on desktop is a qual
 ffmpeg -i in.mov -vf "scale=1920:-2,fps=30" -c:v libx264 -preset slow -crf 23 -g 12 -pix_fmt yuv420p -movflags +faststart -an hero-1920.mp4
 ffmpeg -i in-portrait.mov -vf "scale=1080:-2,fps=30" -c:v libx264 -preset slow -crf 24 -g 12 -pix_fmt yuv420p -movflags +faststart -an hero-1080x1920.mp4
 ```
-- `-g 12` (a keyframe every 12 frames) makes scrubbing smooth; the measured web encode on the Zyqor bakery build was
+- `-g 12` (a keyframe every 12 frames) makes scrubbing smooth; the measured web encode on a bakery scroll-video build was
   crf 26 / g 12. Desktop PREMIUM can go to crf 20-22.
 - Scroll video loads as a Blob (motion skill, scroll-world T2) so seeking never waits on the network.
 - `poster` always; `preload="metadata"` for below-the-fold videos; autoplay only muted + `playsinline`.
@@ -330,6 +330,5 @@ new PerformanceObserver((list) => {
 - Drive points P1-P3, P7, P8, M11 (`docs/beast/SKILLS_SOURCE_MAP.md`).
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: Blob-loaded video (T2), lazy window (T14), seek coalescing (T15), encode recipes (T10).
 - web.dev: Core Web Vitals thresholds (LCP, INP, CLS), Optimize LCP, `content-visibility`, `scheduler.yield`; MDN: PerformanceObserver (largest-contentful-paint, layout-shift, longtask), `fetchpriority`, preload.
-- Vercel documentation: headers in `vercel.json`, caching; Zyqor portfolio v3 measured bakery encode (crf 26, g 12).
-- Live measurements on https://zyqor-portfolio.vercel.app with `scripts/budget-check.mjs` and a `layout-shift` observer probe, 30 Oct 2026 (section 10c); Brotli confirmed with curl the same day.
+- Vercel documentation: headers in `vercel.json`, caching; measured scroll-video encode (crf 26, g 12).
 - Lighthouse CLI (`--preset=desktop`, `--only-categories`), PageSpeed Insights API v5 and the Chrome UX Report (field data, 75th percentile over 28 days): developer.chrome.com and developers.google.com documentation.

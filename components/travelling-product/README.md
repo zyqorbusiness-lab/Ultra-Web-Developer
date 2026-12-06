@@ -73,7 +73,7 @@ To use it, copy `travelling-product.js` and `travelling-product.css`. Everything
 
 ## Credits
 
-- Pattern C (travelling hero object) from the study of [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner) in [docs/how-top-designers-build-unique-sites.md](../../docs/how-top-designers-build-unique-sites.md) section 9. Written from scratch; no code or assets copied.
+- Pattern C (travelling hero object) from the study of [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner), patterns summarised in [docs/taste-profile/ayzz-patterns.md](../../docs/taste-profile/ayzz-patterns.md). Written from scratch; no code or assets copied.
 - The demo product (Northline Trail Pack, a fictional demo brand) is an inline SVG drawn for this component. No external assets.
 
 ## Licence

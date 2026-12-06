@@ -20,6 +20,6 @@ OFL text: https://openfontlicense.org/open-font-license-official-text/
 | Banned fonts (Inter, Geist, Space Grotesk), no em dashes | Sujon Hoque, 30-item avoid list, 2 Oct 2026 |
 | Fontshare licence caution | *Website-Building-Guide-New-Site.md* §5b, §8; this repo's `docs/CREDITS_NOTES.md` |
 | Copy length rules for scroll sections | scroll-world by cyw (MIT), https://github.com/oso95/scroll-world (references/prompts.md) |
-| Font observations on award sites | Awwwards pages read 30 Oct 2026 (`docs/how-top-designers-build-unique-sites.md`) |
+| Font observations on award sites | Awwwards pages read 30 Oct 2026 (study doc removed 6 Dec 2026 at owner request) |
 | Measure 45-75 characters | Robert Bringhurst, *The Elements of Typographic Style* |
 | Fallback metric tools | Fontaine (unjs), Capsize (SEEK) |

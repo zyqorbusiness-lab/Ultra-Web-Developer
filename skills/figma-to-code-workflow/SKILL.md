@@ -22,7 +22,7 @@ Figma file -> token/state export -> build (guidance-checked)
 
 Inspiration, honestly labelled: the shape of this loop (design in Figma, build, compare against a
 video reference, fix the animation) follows workflow themes @ayzz.thedesigner shares publicly
-(process-as-content posts, `docs/how-top-designers-build-unique-sites.md` section 9 pattern J,
+(process-as-content posts, `docs/taste-profile/ayzz-patterns.md` pattern J,
 studied Oct 27 2026). The procedure, checklists and numbers below are Zyqor Studio's own method,
 written for this repo's workflow; nothing of his is copied.
 
@@ -196,7 +196,7 @@ platform limit, licence). Accepted deviations are written in the handover, not b
 
 - Workflow-theme inspiration: @ayzz.thedesigner (Abdul Mutakabar Ayaz), public posts studied
   Oct 27 2026 - Figma design, build, compare against video reference, fix animation; process as
-  content (pattern J). Summarised in `docs/how-top-designers-build-unique-sites.md` section 9.
+  content (pattern J). Summarised in `docs/taste-profile/ayzz-patterns.md`.
   The procedure above is original to Zyqor Studio; nothing of his is copied.
 - This repo: `WORKFLOW.md` (phases 0-7 and their gates), `award-site-teardown-method` sections 1
   and 5 (inference labelling, frame timing), `colour-systems` (token jobs, palette checks),

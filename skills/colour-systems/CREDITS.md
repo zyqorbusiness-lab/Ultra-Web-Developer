@@ -13,4 +13,4 @@ No third-party code, images or fonts are included. The examples use system fonts
 | Relative luminance and contrast ratio | W3C WCAG 2.2, https://www.w3.org/TR/WCAG22/ | `scripts/palette.mjs`, section 1 |
 | `oklch()`, `color-gamut`, `@property` | W3C CSS Color 4, Media Queries 4, CSS Properties and Values API | sections 4, 9 |
 | Colourway morph (pattern A) | @ayzz.thedesigner (Abdul Mutakabar Ayaz), public posts studied 27 Oct 2026; technique described, nothing copied | section 9 |
-| Award palettes are small | Awwwards Sites of the Year, read 30 Oct 2026 (see `docs/how-top-designers-build-unique-sites.md`) | rule R1 |
+| Award palettes are small | Awwwards Sites of the Year, read 30 Oct 2026 (study doc removed 6 Dec 2026 at owner request) | rule R1 |

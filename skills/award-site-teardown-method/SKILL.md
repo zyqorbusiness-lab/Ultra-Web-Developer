@@ -196,7 +196,7 @@ Nobody can promise an award (Drive H7). The lens is for finding the weakest dime
 
 ## 8. What the studies in this repo found
 
-From 20 award sites opened on 30 Oct 2026 (`docs/how-top-designers-build-unique-sites.md`) and the two teardowns
+From 20 award sites opened on 30 Oct 2026 (study since removed at the owner's request) and the two teardowns
 in `examples/`:
 
 | Observation | Evidence | What we do with it |
@@ -283,10 +283,10 @@ Don't:
 
 ## Sources
 
-- Sujon Hoque (Zyqor Studio): WhatsApp 30 Oct 2026 ("PC me no compromise"); the Instagram designer @ayzz.thedesigner he shared on 27 Oct 2026, studied as inspiration in `docs/how-top-designers-build-unique-sites.md` §9.
+- Sujon Hoque (Zyqor Studio): WhatsApp 30 Oct 2026 ("PC me no compromise"); the Instagram designer @ayzz.thedesigner he shared on 27 Oct 2026, studied as inspiration (patterns kept in `docs/taste-profile/ayzz-patterns.md`).
 - Sujon's Drive: *Master-Award-Website-Guide-Improved-v4.2* Part F item 13 §2 (reference analysis, inference label), Part E (3-second test, anti-AI-slop table, §13 quality gate), Part F item 1 (avoid list); *DESIGN-LIBRARY-INDEX.md* §1; *gemini-instruction-DRAFT-motion-design.txt* rule 1; MMG §29. Points Q3, M12, H7, H8, W1, W3, W6, W7 in `docs/beast/DRIVE_POINTS.md`; mapping in `docs/beast/SKILLS_SOURCE_MAP.md`.
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: seam QA by screenshots before/after each transition (SW-T19), the same "judge by composition" habit used here; copy choreography (SW-T15).
-- `docs/how-top-designers-build-unique-sites.md` (this repo, 30 Oct 2026): 20 award sites measured; Awwwards jury weighting as shown on its site pages; CSSDA criteria.
+- 20 award sites measured 30 Oct 2026 (study doc removed 6 Dec 2026 at owner request); Awwwards jury weighting as shown on its site pages; CSSDA criteria.
 - Lusion, https://lusion.co/ and Igloo Inc by abeto, https://www.igloo.inc/ : measured with `teardown.mjs` on 30 Oct 2026; inspiration only, nothing copied.
 - Awwwards, https://www.awwwards.com/ ; CSS Design Awards, https://www.cssdesignawards.com/ ; The FWA, https://thefwa.com/ ; siteinspire, https://www.siteinspire.com/.
 - Chrome DevTools documentation (Network, Performance, Animations, Rendering panels), https://developer.chrome.com/docs/devtools ; Playwright `recordVideo`; FFmpeg `fps` filter.

@@ -8,6 +8,6 @@ No third-party code, images, fonts or screenshots are included. Studied sites ar
 | 3-second test, human-designed test, red-flag scan, never claim awards | Sujon's Drive (points W1, W3, W6, W7, H7) | section 7 |
 | "PC me no compromise" | Sujon Hoque, WhatsApp 30 Oct 2026 | section 0 |
 | Seam QA by screenshots, copy choreography | scroll-world by cyw, MIT, https://github.com/oso95/scroll-world (SW-T15, SW-T19) | sections 1, 5 |
-| 20-site study, jury weighting | `docs/how-top-designers-build-unique-sites.md` (this repo, 30 Oct 2026), Awwwards and CSSDA site pages | sections 2, 7, 8 |
+| 20-site study, jury weighting | Awwwards and CSSDA site pages, read 30 Oct 2026 (study doc removed 6 Dec 2026 at owner request) | sections 2, 7, 8 |
 | Measured teardowns | lusion.co (Lusion), igloo.inc (abeto), measured 30 Oct 2026; inspiration only | examples, section 8 |
 | DevTools panels, recordVideo, fps filter | Chrome DevTools docs; Playwright docs; FFmpeg docs | sections 4, 5 |

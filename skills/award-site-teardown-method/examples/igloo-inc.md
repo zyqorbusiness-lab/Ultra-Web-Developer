@@ -1,8 +1,7 @@
 # Teardown: Igloo Inc (igloo.inc)
 
 Worked example of the card in `SKILL.md` §3. Measured with `scripts/teardown.mjs` on 30 Oct 2026; judgment written
-after looking at the screenshots. Igloo Inc by abeto was Awwwards Site of the Year 2024 (see
-`docs/how-top-designers-build-unique-sites.md`). Inspiration only.
+after looking at the screenshots. Igloo Inc by abeto was Awwwards Site of the Year 2024 (see). Inspiration only.
 
 ## Measured
 

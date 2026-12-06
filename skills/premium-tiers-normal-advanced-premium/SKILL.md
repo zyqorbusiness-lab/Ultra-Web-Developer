@@ -367,7 +367,6 @@ What the numbers teach:
 - Sujon's Drive: *Master-Award-Website-Guide-Improved-v4.2* Part E §1 (anti-AI table), §8.3 (3-second test), §13 (15-point gate), Part F item 1 (30-item avoid list), item 11 (*Master Motion Graphics Video Creator* §8, §29 "FINAL STANDARD"), item 13 §5 (three signature details), Part G §8 ("kami tools ki nahi..."); *web-design-promo-checklist.txt* ("Details that make it feel premium"); *boloflow-native-motion-design-system.txt* (anti-vibecode contract).
 - Drive points D8, W1-W7, H1, H7, M8, M14, X3-X5 and the tier definitions in Zyqor's CONCEPTS_300 catalogue (28 Oct 2026). Mapping: `docs/beast/SKILLS_SOURCE_MAP.md`.
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: per-tier use of the scroll-scrubbed video technique (connectors optional, stills-only fallback), previz-then-final cost discipline.
-- Awwwards scoring weights (Design 40%, Usability 30%, Creativity 20%, Content 10%), read on awwwards.com on Oct 30 2026 (`docs/how-top-designers-build-unique-sites.md`).
+- Awwwards scoring weights (Design 40%, Usability 30%, Creativity 20%, Content 10%), read on awwwards.com on Oct 30 2026.
 - Library sizes measured from this repo's `site/vendor/` (three.js, GSAP, ScrollTrigger, Lenis, matter.js and three.js addons; minified bytes and gzip -9) on 30 Oct 2026 (section 2.5).
-- Live budget runs: `performance-desktop-max-and-mobile/scripts/budget-check.mjs` against https://zyqor-portfolio.vercel.app on 30 Oct 2026, plus a `layout-shift` PerformanceObserver probe for the CLS sources (section 7b).
 - igloo.inc (abeto) teardown, `award-site-teardown-method/examples/igloo-inc.md`: the scroll-assembly technique in the section 2.4 example (inspiration only).

@@ -490,7 +490,7 @@ Lab carmine and rise, Oct 31 2026, done to meet the "every upgrade is real 3D" r
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: seam and velocity laws (T5, T6), camera grammar (T7), one shared look (T17), compose for the centre (T18), previz before final (T20).
 - Zyqor library asset checks (Poly Haven API, Khronos `metadata.json` exclusions) from the CONCEPTS_300 catalogue, 28 Oct 2026; the components `scroll-3d-stage` (19,248-triangle CC0 scan).
 - three.js r170 documentation (WebGLRenderer, PMREMGenerator, MeshPhysicalMaterial, LoadingManager), https://threejs.org/docs/ ; glTF-Transform, https://gltf-transform.dev ; Poly Haven, https://polyhaven.com ; Khronos glTF Sample Assets.
-- Award examples: Lusion v3, Opal Tadpole, Igloo Inc and Messenger (abeto), Overworld Audio, via Awwwards pages read Oct 30 2026 (`docs/how-top-designers-build-unique-sites.md` §5).
+- Award examples: Lusion v3, Opal Tadpole, Igloo Inc and Messenger (abeto), Overworld Audio, via Awwwards pages read Oct 30 2026 (study doc since removed at the owner's request).
 - Demo assets: "Ceramic Vase 01" by James Ray Cock, Poly Haven, CC0 1.0; "Studio Small 09" HDRI by Sergej Majboroda, Poly Haven, CC0 1.0 (`site/assets/hdri/studio_1k.hdr`).
 
 ## Lesson: a 3D scene as the hero beats weak footage (Rise No.3 and Carmine No.7, Oct 31 2026)

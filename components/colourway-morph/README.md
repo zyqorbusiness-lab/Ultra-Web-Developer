@@ -75,7 +75,7 @@ To use it, copy `colourway-morph.js` and `colourway-morph.css`. Everything else 
 
 ## Credits
 
-- Pattern A (colourway morph) from the study of [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner) in [docs/how-top-designers-build-unique-sites.md](../../docs/how-top-designers-build-unique-sites.md) section 9. Written from scratch; no code or assets copied.
+- Pattern A (colourway morph) from the study of [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner), patterns summarised in [docs/taste-profile/ayzz-patterns.md](../../docs/taste-profile/ayzz-patterns.md). Written from scratch; no code or assets copied.
 - The demo product (Vela Court, a fictional demo brand) is an inline SVG drawn for this component. No external assets.
 
 ## Licence

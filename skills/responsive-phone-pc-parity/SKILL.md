@@ -245,9 +245,11 @@ work with touch.
 
 ---
 
-### 11b. What the checker found on the live site (30 Oct 2026)
+### 11b. Reading the checker's output
 
-`parity-check.mjs` at all 10 sizes on https://zyqor-portfolio.vercel.app (home, `/services/`, concept P041):
+(A worked example naming a live site was removed here on 6 Dec 2026 at the owner's request.)
+
+Run `scripts/parity-check.mjs` at all 10 sizes on the site you are building and check: horizontal overflow, console errors, the home CTA in the first screen, text under 12 px, tap targets under 44 px. Typical results:
 
 | Check | Result |
 |---|---|
@@ -260,7 +262,7 @@ work with touch.
 Lessons:
 
 1. **Overflow and CTA placement are solved by the layout rules above** (no fixed widths, `overflow-x:clip` on
-   sections, svh heroes). All three pages passed at 360 and in landscape.
+   sections, svh heroes).
 2. **Small mono labels are a deliberate style that the checker still flags.** Uppercase mono eyebrows at 11-12 px are
    common on award sites, but 12 px is this repo's floor for readable text (`typography-premium`). Either raise them
    to 12 px or accept the flag knowingly in the notes; don't let the habit spread to body text.
@@ -353,5 +355,4 @@ media query for short screens, `min-width:44px` on nav links. The three required
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: phone portrait chain (T12), mobile URL-bar measurement (T13), compose for the centre (T18).
 - MDN: viewport units (svh/lvh/dvh), `env(safe-area-inset-*)`, container queries, `<picture>` and responsive images, `(hover)` and `(pointer)` media features.
 - W3C WCAG 2.2: 1.4.4 Resize Text, 1.4.10 Reflow (320 CSS px), 2.5.8 Target Size; WebKit notes on input zoom below 16 px.
-- Live runs of `scripts/parity-check.mjs` at 10 sizes on https://zyqor-portfolio.vercel.app (home, /services/, /library/p/P041/), 30 Oct 2026 (section 11b).
 - MDN: CSS container queries and container query length units (`cqi`).

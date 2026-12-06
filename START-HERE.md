@@ -57,7 +57,6 @@ Decide WHY and FOR WHOM the site exists before touching layout or colour. Output
 - [skills/site-audit-rate-and-redesign/SKILL.md](skills/site-audit-rate-and-redesign/SKILL.md): how to audit and redesign an existing site. Use: when the owner asks to improve a site that already exists - the audit IS the strategy for a redesign.
 - [skills/client-design-process/SKILL.md](skills/client-design-process/SKILL.md), [skills/designer-business-rules/SKILL.md](skills/designer-business-rules/SKILL.md), [skills/client-delivery-kit/SKILL.md](skills/client-delivery-kit/SKILL.md): client-facing process and pricing rules (price by project and value, never by the hour).
 - [skills/inspiration-and-practice-method/SKILL.md](skills/inspiration-and-practice-method/SKILL.md): how Ayaz says to find inspiration and practise (agency sites and live-site galleries, not Dribbble shots).
-- [docs/how-the-best-start.md](docs/how-the-best-start.md) and [docs/how-top-designers-build-unique-sites.md](docs/how-top-designers-build-unique-sites.md): studies of how strong designers start and how unique sites get built. Use: alongside the two designers' rules.
 
 ## Step 2. Find references (research before designing)
 

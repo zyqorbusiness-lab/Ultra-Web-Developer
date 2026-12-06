@@ -5,9 +5,8 @@ owner ("mujhe website pasand nahi aya ak vi"). His taste references are two
 Instagram designers, given 2026-12-04:
 
 - [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner) — website
-  design/redesign (ZZ Studio). Studied in
-  [how-top-designers-build-unique-sites.md](../how-top-designers-build-unique-sites.md)
-  §9 from his 499 public posts (Oct 27 2026).
+  design/redesign (ZZ Studio). Studied from his 499 public posts
+  (Oct 27 2026); patterns in [ayzz-patterns.md](ayzz-patterns.md).
 - [@uidesignmahsa](https://www.instagram.com/uidesignmahsa) — app redesigns
   (Starbucks, Google Maps, Amazon, Spotify, Audible, Gmail, Monzo), from
   post summaries via social search 2026-12-04; profile not directly read

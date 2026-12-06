@@ -2,7 +2,7 @@
 
 Worked example of the card in `SKILL.md` §3. Measured with `scripts/teardown.mjs` on 30 Oct 2026 (headless Chrome,
 software WebGL); judgment written after looking at the screenshots. Lusion v3 was Awwwards Site of the Year 2023
-(see `docs/how-top-designers-build-unique-sites.md`). Inspiration only: nothing from the site is in this repo.
+Inspiration only: nothing from the site is in this repo.
 
 ## Measured
 

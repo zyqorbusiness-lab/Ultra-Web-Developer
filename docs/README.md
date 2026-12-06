@@ -23,8 +23,6 @@ Agents: start at [../START-HERE.md](../START-HERE.md).
 
 
 ## Design studies and guides
-- [how-top-designers-build-unique-sites.md](how-top-designers-build-unique-sites.md) — 20 award sites measured + §9 ayzz study (499 posts)
-- [how-the-best-start.md](how-the-best-start.md) — how top premium/3D creators actually start: strategy → colour → structure → 3D → animation → QA, sourced (Abeto/Igloo, Bruno Simon, Lusion, Active Theory, basement.studio) + ranked top-topics list
 - [research-playbook.md](research-playbook.md) — one research route: taste profile → live galleries → teardown, with animation documented as what/how/trigger
 - [PROJECTS.md](PROJECTS.md) — owner's live projects table (checked 27 October 2026, not re-verified since)
 - [INTEGRATION.md](INTEGRATION.md) — Modern Web Guidance topic map

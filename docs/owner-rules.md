@@ -37,9 +37,6 @@ motion. If it looks like a template or a first draft, it is not done.
 - **Only two reference IDs** (all agents take website reference from these):
   - [@ayzz.thedesigner](https://www.instagram.com/ayzz.thedesigner) — website design
   - [@uidesignmahsa](https://www.instagram.com/uidesignmahsa) — app redesign
-- The owner's own live portfolio (https://zyqor-portfolio.vercel.app) is the
-  structure standard: 5-world scroll hero, numbered sections (01)–(06),
-  one line per world, real projects with live links.
 
 ## 5. Animation
 

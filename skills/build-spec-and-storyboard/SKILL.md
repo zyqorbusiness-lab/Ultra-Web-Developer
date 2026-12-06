@@ -31,7 +31,7 @@ change; a built page is not. An hour on the spec saves a day of rebuilding, and 
 
 ## 0. How the best sequence it (researched, 2026-12-05)
 
-Full evidence: [`docs/how-the-best-start.md`](../../docs/how-the-best-start.md).
+The full evidence doc was removed on 6 Dec 2026 at the owner's request.
 The documented order at Abeto (Igloo Inc, Awwwards Site of the Year 2024),
 Bruno Simon, Lusion, Active Theory and basement.studio is the same as this
 skill's — strategy and concept first, colour locked before modelling,
@@ -385,7 +385,7 @@ without re-deciding anything. Filled example (Halyard Arc):
 
 - Sujon Hoque's process rule, WhatsApp, 30 Oct 2026 2:31 PM IST (spec + storyboard before any work).
 - Researched process order (accessed 2026-12-05), full write-up in
-  [`docs/how-the-best-start.md`](../../docs/how-the-best-start.md): Abeto,
+  A process study (removed 6 Dec 2026 at the owner's request): Abeto,
   *Igloo Inc: Case Study*, Awwwards (moodboards → grey mockups → previs →
   in-browser iteration); Bruno Simon, *Bruno's Portfolio Case Study*,
   Awwwards (deadline + devlogs, Blender naming, palette texture); Active

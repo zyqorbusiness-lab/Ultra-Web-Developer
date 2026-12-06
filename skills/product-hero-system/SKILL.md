@@ -12,7 +12,7 @@ A product hero is not a page with a product on it. It is a **stage**: one object
 one saturated colour the object sets, one giant word behind it, and motion that keeps the object on
 screen while everything else rearranges. That is the recognisable grammar of @ayzz.thedesigner
 (Abdul Mutakabar Ayaz, zz.studio.design), studied in this repo from his public posts
-(`docs/how-top-designers-build-unique-sites.md` section 9, Oct 27 2026, 499 posts; techniques
+(patterns kept in `docs/taste-profile/ayzz-patterns.md`, from 499 posts studied Oct 27 2026; techniques
 described, nothing copied). This skill turns that study into a build procedure.
 
 ```
@@ -84,7 +84,7 @@ not a blank one (`accessibility-and-reduced-motion`).
 
 ## 4. The eleven patterns (A-K) as build moves
 
-From `docs/how-top-designers-build-unique-sites.md` section 9. Pick **2-3 per hero**; using all
+From `docs/taste-profile/ayzz-patterns.md`. Pick **2-3 per hero**; using all
 eleven is a showreel, not a product page.
 
 | | Pattern | Build move | Beast carrier |
@@ -166,7 +166,7 @@ the product breaks out of it when it travels (C).
 
 - @ayzz.thedesigner (Abdul Mutakabar Ayaz, zz.studio.design), public Instagram posts studied
   Oct 27 2026 (499 posts): patterns A-K, stage furniture, colour/type grammar. Summarised in
-  `docs/how-top-designers-build-unique-sites.md` section 9. Techniques described, nothing copied.
+  `docs/taste-profile/ayzz-patterns.md`. Techniques described, nothing copied.
 - Recent @ayzz.thedesigner reel themes (colourway switching, 3D rotation, giant type, pill CTAs):
   from social search 2026-12-04, labelled as such; profile not re-read in this round.
 - Sujon Hoque (Zyqor Studio), WhatsApp 30 Oct 2026: "PC me no compromise" (section 0).

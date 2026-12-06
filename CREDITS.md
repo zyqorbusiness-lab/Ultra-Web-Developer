@@ -43,3 +43,10 @@ alternatives and all Mixkit footage removed. This repo inherits only the
 already-cleaned component + skill assets. 101 of the portfolio's other asset
 records remain "licence under review" in the source repo; none of those files
 are included here.
+
+## Provenance decision (6 Dec 2026)
+
+`*.credit.json` `source_url` fields stay. They are internal provenance records
+used by the credit gate (`tools/credits-check.mjs`) and by agents, not
+reader-facing links. Owner's call: keep whatever stops agents getting
+confused.

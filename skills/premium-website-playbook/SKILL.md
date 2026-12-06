@@ -425,7 +425,7 @@ Don't:
 - Google, Core Web Vitals thresholds (LCP 2.5 s, INP 200 ms, CLS 0.1), https://web.dev/articles/vitals.
 - W3C WCAG 2.2, https://www.w3.org/TR/WCAG22/ (target size 2.5.8: 24x24 CSS px minimum).
 - This repo's own history (work notes, Oct 28-30 2026) for section 9.
-- [`docs/how-top-designers-build-unique-sites.md`](../../docs/how-top-designers-build-unique-sites.md) (Awwwards study, Oct 30 2026).
+- Awwwards study, Oct 30 2026 (doc removed 6 Dec 2026 at the owner's request).
 
 
 ## Companion skills (designer rules, added 2026-12-05)

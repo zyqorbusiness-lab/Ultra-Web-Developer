@@ -27,7 +27,7 @@ Updated Oct 30 2026, 03:41 UTC. Built from a full analysis of his messages (697 
 | [x] W5 | Full laptop video of the site | Oct 27 09:11 `ce8a4dd9` | **DONE** | `docs/scroll.gif`, walkthrough mp4s; Oct 30 concept videos (N020, P017). |
 | [x] W6 | Autoplay and Skip buttons | Oct 27 | **DONE** | v3 `.sw-tour__btn--play` / skip. |
 | [x] W7 | Cute panda loading screen | Oct 27 | **DONE** | Bakery site (not a repo item). |
-| [x] W8 | A "meta" portfolio with all his work | Oct 27 | **DONE** | https://zyqor-portfolio-v3.sites.tab.bot/ Work section, 6 live links. |
+| [x] W8 | A "meta" portfolio with all his work | Oct 27 | **DONE** | Work section, 6 live links. |
 | [x] W9 | Award-level polish, click effects, many effects | Oct 27 | **DONE** | `fx.js`, `/studio/ui/`; now 14 components (magnetic button, cursor, page transition, ...). |
 | [x] W10 | Gmail link opens Gmail (not copy) | Oct 27 | **DONE** | Gmail compose on desktop, mailto on phone (site + footer-wordmark component). |
 | [x] W11 | Keep fixing UI/UX and animation | Oct 27 | **DONE** | 4 audit passes; Oct 30 fixes (library title, back link, P017 footer, encoding). |
@@ -56,7 +56,7 @@ Updated Oct 30 2026, 03:41 UTC. Built from a full analysis of his messages (697 
 | [x] D1 | 3-colour palette per site, no black, no purple, premium fonts | Oct 27 | **DONE** | Palette check in `skills/unique-concepts/tools/`; components use a unique 3-colour set each, OFL fonts. |
 | [x] D2 | No emojis on websites | Oct 27 | **DONE** | Emoji scan = 0; SVG icons only. |
 | [~] D5 | Nothing should feel AI-made | Oct 27 | **PARTIAL** | No AI images in Lab, library or components. Judged by eye; he said Oct 30 the concepts still feel too simple. |
-| [x] D6 | Study award sites and premium sites, plus ayzz | Oct 27 | **DONE** | `docs/how-top-designers-build-unique-sites.md` (Oct 30): 30 Awwwards sites read, 20 opened in Chrome, CSSDA, ayzz. |
+| [x] D6 | Study award sites and premium sites, plus ayzz | Oct 27 | **DONE** | Awwwards/CSSDA sites read and 20 opened in Chrome, plus ayzz (study doc removed 6 Dec 2026 at owner request). |
 
 ## Honesty and assets
 
@@ -92,7 +92,7 @@ Updated Oct 30 2026, 03:41 UTC. Built from a full analysis of his messages (697 
 | [x] N3 | Exact licence + credit next to every asset | Oct 28 10:16 `84fea3da` | **DONE** | credit.json per asset; credits gate. |
 | [x] N4 | Repo downloadable; tell him when done | Oct 28 09:56 `fceaae23` | **DONE** | ZIP + join-parts; report sent per batch. |
 | [x] N5 | Is the top-of-site video's repo (scroll-world) in his repo? | Oct 29 14:19 `f755dc38` | **DONE** | The scroll-world engine drives the portfolio intro (`site/scrub-engine.js`, MIT credit to cyw/oso95), and since Oct 30 the top-of-site scroll video is a downloadable skill: `skills/scroll-video-hero/` (method, 4 KB engine, a working example with desktop and phone clips rendered from a real CC0 model). The full multi-scene "scroll-world-real" skill is still on the Coming list. |
-| [x] N6 | Study how the best unique sites are made; put it in the skill and the repo | Oct 30 06:26 `119fbe03` | **DONE** | `docs/how-top-designers-build-unique-sites.md` + `skills/unique-concepts` section 10b. |
+| [x] N6 | Study how the best unique sites are made; put it in the skill and the repo | Oct 30 06:26 `119fbe03` | **DONE** | Study written into `skills/unique-concepts` section 10b (study doc removed 6 Dec 2026 at owner request). |
 | [~] N7 | A concept website per industry | Oct 30 06:26 `119fbe03` | **PARTIAL** | 18 concepts across 16 industries (tailor, ceramics, salt, lighting, optics, type, diya, cabins, toggles, citrus, eyewear, music school, toys, barber, knives, hi-fi). No full per-industry index yet. |
 | [x] N8 | Repo usable by any AI that downloads it | Oct 30 06:26 `119fbe03` | **DONE** | Every skill has a SKILL.md with front matter (name, description, when_to_use) that agents read; web-security has an "order to work in" for agents. |
 | [~] N9 | Concepts feel too simple: make them better | Oct 30 06:28 `9a0d3507` | **PARTIAL** | Oct 30: a premium layer on all 18 concepts, desktop and phone (`site/library/_kit/premium.js`): a colour-blocked type band from each page's own headings that moves with scroll, headings that rise out of a mask, a scroll progress hairline, and the brand name as a giant rising wordmark in the footer. N020 phone: the ukulele now stays pinned while the strings slide over it. Library QA: 18/18 PASS. The concepts were not rebuilt one by one, so the content sections are still fairly plain. |
@@ -110,7 +110,7 @@ Updated Oct 30 2026, 03:41 UTC. Built from a full analysis of his messages (697 
 |---|---|---|---|---|
 | [x] F1 | P017 footer CSS not shipped | Oct 30 | **DONE** | `site/library/p/P017/style.css` + `m.css` pushed. |
 | [x] F2 | Library title said the wrong count | Oct 30 | **DONE** | Title, og and description say "18 of 300". |
-| [x] F3 | "Back to portfolio" pointed at the wrong page | Oct 30 | **DONE** | Links to https://zyqor-portfolio-v3.sites.tab.bot/ (desktop) and /m/ (phone). |
+| [x] F3 | "Back to portfolio" pointed at the wrong page | Oct 30 | **DONE** | Fixed to the correct desktop page and /m/ (phone). |
 | [x] F4 | "Â·" mojibake on the demo root page | Oct 30 | **DONE** | Replaced with `&middot;`. |
 | [x] F5 | README claimed a "separate reviewer" | Oct 30 | **DONE** | Reworded to what happens (a second QA pass against the 118-point list). |
 
