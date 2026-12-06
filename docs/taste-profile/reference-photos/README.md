@@ -10,12 +10,11 @@ reuse the designs, photos, copy or assets in any build, and do not treat
 their presence here as a licence.** Technique analysis lives in
 [../taste-board-2.md](../taste-board-2.md).
 
-> GitHub note (2026-12-06): the 14 JPG files are **not in the
-> repository**. The owner decided on 2026-12-04 that they stay out of
-> GitHub ("Tu photo mat upload kar"); they were removed from the repo
-> on 2026-12-06 after an audit found they had been pushed at some point.
-> The table below keeps the filenames and credits only. The owner has
-> the originals in his WhatsApp chat (2026-12-04).
+> GitHub note (2026-12-06): the 14 JPG files **are in the repository**,
+> at the owner's explicit decision of 2026-12-06 (he confirmed the
+> reference photos should stay in the repo, overriding his 2026-12-04
+> "Tu photo mat upload kar"). They were briefly removed on 2026-12-06
+> and restored the same day from git history, byte-identical.
 
 Source for every file: user-supplied reference (WhatsApp upload,
 2026-12-04). Designer credit is transcribed from text visible in the
@@ -46,6 +45,6 @@ Original upload filenames (traceability): `aa59980…f9.jpg` (01),
 `af16492…af.jpg` (14). Copies are byte-identical to the uploads
 (md5 spot-checked 2026-12-04); only the filenames changed.
 
-**History note:** the JPGs may still exist in older commits on GitHub.
-Removing them from history needs a force-push, which was not done
-unilaterally.
+**Standing:** these images stay in the public repo per the owner's
+explicit instruction. They remain other designers' work: do not
+redistribute, do not reuse in any build.

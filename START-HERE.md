@@ -112,7 +112,7 @@ For the owner's reel and short-promo work, not website builds.
 
 ## Limits that always apply
 
-- Public repo: no raw images or frames of other people's work. Text notes in our own words, with credit and a label for impression versus measured.
+- Public repo: images of other people's work only where the owner has explicitly allowed them (the 14 reference photos in docs/taste-profile/reference-photos/, and screenshots of sites featured by the two reference accounts, with creator credits). Everything else stays as text notes in our own words, with credit and a label for impression versus measured.
 - Do not change the repo's visibility.
 - Attack testing only against the owner's own apps and test data. Free tools only.
 - Say what you could not verify. Never count unread as read.
@@ -123,4 +123,4 @@ For the owner's reel and short-promo work, not website builds.
 - The React and Framer Motion starter was not run in the latest test pass.
 - The backend security gate has only been run against a small test server, never a real app. The three open-source repos behind it were read in part and not run.
 - Tests run locally only. CI is parked.
-- Audit note (6 Dec 2026): the 14 JPG reference photos sent on 4 Dec were found pushed to GitHub even though the owner had decided they stay off GitHub. They were removed from the repo HEAD the same day; older commits may still contain them (a history purge needs a force-push and was not done unilaterally).
+- Audit note (6 Dec 2026): the 14 JPG reference photos sent on 4 Dec were found pushed to GitHub even though the owner had decided on 4 Dec that they stay off GitHub. They were removed from HEAD and then restored the same day from git history (byte-identical) when the owner decided they should stay in the repo after all.
