@@ -26,7 +26,7 @@ dead sites are marked, not skipped silently.
 | 7 | [oryzo-ai](https://www.awwwards.com/sites/oryzo-ai) | covered 6 Dec 2026 ([coverage](oryzo-ai/COVERAGE.md)) | SOTD Apr 13, 2026 |
 | 8 | [gq-ap-the-extraordinary-lab](https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab) | covered 6 Dec 2026 ([coverage](gq-ap-the-extraordinary-lab/COVERAGE.md)) | SOTD Mar 26, 2026 |
 | 9 | [the-renaissance-edition](https://www.awwwards.com/sites/the-renaissance-edition) | covered 6 Dec 2026 ([coverage](the-renaissance-edition/COVERAGE.md)) | SOTD Feb 9, 2026 |
-| 10 | [brunos-portfolio](https://www.awwwards.com/sites/brunos-portfolio) | covered 6 Dec 2026 ([coverage](brunos-portfolio/COVERAGE.md)) | SOTD Jan 21, 2026 |
+| 10 | [brunos-portfolio](https://www.awwwards.com/sites/brunos-portfolio) | covered 6 Dec 2026 ([coverage](brunos-portfolio/COVERAGE.md)) | SOTM Jan 2026; SOTD Jan 21, 2026 |
 | 11 | [mindmarket](https://www.awwwards.com/sites/mindmarket) | covered 6 Dec 2026 ([coverage](mindmarket/COVERAGE.md)) | SOTD Dec 29, 2025 |
 | 12 | [lando-norris](https://www.awwwards.com/sites/lando-norris) | covered 6 Dec 2026 ([coverage](lando-norris/COVERAGE.md)) | SOTD Nov 17, 2025 |
 | 13 | [ponpon-mania](https://www.awwwards.com/sites/ponpon-mania) | covered 6 Dec 2026 ([coverage](ponpon-mania/COVERAGE.md)) | SOTD Oct 22, 2025 |
