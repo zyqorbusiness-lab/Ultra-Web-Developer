@@ -48,7 +48,7 @@ dead sites are marked, not skipped silently.
 | 29 | [slosh-seltzer](https://www.awwwards.com/sites/slosh-seltzer) | covered 6 Dec 2026 ([coverage](slosh-seltzer/COVERAGE.md)) | SOTD Jun 5, 2024 |
 | 30 | [inkfish](https://www.awwwards.com/sites/inkfish) | covered 6 Dec 2026 ([coverage](inkfish/COVERAGE.md)) | SOTD May 23, 2024 |
 | 31 | [akaru-2](https://www.awwwards.com/sites/akaru-2) | covered 6 Dec 2026 ([coverage](akaru-2/COVERAGE.md)) | SOTD Apr 1, 2024 |
-| 32 | [bennett-clive](https://www.awwwards.com/sites/bennett-clive) | pending | |
+| 32 | [bennett-clive](https://www.awwwards.com/sites/bennett-clive) | covered 6 Dec 2026 ([coverage](bennett-clive/COVERAGE.md)) | SOTD Mar 12, 2024 |
 | 33 | [active-theory-v6](https://www.awwwards.com/sites/active-theory-v6) | pending | |
 | 34 | [aim-ai-modernism-of-kharkiv](https://www.awwwards.com/sites/aim-ai-modernism-of-kharkiv) | pending | |
 | 35 | [the-fabulous-cartier-journey](https://www.awwwards.com/sites/the-fabulous-cartier-journey) | pending | |
