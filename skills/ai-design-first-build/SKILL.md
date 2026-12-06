@@ -14,11 +14,22 @@ Sources: Ayaz on YouTube: kau9QOV1G8E (a complete animated landing page built wi
 1. One prompt, let the AI design it. It looks "vibe coded" because there is no creative direction, and the same section gets produced for many brands.
 2. Pasting a teacher's pre-made component library. Same result.
 
-## His workflow
-1. Design and decide everything in Figma first: layout, fonts, colours.
+## His workflow (staged to the START-HERE order)
+The Figma work happens in the same stages as the [START-HERE](../../START-HERE.md) order, not all at once:
+- **Structure step (Step 3):** a structure-only, unstyled Figma wireframe - frames, section order, spacing, no
+  colour or type styling yet.
+- **After palette, typography and layout (Steps 4-6):** the styled layout - fonts, colours and the design system
+  applied to the wireframe. List fonts and colours in the prompt so the assistant knows the design system.
+- **Motion step (Step 7):** the motion references - a screen recording of the animation you want (made in Figma
+  prototype, Figma Motion, a motion tool, or After Effects), or a reference site recording. He says if you let
+  the AI choose the animation, it does it badly.
+- **Build step (Step 8):** the prompts, section by section, with the assets and motion references attached.
+
+1. Design in Figma in the stages above: unstyled structure wireframe first, styled layout after the tokens
+   exist, motion prototype at the motion step.
 2. List fonts and colours in the prompt so the assistant knows the design system.
 3. Give assets (exported images or through a Figma connection).
-4. Give motion references: a screen recording of the animation you want (made in Figma prototype, Figma Motion, a motion tool, or After Effects), or a reference site recording. He says if you let the AI choose the animation, it does it badly.
+4. Give the motion references described above at the motion step, not during the structure pass.
 5. Prompt section by section with the exact animation wanted: hero text entering word by word from below with rising opacity, headline entering, buttons scaling up, a card ring rotating in 3D on scroll, horizontal scroll sections, mild parallax, a cursor mask reveal, a loader that really goes 0 to 100 percent. Libraries he names: Lenis for smooth scroll, GSAP, Three.js.
 6. Let the assistant check in a browser, then fix specific problems yourself by naming them (overlapping cut-outs, a glow that looks fake, wrong heading alignment). In one case he redrew the glow in Figma as SVG and had it rebuilt.
 7. Mobile as a separate pass: first ask for a responsive version and inspect it; for better control, make mobile frames in Figma and give them over. Mobile has no hover, so content that appeared on hover must be visible by default.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // route.mjs: the premium-website-playbook router. Given a brief (tier + features), prints the ordered route through the
-// 25 Zyqor skills: which skill to open at each step, the command to run, and the gate that must pass before moving on.
+// 27 Zyqor skills: which skill to open at each step, the command to run, and the gate that must pass before moving on.
 // Works as a CLI (Node 18+, no install) and as an ES module in the browser (examples/index.html imports it).
 //   node route.mjs --tier premium --3d --video --configurator --type product
 //   node route.mjs --tier normal --type local-business --json
@@ -16,6 +16,8 @@ export const SKILLS = [
   ['award-winning-reference-research', 'research', 'Collect verified award-winning references (Awwwards first) + Pinterest, dated and honest', 'node skills/award-winning-reference-research/scripts/award-refs.mjs collect --out work/references'],
   ['award-site-teardown-method', 'research', 'Study 3-5 reference sites and extract techniques, not content', 'node skills/award-site-teardown-method/scripts/teardown.mjs <url>'],
   ['unique-idea-and-concept', 'idea', 'The one big idea sentence, metaphor, chapters', 'node skills/unique-idea-and-concept/scripts/storyboard.mjs'],
+  ['landing-page-structure', 'structure', 'Section order that builds trust fast (hero, proof, problem, solution, features, FAQ, CTA)', 'skills/landing-page-structure/SKILL.md'],
+  ['build-spec-and-storyboard', 'structure', 'The build spec and storyboard before any code; structure-only first pass, tokens after palette/type', 'node skills/build-spec-and-storyboard/scripts/spec-lint.mjs <spec.md>'],
   ['unique-concepts', 'idea', 'Idea generators: matrix, constraint cards, inversion', 'skills/unique-concepts/SKILL.md §1-6'],
   ['premium-tiers-normal-advanced-premium', 'tier', 'NORMAL $300 / ADVANCED $1k / PREMIUM $10k specs and budgets', 'node skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs <site>'],
   ['colour-systems', 'design', '3-colour OKLCH palette, contrast checked', 'node skills/colour-systems/scripts/palette.mjs --check "canvas,ink,accent"'],
@@ -40,27 +42,29 @@ export const SKILLS = [
 
 // Gates: what must be true before leaving each step (from Sujon's Drive Q1-Q13 and the skills' own checklists).
 const STEPS = [
+  // Canonical order (START-HERE.md): strategy > references > structure > colour > typography > layout/UI > motion > build > quality gate > delivery.
   { id: 'brief', title: 'Intake and brief', skills: ['client-site-delivery-workflow'], gate: 'Brief written: goal, audience, tier, pages, must-haves, assets owned, deadline, 5-line token summary placeholder. Client said yes to scope.' },
-  { id: 'research', title: 'Reference teardown', skills: ['award-winning-reference-research', 'award-site-teardown-method'], gate: 'References collected from verified award pages/feeds (Awwwards first) with check dates; 3-5 teardown cards saved, each saying what to take (structure, rhythm, choreography) and what never to take (logo, copy, photos).' },
   { id: 'idea', title: 'The one idea', skills: ['unique-idea-and-concept', 'unique-concepts'], gate: 'One idea sentence "[product] as [thing/place]" passes storyboard.mjs; 3-7 chapters named; 3 hand-made signature details listed.' },
   { id: 'tier', title: 'Tier and budgets', skills: ['premium-tiers-normal-advanced-premium'], gate: 'Tier written down with its weight budget, frame-rate target and feature list. Nothing outside the tier is promised.' },
-  { id: 'palette', title: 'Palette', skills: ['colour-systems'], gate: 'palette.mjs --check prints VERDICT PASS; palette sentence in notes.' },
-  { id: 'type', title: 'Typography', skills: ['typography-premium'], gate: 'One display + one body (+ optional mono), 2-3 weights, licences read and recorded, fluid scale tokens written.' },
-  { id: 'layout', title: 'Layout and grid', skills: ['layout-grid-spacing'], gate: 'Named structure per section, one spacing scale, one focal point per section, phone recomposition sketched.' },
-  { id: 'copy', title: 'Copy', skills: ['copywriting-for-premium-sites'], gate: 'copy-lint.mjs passes: no filler phrases, no AI wording, no fake proof, one language, specific CTAs.' },
-  { id: 'assets', title: 'Images, video, models', skills: ['imagery-assets-licensing'], gate: 'Every asset has <asset>.credit.json; credits-check passes; CC BY attribution visible on the page.' },
-  { id: 'motion', title: 'Motion and scroll story', skills: ['motion-and-scroll-storytelling'], gate: 'Three easing tokens; every animation answers the motion questions (why, what changed, readable without it).' },
+  { id: 'copy', title: 'Copy (words are strategy)', skills: ['copywriting-for-premium-sites'], gate: 'copy-lint.mjs passes: no filler phrases, no AI wording, no fake proof, one language, specific CTAs. Hero sentence written - it drives the structure next.' },
+  { id: 'research', title: 'Reference teardown', skills: ['award-winning-reference-research', 'award-site-teardown-method'], gate: 'References collected from verified award pages/feeds (Awwwards first) with check dates; 3-5 teardown cards saved, each saying what to take (structure, rhythm, choreography) and what never to take (logo, copy, photos).' },
+  { id: 'structure', title: 'Structure: section order, spec, wireframe', skills: ['landing-page-structure', 'build-spec-and-storyboard'], gate: 'Section order written; the spec and a structure-only, UNSTYLED wireframe pass spec-lint.mjs. No colour, type or token tables yet - they complete after the palette and typography steps.' },
+  { id: 'palette', title: 'Palette', skills: ['colour-systems'], gate: 'palette.mjs --check prints VERDICT PASS; palette sentence in notes; colour tokens now fill the spec.' },
+  { id: 'type', title: 'Typography', skills: ['typography-premium'], gate: 'One display + one body (+ optional mono), 2-3 weights, licences read and recorded, fluid scale tokens written into the spec.' },
+  { id: 'layout', title: 'Layout and grid', skills: ['layout-grid-spacing'], gate: 'Named structure per section, one spacing scale, one focal point per section, phone recomposition sketched; spec is now fully tokenized.' },
+  { id: 'motion', title: 'Motion and scroll story', skills: ['motion-and-scroll-storytelling'], gate: 'Three easing tokens; every animation answers the motion questions (why, what changed, readable without it); key moves prototyped before code.' },
   { id: 'video', title: 'Scroll video hero', skills: ['scroll-video-hero'], when: (b) => b.video, gate: 'All-keyframe encode, poster frame, reduced-motion still, phone clip; scrubs without stutter at 1440.' },
   { id: '3d', title: '3D scene', skills: ['threejs-3d-premium', 'model-optimisation-phone'], when: (b) => b.threeD, gate: 'Real model (credited), HDRI + PBR; one GLB for both builds proven by side-by-side render; poster fallback, never a blank canvas.' },
-  { id: 'interaction', title: 'Interaction layer', skills: ['micro-interactions-and-cursor'], gate: 'Every state designed (hover, focus, active, loading, empty, error, success, disabled); cursor off on coarse pointers.' },
-  { id: 'glass', title: 'Glass UI', skills: ['liquid-glass-ui'], when: (b) => b.glass, gate: 'Text on glass at 4.5:1 over the worst frame behind it; fallback when backdrop-filter is missing.' },
-  { id: 'configurator', title: 'Product configurator', skills: ['interactive-product-configurator'], when: (b) => b.configurator, gate: 'Drag and tap paths both complete an order; live price; keyboard path; form labelled as concept if not wired.' },
-  { id: 'parity', title: 'Phone = PC', skills: ['responsive-phone-pc-parity'], gate: 'parity-check passes on the matrix incl. 375x667; main CTA above the fold on every size.' },
-  { id: 'speed', title: 'Performance', skills: ['performance-desktop-max-and-mobile'], gate: 'budget-check inside the tier budget; LCP <= 2.5 s, CLS <= 0.1, INP <= 200 ms measured; desktop quality untouched.' },
-  { id: 'a11y', title: 'Accessibility', skills: ['accessibility-and-reduced-motion'], gate: 'a11y-check exits 0 at 1440 and 390; keyboard walk-through done; reduced-motion pass designed per scene.' },
-  { id: 'seo', title: 'SEO and sharing', skills: ['seo-and-meta'], gate: 'seo-check exits 0; sitemap.xml + robots.txt live; OG image 1200x630 previews right; JSON-LD validates.' },
-  { id: 'security', title: 'Security', skills: ['web-security'], gate: 'check.mjs passes: no secrets, headers set, forms protected, third-party scripts listed.' },
-  { id: 'qa', title: 'Full QA', skills: ['qa-harness'], gate: '0 console errors, 0 failed requests, 0 horizontal overflow at 1440/390/360 + reduced motion; screenshots looked at.' },
+  { id: 'assets', title: 'Images, video, models (build)', skills: ['imagery-assets-licensing'], gate: 'Every asset has <asset>.credit.json; credits-check passes; CC BY attribution visible on the page.' },
+  { id: 'interaction', title: 'Interaction layer (build)', skills: ['micro-interactions-and-cursor'], gate: 'Every state designed (hover, focus, active, loading, empty, error, success, disabled); cursor off on coarse pointers.' },
+  { id: 'glass', title: 'Glass UI (build)', skills: ['liquid-glass-ui'], when: (b) => b.glass, gate: 'Text on glass at 4.5:1 over the worst frame behind it; fallback when backdrop-filter is missing.' },
+  { id: 'configurator', title: 'Product configurator (build)', skills: ['interactive-product-configurator'], when: (b) => b.configurator, gate: 'Drag and tap paths both complete an order; live price; keyboard path; form labelled as concept if not wired.' },
+  { id: 'parity', title: 'Phone = PC (quality gate)', skills: ['responsive-phone-pc-parity'], gate: 'parity-check passes on the matrix incl. 375x667; main CTA above the fold on every size.' },
+  { id: 'speed', title: 'Performance (quality gate)', skills: ['performance-desktop-max-and-mobile'], gate: 'budget-check inside the tier budget; LCP <= 2.5 s, CLS <= 0.1, INP <= 200 ms measured; desktop quality untouched.' },
+  { id: 'a11y', title: 'Accessibility (quality gate)', skills: ['accessibility-and-reduced-motion'], gate: 'a11y-check exits 0 at 1440 and 390; keyboard walk-through done; reduced-motion pass designed per scene.' },
+  { id: 'seo', title: 'SEO and sharing (quality gate)', skills: ['seo-and-meta'], gate: 'seo-check exits 0; sitemap.xml + robots.txt live; OG image 1200x630 previews right; JSON-LD validates.' },
+  { id: 'security', title: 'Security (quality gate)', skills: ['web-security'], gate: 'check.mjs passes: no secrets, headers set, forms protected, third-party scripts listed.' },
+  { id: 'qa', title: 'Full QA (quality gate)', skills: ['qa-harness'], gate: '0 console errors, 0 failed requests, 0 horizontal overflow at 1440/390/360 + reduced motion; screenshots looked at.' },
   { id: 'deliver', title: 'Deploy and handover', skills: ['client-site-delivery-workflow'], gate: 'Live URL answers 200; Search Console sitemap submitted; handover note + credits + licence sent; evidence attached.' },
 ];
 
@@ -71,7 +75,8 @@ export const ALSO = {
   research: ['inspiration-and-practice-method'],
   palette: ['ui-polish-eight-mistakes', 'style-and-light-recipes'],
   type: ['ui-polish-eight-mistakes'],
-  layout: ['landing-page-structure', 'designer-rules-ayzz-mahsa'],
+  structure: ['app-redesign-system'],
+  layout: ['designer-rules-ayzz-mahsa'],
   assets: ['ai-assisted-asset-pipeline', 'ai-design-first-build'],
   motion: ['figma-prototype-animation', 'figma-scroll-motion-recipes'],
   deliver: ['client-design-process'],

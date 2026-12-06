@@ -1,6 +1,6 @@
 ---
 name: premium-website-playbook
-description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in order - intake and brief, reference teardown, the one idea, tier and budgets, palette, type, layout, copy, assets, motion, scroll video, 3D, interaction, phone parity, performance, accessibility, SEO, security, QA, deploy and handover - naming which of the 25 Zyqor skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 25 skills exist and are linked) and a route planner page.
+description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (section order, build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 27 Zyqor skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 27 skills exist and are linked) and a route planner page.
 when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, before quoting a tier, when an agent is about to start coding without a brief
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.0.0
@@ -8,7 +8,7 @@ version: 1.0.0
 
 # Premium website playbook (start here)
 
-This is the map. The other 24 skills in this folder each teach one craft in depth; this one says **which craft, in
+This is the map. The other 26 skills in this folder each teach one craft in depth; this one says **which craft, in
 which order, and what must be true before moving on**. An agent that follows it does not skip the brief, does not
 start with a hero animation, and does not ship anything it has not checked.
 
@@ -25,7 +25,7 @@ node skills/premium-website-playbook/scripts/route.mjs --tier premium --video --
 node skills/premium-website-playbook/scripts/route.mjs --tier normal --type local-business --json > route.json
 node skills/premium-website-playbook/scripts/route.mjs --steps --tier premium   # just the step ids, to see the shape
 node skills/premium-website-playbook/scripts/route.mjs --step copy --tier premium  # only the step you are on: its 1-2 skills, its gate, what comes next
-node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 25 skills present, named, linked; start commands exist
+node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 27 skills present, named, linked; start commands exist
 ```
 
 **Context discipline.** This repo has 38 skills and 203 guides; no agent should hold them all at once.
@@ -64,67 +64,75 @@ Zyqor Studio's rule (Sujon, 30 Oct 2026): *"PC me no compromise, ek dam best."*
 
 ## 1. The route at a glance
 
-| # | Step | Open this skill | You leave with | Gate (must pass) |
-|---|---|---|---|---|
-| 1 | Intake and brief | [`client-site-delivery-workflow`](../client-site-delivery-workflow/) | brief.json + scope the client said yes to | brief has goal, audience, tier, pages, assets, deadline |
-| 2 | Reference teardown | [`award-winning-reference-research`](../award-winning-reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | verified reference list + 3-5 teardown cards | awards verified on the gallery page; each card says take / never take |
-| 3 | The one idea | [`unique-idea-and-concept`](../unique-idea-and-concept/), [`unique-concepts`](../unique-concepts/) | idea sentence, chapters, 3 signature details | `storyboard.mjs` passes |
-| 4 | Tier and budgets | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | tier, weight budget, fps target | nothing outside the tier promised |
-| 5 | Palette | [`colour-systems`](../colour-systems/) | canvas / ink / accent tokens | `palette.mjs --check` VERDICT PASS |
-| 6 | Typography | [`typography-premium`](../typography-premium/) | font pair, fluid scale, licence notes | licences recorded, 2-3 weights |
-| 7 | Layout | [`layout-grid-spacing`](../layout-grid-spacing/) | named structure per section, spacing scale | one focal point per section |
-| 8 | Copy | [`copywriting-for-premium-sites`](../copywriting-for-premium-sites/) | every word on the page | `copy-lint.mjs` passes |
-| 9 | Assets | [`imagery-assets-licensing`](../imagery-assets-licensing/) | images, video, models + credit files | `credits-check.mjs` passes |
-| 10 | Motion | [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/) | easing tokens, reveals, pinned chapters | every animation answers "why" |
-| 11 | Scroll video (optional) | [`scroll-video-hero`](../scroll-video-hero/) | all-keyframe clip, poster, phone clip | scrubs smoothly, still for reduced motion |
-| 12 | 3D (optional) | [`threejs-3d-premium`](../threejs-3d-premium/), [`model-optimisation-phone`](../model-optimisation-phone/) | real model, lighting, one GLB | side-by-side render proof, poster fallback |
-| 13 | Interaction | [`micro-interactions-and-cursor`](../micro-interactions-and-cursor/), [`liquid-glass-ui`](../liquid-glass-ui/), [`interactive-product-configurator`](../interactive-product-configurator/) | states, hover, cursor, glass, configurator | every state designed |
-| 14 | Phone = PC | [`responsive-phone-pc-parity`](../responsive-phone-pc-parity/) | recomposed phone build | `parity-check.mjs` passes |
-| 15 | Performance | [`performance-desktop-max-and-mobile`](../performance-desktop-max-and-mobile/) | budgets met, vitals measured | `budget-check.mjs` passes |
-| 16 | Accessibility | [`accessibility-and-reduced-motion`](../accessibility-and-reduced-motion/) | WCAG 2.2 AA, reduced-motion design | `a11y-check.mjs` exits 0 |
-| 17 | SEO and sharing | [`seo-and-meta`](../seo-and-meta/) | tags, OG image, JSON-LD, sitemap, robots | `seo-check.mjs` exits 0 |
-| 18 | Security | [`web-security`](../web-security/) | headers, CSP, safe forms | `check.mjs` passes |
-| 19 | QA | [`qa-harness`](../qa-harness/) | screenshots, results.json | 0 errors at 1440/390/360 + reduced |
-| 20 | Deploy and handover | [`client-site-delivery-workflow`](../client-site-delivery-workflow/) | live URL, Search Console, handover note | live checks pass on the real URL |
+The phases of [`START-HERE.md`](../../START-HERE.md), one step at a time. Strategy > references > structure >
+colour > typography > layout/UI > motion > build > quality gate > delivery. Every step has a gate: the step is not
+done until the gate passes.
 
-This file is [`premium-website-playbook`](../premium-website-playbook/) itself. That is all 25 skills.
+| # | Step (phase) | Skills to open | Gate before the next step |
+|---|---|---|---|
+| 1 | Intake and brief (strategy) | [`client-site-delivery-workflow`](../client-site-delivery-workflow/) | Brief written: goal, audience, tier, pages, must-haves, deadline, 5-line token summary placeholder. |
+| 2 | The one idea (strategy) | [`unique-idea-and-concept`](../unique-idea-and-concept/), [`unique-concepts`](../unique-concepts/) | Idea sentence "[product] as [thing/place]" passes `storyboard.mjs`; 3-7 chapters; 3 signature details. |
+| 3 | Tier and budgets (strategy) | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | Tier written with weight budget, frame-rate target, feature list. |
+| 4 | Copy (strategy) | [`copywriting-for-premium-sites`](../copywriting-for-premium-sites/) | `copy-lint.mjs` passes; hero sentence written. Words are strategy - they drive the structure next. |
+| 5 | Reference teardown (references) | [`award-winning-reference-research`](../award-winning-reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
+| 6 | Structure (structure) | [`landing-page-structure`](../landing-page-structure/), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
+| 7 | Palette (colour) | [`colour-systems`](../colour-systems/) | `palette.mjs --check` VERDICT PASS; colour tokens now fill the spec. |
+| 8 | Typography (typography) | [`typography-premium`](../typography-premium/) | Display + body (+ optional mono) chosen, licences recorded, fluid scale tokens into the spec. |
+| 9 | Layout and grid (layout/UI) | [`layout-grid-spacing`](../layout-grid-spacing/) | Named structure per section, one spacing scale, one focal point, phone recomposition sketched; spec fully tokenized. |
+| 10 | Motion and scroll story (motion) | [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/) | Three easing tokens; every animation answers the motion questions; key moves prototyped. |
+| 11 | Scroll video, only if the idea needs it (motion) | [`scroll-video-hero`](../scroll-video-hero/) | All-keyframe encode, poster, reduced-motion still, phone clip; smooth scrub at 1440. |
+| 12 | 3D scene (motion / build) | [`threejs-3d-premium`](../threejs-3d-premium/), [`model-optimisation-phone`](../model-optimisation-phone/) | Real credited model, HDRI + PBR, one GLB both builds, poster fallback. |
+| 13 | Assets (build) | [`imagery-assets-licensing`](../imagery-assets-licensing/) | Every asset has `<asset>.credit.json`; credits-check passes. |
+| 14 | Interaction layer (build) | [`micro-interactions-and-cursor`](../micro-interactions-and-cursor/), [`liquid-glass-ui`](../liquid-glass-ui/), [`interactive-product-configurator`](../interactive-product-configurator/) | Every state designed; glass at 4.5:1; configurator drag + tap + keyboard. |
+| 15 | Phone = PC (quality gate) | [`responsive-phone-pc-parity`](../responsive-phone-pc-parity/) | parity-check passes incl. 375x667; main CTA above the fold. |
+| 16 | Performance (quality gate) | [`performance-desktop-max-and-mobile`](../performance-desktop-max-and-mobile/) | budget-check inside tier; LCP <= 2.5 s, CLS <= 0.1, INP <= 200 ms measured. |
+| 17 | Accessibility (quality gate) | [`accessibility-and-reduced-motion`](../accessibility-and-reduced-motion/) | a11y-check exits 0; keyboard walk-through; reduced-motion pass. |
+| 18 | SEO and sharing (quality gate) | [`seo-and-meta`](../seo-and-meta/) | seo-check exits 0; sitemap + robots live; OG 1200x630; JSON-LD validates. |
+| 19 | Security (quality gate) | [`web-security`](../web-security/) | check.mjs passes: no secrets, headers, forms protected. |
+| 20 | QA (quality gate) | [`qa-harness`](../qa-harness/) | 0 console errors / failed requests / overflow at 1440/390/360 + reduced motion; screenshots looked at. |
+| 21 | Deploy and handover (delivery) | [`client-site-delivery-workflow`](../client-site-delivery-workflow/) | Live URL 200; sitemap submitted; handover note + credits + licences sent. |
 
-**Order matters for three reasons.** Copy comes before motion because animation is choreography for words and
-images that must already exist (scroll-world times every section's copy to its segment: the first greets on landing and
-fades by 62% of the segment, SW-T15; that timing cannot be set for words that are not written yet). Tier comes before palette
-because the tier decides the budget for everything after it. Accessibility and SEO come after interaction but before
-QA because they change markup, and QA must test the final markup.
+**Order matters.** Copy sits inside strategy, before structure and motion, because structure and animation are
+choreography for words that must already exist (scroll-world times every section's copy to its segment, SW-T15 -
+that timing cannot be set for words that are not written yet). Tier comes before palette because the tier decides
+the budget for everything after it. Structure is a separate step after references, and its output is a
+structure-only, unstyled wireframe: colour and type tokens enter the spec only after the palette and typography
+steps, so nobody dresses a layout before the system exists. Accessibility and SEO come after interaction but before
+QA because they change markup, and QA must test the final markup. QA and security stay before delivery.
 
----
+## 2. The 26 skills, grouped by job
 
-## 2. The 24 skills, grouped by job
+Grouped by the canonical phases of [START-HERE.md](../../START-HERE.md).
 
 | Job | Skill | One line |
 |---|---|---|
-| Plan | [`premium-website-playbook`](../premium-website-playbook/) | this file: order of work, gates, routing |
-| Plan | [`client-site-delivery-workflow`](../client-site-delivery-workflow/) | intake, brief, scope, staging, deploy, handover |
-| Plan | [`award-site-teardown-method`](../award-site-teardown-method/) | study award sites, extract techniques not content |
-| Plan | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | what separates $300 / $1k / $10k work |
-| Idea | [`unique-idea-and-concept`](../unique-idea-and-concept/) | the one big idea, metaphor, chapters, camera grammar |
-| Idea | [`unique-concepts`](../unique-concepts/) | idea generators, filters, the seven mistakes |
-| Design | [`colour-systems`](../colour-systems/) | 3-colour OKLCH palettes with contrast checks |
-| Design | [`typography-premium`](../typography-premium/) | pairing, fluid scale, licences, loading |
-| Design | [`layout-grid-spacing`](../layout-grid-spacing/) | 14 named structures, grid, spacing, rhythm |
-| Content | [`copywriting-for-premium-sites`](../copywriting-for-premium-sites/) | headlines, body, CTAs, honest proof |
-| Content | [`imagery-assets-licensing`](../imagery-assets-licensing/) | real assets, licences, credit files |
+| Strategy | [`premium-website-playbook`](../premium-website-playbook/) | this file: order of work, gates, routing |
+| Strategy | [`client-site-delivery-workflow`](../client-site-delivery-workflow/) | intake, brief, scope, staging, deploy, handover |
+| Strategy | [`unique-idea-and-concept`](../unique-idea-and-concept/) | the one big idea, metaphor, chapters, camera grammar |
+| Strategy | [`unique-concepts`](../unique-concepts/) | idea generators, filters, the seven mistakes |
+| Strategy | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | what separates $300 / $1k / $10k work |
+| Strategy | [`copywriting-for-premium-sites`](../copywriting-for-premium-sites/) | headlines, body, CTAs, honest proof - words are strategy |
+| References | [`award-winning-reference-research`](../award-winning-reference-research/) | verified award winners, collected with check dates |
+| References | [`award-site-teardown-method`](../award-site-teardown-method/) | study award sites, extract techniques not content |
+| Structure | [`landing-page-structure`](../landing-page-structure/) | section order that builds trust fast |
+| Structure | [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | the spec and storyboard before code; structure-only first pass |
+| Colour | [`colour-systems`](../colour-systems/) | 3-colour OKLCH palettes with contrast checks |
+| Typography | [`typography-premium`](../typography-premium/) | pairing, fluid scale, licences, loading |
+| Layout/UI | [`layout-grid-spacing`](../layout-grid-spacing/) | 14 named structures, grid, spacing, rhythm |
 | Motion | [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/) | easing, reveals, pinned chapters, smooth scroll |
 | Motion | [`scroll-video-hero`](../scroll-video-hero/) | scroll-scrubbed video hero |
-| 3D | [`threejs-3d-premium`](../threejs-3d-premium/) | models, PBR, HDRI, post-processing |
-| 3D | [`model-optimisation-phone`](../model-optimisation-phone/) | one GLB for desktop and phone, proven |
-| Interaction | [`micro-interactions-and-cursor`](../micro-interactions-and-cursor/) | hover, magnetic, cursor, states, sound |
-| Interaction | [`liquid-glass-ui`](../liquid-glass-ui/) | glass nav, cards, sheets with fallbacks |
-| Interaction | [`interactive-product-configurator`](../interactive-product-configurator/) | drag-to-build with live price |
-| Ship | [`responsive-phone-pc-parity`](../responsive-phone-pc-parity/) | phone recomposition with desktop quality |
-| Ship | [`performance-desktop-max-and-mobile`](../performance-desktop-max-and-mobile/) | budgets, critical path, vitals |
-| Ship | [`accessibility-and-reduced-motion`](../accessibility-and-reduced-motion/) | WCAG 2.2 AA, keyboard, reduced motion |
-| Ship | [`seo-and-meta`](../seo-and-meta/) | meta, OG, JSON-LD, sitemap, Search Console |
-| Ship | [`web-security`](../web-security/) | secrets, headers, CSP, forms |
-| Ship | [`qa-harness`](../qa-harness/) | the one-command test at three sizes |
+| Motion | [`threejs-3d-premium`](../threejs-3d-premium/) | models, PBR, HDRI, post-processing |
+| Motion | [`model-optimisation-phone`](../model-optimisation-phone/) | one GLB for desktop and phone, proven |
+| Build | [`imagery-assets-licensing`](../imagery-assets-licensing/) | real assets, licences, credit files |
+| Build | [`micro-interactions-and-cursor`](../micro-interactions-and-cursor/) | hover, magnetic, cursor, states, sound |
+| Build | [`liquid-glass-ui`](../liquid-glass-ui/) | glass nav, cards, sheets with fallbacks |
+| Build | [`interactive-product-configurator`](../interactive-product-configurator/) | drag-to-build with live price |
+| Quality gate | [`responsive-phone-pc-parity`](../responsive-phone-pc-parity/) | phone recomposition with desktop quality |
+| Quality gate | [`performance-desktop-max-and-mobile`](../performance-desktop-max-and-mobile/) | budgets, critical path, vitals |
+| Quality gate | [`accessibility-and-reduced-motion`](../accessibility-and-reduced-motion/) | WCAG 2.2 AA, keyboard, reduced motion |
+| Quality gate | [`seo-and-meta`](../seo-and-meta/) | meta, OG, JSON-LD, sitemap, Search Console |
+| Quality gate | [`web-security`](../web-security/) | secrets, headers, CSP, forms |
+| Quality gate | [`qa-harness`](../qa-harness/) | the one-command test at three sizes |
 
 ---
 
@@ -142,7 +150,34 @@ for the 5-line token summary (section 5). `scripts/brief.mjs --new` in the deliv
 
 Gate: the client (or Sujon, for concept work) said yes to the scope in writing.
 
-### Step 2. Reference teardown  ->  `award-winning-reference-research`, `award-site-teardown-method`
+### Step 2. The one idea  ->  `unique-idea-and-concept`, `unique-concepts`
+
+One sentence: **"[product] as [thing or place]"** ("a bakery as a sunrise over a wheat field", "a barber as a
+tailor's ledger"). Then 3-7 chapters, a camera or reading direction, and **three hand-made signature details**
+(Drive W5) that a template would never have. Run `storyboard.mjs`. Generate 10 ideas, keep 1 (the filter in
+`unique-concepts` §6).
+
+Gate: idea sentence passes; signature details listed; no chapter exists only to show an effect.
+
+### Step 3. Tier and budgets  ->  `premium-tiers-normal-advanced-premium`
+
+| | NORMAL ($300) | ADVANCED ($1k) | PREMIUM ($10k) |
+|---|---|---|---|
+| Promise | simple but premium | scroll-based story + 3D or video | everything: content, top quality, fast delivery |
+| Own-file weight, desktop first load | <= 1.5 MB | <= 3 MB | <= 8 MB |
+| Motion | CSS reveals, hover states | pinned chapters, smooth scroll, one scroll video or one 3D scene | multiple scenes, custom shaders or a configurator, sound (opt-in) |
+| Assets | client photos + CC0 | + one real model or one clip | + commissioned or own-shot footage / models |
+
+(Prices from Sujon's tier note, Oct 2026; budgets from `performance-desktop-max-and-mobile` §1.) Write the tier down;
+it decides the budget of every step after it.
+
+### Step 4. Copy  ->  `copywriting-for-premium-sites`
+
+Write every word before motion is designed. Specific nouns and numbers, no filler ("unlock", "seamless", "elevate"),
+no AI wording, no fake testimonials or logos (Drive H1, H3, H4), one language per site (H11), calm and specific CTAs
+(H12). `copy-lint.mjs` passes.
+
+### Step 5. Reference teardown  ->  `award-winning-reference-research`, `award-site-teardown-method`
 
 Collect the pool first with `award-winning-reference-research`: Awwwards first (Sujon's #1), then FWA, CSSDA and
 the Webby Awards, plus Pinterest for visual ideas. Every award claim verified on the gallery's own page or feed
@@ -155,62 +190,39 @@ illustrations, copy, photos, models).
 
 Gate: cards saved in the project notes. No reference's content appears anywhere in the build.
 
-### Step 3. The one idea  ->  `unique-idea-and-concept`, `unique-concepts`
+### Step 6. Structure: section order, build spec, unstyled wireframe  ->  `landing-page-structure`, `build-spec-and-storyboard`
 
-One sentence: **"[product] as [thing or place]"** ("a bakery as a sunrise over a wheat field", "a barber as a
-tailor's ledger"). Then 3-7 chapters, a camera or reading direction, and **three hand-made signature details**
-(Drive W5) that a template would never have. Run `storyboard.mjs`. Generate 10 ideas, keep 1 (the filter in
-`unique-concepts` §6).
+Fix the section order first (hero, proof, problem, solution, features, FAQ, CTA - the order that builds trust),
+then write the build spec and start the storyboard before any code. **This pass is structure only**: section
+order, DOM order, what is fixed or pinned, layering, and an unstyled wireframe or grey mockup. Do not write
+colour, type or spacing token tables yet - they complete after palette (step 7), typography (step 8) and layout
+(step 9), and the styled storyboard stills come once the tokens exist. Gate: section order agreed and the
+structure-only wireframe approved; the spec-lint.mjs pass happens on the full tokenized spec after step 9, before
+any build code.
 
-Gate: idea sentence passes; signature details listed; no chapter exists only to show an effect.
-
-### Step 4. Tier and budgets  ->  `premium-tiers-normal-advanced-premium`
-
-| | NORMAL ($300) | ADVANCED ($1k) | PREMIUM ($10k) |
-|---|---|---|---|
-| Promise | simple but premium | scroll-based story + 3D or video | everything: content, top quality, fast delivery |
-| Own-file weight, desktop first load | <= 1.5 MB | <= 3 MB | <= 8 MB |
-| Motion | CSS reveals, hover states | pinned chapters, smooth scroll, one scroll video or one 3D scene | multiple scenes, custom shaders or a configurator, sound (opt-in) |
-| Assets | client photos + CC0 | + one real model or one clip | + commissioned or own-shot footage / models |
-
-(Prices from Sujon's tier note, Oct 2026; budgets from `performance-desktop-max-and-mobile` §1.) Write the tier down;
-it decides steps 9-15.
-
-### Step 5. Palette  ->  `colour-systems`
+### Step 7. Palette  ->  `colour-systems`
 
 Three colours: canvas, ink, accent, from one seed hue, in OKLCH. No pure black, no purple, no neon, no decorative
 gradients (his rule, 27 Oct 2026). Body text 4.5:1 minimum, 7:1 goal. `palette.mjs --check` must print VERDICT PASS.
 
-### Step 6. Typography  ->  `typography-premium`
+### Step 8. Typography  ->  `typography-premium`
 
 One display face + one body face (+ an optional mono for numbers and labels), 2-3 weights total (Drive T3). Fluid
 scale with `clamp()`; display tracking negative (-0.03em around 56px, -0.04em at 80px and above), body line-height 1.5-1.65,
 measure 60-75 characters. Read the licence of every font; OFL is safe to self-host; Fontshare (ITF FFL) files are not
 committed to a public repo.
 
-### Step 7. Layout  ->  `layout-grid-spacing`
+### Step 9. Layout  ->  `layout-grid-spacing`
 
 Pick a **named structure** for each section (never the generic hero + 3 cards + footer wireframe, Drive L1). One
 spacing scale (8-point), one focal point per section (Drive L4), negative space chosen by brand type (L6). Sketch the
 phone recomposition now, not later.
 
-### Step 8. Copy  ->  `copywriting-for-premium-sites`
-
-Write every word before motion is designed. Specific nouns and numbers, no filler ("unlock", "seamless", "elevate"),
-no AI wording, no fake testimonials or logos (Drive H1, H3, H4), one language per site (H11), calm and specific CTAs
-(H12). `copy-lint.mjs` passes.
-
-### Step 9. Assets  ->  `imagery-assets-licensing`
-
-Real photos, real footage, real models; nothing that looks generated. Every file gets `<asset>.credit.json` and CC BY
-work gets visible attribution on the page that uses it (Sujon's credit rule, 28 Oct 2026). `node tools/credits-check.mjs`
-must pass.
-
 ### Step 10. Motion  ->  `motion-and-scroll-storytelling`
 
 Three easing tokens (settle `cubic-bezier(.16,1,.3,1)`, wipe `cubic-bezier(.76,0,.24,1)`, a tiny-overshoot spring for
 toggles only), content reveals of 16-24px rise over 400-520 ms, UI feedback at 180 ms, no bounce on content, no blur-in,
-no endless loops by default (Drive M1-M9; Sujon's 16 Oct timing choice). Motion follows the chapters from step 3.
+no endless loops by default (Drive M1-M9; Sujon's 16 Oct timing choice). Motion follows the chapters from step 2 (the idea).
 Run the motion review questions (Drive Q11) and delete anything that fails them.
 
 ### Step 11. Scroll video (only if the idea needs it)  ->  `scroll-video-hero`
@@ -224,44 +236,50 @@ Real models from credited sources, HDRI lighting, PBR materials, post-processing
 builds, proven with a side-by-side render. Never a blank canvas: a poster image until the model is ready and when WebGL
 is missing (Drive D6).
 
-### Step 13. Interaction  ->  `micro-interactions-and-cursor`, `liquid-glass-ui`, `interactive-product-configurator`
+### Step 13. Assets  ->  `imagery-assets-licensing`
+
+Real photos, real footage, real models; nothing that looks generated. Every file gets `<asset>.credit.json` and CC BY
+work gets visible attribution on the page that uses it (Sujon's credit rule, 28 Oct 2026). `node tools/credits-check.mjs`
+must pass.
+
+### Step 14. Interaction  ->  `micro-interactions-and-cursor`, `liquid-glass-ui`, `interactive-product-configurator`
 
 Design every state: hover, focus, active, loading, empty, error, success, disabled (Drive A5). Magnetic buttons and
 custom cursors only on fine pointers. Glass only where something moves behind it. A configurator when the product is
 assembled from parts (the Hotcoal Kitchen pizza concept, P041, is the worked example).
 
-### Step 14. Phone = PC  ->  `responsive-phone-pc-parity`
+### Step 15. Phone = PC  ->  `responsive-phone-pc-parity`
 
 Test the viewport matrix (1920, 1440, 1280, 1024, 768, 430, 390, 375x667, 360). The primary action is visible on the
 first screen of every size. `svh` for full-height sections, safe areas for fixed bars.
 
-### Step 15. Performance  ->  `performance-desktop-max-and-mobile`
+### Step 16. Performance  ->  `performance-desktop-max-and-mobile`
 
 Inside the tier budget. LCP <= 2.5 s, CLS <= 0.1, INP <= 200 ms (Google's "good" thresholds), measured on a throttled
 phone profile and on desktop. The hero image or poster is preloaded with `fetchpriority="high"`; everything below the
 fold is lazy.
 
-### Step 16. Accessibility  ->  `accessibility-and-reduced-motion`
+### Step 17. Accessibility  ->  `accessibility-and-reduced-motion`
 
 WCAG 2.2 AA: contrast, focus visible, keyboard paths for every pointer action, targets at least 24x24 CSS px (44 on
 touch by Zyqor's rule), alt text, reduced motion designed per scene (not just switched off).
 
-### Step 17. SEO and sharing  ->  `seo-and-meta`
+### Step 18. SEO and sharing  ->  `seo-and-meta`
 
 Unique title (50-60 characters) and meta description (140-160), one H1, canonical, Open Graph + Twitter tags with a
 1200x630 image, JSON-LD for the business or person, `sitemap.xml`, `robots.txt`, then Search Console after deploy.
 
-### Step 18. Security  ->  `web-security`
+### Step 19. Security  ->  `web-security`
 
 No secrets in the repo, security headers, a CSP that allows only what the page loads, forms with a honeypot and
 server-side validation (or labelled "Concept: not sent" when there is no backend).
 
-### Step 19. QA  ->  `qa-harness`
+### Step 20. QA  ->  `qa-harness`
 
 One run at 1440x900, 390x844, 360x740 and a reduced-motion pass: 0 console errors, 0 failed requests, 0 horizontal
 overflow. **Look at every screenshot.** A passing run with a broken-looking page is a FAIL.
 
-### Step 20. Deploy and handover  ->  `client-site-delivery-workflow`
+### Step 21. Deploy and handover  ->  `client-site-delivery-workflow`
 
 Deploy (Vercel from Git, or a static host), check the live URL at 1440 and 390, submit the sitemap in Search Console,
 send the handover note with credits, licences and the evidence (screenshots, scores).
@@ -353,13 +371,13 @@ Completion needs evidence observed **after the last change**.
 
 | What happened (Oct 2026) | Caught by |
 |---|---|
-| The portfolio accent `#8F6420` measured 4.49:1 on the canvas, just under AA | step 5, `palette.mjs` |
-| At 375x667 (iPhone SE) the main button sat below the first screen; 1440/390/360 all passed | step 14, `parity-check.mjs` |
-| Fontshare (ITF FFL) font files were committed to the public repo | step 6, licence notes |
-| Mixkit frame sequences in the public repo; licence not on the allow-list | step 9, credits gate |
+| The portfolio accent `#8F6420` measured 4.49:1 on the canvas, just under AA | step 7, `palette.mjs` |
+| At 375x667 (iPhone SE) the main button sat below the first screen; 1440/390/360 all passed | step 15, `parity-check.mjs` |
+| Fontshare (ITF FFL) font files were committed to the public repo | step 8, licence notes |
+| Mixkit frame sequences in the public repo; licence not on the allow-list | step 13, credits gate |
 | Concepts shipped with code-made placeholder models instead of real ones | step 12 ("real model, credited") |
-| A fixed 3D stage drew over the footer and credits on phone and desktop | step 19, looking at the screenshots |
-| A builder ignored the credit rule; every asset needed a backfill | step 9 gate before any push |
+| A fixed 3D stage drew over the footer and credits on phone and desktop | step 20, looking at the screenshots |
+| A builder ignored the credit rule; every asset needed a backfill | step 13 gate before any push |
 | Too many concepts, too few skills: the owner had to redirect the work | step 1, scope agreed in writing |
 
 ---
@@ -387,12 +405,12 @@ Don't:
 ## 11. Ship checklist (the whole route)
 
 - [ ] Brief agreed in writing; tier and budget recorded.
-- [ ] 3-5 teardown cards; nothing copied.
 - [ ] Idea sentence + 3 signature details; `storyboard.mjs` passes.
-- [ ] 5-line token summary matches `:root`.
-- [ ] `palette.mjs --check` PASS; licences of every font recorded.
-- [ ] Named structure for every section; one focal point each.
 - [ ] `copy-lint.mjs` passes; no AI wording; no fake proof.
+- [ ] 3-5 teardown cards; nothing copied.
+- [ ] Section order agreed; structure-only unstyled wireframe approved; spec-lint.mjs passes on the full spec after tokens.
+- [ ] `palette.mjs --check` PASS; licences of every font recorded.
+- [ ] Named structure for every section; one focal point each; 5-line token summary matches `:root`.
 - [ ] `credits-check.mjs` passes; CC BY attribution visible.
 - [ ] Motion review questions answered; reduced-motion version designed.
 - [ ] 3D / video: fallback poster or still screenshotted.
@@ -412,7 +430,7 @@ Don't:
 
 | File | What |
 |---|---|
-| `scripts/route.mjs` | the router: route for a tier + features (text or `--json`), `--steps` / `--step <id>` for one step at a time (context discipline), and `--lint` for the repo (24 skills present, frontmatter names match, all linked from this file, every `node ...` start command exists). Importable as an ES module. |
+| `scripts/route.mjs` | the router: route for a tier + features (text or `--json`), `--steps` / `--step <id>` for one step at a time (context discipline), and `--lint` for the repo (27 skills present, frontmatter names match, all linked from this file, every `node ...` start command exists). Importable as an ES module. |
 | `examples/index.html` | route planner page using the same module, with self-tests (`window.__skillTest`). |
 | `examples/brief.example.json` | a filled brief for a PREMIUM product site, the shape step 1 produces. |
 | `CREDITS.md` | sources |
@@ -430,7 +448,7 @@ Don't:
 
 ## Companion skills (designer rules, added 2026-12-05)
 
-Optional reading from the designer-rules set. They sit beside the 25 core skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
+Optional reading from the designer-rules set. They sit beside the 27 core skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
 
 | Step | Companion skills |
 |---|---|
@@ -438,7 +456,8 @@ Optional reading from the designer-rules set. They sit beside the 25 core skills
 | research | [inspiration-and-practice-method](../inspiration-and-practice-method/) |
 | palette | [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/), [style-and-light-recipes](../style-and-light-recipes/) |
 | type | [ui-polish-eight-mistakes](../ui-polish-eight-mistakes/) |
-| layout | [landing-page-structure](../landing-page-structure/), [designer-rules-ayzz-mahsa](../designer-rules-ayzz-mahsa/) |
+| structure | [app-redesign-system](../app-redesign-system/) |
+| layout | [designer-rules-ayzz-mahsa](../designer-rules-ayzz-mahsa/) |
 | assets | [ai-assisted-asset-pipeline](../ai-assisted-asset-pipeline/), [ai-design-first-build](../ai-design-first-build/) |
 | motion | [figma-prototype-animation](../figma-prototype-animation/) |
 | deliver | [client-design-process](../client-design-process/) |

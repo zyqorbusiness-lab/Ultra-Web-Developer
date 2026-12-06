@@ -14,64 +14,122 @@ this file applies it to website builds.
 
 ---
 
-## Phase 0 - Brief and spec (before any design)
+The phases follow the canonical order of [START-HERE.md](START-HERE.md):
+strategy > references > structure > colour > typography > layout/UI > motion >
+build > quality gate > delivery. QA and security stay before delivery.
 
-**Skills:** `build-spec-and-storyboard`, `client-site-delivery-workflow` (intake).
-**Do:** write the spec and storyboard first; lint it.
+## Phase 1 - Strategy: brief, idea, tier, words
+
+**Skills:** `client-site-delivery-workflow` (intake), `unique-idea-and-concept`,
+`unique-concepts`, `premium-tiers-normal-advanced-premium`,
+`copywriting-for-premium-sites`.
+**Do:** write the brief first (audience, the one big thing the page must do,
+tier - normal / advanced / premium - and what is explicitly out of scope).
+Then the one big idea ("[product] as [thing or place]"), its metaphor, story
+arc and chapters. Lock the tier and its budgets. Then write the real copy:
+words are strategy, and structure and motion are choreography for words that
+must already exist.
 
 ```bash
-node skills/build-spec-and-storyboard/scripts/spec-lint.mjs <spec.md>
+node skills/unique-idea-and-concept/scripts/storyboard.mjs <idea>
+node skills/copywriting-for-premium-sites/scripts/copy-lint.mjs <page.html>
 ```
 
-**Gate:** spec names the audience, the one big thing the page must do, the
-tier (normal / advanced / premium) and what is explicitly out of scope.
+**Gate:** the idea survives the skill's constraint cards; it is not a generic
+"modern landing page". Copy passes copy-lint: no filler, no AI wording, no
+fake proof.
 
-## Phase 1 - Idea and concept
+## Phase 2 - References
 
-**Skills:** `award-winning-reference-research`, `award-site-teardown-method`, `unique-idea-and-concept`, `unique-concepts`.
-**Do:** collect the reference pool first - verified award winners (Awwwards
-first, then FWA / CSSDA / Webby Awards, check dates recorded) plus Pinterest
-visual references - tear down 3-5 of them, then write the one big idea
-("[product] as [thing or place]"), its metaphor, story arc and chapters:
+**Skills:** `award-winning-reference-research`, `award-site-teardown-method`.
+**Do:** collect the reference pool - verified award winners (Awwwards first,
+then FWA / CSSDA / Webby Awards, check dates recorded) plus Pinterest visual
+references - then tear down 3-5 of them, each card saying what to take
+(structure, rhythm, choreography) and what never to take (logo, copy, photos).
 
 ```bash
 node skills/award-winning-reference-research/scripts/award-refs.mjs collect --out work/references
 node skills/award-winning-reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
 ```
 
-Check the idea sentence:
+**Gate:** 3-5 teardown cards with verified sources and check dates.
+
+## Phase 3 - Structure: section order, spec, unstyled wireframe
+
+**Skills:** `landing-page-structure`, `build-spec-and-storyboard`.
+**Do:** fix the section order (hero, proof, problem, solution, features, FAQ,
+CTA - the order that builds trust), then write the build spec and start the
+storyboard before any code. This pass is **structure only**: section order,
+DOM order, what is fixed or pinned, layering, and a structure-only, unstyled
+wireframe or grey mockup. Do not write colour, type or spacing token tables
+yet - they complete after Phases 4-6, and the full tokenized spec is what
+passes spec-lint before the build:
 
 ```bash
-node skills/unique-idea-and-concept/scripts/storyboard.mjs <idea>
+node skills/build-spec-and-storyboard/scripts/spec-lint.mjs <spec.md>
 ```
 
-**Gate:** the idea survives the skill's constraint cards; it is not a generic
-"modern landing page".
+**Gate:** section order agreed; the structure-only unstyled wireframe is
+approved. No tokens exist yet; nothing is styled before colour is chosen.
 
-## Phase 2 - Design tokens
+## Phase 4 - Colour
 
-**Skills:** `colour-systems`, `typography-premium`, `layout-grid-spacing`.
-**Do:** pick the palette, type scale and page structure as tokens before
-pixels. Generate and check them:
+**Skills:** `colour-systems`.
+**Do:** pick the palette as tokens before pixels. Generate and check:
 
 ```bash
 node skills/colour-systems/scripts/palette.mjs        # OKLCH + WCAG checks
 node skills/unique-concepts/tools/palette-check.mjs
+npm run guidance -- search "oklch color palette"
 ```
+
+**Gate:** palette passes WCAG at the sizes the type scale will assign; colour
+tokens now fill the spec.
+
+## Phase 5 - Typography
+
+**Skills:** `typography-premium`.
+**Do:** one display + one body (+ optional mono), 2-3 weights, licences read
+and recorded, fluid scale written as tokens.
+
+```bash
+npm run guidance -- search "fluid typography clamp"
+```
+
+**Gate:** licences recorded; type tokens into the spec.
+
+## Phase 6 - Layout and UI
+
+**Skills:** `layout-grid-spacing`.
+**Do:** named structure per section, one spacing scale, one focal point per
+section, phone recomposition sketched. With colour, type and layout tokens
+in, the spec is now fully tokenized - run spec-lint on the complete spec
+before any build code.
 
 **Guidance check:** query the platform guides for the layout primitives you
 plan to use *before* hand-rolling them:
 
 ```bash
 npm run guidance -- search "container queries layout"
-npm run guidance -- search "oklch color palette"
-npm run guidance -- search "fluid typography clamp"
 ```
 
-**Gate:** palette passes WCAG at the sizes the type scale assigns; layout is
-one of the 14 named structures or a documented deviation.
+**Gate:** layout is one of the 14 named structures or a documented deviation;
+the full spec passes spec-lint.
 
-## Phase 3 - Build plan (scope the work)
+## Phase 7 - Motion
+
+**Skills:** `motion-and-scroll-storytelling`, `scroll-video-hero`,
+`threejs-3d-premium`, `model-optimisation-phone` - whichever the idea needs.
+**Do:** three easing tokens; every animation answers the motion questions
+(why, what changed, readable without it); prototype the key moves before
+code; design the reduced-motion pass per scene. Scroll video gets an
+all-keyframe encode, poster frame and reduced-motion still; 3D gets a real
+credited model and a poster fallback.
+
+**Gate:** motion plan approved against the idea's chapters; key moves
+prototyped.
+
+## Phase 8 - Build, guidance-checked (scope the work first)
 
 **Gravitas invariants 1-2.** Declare what will be written: pages, components
 from `components/`, new code. Read every file you will touch first. Planning
@@ -79,10 +137,7 @@ effort follows risk: a one-section page is `direct`, a multi-page premium
 site is `deep`. Writes stay inside the declared scope; if the scope is wrong,
 amend it openly, don't route around it.
 
-## Phase 4 - Build, guidance-checked
-
-**Skills:** `motion-and-scroll-storytelling`, `threejs-3d-premium`,
-`micro-interactions-and-cursor`, `liquid-glass-ui`, `scroll-video-hero`,
+**Skills:** `micro-interactions-and-cursor`, `liquid-glass-ui`,
 `interactive-product-configurator` - whichever the design needs.
 **Components:** start from `components/` where one fits instead of writing
 from scratch; each has keyboard/touch/reduced-motion handling built in.
@@ -101,30 +156,23 @@ npm run guidance -- search "form validation styling"
 Topic map for which guides exist: [docs/INTEGRATION.md](docs/INTEGRATION.md).
 Queries describe the platform feature, never your app or framework names.
 
-**Copy:** write real copy, then lint it:
+**Assets and credits** (`imagery-assets-licensing`,
+`asset-sources-and-licence-check`, `model-optimisation-phone`): real assets
+only, free sources, a `<file>.credit.json` next to every asset, unclear
+licence means skip. Optimise 3D for phones.
 
 ```bash
-node skills/copywriting-for-premium-sites/scripts/copy-lint.mjs <page.html>
+node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs <url>
 ```
 
 **Gravitas invariant 4.** When a build step fails, change the diagnosis,
 context or strategy before retrying - never re-run the identical failing
 approach.
 
-## Phase 5 - Assets and credits
+**Gate:** every asset has a passing credit file; every state (hover, focus,
+active, loading, empty, error, success, disabled) is designed.
 
-**Skills:** `imagery-assets-licensing`, `asset-sources-and-licence-check`,
-`model-optimisation-phone`.
-**Do:** real assets only, free sources, a `<file>.credit.json` next to every
-asset, unclear licence means skip. Optimise 3D for phones.
-
-```bash
-node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs <url>
-```
-
-**Gate:** every asset has a credit file with a licence that permits the use.
-
-## Phase 6 - QA gates (measured, not vibes)
+## Phase 9 - Quality gate (measured, not vibes)
 
 Run the whole battery; each script prints pass/fail:
 
@@ -133,6 +181,7 @@ node skills/responsive-phone-pc-parity/scripts/parity-check.mjs <url>   # 10 siz
 node skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs <url>  # tier budgets
 node skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs <url>
 node skills/seo-and-meta/scripts/seo-check.mjs <url>
+node skills/web-security/check.mjs <site-dir>                           # secrets, headers, forms
 node skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs <url>
 npm run guidance -- legacy-scan <site-dir>                              # legacy patterns
 ```
@@ -143,13 +192,15 @@ entrance animations settled; screenshot artifacts are not bugs - re-measure
 after settling before reporting overflow.
 
 **Gate:** every applicable check passes *after the last edit*. A green run
-from before the final change does not count (invariant 3).
+from before the final change does not count (invariant 3). Accessibility and
+SEO come before QA because they change markup, and QA must test the final
+markup. Security and QA both stay before delivery.
 
-## Phase 7 - Ship
+## Phase 10 - Delivery
 
 **Skill:** `client-site-delivery-workflow` (staging, evidence, handover).
 Deploy static (Vercel or equivalent), verify the live URL serves the commit
-you built, run the Phase 6 battery against the live URL, record what was not
+you built, run the Phase 9 battery against the live URL, record what was not
 tested (real devices, screen readers, Lighthouse) and say so in the handover
 (invariant 6).
 

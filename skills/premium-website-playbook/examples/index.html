@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Route planner · premium-website-playbook</title>
-<meta name="description" content="Pick a tier and features; get the ordered route through the 24 Zyqor website skills with the gate for each step.">
+<meta name="description" content="Pick a tier and features; get the ordered route through the 27 Zyqor website skills with the gate for each step.">
 <meta name="theme-color" content="#F3EDE1">
 <style>
 :root{--canvas:#F3EDE1;--ink:#17423C;--accent:#8C611C;--line:rgba(23,66,60,.18);--soft:rgba(23,66,60,.06);
@@ -98,17 +98,18 @@ render();
 // self-tests
 let pass = 0, fail = 0; const notes = [];
 const t = (ok, msg) => { ok ? pass++ : (fail++, notes.push(msg)); };
-t(SKILLS.length === 24, 'expected 24 skills, got ' + SKILLS.length);
-t(new Set(SKILLS.map((s) => s.name)).size === 24, 'skill names not unique');
+t(SKILLS.length === 27, 'expected 27 skills, got ' + SKILLS.length);
+t(new Set(SKILLS.map((s) => s.name)).size === 27, 'skill names not unique');
 const n = route({ tier: 'normal' }).map((s) => s.id);
 t(!n.includes('3d') && !n.includes('video'), 'normal must not include 3d/video');
 const p = route({ tier: 'premium', video: true }).map((s) => s.id);
 t(p.includes('3d') && p.includes('video'), 'premium+video must include 3d and video');
-t(p.indexOf('copy') < p.indexOf('motion'), 'copy must come before motion');
-t(p.indexOf('a11y') < p.indexOf('qa') && p.indexOf('seo') < p.indexOf('qa'), 'a11y and seo before qa');
+t(p.indexOf('copy') < p.indexOf('research') && p.indexOf('research') < p.indexOf('structure') && p.indexOf('structure') < p.indexOf('palette') && p.indexOf('palette') < p.indexOf('type') && p.indexOf('type') < p.indexOf('layout') && p.indexOf('layout') < p.indexOf('motion'), 'canonical order: strategy (copy) > references > structure > colour > type > layout > motion');
+t(p.indexOf('motion') < p.indexOf('assets'), 'motion before build (assets)');
+t(p.indexOf('a11y') < p.indexOf('qa') && p.indexOf('seo') < p.indexOf('qa') && p.indexOf('security') < p.indexOf('deliver'), 'a11y and seo before qa; security before delivery');
 t(p[0] === 'brief' && p[p.length - 1] === 'deliver', 'route must start at brief and end at deliver');
 const used = new Set(route({ tier: 'premium', video: true, configurator: true, glass: true }).flatMap((s) => s.skills.map((k) => k.name)));
-t(SKILLS.filter((s) => s.name !== 'premium-website-playbook').every((s) => used.has(s.name)), 'a full route must reach all 23 other skills');
+t(SKILLS.filter((s) => s.name !== 'premium-website-playbook').every((s) => used.has(s.name)), 'a full route must reach all 26 other skills');
 t(ol.children.length > 0, 'route rendered');
 window.__skillTest = { pass, fail, notes };
 </script>

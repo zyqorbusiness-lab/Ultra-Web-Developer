@@ -12,6 +12,13 @@ Sujon's rule, 30 Oct 2026, 2:31 PM IST: *before any website, first a full detail
 each one chosen as the best one by one, a storyboard, everything imagined; then start the work.*
 
 The reason is simple. Every redo in this repo came from a decision that was made while coding instead of before it.
+
+**Two passes, matching the START-HERE order.** The spec is written in two passes, not one. Pass 1 belongs to the
+structure step: section order, DOM order, what is fixed or pinned, layering, and a structure-only, unstyled
+wireframe - no colour, type or spacing tokens yet. Pass 2 completes the token tables (colours with hex and role,
+type with size/weight/tracking/line-height, spacing, motion easings) after the palette, typography and layout
+steps, and the styled storyboard stills come once the tokens exist. The full tokenized spec is still complete
+before any build code; only the styling decisions move to their own steps.
 The P041 pizza was built three times because "real pizza" was never defined up front (see
 [`docs/case-studies/P041-hotcoal-kitchen.md`](../../docs/case-studies/P041-hotcoal-kitchen.md)). A spec is cheap to
 change; a built page is not. An hour on the spec saves a day of rebuilding, and the storyboard lets the client say

@@ -21,31 +21,56 @@ const QA = join(ROOT, 'skills', 'qa-harness', 'qa.mjs');
 test('route --steps lists every step of the tier in order', () => {
   const out = execFileSync(process.execPath, [ROUTE, '--steps', '--tier', 'premium'], { encoding: 'utf8' });
   const lines = out.trim().split('\n');
-  assert.equal(lines.length, 19, 'premium tier without feature flags routes 19 steps');
+  assert.equal(lines.length, 20, 'premium tier without feature flags routes 20 steps');
   assert.match(lines[0], /^1\. brief /);
-  assert.match(lines.at(-1), /^19\. deliver /);
-  assert.ok(lines.some(l => l.startsWith('8. copy ')), 'copy step present');
+  assert.match(lines.at(-1), /^20\. deliver /);
+  assert.ok(lines.some(l => l.startsWith('4. copy ')), 'copy step present in the strategy group');
 });
 
 test('route --step prints one step with its gate and the next step', () => {
   const out = execFileSync(process.execPath, [ROUTE, '--step', 'copy', '--tier', 'premium'], { encoding: 'utf8' });
-  assert.match(out, /Step 8\/19: Copy \(copy\)/);
+  assert.match(out, /Step 4\/20: Copy \(words are strategy\) \(copy\)/);
   assert.match(out, /skill: copywriting-for-premium-sites/);
   assert.match(out, /gate:/);
-  assert.match(out, /Next when the gate passes: assets/);
-  assert.ok(!out.includes('Step 9/19'), 'only the requested step is printed');
+  assert.match(out, /Next when the gate passes: research/);
+  assert.ok(!out.includes('Step 5/20'), 'only the requested step is printed');
 });
 
 test('route --step accepts a step number', () => {
   const out = execFileSync(process.execPath, [ROUTE, '--step', '1', '--tier', 'normal'], { encoding: 'utf8' });
-  assert.match(out, /Step 1\/18: Intake and brief \(brief\)/);
+  assert.match(out, /Step 1\/19: Intake and brief \(brief\)/);
 });
 
 test('route --step with an unknown step exits 2 and names the valid steps', () => {
   const r = spawnSync(process.execPath, [ROUTE, '--step', 'bogus'], { encoding: 'utf8' });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /No step "bogus"/);
-  assert.match(r.stderr, /brief, research, idea/);
+  assert.match(r.stderr, /brief, idea, tier/);
+});
+
+// ---------- canonical route order + skill count (2026-12-06) ----------
+
+test('route follows the START-HERE order: strategy > references > structure > colour > typography > layout > motion > build > quality gate > delivery', async () => {
+  const { route } = await import(ROUTE);
+  const ids = route({ tier: 'premium', video: true, glass: true, configurator: true }).map((s) => s.id);
+  const at = (id) => ids.indexOf(id);
+  // strategy group, then references, then structure
+  assert.ok(at('brief') < at('idea') && at('idea') < at('tier') && at('tier') < at('copy'), 'strategy: brief, idea, tier, copy');
+  assert.ok(at('copy') < at('research'), 'references after strategy');
+  assert.ok(at('research') < at('structure'), 'structure after references');
+  assert.ok(at('structure') < at('palette') && at('palette') < at('type') && at('type') < at('layout'), 'colour > typography > layout after structure');
+  assert.ok(at('layout') < at('motion'), 'motion after layout');
+  assert.ok(at('motion') < at('assets'), 'build after motion');
+  assert.ok(at('parity') < at('speed') && at('speed') < at('a11y') && at('a11y') < at('seo') && at('seo') < at('security') && at('security') < at('qa'), 'quality gate: parity, speed, a11y, seo, security, qa');
+  assert.ok(at('qa') < at('deliver'), 'delivery last, after QA and security');
+});
+
+test('the route planner page self-test count matches SKILLS.length', async () => {
+  const { SKILLS } = await import(ROUTE);
+  const html = readFileSync(join(ROOT, 'skills', 'premium-website-playbook', 'examples', 'index.html'), 'utf8');
+  const m = html.match(/SKILLS\.length === (\d+)/);
+  assert.ok(m, 'planner page self-test asserts a hardcoded skill count');
+  assert.equal(Number(m[1]), SKILLS.length, 'hardcoded count in examples/index.html must match route.mjs SKILLS.length');
 });
 
 // ---------- qa-harness overlap probe ----------

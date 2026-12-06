@@ -14,7 +14,7 @@ Sujon, 30 Oct 2026: *"kaisa ek unique premium advanced website banta hai"*. The 
 winners (an award-site study since removed at the owner's request): they do not start from a layout. They start from **one
 idea that belongs to the client**, and every colour, chapter, motion and interaction serves that idea.
 
-This skill is the step before everything else. Its sibling [`unique-concepts`](../unique-concepts/) has the
+This skill sits inside the strategy step of [START-HERE.md](../../START-HERE.md) - after the brief, before references and structure. Its sibling [`unique-concepts`](../unique-concepts/) has the
 idea-generating machines (matrix, constraint cards, inversion, filter, preflight); this skill is **how to choose,
 shape and stage one idea into a site**.
 
