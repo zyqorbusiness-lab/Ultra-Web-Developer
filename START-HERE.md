@@ -13,7 +13,7 @@ The website-building steps below run in real process order: **strategy -> refere
 - [skills/](skills/README.md): saare 59 design/build skills yahan hain, har ek ka apna SKILL.md. Kab use kare: jab bhi koi page, hero, colour, motion ya client kaam ho, pehle yahan ka matching skill kholo.
 - [components/](components/README.md): 37 ready-made animated components (plain HTML/CSS/JS). Kab use kare: koi naya UI piece banana ho to pehle yahan se uthao, phir customise karo; scratch se mat likho.
 - [docs/](docs/README.md): saari studies, references, QA checklists aur notes. Kab use kare: reference dhundhna ho, taste dekhna ho, ya quality gate pass karna ho.
-- [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): un websites ka full study jo do reference accounts ke reels mein dikhi hain (screenshots + animation notes + credits). Kab use kare: award-level site ka structure aur motion dekhna ho.
+- [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): un websites ka full study jo do reference accounts ke reels mein dikhi hain, plus Awwwards Sites of the Month archive ki ongoing study (34/206 covered - poori list neeche "Covered award sites" section mein). Kab use kare: award-level site ka structure aur motion dekhna ho.
 - [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): owner ki taste profile, 148 matched sites, aur 14 reference photos. Kab use kare: naye project ke liye 3-5 references chunne hon.
 - [assets/](assets/): ready design assets - colour palettes, fonts, glass styles, HDRI lighting. Kab use kare: build mein real colour/font/lighting asset chahiye ho, koi paid source ke bina.
 - [library/](library/README.md): owner ka personal component library system (apne saved UI pieces, template ke saath). Kab use kare: apna banaya hua component save karna ho ya reuse karna ho.
@@ -35,6 +35,45 @@ The website-building steps below run in real process order: **strategy -> refere
 - [CREDITS.md](CREDITS.md) + [NOTICE](NOTICE) + [LICENSE](LICENSE): credits, third-party notices, licence. Kab use kare: koi bhi vendored/reused material add ho to credit yahan update karo.
 - [package.json](package.json): npm scripts (test, guidance). Kab use kare: `npm test` ya `npm run guidance` chalana ho.
 - [favicon.svg](favicon.svg): repo ka favicon. Kab use kare: showcase/library pages ka icon.
+
+## Covered award sites: SOTM study (34 of 206)
+
+Full Sites of the Month archive study, newest first - every covered site gets a folder under [docs/featured-site-coverage/awwwards-sotm/](docs/featured-site-coverage/awwwards-sotm/INDEX.md) with its own screenshots (credited), animation notes and an unverified list. Quality filter: only genuinely good patterns are borrowable; weak findings stay in the coverage docs as observations. Every new covered site is added here in the same batch. Full queue and per-site status: [INDEX.md](docs/featured-site-coverage/awwwards-sotm/INDEX.md).
+
+- #1 [santioni-spirits](docs/featured-site-coverage/awwwards-sotm/santioni-spirits/COVERAGE.md) — SOTD Oct 5, 2026. Key notes: Two-mood brand system; Product-over-giant-type; Typography.
+- #2 [why-zero](docs/featured-site-coverage/awwwards-sotm/why-zero/COVERAGE.md) — SOTD Sep 7, 2026. Key notes: Concept first; Palette; Typography.
+- #3 [era-residence](docs/featured-site-coverage/awwwards-sotm/era-residence/COVERAGE.md) — SOTD Aug 31, 2026. Key notes: Palette as brand; Type system; Composition devices.
+- #4 [lama-lama-2](docs/featured-site-coverage/awwwards-sotm/lama-lama/COVERAGE.md) — SOTD Jul 20, 2026. Key notes: One-font bravado; Dark world, one spectacle; Floating pill navigation instead of a top bar; the motto text inside it swaps per page.
+- #5 [son-daven](docs/featured-site-coverage/awwwards-sotm/son-daven/COVERAGE.md) — SOTD Jun 5, 2026. Key notes: One device, total commitment; Two-colour discipline; Type pairing.
+- #6 [floema](docs/featured-site-coverage/awwwards-sotm/floema/COVERAGE.md) — SOTM May 2026 / SOTD May 13, 2026. Key notes: Calm, product-first system; Pill UI language; Numbered category index.
+- #7 [oryzo-ai](docs/featured-site-coverage/awwwards-sotm/oryzo-ai/COVERAGE.md) — SOTD Apr 13, 2026. Key notes: Satire as structure; Design-tool chrome as ornament; Two-tone discipline.
+- #8 [gq-ap-the-extraordinary-lab](docs/featured-site-coverage/awwwards-sotm/gq-ap-the-extraordinary-lab/COVERAGE.md) — SOTD Mar 26, 2026. Key notes: Sponsored content as cinema; Heritage -> product arc; Restraint in chrome.
+- #9 [the-renaissance-edition](docs/featured-site-coverage/awwwards-sotm/the-renaissance-edition/COVERAGE.md) — SOTD Feb 9, 2026. Key notes: One metaphor, total commitment; Chapter index as navigation; Drop caps and manuscript texture.
+- #10 [brunos-portfolio](docs/featured-site-coverage/awwwards-sotm/brunos-portfolio/COVERAGE.md) — SOTM Jan 2026; SOTD Jan 21, 2026. Key notes: The portfolio IS the game; Click-to-start gate; Hand-written UI on a 3D canvas.
+- #11 [mindmarket](docs/featured-site-coverage/awwwards-sotm/mindmarket/COVERAGE.md) — SOTD Dec 29, 2025. Key notes: Corporate B2B content in consumer-brand clothes; Floating pill navigation; Two illustration registers.
+- #12 [lando-norris](docs/featured-site-coverage/awwwards-sotm/lando-norris/COVERAGE.md) — SOTD Nov 17, 2025. Key notes: Two-color discipline; Content taxonomy as the headline; Signature as brand mark.
+- #13 [ponpon-mania](docs/featured-site-coverage/awwwards-sotm/ponpon-mania/COVERAGE.md) — SOTD Oct 22, 2025. Key notes: Radical restraint on home; Metaphor consistency; Lowercase blobby wordmark + giant lowercase grotesque.
+- #14 [terminal-industries](docs/featured-site-coverage/awwwards-sotm/terminal-industries/COVERAGE.md) — SOTD Sep 3, 2025. Key notes: Two visual registers, one story; Self-selection cards; Restrained CTA grammar.
+- #15 [cartier-watches-wonders-2025](docs/featured-site-coverage/awwwards-sotm/cartier-watches-wonders-2025/COVERAGE.md) — SOTD Aug 18, 2025. Key notes: The boutique IS the site; Near-zero chrome; Sound as a first-class layer.
+- #16 [tracing-art](docs/featured-site-coverage/awwwards-sotm/tracing-art/COVERAGE.md) — SOTD Jul 22, 2025. Key patterns: Giant contextual typography behind the artifact; Floating artifact field around centered story text; Dataset-as-object hero visual.
+- #17 [montfort](docs/featured-site-coverage/awwwards-sotm/montfort/COVERAGE.md) — SOTD Jun 23, 2025. Key notes: see coverage notes.
+- #18 [anime-js](docs/featured-site-coverage/awwwards-sotm/anime-js/COVERAGE.md) — SOTM May 2025; SOTD May 6, 2025. Key patterns: Dogfood hero; Product-as-content; Make the technical claim physical.
+- #19 [navigate](docs/featured-site-coverage/awwwards-sotm/navigate/COVERAGE.md) — SOTD Apr 16, 2025. Key patterns: Custom icons set inline inside giant headline type, replacing the nouns they depict; Two-color brand system; Footer as a bento grid.
+- #20 [siena-film-foundation](docs/featured-site-coverage/awwwards-sotm/siena-film-foundation/COVERAGE.md) — SOTD Mar 18, 2025. Key patterns: Cinema metaphor carried through chrome; One strong accent page; Arched.
+- #21 [dropbox-brand](docs/featured-site-coverage/awwwards-sotm/dropbox-brand/COVERAGE.md) — SOTD Feb 12, 2025. Key patterns: The guidelines ARE the design; Blueprint-grid canvas as the unifying background across pages; Editor artifacts as decoration.
+- #22 [immersive-garden-website](docs/featured-site-coverage/awwwards-sotm/immersive-garden-website/COVERAGE.md) — SOTM Jan 2025; SOTD Jan 7, 2025. Key patterns: Signature material; Menu as a cinematic transition; Preloader as brand moment.
+- #23 [david-whyte-experience](docs/featured-site-coverage/awwwards-sotm/david-whyte-experience/COVERAGE.md) — SOTD Dec 31, 2024. Key patterns: Watercolor as the whole visual system; Poetry delivered as scroll chapters; Restrained palette.
+- #24 [thelinestudio-com](docs/featured-site-coverage/awwwards-sotm/thelinestudio-com/COVERAGE.md) — SOTD Nov 5, 2024. Key patterns: The studio's own animation IS the imagery; Giant slab wordmark as structural element; Broadcast-style top bar.
+- #25 [kriss-ai](docs/featured-site-coverage/awwwards-sotm/kriss-ai/COVERAGE.md) — SOTD Oct 24, 2024. Key patterns: Product metaphor as 3D diorama; One atmosphere everywhere; Rotating audience word.
+- #26 [watson](docs/featured-site-coverage/awwwards-sotm/watson/COVERAGE.md) — SOTD Sep 12, 2024. Key patterns: Superscript numbering as information architecture; Inline image chips inside display type; Mixed type voices.
+- #27 [zentry](docs/featured-site-coverage/awwwards-sotm/zentry/COVERAGE.md) — SOTM Aug 2024; SOTD Aug 28, 2024. Key patterns: A named cosmology of products; Product cards as oversized rounded panels with custom blocky logotypes and monospace descriptions; Manifesto-first hero.
+- #28 [igloo-inc](docs/featured-site-coverage/awwwards-sotm/igloo-inc/COVERAGE.md) — SOTD Jul 23, 2024. Key patterns: Connect-the-dots loader that becomes the hero; Single-scene storytelling on a fixed canvas; HUD framing.
+- #29 [slosh-seltzer](docs/featured-site-coverage/awwwards-sotm/slosh-seltzer/COVERAGE.md) — SOTM Jun 2024; SOTD Jun 5, 2024. Key patterns: Age gate as brand theater; Circular stamp loader with a percent counter; Maximalist single-color commitment.
+- #30 [inkfish](docs/featured-site-coverage/awwwards-sotm/inkfish/COVERAGE.md) — SOTM May 2024; SOTD May 23, 2024. Key patterns: Portfolio as instrument panel; Work Hover as instant preview; Numbered index.
+- #31 [akaru-2](docs/featured-site-coverage/awwwards-sotm/akaru-2/COVERAGE.md) — SOTM Apr 2024; SOTD Apr 1, 2024. Key patterns: One color per category; Page tints to the project; Oversized condensed wordmark as hero with a one-line intro, not a headline claim.
+- #32 [bennett-clive](docs/featured-site-coverage/awwwards-sotm/bennett-clive/COVERAGE.md) — SOTD Mar 12, 2024. Key patterns: Client names as the hero; A fixed three-part label row; Two colors only.
+- #33 [active-theory-v6](docs/featured-site-coverage/awwwards-sotm/active-theory-v6/COVERAGE.md) — SOTD Feb 6, 2024. Key patterns: Loader that starts as a quiet abstract symmetric figure and resolves into the hero scene, so the logo mark is the destination of loading; A hero with one 3D mark; Nav as one compact pill with a glow and tiny pixel-type labels, with an audio control built into the nav.
+- #34 [aim-ai-modernism-of-kharkiv](docs/featured-site-coverage/awwwards-sotm/aim-ai-modernism-of-kharkiv/COVERAGE.md) — SOTM Feb 2024; SOTD Jan 29, 2024. Key patterns: Letterforms as the hero; Palette inversion per zone; Index list with one active item.
 
 ## Step 0. Read the rules and the discipline (always)
 

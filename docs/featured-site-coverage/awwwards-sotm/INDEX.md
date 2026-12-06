@@ -50,7 +50,7 @@ dead sites are marked, not skipped silently.
 | 31 | [akaru-2](https://www.awwwards.com/sites/akaru-2) | covered 6 Dec 2026 ([coverage](akaru-2/COVERAGE.md)) | SOTM Apr 2024; SOTD Apr 1, 2024 |
 | 32 | [bennett-clive](https://www.awwwards.com/sites/bennett-clive) | covered 6 Dec 2026 ([coverage](bennett-clive/COVERAGE.md)) | SOTD Mar 12, 2024 |
 | 33 | [active-theory-v6](https://www.awwwards.com/sites/active-theory-v6) | covered 6 Dec 2026 ([coverage](active-theory-v6/COVERAGE.md)) | SOTD Feb 6, 2024 |
-| 34 | [aim-ai-modernism-of-kharkiv](https://www.awwwards.com/sites/aim-ai-modernism-of-kharkiv) | pending | |
+| 34 | [aim-ai-modernism-of-kharkiv](https://www.awwwards.com/sites/aim-ai-modernism-of-kharkiv) | covered 6 Dec 2026 ([coverage](aim-ai-modernism-of-kharkiv/COVERAGE.md)) | SOTM Feb 2024; SOTD Jan 29, 2024 |
 | 35 | [the-fabulous-cartier-journey](https://www.awwwards.com/sites/the-fabulous-cartier-journey) | pending | |
 | 36 | [sculpting-harmony](https://www.awwwards.com/sites/sculpting-harmony) | pending | |
 | 37 | [lusion-v3](https://www.awwwards.com/sites/lusion-v3) | pending | |
