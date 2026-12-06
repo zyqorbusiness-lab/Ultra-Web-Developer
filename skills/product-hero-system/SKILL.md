@@ -24,6 +24,14 @@ Recent reel themes (from social search 2026-12-04, labelled as such, profile not
 grammar keeps recurring - colourway switching, 3D product rotation, giant type, pill CTAs. The
 patterns below are stable; treat any single reel as an example, not a template to clone.
 
+**Screen products (SaaS, apps):** when the product is software, not a physical object, the stage is
+the app itself. Put the real UI in a clean browser-chrome mock and let it run a short scripted
+scenario (a question typed, a "thinking" state, the product answering with real-looking data). This
+is our extension from measured coverage, not an Ayaz reel: attio.com's hero does exactly this
+(`docs/featured-site-coverage/attio-com/COVERAGE.md`), and the same page keeps one accent colour and
+calm type around it. The grammar still applies - one subject, one loud colour, motion inside the
+product, layout still.
+
 ---
 
 ## 0. Desktop first, no compromise
