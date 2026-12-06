@@ -4,6 +4,38 @@ For an AI agent working in this repo. Read this page first, then follow the step
 
 The owner's rules outrank everything here: [docs/owner-rules.md](docs/owner-rules.md). Short version: structure, colour theory, UI/UX and animation come first; the result must not look AI-made; nothing is "done" until the quality gate passes and the owner has seen screenshots or video.
 
+## Repo map: kya hai / kab use kare (every top-level folder and root file)
+
+### Folders
+
+- [skills/](skills/README.md): saare 59 design/build skills yahan hain, har ek ka apna SKILL.md. Kab use kare: jab bhi koi page, hero, colour, motion ya client kaam ho, pehle yahan ka matching skill kholo.
+- [components/](components/README.md): 37 ready-made animated components (plain HTML/CSS/JS). Kab use kare: koi naya UI piece banana ho to pehle yahan se uthao, phir customise karo; scratch se mat likho.
+- [docs/](docs/README.md): saari studies, references, QA checklists aur notes. Kab use kare: reference dhundhna ho, taste dekhna ho, ya quality gate pass karna ho.
+- [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): un websites ka full study jo do reference accounts ke reels mein dikhi hain (screenshots + animation notes + credits). Kab use kare: award-level site ka structure aur motion dekhna ho.
+- [docs/website-references-500/](docs/website-references-500/index.md): 552 sites ki reference library, pattern synthesis ke saath. Kab use kare: kisi bhi section ka real-world best example chahiye ho.
+- [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): owner ki taste profile, 148 matched sites, aur 14 reference photos. Kab use kare: naye project ke liye 3-5 references chunne hon.
+- [assets/](assets/): ready design assets - colour palettes, fonts, glass styles, HDRI lighting. Kab use kare: build mein real colour/font/lighting asset chahiye ho, koi paid source ke bina.
+- [library/](library/README.md): owner ka personal component library system (apne saved UI pieces, template ke saath). Kab use kare: apna banaya hua component save karna ho ya reuse karna ho.
+- [showcase/](showcase/README.md): 5 full example builds (portfolio, redesigns) jo dikhate hain skills ko action mein. Kab use kare: dekhna ho ki ek finished premium build kaise lagti hai, ya naye build ka starting point chahiye ho.
+- [examples/](examples/react-framer-motion/README.md): React + Framer Motion starter. Kab use kare: project React mein ho to vanilla ke bajaye yahan se shuru karo.
+- [guidance/](guidance/README.md): vendored platform guidance (third-party, search/scan scripts ke saath). Kab use kare: `npm run guidance -- search "<pattern>"` se UI pattern ka guidance chahiye ho.
+- [tests/](tests/): saare test files (smoke, regression, components, fixtures). Kab use kare: `npm test` chalane se pehle ya koi naya feature add karne par test yahan daalo. Tests sirf local chalte hain.
+- [tools/](tools/): repo ke utility scripts - validate.mjs (repo health check), link checker, credits builder. Kab use kare: commit karne se pehle `node tools/validate.mjs` zaroor chalao.
+- [vendor/](vendor/): vendored JS libraries - GSAP, ScrollTrigger, Lenis, three.js, Matter.js. Kab use kare: animation/3D ke liye inhi local copies se link karo; CDN se mat lao, offline kaam karna ho to bhi.
+- [.github/disabled/](.github/disabled/ci.yml.disabled): parked CI workflow (ci.yml.disabled). Kab use kare: abhi nahi - CI band hai, checks local hain. Wapas chalu karna ho to file ko .github/workflows/ mein move karo.
+
+### Root files
+
+- [README.md](README.md): repo ka public face - kya hai, kaise use kare. Kab use kare: GitHub par pehli baar aane wala yehi dekhta hai.
+- [AGENTS.md](AGENTS.md): AI agent ke kaam karne ke rules. Kab use kare: koi bhi agent is repo mein kaam shuru kare.
+- [WORKFLOW.md](WORKFLOW.md): build loop - brief, design, build, measured QA, ship. Kab use kare: har build ke process ke liye.
+- [SKILL.md](SKILL.md) + [skill.yaml](skill.yaml): is repo ko khud ek skill ki tarah describe karte hain. Kab use kare: repo ko skill system mein load karna ho.
+- [CHANGELOG.md](CHANGELOG.md): kya badla, kab badla. Kab use kare: naya version ya update note karna ho.
+- [CREDITS.md](CREDITS.md) + [NOTICE](NOTICE) + [LICENSE](LICENSE): credits, third-party notices, licence. Kab use kare: koi bhi vendored/reused material add ho to credit yahan update karo.
+- [package.json](package.json): npm scripts (test, guidance). Kab use kare: `npm test` ya `npm run guidance` chalana ho.
+- [vercel.json](vercel.json): Vercel deploy config. Kab use kare: deploy settings badalni hon.
+- [favicon.svg](favicon.svg): repo ka favicon. Kab use kare: showcase/library pages ka icon.
+
 ## Step 0. Read the rules and the discipline (always)
 
 1. [docs/owner-rules.md](docs/owner-rules.md): the owner's standing rules from chat. Use: before any build or review.
