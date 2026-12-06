@@ -25,9 +25,9 @@ How it fits the rest of the skill:
   Tier gates come from
   [../premium-tiers-normal-advanced-premium/SKILL.md](../premium-tiers-normal-advanced-premium/SKILL.md).
   Legal page starting points (original templates, not legal advice):
-  [../../docs/website-references-500/legal-templates/privacy-template.md](../../docs/website-references-500/legal-templates/privacy-template.md),
-  [../../docs/website-references-500/legal-templates/terms-template.md](../../docs/website-references-500/legal-templates/terms-template.md),
-  [../../docs/website-references-500/legal-templates/contact-template.md](../../docs/website-references-500/legal-templates/contact-template.md).
+  [../../docs/legal-templates/privacy-template.md](../../docs/legal-templates/privacy-template.md),
+  [../../docs/legal-templates/terms-template.md](../../docs/legal-templates/terms-template.md),
+  [../../docs/legal-templates/contact-template.md](../../docs/legal-templates/contact-template.md).
 
 Placeholder rule: rows marked EXAMPLE carry real-format values so the lint
 stays green while you work. Replace every EXAMPLE value with the project's own

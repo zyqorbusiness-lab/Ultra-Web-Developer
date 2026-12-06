@@ -14,7 +14,6 @@ The website-building steps below run in real process order: **strategy -> refere
 - [components/](components/README.md): 37 ready-made animated components (plain HTML/CSS/JS). Kab use kare: koi naya UI piece banana ho to pehle yahan se uthao, phir customise karo; scratch se mat likho.
 - [docs/](docs/README.md): saari studies, references, QA checklists aur notes. Kab use kare: reference dhundhna ho, taste dekhna ho, ya quality gate pass karna ho.
 - [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): un websites ka full study jo do reference accounts ke reels mein dikhi hain (screenshots + animation notes + credits). Kab use kare: award-level site ka structure aur motion dekhna ho.
-- [docs/website-references-500/](docs/website-references-500/index.md): 552 sites ki reference library, pattern synthesis ke saath. Kab use kare: kisi bhi section ka real-world best example chahiye ho.
 - [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): owner ki taste profile, 148 matched sites, aur 14 reference photos. Kab use kare: naye project ke liye 3-5 references chunne hon.
 - [assets/](assets/): ready design assets - colour palettes, fonts, glass styles, HDRI lighting. Kab use kare: build mein real colour/font/lighting asset chahiye ho, koi paid source ke bina.
 - [library/](library/README.md): owner ka personal component library system (apne saved UI pieces, template ke saath). Kab use kare: apna banaya hua component save karna ho ya reuse karna ho.
@@ -65,7 +64,6 @@ Decide WHY and FOR WHOM the site exists before touching layout or colour. Output
 Strategy names the idea; references show how the best already solved it. Pick 3-5 per project before designing anything.
 
 - [skills/thinkui-references/SKILL.md](skills/thinkui-references/SKILL.md): free way to find, log and use design references. Use: before any page, hero or app screen. Note: the paid ThinkUI service was NOT used, only free sources.
-- [docs/website-references-500/index.md](docs/website-references-500/index.md): the 552-site reference library, with [pattern synthesis](docs/website-references-500/pattern-synthesis.md) and [top teardowns](docs/website-references-500/deep-teardowns/index.md). Use: to see how real award sites solve a section.
 - [docs/taste-profile/TASTE-PROFILE.md](docs/taste-profile/TASTE-PROFILE.md) and [matched references](docs/taste-profile/MATCHED-REFERENCES.md): the owner's taste and 148 sites that match it. Use: to choose 3 to 5 references per project.
 - [docs/taste-profile/taste-board-2.md](docs/taste-profile/taste-board-2.md): 14 reference images the owner sent on 4 Dec, as text notes.
 - Reference images the owner sent on 5 Dec (14 website designs), written as notes in our own words, with creator credit where visible, no images stored: [part 1](skills/landing-page-structure/references/user-reference-images-2026-12-05.md) and [part 2](skills/landing-page-structure/references/user-reference-images-part2-2026-12-05.md). Use: for layout and hero ideas.

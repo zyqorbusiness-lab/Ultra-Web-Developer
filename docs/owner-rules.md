@@ -97,8 +97,9 @@ replace his real assets with typographic placeholders.
 
 Every element animates: buttons, cards, links, nav, section transitions,
 scroll, hover, load — all smooth (Lenis + springs, 60 fps discipline).
-Research unique components/animations from the references, the 552
-breakdowns and the owner's source, and implement the best fits. Document
+Research unique components/animations from the references (the
+taste-matched set; the 552 breakdowns were removed 2026-12-06 at the
+owner's request) and the owner's source, and implement the best fits. Document
 each animation (what moves, how, what triggers it).
 
 ## 13. Owner facts (use these, never placeholders)

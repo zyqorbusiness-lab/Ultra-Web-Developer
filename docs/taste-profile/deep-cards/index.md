@@ -22,7 +22,7 @@
 
 **Fetch failures:** none. All 15 URLs returned text. Thin fetches (Rimac, Tesla, Teenage Engineering, Nothing) are recorded in their cards with inference clearly labelled — no substitute sites used.
 
-**Format reference:** `~/workspace/custom-skills/beast-website-builder/docs/website-references-500/deep-teardowns/` (77-diamonds.md, stripe.md read for format). House rules in that repo's AGENTS.md noted (no commits made here; hidden dir only, per task).
+**Format:** judgment cards in the shape established for this repo's teardown studies.
 
 **Cross-card patterns worth building (technique only):**
 - Hero-stack + aligned compare grid (Apple) — pricing-table / sticky-story.

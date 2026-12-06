@@ -1,6 +1,6 @@
 # Teardown: 77 Diamonds (https://www.77diamonds.com/)
 
-- **Tier (taste round):** Taste-matched top 15 (clean product-hero reference). Note: an earlier Top-30 card exists at docs/website-references-500/deep-teardowns/77-diamonds.md; this is the taste-round refresh from a new fetch.
+- **Tier (taste round):** Taste-matched top 15 (clean product-hero reference).
 - **Studied:** 2026-12-04 — method: `browser.open` text fetch + judgment (teardown.mjs blocked in sandbox: no internet route for sandbox Chromium). One visit, polite. Screenshots: none (private study notes rule).
 - **Fetch status:** text-fetch OK (69 lines)
 - **Page title seen:** Bespoke Rings & Fine Jewellery

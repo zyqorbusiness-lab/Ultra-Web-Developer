@@ -8,7 +8,7 @@
 > returns, consumer rights) that depend on the country; this template does not
 > cover them. Companion templates: [privacy-template.md](privacy-template.md),
 > [contact-template.md](contact-template.md). Where this page sits in the build:
-> [../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md](../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md).
+> [../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md](../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md).
 
 Last updated: [DATE]
 

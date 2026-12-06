@@ -46,9 +46,9 @@ Warm: "From candle to daylight." Hold: "A knuckle you can rebuild." Decide:
 | Page | URL | Job (one line) | Notes |
 |---|---|---|---|
 | Product page | `/` | tell the six beats and take the order click | the whole build; desktop `index.html`, phone `m.html` |
-| Privacy | `/privacy` | state that the concept collects nothing | from [../../../docs/website-references-500/legal-templates/privacy-template.md](../../../docs/website-references-500/legal-templates/privacy-template.md), brackets replaced |
-| Terms | `/terms` | concept terms; no sale takes place | from [../../../docs/website-references-500/legal-templates/terms-template.md](../../../docs/website-references-500/legal-templates/terms-template.md) |
-| Contact | `/contact` | how to reach the studio | from [../../../docs/website-references-500/legal-templates/contact-template.md](../../../docs/website-references-500/legal-templates/contact-template.md) |
+| Privacy | `/privacy` | state that the concept collects nothing | from [../../../docs/legal-templates/privacy-template.md](../../../docs/legal-templates/privacy-template.md), brackets replaced |
+| Terms | `/terms` | concept terms; no sale takes place | from [../../../docs/legal-templates/terms-template.md](../../../docs/legal-templates/terms-template.md) |
+| Contact | `/contact` | how to reach the studio | from [../../../docs/legal-templates/contact-template.md](../../../docs/legal-templates/contact-template.md) |
 | Credits | footer panel on `/` | list every asset and licence | fed by `credits.json` |
 
 **Stack:** static site, no build step; `three` r170 and `gsap` 3.12 with

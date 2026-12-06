@@ -7,7 +7,7 @@
 > form at all: only publish channels that are actually monitored. Companion
 > templates: [privacy-template.md](privacy-template.md),
 > [terms-template.md](terms-template.md). Where this page sits in the build:
-> [../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md](../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md).
+> [../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md](../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md).
 
 ## Page copy (replace the brackets)
 

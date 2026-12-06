@@ -8,7 +8,7 @@ version: 1.0.0
 
 # Award-site teardown method
 
-> Route map: [docs/research-playbook.md](../../docs/research-playbook.md) ties this skill, the reference-research skill, the 552-site library and the taste profile into one step-by-step route for a new project.
+> Route map: [docs/research-playbook.md](../../docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one step-by-step route for a new project.
 
 The best sites are the best textbook, if you read them properly. Reading properly means: **measure what is there,
 judge why it works, take the technique, leave everything that belongs to them.** A teardown that ends in "it has
@@ -292,13 +292,12 @@ Don't:
 - Chrome DevTools documentation (Network, Performance, Animations, Rendering panels), https://developer.chrome.com/docs/devtools ; Playwright `recordVideo`; FFmpeg `fps` filter.
 - Licences: three.js (MIT), Lenis (MIT), GSAP (GreenSock's own licence).
 
-## Top-30 cards from the 552 library (2026-12-04)
+## Judgment cards (updated 2026-12-06)
 
-`docs/website-references-500/deep-teardowns/` holds judgment cards for the
-Top 30 of the 552-site library (10 per tier), written 2026-12-04 from text
-fetches because sandbox Chromium had no internet route (`teardown.mjs`
-measured the offline page; evidence in the folder's index). Their measured
-halves are labelled unavailable, motion timing is inference, and fps /
+The Top-30 judgment cards from the former 552-site library were removed with
+it on 2026-12-06 at the owner's request. The taste-matched deep cards in
+`docs/taste-profile/deep-cards/` remain. Their measured halves are labelled
+unavailable, motion timing is inference, and fps /
 real-phone / real-GPU are not verified. Re-run `teardown.mjs` on a networked
 machine to fill the measured half before quoting any weight. Screenshots stay
 private study notes and are never committed, per section 11.

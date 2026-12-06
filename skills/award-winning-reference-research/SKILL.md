@@ -8,7 +8,7 @@ version: 1.2.0
 
 # Award-winning reference research
 
-> Route map: [docs/research-playbook.md](../../docs/research-playbook.md) ties this skill, the teardown method, the 552-site library and the taste profile into one step-by-step route for a new project.
+> Route map: [docs/research-playbook.md](../../docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one step-by-step route for a new project.
 
 Sujon, 21 Nov 2026: references should come from Pinterest and the best award-winning websites - not only Awwwards,
 but every top award gallery - with Awwwards first: *"Sirf awwards website se nahi savi best best awards website"* and
@@ -143,14 +143,12 @@ listing candidates, not individually verified. Exactly two sites have individual
 `examples/verified/` - each card records the source page URL, the scoped award-mark evidence (title suffix + jury
 box corroboration), the jury score, the live site URL and the check date from that page read.
 
-## The 552-site breakdown library (2026-12-04)
+## The measured pool (updated 2026-12-06)
 
-`docs/website-references-500/` holds the measured pool this skill picks from:
-`breakdowns.csv` (552 structured breakdowns, one polite visit per homepage on
-2026-12-04: ok 511, fetch-error 27, http-error 8, blocked-429 3, blocked-403 3;
-every row labels measured vs inference, failures recorded never retried),
-`pattern-synthesis.md` (recurring structures/colours/tech per tier with real
-counts), `deep-teardowns/` (Top-30 judgment cards; measured half pending a
-networked `teardown.mjs` run), and `scripts/breakdown-fetch.mjs` (the fetcher).
-Start at `docs/website-references-500/index.md`. The library is the pool, not
-the study: still pick 3-5 per project and tear those down properly.
+The earlier 552-site breakdown library (`docs/website-references-500/`) was
+removed on 2026-12-06 at the owner's request - he did not like those award
+sites. Pick from [`docs/taste-profile/`](../../docs/taste-profile/TASTE-PROFILE.md)
+(148 taste-matched live sites) and
+[`docs/featured-site-coverage/`](../../docs/featured-site-coverage/INDEX.md)
+instead. The pool is not the study: still pick 3-5 per project and tear those
+down properly.

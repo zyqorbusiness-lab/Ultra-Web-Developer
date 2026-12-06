@@ -1,7 +1,7 @@
 ---
 name: thinkui-references
-description: Real reference research without paying for anything — how to find, extract, log and use free/public design references (award galleries, curated galleries, shipped-app screen libraries, Pinterest, the App Store / Play Store) so an agent builds from evidence instead of guesswork, and how every find feeds this repo's 552 breakdowns, taste profile and pre-build map. ThinkUI (thinkui.xyz, paid MCP) is covered honestly as an optional paid shortcut — never start its trial without the owner's explicit approval.
-when_to_use: Before designing any page, hero, paywall, pricing block, empty state or app screen; when a build "feels invented"; when choosing the 3–5 references for a project; when logging a new reference into the 552 library or the taste profile.
+description: Real reference research without paying for anything — how to find, extract, log and use free/public design references (award galleries, curated galleries, shipped-app screen libraries, Pinterest, the App Store / Play Store) so an agent builds from evidence instead of guesswork, and how every find feeds this repo's taste profile and pre-build map. ThinkUI (thinkui.xyz, paid MCP) is covered honestly as an optional paid shortcut — never start its trial without the owner's explicit approval.
+when_to_use: Before designing any page, hero, paywall, pricing block, empty state or app screen; when a build "feels invented"; when choosing the 3–5 references for a project; when logging a new reference into the taste profile.
 when_not_to_use: As a reason to start a trial, create an account, or pay for any reference service. Never. Free sources below cover every job this skill describes; paid tools are optional shortcuts the owner alone decides on.
 license: MIT (text). Referenced sites and screens belong to their owners — technique and structure only, never their assets, copy or code.
 version: 2.0.0
@@ -21,7 +21,7 @@ design question (one sentence)
   -> free source ladder (section 2) — pick by job, not by fame
   -> extract: structure / hierarchy / colour roles / type / motion (section 3)
   -> log: reference card with source URL + date + viewed status (section 4)
-  -> feed: 552 breakdowns / taste profile / pre-build map (section 5)
+  -> feed: taste profile / pre-build map (section 5)
   -> build 3–5 references per project, then teardown (section 6)
 ```
 
@@ -113,21 +113,15 @@ references (learn the layout, never the palette) per
 
 Before any external gallery, check what is already measured and logged:
 
-1. [`docs/website-references-500/breakdowns.csv`](../../docs/website-references-500/breakdowns.csv)
-   — 552 structured breakdowns (Simple 332 · Advanced 186 · Premium 3D 34),
-   one polite visit per homepage on 2026-12-04. Start at
-   [`docs/website-references-500/index.md`](../../docs/website-references-500/index.md).
-2. [`docs/taste-profile/TASTE-PROFILE.md`](../../docs/taste-profile/TASTE-PROFILE.md)
+1. [`docs/taste-profile/TASTE-PROFILE.md`](../../docs/taste-profile/TASTE-PROFILE.md)
    + [`docs/taste-profile/MATCHED-REFERENCES.md`](../../docs/taste-profile/MATCHED-REFERENCES.md)
    — the owner's taste-matched subset (148 live sites) and the two standing
    reference designers: **@ayzz.thedesigner** (website design) and
    **@uidesignmahsa** (app redesign). For product-hero or app work, start
-   here, not in the wide pool.
-3. [`docs/taste-profile/deep-cards/index.md`](../../docs/taste-profile/deep-cards/index.md)
-   — 15 deep teardown cards; and
-   [`docs/website-references-500/deep-teardowns/index.md`](../../docs/website-references-500/deep-teardowns/index.md)
-   — Top-30 judgment cards (measured half pending a networked teardown run).
-4. The owner's live portfolio (zyqor-portfolio.vercel.app) is the structure
+   here.
+2. [`docs/taste-profile/deep-cards/index.md`](../../docs/taste-profile/deep-cards/index.md)
+   — 15 deep teardown cards.
+3. The owner's live portfolio (zyqor-portfolio.vercel.app) is the structure
    standard for portfolio work: 5-world scroll hero, numbered sections
    (01)–(06), one line per world, real projects with live links
    ([`docs/owner-rules.md`](../../docs/owner-rules.md) sections 4, 11).
@@ -205,10 +199,8 @@ Honesty rules for every card:
 
 | Find | Goes to | How |
 |---|---|---|
-| New website worth measuring | [`docs/website-references-500/breakdowns.csv`](../../docs/website-references-500/breakdowns.csv) | One polite visit via `scripts/breakdown-fetch.mjs` in that folder; every row labels measured vs inference; failures recorded, never retried or substituted |
-| Recurring structure/colour/tech pattern | [`docs/website-references-500/pattern-synthesis.md`](../../docs/website-references-500/pattern-synthesis.md) | Only with real counts from the CSV — no pattern claim without a count |
 | Reference matching the owner's taste | [`docs/taste-profile/MATCHED-REFERENCES.md`](../../docs/taste-profile/MATCHED-REFERENCES.md) + `matched-references.csv` | Must fit the taste profile (clean, product-focused, one saturated colour per screen, giant type behind subject, pill buttons, floating glass/stat cards, bento); log technique only |
-| Deep study of one site | [`docs/taste-profile/deep-cards/index.md`](../../docs/taste-profile/deep-cards/index.md) or [`docs/website-references-500/deep-teardowns/index.md`](../../docs/website-references-500/deep-teardowns/index.md) | Judgment card via [award-site-teardown-method](../award-site-teardown-method/); animation section mandatory (what moves, how, trigger; inferred labelled) |
+| Deep study of one site | [`docs/taste-profile/deep-cards/index.md`](../../docs/taste-profile/deep-cards/index.md) | Judgment card via [award-site-teardown-method](../award-site-teardown-method/); animation section mandatory (what moves, how, trigger; inferred labelled) |
 | Reel / video reference | [reference-frame-breakdown](../reference-frame-breakdown/) output | 60 fps breakdown; ship `breakdown.md` + `breakdown.json` + `motion_graph.png`, never the frame sheets |
 | Pinterest pin | `pin-log.mjs` log in project notes | Honest `cover-only` / `pin-page` status; pin URL logged, image never reused |
 | Chosen 3–5 for a build | Pre-build map in [build-spec-and-storyboard](../build-spec-and-storyboard/) | Each reference maps to a named section/button/animation in the map before code (owner rule: structure first) |
@@ -300,7 +292,5 @@ card (section 4) with its source + licence, and verify the build at
   Refero 145k+ screens (free ≈3%), Pttrns fully free, Page Flows paid
   with 3-day trial; Screenlane merged into Page Flows July 2024,
   UX Archive 404s (Oct 2026), UI Sources acquired by ScreensDesign.
-- This repo: [`docs/website-references-500/index.md`](../../docs/website-references-500/index.md)
-  (552 breakdowns, run counts 2026-12-04),
-  [`docs/taste-profile/TASTE-PROFILE.md`](../../docs/taste-profile/TASTE-PROFILE.md),
+- This repo: [`docs/taste-profile/TASTE-PROFILE.md`](../../docs/taste-profile/TASTE-PROFILE.md),
   [`docs/owner-rules.md`](../../docs/owner-rules.md).

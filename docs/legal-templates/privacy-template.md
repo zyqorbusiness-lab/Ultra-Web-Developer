@@ -7,7 +7,7 @@
 > Laws differ by country and by what the site actually does; this template
 > cannot know either. Companion templates: [terms-template.md](terms-template.md),
 > [contact-template.md](contact-template.md). Where this page sits in the build:
-> [../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md](../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md).
+> [../../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md](../../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md).
 
 Last updated: [DATE]
 

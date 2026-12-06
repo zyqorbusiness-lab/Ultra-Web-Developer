@@ -21,16 +21,11 @@ Agents: start at [../START-HERE.md](../START-HERE.md).
 - [taste-profile/app-ui-patterns.md](taste-profile/app-ui-patterns.md) — 18 app UI pattern cards
 - [taste-profile/similar-designers.md](taste-profile/similar-designers.md) — 9 verified similar designers
 
-## Reference library (552 sites)
-- [website-references-500/index.md](website-references-500/index.md) — 552 breakdowns, pattern synthesis, Top-30 teardowns, legal templates
-- [website-references-500/breakdowns.csv](website-references-500/breakdowns.csv)
-- [website-references-500/pattern-synthesis.md](website-references-500/pattern-synthesis.md)
-- [website-references-500/deep-teardowns/index.md](website-references-500/deep-teardowns/index.md)
 
 ## Design studies and guides
 - [how-top-designers-build-unique-sites.md](how-top-designers-build-unique-sites.md) — 20 award sites measured + §9 ayzz study (499 posts)
 - [how-the-best-start.md](how-the-best-start.md) — how top premium/3D creators actually start: strategy → colour → structure → 3D → animation → QA, sourced (Abeto/Igloo, Bruno Simon, Lusion, Active Theory, basement.studio) + ranked top-topics list
-- [research-playbook.md](research-playbook.md) — one research route: taste profile → 552 pool → live galleries → teardown, with animation documented as what/how/trigger
+- [research-playbook.md](research-playbook.md) — one research route: taste profile → live galleries → teardown, with animation documented as what/how/trigger
 - [PROJECTS.md](PROJECTS.md) — owner's live projects table (checked 27 October 2026, not re-verified since)
 - [INTEGRATION.md](INTEGRATION.md) — Modern Web Guidance topic map
 
@@ -39,4 +34,4 @@ Agents: start at [../START-HERE.md](../START-HERE.md).
 - [Pre-build map](../skills/build-spec-and-storyboard/PRE-BUILD-MAP.md) — lock structure before building
 - [Colour combinations](../skills/colour-systems/examples/combinations-30.md) — 30 WCAG-checked palettes
 - [GLB export](../skills/motion-graphics-blender/scripts/GLB-EXPORT.md) — Blender → web 3D pipeline
-- Legal templates: [privacy](website-references-500/legal-templates/privacy-template.md) · [terms](website-references-500/legal-templates/terms-template.md) · [contact](website-references-500/legal-templates/contact-template.md)
+- Legal templates: [privacy](legal-templates/privacy-template.md) · [terms](legal-templates/terms-template.md) · [contact](legal-templates/contact-template.md)

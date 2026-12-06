@@ -10,7 +10,6 @@ final check.
 | Store | What it holds | Use it when |
 |---|---|---|
 | [taste-profile/TASTE-PROFILE.md](taste-profile/TASTE-PROFILE.md) | The owner's taste: clean, product-focused, animated hero, clear hierarchy. Two reference IDs only (@ayzz.thedesigner for websites, @uidesignmahsa for app redesign), 148 taste-matched live sites ([MATCHED-REFERENCES.md](taste-profile/MATCHED-REFERENCES.md)), 15 deep cards, taste-board analysis | **Always first.** Any product-hero or app work starts here. If a reference fights this taste, it loses |
-| [website-references-500/index.md](website-references-500/index.md) | The wide pool: 552 structured breakdowns ([breakdowns.csv](website-references-500/breakdowns.csv)), pattern synthesis with real counts ([pattern-synthesis.md](website-references-500/pattern-synthesis.md)), Top-30 deep teardowns ([deep-teardowns/index.md](website-references-500/deep-teardowns/index.md)) | You need breadth: an unusual structure, a tier pattern, a technique outside the taste set. The pool is not the study — still pick 3–5 |
 | Live galleries + Pinterest (via skills) | Fresh award winners (Awwwards first, then FWA/CSSDA/Webby) and visual ideas | The stores don't cover this brief, or you need a *current* Site of the Day. Award claims verified on the gallery's own page, never from a thumbnail or pin |
 
 ## The two skills (what each one does)
@@ -32,9 +31,9 @@ final check.
 
 1. **Start from taste.** Read the taste profile; pull candidates from the
    148 matched references and the 15 deep cards. Only if the brief needs
-   something outside that set, widen to the 552 pool
-   (`breakdowns.csv` filtered by tier/tech) or run
-   `award-refs.mjs collect` for fresh winners.
+   something outside that set, run
+   `award-refs.mjs collect` for fresh winners. (The 552-site pool was
+   removed 2026-12-06 at the owner's request.)
 2. **Pick 3–5, no more.** At least two from outside the client's industry,
    not three from the same agency, still live and phone-usable. Verify any
    award claim with `award-refs.mjs verify` before it goes on the list.
@@ -78,9 +77,10 @@ whose viewing density was not recorded says so — never upgraded silently.
 
 ## Honest limits of the stores
 
-- The 552 breakdowns are one polite static fetch per homepage (2026-12-04):
-  JS-rendered content, rendered colours/layout, animation quality, fps and
-  phone rendering were **not** measured. Per-site claims still need the
+- The former 552 breakdowns (removed 2026-12-06 at the owner's request)
+  were one polite static fetch per homepage (2026-12-04): JS-rendered
+  content, rendered colours/layout, animation quality, fps and phone
+  rendering were **not** measured. Per-site claims still need the
   rendered teardown pass on a networked machine.
 - Top-30 deep teardowns are judgment cards from text fetches; their
   measured halves are labelled unavailable until `teardown.mjs` re-runs.
