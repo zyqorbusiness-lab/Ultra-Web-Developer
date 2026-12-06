@@ -20,6 +20,12 @@ request - folders, screenshots and all.
 |---|---|---|---|
 | two26.studio | Two26 Studio (shown in Ayaz's reels, presented there as his studio's SOTD-winning work) | Captured 2026-12-06: 6 section shots + animation notes | [two26-studio/](two26-studio/COVERAGE.md) |
 
+## Awwwards Site of the Month (current month only)
+
+The owner asked (6 Dec 2026) for the same treatment of the CURRENT
+month's Awwwards Site of the Month winner - one site per month, not the
+archive. Coverage: [awwwards-sotm/INDEX.md](awwwards-sotm/INDEX.md).
+
 ## Reel-site inventory (the 6 Dec scope)
 
 The owner's 6 Dec correction: the target is every website that appears

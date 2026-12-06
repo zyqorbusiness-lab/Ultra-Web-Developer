@@ -1,6 +1,6 @@
 # Santioni Spirits - coverage
 
-**Awwwards:** https://www.awwwards.com/sites/santioni-spirits - Sites of the Month archive, position 1 (newest in the archive as listed on 6 Dec 2026; exact month not stated on the Awwwards page, unverified)
+**Awwwards:** https://www.awwwards.com/sites/santioni-spirits - the most recent Site of the Month (its Site of the Day date is Oct 5, 2026, verified on its Awwwards page)
 **Live site:** https://santionispirits.com/ - "Cocktails to Indulge Now, Atone Later"
 **Covered on:** 6 Dec 2026, desktop 1920x993, Chrome (cloud browser)
 **Credits:** Build by [Active Theory](https://activetheory.net/), sound by [Plan8](https://plan8.co/) (both credited in the site's own footer links). Brand: Santioni Spirits. Screenshots in `screenshots/` are of the live site, taken for study with credit.
