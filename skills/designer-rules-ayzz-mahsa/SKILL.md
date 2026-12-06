@@ -1,9 +1,9 @@
 ---
 name: designer-rules-ayzz-mahsa
-description: Hub for the rules taught by two working designers, Ayaz (@ayzz.thedesigner, ZzStudio) and Mahsa Nasiri (@uidesignmahsa, Mavelo). Every rule here comes from a reel Zyqor's agent actually downloaded and listened to, a caption it read, or a live site it measured on 5 Dec 2026. Covers process (structure before style, layout in Figma before code), strategy (landing page order, story, scarcity, price by value), colour and style (one picture, five styles; light-source gradients), app redesign (rank first, say what changed), and how they use AI without shipping AI slop. Each rule says where it came from and how sure we are.
+description: Hub for the rules taught by two working designers, Ayaz (@ayzz.thedesigner, ZzStudio) and Mahsa Nasiri (@uidesignmahsa, Mavelo). Every rule here comes from a reel Zyqor's agent actually downloaded and listened to, a caption it read, or a live site it measured on 5-6 Dec 2026. Covers process (structure before style, layout in Figma before code), strategy (landing page order, story, scarcity, price by value), colour and style (one picture, five styles; light-source gradients), app redesign (rank first, say what changed), and how they use AI without shipping AI slop. Each rule says where it came from and how sure we are.
 when_to_use: before designing or redesigning any site or app screen, when the brief says "like @ayzz.thedesigner or @uidesignmahsa", when choosing a page order, a style or a gradient, when writing a redesign case study, when pricing a design job
 license: MIT (text). Sources credited in CREDITS.md.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Rules from Ayaz and Mahsa (hub)
@@ -16,7 +16,7 @@ Evidence rule for this skill: **a rule is listed only if it came from something 
 measured.** Provenance and gaps are in [references/source-log.md](references/source-log.md). Anything we
 could not see is listed as unverified there, not folded into the rules.
 
-## The 12 rules (short form)
+## The 15 rules (short form)
 
 | # | Rule | Source |
 |---|---|---|
@@ -32,6 +32,9 @@ could not see is listed as unverified there, not folded into the rules.
 | 10 | **Price by project and by value, never by the hour; do not discount, trim the scope.** See [designer-business-rules](../designer-business-rules/). | Ayaz, DgT3iHIzPob |
 | 11 | **Tell a story on the page; keep copy human.** Brand details (even the studio cats), a story arc, and simple pages beat busy ones. | Ayaz, DgHRucQC3SQ, DgK9GVniL80 (on-screen text only, sampled) |
 | 12 | **AI is a tool for assets and drafts. Taste and experience do the creative work.** Treat AI output as a first draft and give it exact sizes, named colours and fonts. See [ai-assisted-asset-pipeline](../ai-assisted-asset-pipeline/). | Ayaz DgK9GVniL80 caption; Mahsa DgVwolauV5z caption |
+| 13 | **Spend the motion budget in one layer.** Motion lives in the scroll system OR in the content/demo itself; every other layer stays calm. See [motion-and-scroll-storytelling](../motion-and-scroll-storytelling/) MO-R13. | Measured live 6 Dec 2026: two26.studio (all motion in Lenis + characters) vs attio.com (plain scroll, motion only inside the product demo) - [coverage](../../docs/featured-site-coverage/LESSONS.md) |
+| 14 | **A headline is a statement, not a label.** If a title could sit in a nav bar or feature grid, it fails; write the sentence the client would say out loud. See [copywriting-for-premium-sites](../copywriting-for-premium-sites/) section 5. | Measured live 6 Dec 2026 on attio.com ("Spot the shift early.") - [coverage](../../docs/featured-site-coverage/attio-com/COVERAGE.md) |
+| 15 | **The close is designed.** Final CTA and footer get a deliberate treatment (a theme flip or a bold brand sign-off), not a shrunken repeat of the nav. See [landing-page-structure](../landing-page-structure/) pre-ship check. | Measured live 6 Dec 2026: attio.com's hard flip to dark; two26.studio's brand footer - [coverage](../../docs/featured-site-coverage/LESSONS.md) |
 
 ## How to use it on a build
 
@@ -55,6 +58,9 @@ could not see is listed as unverified there, not folded into the rules.
 - [ ] The result says what changed, in a numbered list, with before and after.
 - [ ] Anything made or edited with AI (images, copy, code) is labelled as such to the client, not presented as hand-made.
 - [ ] No filler copy, and no claim we did not verify.
+- [ ] Motion lives in one loud layer (scroll system OR content demo); the rest is calm.
+- [ ] No headline is a bare label that could sit in a nav bar.
+- [ ] The final CTA and footer are deliberately designed (theme flip or bold sign-off).
 
 ## Where this skill is honest about limits
 
