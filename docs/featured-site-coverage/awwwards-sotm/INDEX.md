@@ -42,7 +42,7 @@ dead sites are marked, not skipped silently.
 | 23 | [david-whyte-experience](https://www.awwwards.com/sites/david-whyte-experience) | covered 6 Dec 2026 ([coverage](david-whyte-experience/COVERAGE.md)) | SOTD Dec 31, 2024 |
 | 24 | [thelinestudio-com](https://www.awwwards.com/sites/thelinestudio-com) | covered 6 Dec 2026 ([coverage](thelinestudio-com/COVERAGE.md)) | SOTD Nov 5, 2024 |
 | 25 | [kriss-ai](https://www.awwwards.com/sites/kriss-ai) | covered 6 Dec 2026 ([coverage](kriss-ai/COVERAGE.md)) | SOTD Oct 24, 2024 |
-| 26 | [watson](https://www.awwwards.com/sites/watson) | pending | |
+| 26 | [watson](https://www.awwwards.com/sites/watson) | covered 6 Dec 2026 ([coverage](watson/COVERAGE.md)) | SOTD Sep 12, 2024 |
 | 27 | [zentry](https://www.awwwards.com/sites/zentry) | pending | |
 | 28 | [igloo-inc](https://www.awwwards.com/sites/igloo-inc) | pending | |
 | 29 | [slosh-seltzer](https://www.awwwards.com/sites/slosh-seltzer) | pending | |
