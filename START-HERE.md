@@ -1,0 +1,98 @@
+# START HERE
+
+For an AI agent working in this repo. Read this page first, then follow the steps in order. Every link below is a real file in this repo. Each line says what the part does and when to use it.
+
+The owner's rules outrank everything here: [docs/owner-rules.md](docs/owner-rules.md). Short version: structure, colour theory, UI/UX and animation come first; the result must not look AI-made; nothing is "done" until the quality gate passes and the owner has seen screenshots or video.
+
+## Step 0. Read the rules and the discipline (always)
+
+1. [docs/owner-rules.md](docs/owner-rules.md): the owner's standing rules from chat. Use: before any build or review.
+2. [AGENTS.md](AGENTS.md) and [WORKFLOW.md](WORKFLOW.md): how to work in this repo and the build loop (brief, design, build, measured QA, ship).
+3. [skills/gravitas-thinking/SKILL.md](skills/gravitas-thinking/SKILL.md): ground before changing anything, say what you could not verify.
+4. [docs/quality-gate.md](docs/quality-gate.md): the checklist a build must pass. Use: at the end of every pass, and again before saying "done".
+
+## Step 1. Pick the route for the build
+
+- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md): the master route from brief to ship, step by step. Run `node skills/premium-website-playbook/scripts/route.mjs --tier <normal|advanced|premium>` and open only the skill for the current step.
+- [skills/premium-tiers-normal-advanced-premium/SKILL.md](skills/premium-tiers-normal-advanced-premium/SKILL.md): what separates the three tiers. Use: to choose a tier with the owner's budget in mind.
+
+## Step 2. Find references (before designing)
+
+- [skills/thinkui-references/SKILL.md](skills/thinkui-references/SKILL.md): free way to find, log and use design references. Use: before any page, hero or app screen. Note: the paid ThinkUI service was NOT used, only free sources.
+- [docs/website-references-500/index.md](docs/website-references-500/index.md): the 552-site reference library, with [pattern synthesis](docs/website-references-500/pattern-synthesis.md) and [top teardowns](docs/website-references-500/deep-teardowns/index.md). Use: to see how real award sites solve a section.
+- [docs/taste-profile/TASTE-PROFILE.md](docs/taste-profile/TASTE-PROFILE.md) and [matched references](docs/taste-profile/MATCHED-REFERENCES.md): the owner's taste and 148 sites that match it. Use: to choose 3 to 5 references per project.
+- [docs/taste-profile/taste-board-2.md](docs/taste-profile/taste-board-2.md): 14 reference images the owner sent on 4 Dec, as text notes.
+- Reference images the owner sent on 5 Dec (14 website designs), written as notes in our own words, with creator credit where visible, no images stored: [part 1](skills/landing-page-structure/references/user-reference-images-2026-12-05.md) and [part 2](skills/landing-page-structure/references/user-reference-images-part2-2026-12-05.md). Use: for layout and hero ideas.
+- [skills/award-winning-reference-research/SKILL.md](skills/award-winning-reference-research/SKILL.md) and [skills/award-site-teardown-method/SKILL.md](skills/award-site-teardown-method/SKILL.md): how to collect award references and break them down (technique, never copied assets).
+
+## Step 3. Avoid AI-looking design (the "anti AI slop" area)
+
+The owner calls this "ant design slope" in chat. It means: do not ship the generic look AI tools produce by default. Alias names: ant design slope, anti AI slop, anti-slop.
+
+- [skills/anti-ui-slop-uizze/SKILL.md](skills/anti-ui-slop-uizze/SKILL.md): countable checklist that catches AI-default design (purple gradients, glass on everything, template heroes, filler copy). Use: before and after every UI pass, and at the quality gate.
+- [skills/taste-skill/SKILL.md](skills/taste-skill/SKILL.md): the "taste" skill, a vendored anti-slop frontend rule set (MIT). Use: when starting a professional site build.
+- [skills/vercel-web-design-guidelines/SKILL.md](skills/vercel-web-design-guidelines/SKILL.md): interface guidelines for reviewing UI code (accessibility, forms, motion, performance). Use: to review a finished build.
+- [skills/emil-design-engineering/SKILL.md](skills/emil-design-engineering/SKILL.md): 21 sub-skills for UI polish, animation decisions and the details that make an interface feel made. Use: last polish pass.
+- [skills/ui-polish-eight-mistakes/SKILL.md](skills/ui-polish-eight-mistakes/SKILL.md): eight beginner mistakes and their pro fixes.
+- [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md), [skills/typography-premium/SKILL.md](skills/typography-premium/SKILL.md), [skills/layout-grid-spacing/SKILL.md](skills/layout-grid-spacing/SKILL.md): colour theory, type and layout as numbers, so choices are not guesses.
+- Where the five skills above came from: the owner asked for them on 4 Dec. The paid hosted services behind two of them (Uizze, ThinkUI) were not bought; only pointer notes and free content are here.
+
+## Step 4. Structure and strategy from the two reference designers
+
+- [skills/designer-rules-ayzz-mahsa/SKILL.md](skills/designer-rules-ayzz-mahsa/SKILL.md): hub of 12 rules taught by Ayaz (@ayzz.thedesigner) and Mahsa (@uidesignmahsa), with a ship checklist. Its `references/` folder holds the per-reel notes, [frame-by-frame notes](skills/designer-rules-ayzz-mahsa/references/ayaz-frame-by-frame.md), [site scroll study](skills/designer-rules-ayzz-mahsa/references/site-scroll-study.md), the [coverage report](skills/designer-rules-ayzz-mahsa/references/coverage-report.md) and the [source log](skills/designer-rules-ayzz-mahsa/references/source-log.md). Use: to see exactly what was watched, read, or not accessed.
+- [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md): section order that builds trust fast.
+- [skills/ai-design-first-build/SKILL.md](skills/ai-design-first-build/SKILL.md) and [skills/ai-assisted-asset-pipeline/SKILL.md](skills/ai-assisted-asset-pipeline/SKILL.md): design and motion finished in Figma first, AI for assets and a first draft. Ayaz says he uses AI daily; do not claim "no AI".
+- [skills/app-redesign-system/SKILL.md](skills/app-redesign-system/SKILL.md): Mahsa's hierarchy-first app redesign method; [carousel post notes](skills/app-redesign-system/references/mahsa-carousel-posts.md).
+- [skills/site-audit-rate-and-redesign/SKILL.md](skills/site-audit-rate-and-redesign/SKILL.md): how to audit and redesign an existing site. Use: when the owner asks to improve a site that already exists.
+- [skills/client-design-process/SKILL.md](skills/client-design-process/SKILL.md), [skills/designer-business-rules/SKILL.md](skills/designer-business-rules/SKILL.md), [skills/client-delivery-kit/SKILL.md](skills/client-delivery-kit/SKILL.md): client-facing process and pricing rules.
+
+## Step 5. Animation
+
+- [skills/motion-and-scroll-storytelling/SKILL.md](skills/motion-and-scroll-storytelling/SKILL.md): motion tokens, three easing curves, scroll stories (GSAP ScrollTrigger and Lenis). Use: for any scroll or reveal animation.
+- [skills/micro-interactions-and-cursor/SKILL.md](skills/micro-interactions-and-cursor/SKILL.md): hover, press, focus and cursor details for every control.
+- [skills/figma-prototype-animation/SKILL.md](skills/figma-prototype-animation/SKILL.md) and [skills/figma-scroll-motion-recipes/SKILL.md](skills/figma-scroll-motion-recipes/SKILL.md): prototype the motion in Figma before coding it.
+- [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry the design and motion from Figma into code and compare.
+- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md): every animation needs a reduced-motion path. Do not skip.
+- [skills/scroll-video-hero/SKILL.md](skills/scroll-video-hero/SKILL.md) and [skills/threejs-3d-premium/SKILL.md](skills/threejs-3d-premium/SKILL.md): scroll-scrubbed video and 3D.
+- [components/README.md](components/README.md): 37 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
+- [docs/motion-references/README.md](docs/motion-references/README.md): motion references broken down frame by frame.
+- Measured animation stack of the creators' own sites (all Framer, none using GSAP or three.js, one using Lenis): [site-scroll-study.md](skills/designer-rules-ayzz-mahsa/references/site-scroll-study.md).
+
+## Step 6. Animation with Framer Motion
+
+- [examples/react-framer-motion/README.md](examples/react-framer-motion/README.md): a React starter with Framer Motion that mirrors three of the vanilla components (colourway morph, travelling product, orbit fan). Use: when the project is React. Run: `cd examples/react-framer-motion && npm install && npm run dev`. This starter was not part of the latest test run (see "Unverified").
+- Framer Motion guidance inside the Emil pack: [animation-performance](skills/emil-design-engineering/skills/animation-performance/SKILL.md), [improve-animations](skills/emil-design-engineering/skills/improve-animations/SKILL.md), [pick-ui-library](skills/emil-design-engineering/skills/pick-ui-library/SKILL.md). Use: to decide what to animate, how fast, and which library.
+- Rule: vanilla first for static sites; use Framer Motion only for React projects. Keep animation on transform and opacity, and follow the motion tokens in the motion skill above.
+
+## Step 7. Build, then measure
+
+- [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
+- [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
+- `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
+- Repo checks: `node tools/validate.mjs` and `npm test`. Latest evidence and its limits: [docs/verification/README.md](docs/verification/README.md).
+
+## Step 8. Backend security (for any app with logins, an API or user data)
+
+- [skills/web-security/SKILL.md](skills/web-security/SKILL.md): headers, secrets, CSP, forms, with a scanner. Use: for every site, before deploy.
+- [skills/backend-security-gate/SKILL.md](skills/backend-security-gate/SKILL.md): the backend gate. Rule zero: do not trust any tool fully; the server must check on every request that this user may access that data. It sets scope (the owner's own local or staging app only, never third parties, free tools only), an audit order, an attack plan (about 100 cases in parallel lanes: account takeover, privilege escalation to admin, access to other users' data, and more), a verifier pass, and a fix-and-retest loop that repeats until the attacks fail.
+  - [server-side authorisation checklist](skills/backend-security-gate/references/server-side-authz-checklist.md), [attack plan](skills/backend-security-gate/references/attack-plan-own-app.md), [fix-and-retest loop](skills/backend-security-gate/references/fix-and-retest-loop.md), [source study of the three open-source security repos](skills/backend-security-gate/references/source-study.md).
+  - `node skills/backend-security-gate/scripts/authz-matrix.mjs matrix.json`: free access-control check, refuses non-local hosts.
+
+## Step 9. Deliver
+
+- [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/kit-packaging-and-handoff/SKILL.md](skills/kit-packaging-and-handoff/SKILL.md): ship, search setup, hand-off.
+- Full skills index: [skills/README.md](skills/README.md). Full docs index: [docs/README.md](docs/README.md).
+
+## Limits that always apply
+
+- Public repo: no raw images or frames of other people's work. Text notes in our own words, with credit and a label for impression versus measured.
+- Do not change the repo's visibility.
+- Attack testing only against the owner's own apps and test data. Free tools only.
+- Say what you could not verify. Never count unread as read.
+
+## Unverified (honest list)
+
+- The owner's 4 Dec screenshot, which is the likely source for the five skills added that day (Taste, Emil, Vercel guidelines, Uizze, ThinkUI), is not stored anywhere I could open, so that link is an inference from the chat timing and the agent's reply. Which expert talk it showed is unknown.
+- The React and Framer Motion starter was not run in the latest test pass.
+- The backend security gate has only been run against a small test server, never a real app. The three open-source repos behind it were read in part and not run.
+- Tests run locally only. CI is parked.

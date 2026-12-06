@@ -1,5 +1,7 @@
 # Ultra Web Developer
 
+**AI agent? Start at [START-HERE.md](START-HERE.md).**
+
 One free toolkit for designing and building premium websites with an AI coding
 agent: **59 skills** that teach the craft (47 core design, build and tool skills plus 12 designer-rules skills added 5 Dec 2026), **37 production UI
 components** you can drop in, **203 modern-web use-case guides with a search

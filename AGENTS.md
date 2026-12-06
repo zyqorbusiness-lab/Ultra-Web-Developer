@@ -1,7 +1,8 @@
 # AGENTS.md: how to work in this repo
 
 This repo is a toolkit for designing and building premium websites with an AI
-coding agent. If you are that agent, read these first, in this order:
+coding agent. If you are that agent, open [START-HERE.md](START-HERE.md) first:
+it links everything in the repo step by step. Then read these, in this order:
 
 1. [WORKFLOW.md](WORKFLOW.md): the build loop (brief, design, guidance-checked
    build, measured QA, evidence-based ship). Its phase gates are not optional.

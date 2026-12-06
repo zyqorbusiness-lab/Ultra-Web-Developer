@@ -2,6 +2,8 @@
 
 Everything in `docs/`, linked so nothing is orphaned.
 
+Agents: start at [../START-HERE.md](../START-HERE.md).
+
 ## Owner rules
 - [owner-rules.md](owner-rules.md) — the owner's rules from chat: Beast quality rule, senior-level standard, no AI slop, taste + two reference IDs, animation documentation, photos local-only, repo stays public
 
