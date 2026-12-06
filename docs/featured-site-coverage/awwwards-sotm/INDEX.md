@@ -207,7 +207,7 @@ Expansion picks (50 sites, archive row, slug, score): #89 locomotive-1 8.22, #11
 | 162 | [super-sync-sports](https://www.awwwards.com/sites/super-sync-sports) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 163 | [into-the-arctic-greenpeace-1](https://www.awwwards.com/sites/into-the-arctic-greenpeace-1) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 164 | [escape-flight](https://www.awwwards.com/sites/escape-flight) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.16/10, Awwwards detail page, surveyed 6 Dec 2026) | |
-| 165 | [find-your-way-to-oz-1](https://www.awwwards.com/sites/find-your-way-to-oz-1) | selected for the top-50 set (SOTD score 8.46/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 165 | [find-your-way-to-oz-1](https://www.awwwards.com/sites/find-your-way-to-oz-1) | selected for the top-50 set (SOTD score 8.46/10, Awwwards detail page, surveyed 6 Dec 2026) covered 2026-12-06 (one archived frame): SOTM Feb 2013 (official winner article); SOTD Feb 26, 2013, 8.46/10; live host dead (no DNS); Wayback shows one blurred landing frame, no patterns |
 | 166 | [the-twelve](https://www.awwwards.com/sites/the-twelve) | out of the top-100 set (owner rescope + expansion, 6 Dec 2026) | |
 | 167 | [jam-with-chrome-1](https://www.awwwards.com/sites/jam-with-chrome-1) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.21/10, Awwwards detail page, surveyed 6 Dec 2026) | |
 | 168 | [clouds-over-cuba](https://www.awwwards.com/sites/clouds-over-cuba) | selected for the top-100 set (owner expansion, 6 Dec 2026; SOTD score 8.20/10, Awwwards detail page, surveyed 6 Dec 2026) | |
