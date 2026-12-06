@@ -7,7 +7,7 @@ all 7 archive pages (31 per page on pages 1-6, 20 on page 7 = 206 unique
 entries, no duplicates). Real date range: the oldest winner is Carsonified
 (Site of the Day Sep 4, 2009) and the newest is Santioni Spirits (Site of
 the Day Oct 5, 2026) - one Site of the Month per month since late 2009,
-which is why the count is ~206, not a round number. Scope reinstated by the owner on 6 Dec 2026 after a brief current-month-only detour: "Aha jitna vi website ha na sab utha le" - cover all of them, batch by batch.
+which is why the count is ~206, not a round number. Scope reinstated by the owner on 6 Dec 2026 after a brief current-month-only detour: "Aha jitna vi website ha na sab utha le" - cover all of them, batch by batch. Same day he added the quality filter: cover everything, but only genuinely good, quality-bar-passing patterns may influence the repo's skills and rules; weak or ordinary findings stay in these coverage docs as observations, never as rules ("Sab hona chahiye lakin jo accha nahi ha repo kharab kar dega o use na karw").
 
 Per site: live URL found via its Awwwards page, visited in Chrome (cloud
 browser), section-by-section screenshots, animation breakdown (marked
@@ -21,7 +21,7 @@ dead sites are marked, not skipped silently.
 | 2 | [why-zero](https://www.awwwards.com/sites/why-zero) | covered 6 Dec 2026 ([coverage](why-zero/COVERAGE.md)) | SOTD Sep 7, 2026 |
 | 3 | [era-residence](https://www.awwwards.com/sites/era-residence) | covered 6 Dec 2026 ([coverage](era-residence/COVERAGE.md)) | SOTD Aug 31, 2026 |
 | 4 | [lama-lama-2](https://www.awwwards.com/sites/lama-lama-2) | covered 6 Dec 2026 ([coverage](lama-lama/COVERAGE.md)) | SOTD Jul 20, 2026 |
-| 5 | [son-daven](https://www.awwwards.com/sites/son-daven) | pending | |
+| 5 | [son-daven](https://www.awwwards.com/sites/son-daven) | covered 6 Dec 2026 ([coverage](son-daven/COVERAGE.md)) | SOTD Jun 5, 2026 |
 | 6 | [floema](https://www.awwwards.com/sites/floema) | pending | |
 | 7 | [oryzo-ai](https://www.awwwards.com/sites/oryzo-ai) | pending | |
 | 8 | [gq-ap-the-extraordinary-lab](https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab) | pending | |
