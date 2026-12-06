@@ -15,14 +15,14 @@ unverified where not measurable), design/UI/UX notes, credits. Each site
 gets a folder `<slug>/` with COVERAGE.md and screenshots/. Offline or
 dead sites are marked, not skipped silently.
 
-| # | Awwwards page | status | month |
+| # | Awwwards page | status | SOTM month / SOTD date |
 |---|---|---|---|
 | 1 | [santioni-spirits](https://www.awwwards.com/sites/santioni-spirits) | covered 6 Dec 2026 ([coverage](santioni-spirits/COVERAGE.md)) | SOTD Oct 5, 2026 (most recent SOTM) |
 | 2 | [why-zero](https://www.awwwards.com/sites/why-zero) | covered 6 Dec 2026 ([coverage](why-zero/COVERAGE.md)) | SOTD Sep 7, 2026 |
 | 3 | [era-residence](https://www.awwwards.com/sites/era-residence) | covered 6 Dec 2026 ([coverage](era-residence/COVERAGE.md)) | SOTD Aug 31, 2026 |
 | 4 | [lama-lama-2](https://www.awwwards.com/sites/lama-lama-2) | covered 6 Dec 2026 ([coverage](lama-lama/COVERAGE.md)) | SOTD Jul 20, 2026 |
 | 5 | [son-daven](https://www.awwwards.com/sites/son-daven) | covered 6 Dec 2026 ([coverage](son-daven/COVERAGE.md)) | SOTD Jun 5, 2026 |
-| 6 | [floema](https://www.awwwards.com/sites/floema) | covered 6 Dec 2026 ([coverage](floema/COVERAGE.md)) | SOTD May 13, 2026 |
+| 6 | [floema](https://www.awwwards.com/sites/floema) | covered 6 Dec 2026 ([coverage](floema/COVERAGE.md)) | SOTM May 2026 / SOTD May 13, 2026 |
 | 7 | [oryzo-ai](https://www.awwwards.com/sites/oryzo-ai) | covered 6 Dec 2026 ([coverage](oryzo-ai/COVERAGE.md)) | SOTD Apr 13, 2026 |
 | 8 | [gq-ap-the-extraordinary-lab](https://www.awwwards.com/sites/gq-ap-the-extraordinary-lab) | covered 6 Dec 2026 ([coverage](gq-ap-the-extraordinary-lab/COVERAGE.md)) | SOTD Mar 26, 2026 |
 | 9 | [the-renaissance-edition](https://www.awwwards.com/sites/the-renaissance-edition) | covered 6 Dec 2026 ([coverage](the-renaissance-edition/COVERAGE.md)) | SOTD Feb 9, 2026 |

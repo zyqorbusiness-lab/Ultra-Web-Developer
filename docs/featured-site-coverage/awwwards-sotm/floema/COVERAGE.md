@@ -1,6 +1,6 @@
 # Floema - coverage
 
-**Awwwards:** https://www.awwwards.com/sites/floema - Site of the Month (its Site of the Day date is May 13, 2026, verified on its Awwwards page)
+**Awwwards:** https://www.awwwards.com/sites/floema - Site of the Month May 2026 (per the Awwwards archive; its Site of the Day date is May 13, 2026, verified on its Awwwards page)
 **Live site:** https://floema.com/en - "Floema - Spaces for people, made for life." (outdoor furniture, signage and equipment brand, Portugal)
 **Covered on:** 6 Dec 2026, desktop 1920x993, Chrome (cloud browser)
 **Credits:** Site "Made by Büro" ([Bürocratik](https://www.awwwards.com/burocratik/), per the footer credit and the Awwwards listing). Brand: Floema (HQ Condeixa-a-Velha, Portugal; production Sebal; Floema Spain in Asturias). Screenshots in `screenshots/` are of the live site, taken for study with credit. Cookie consent (Cookiebot) was dismissed via its own Deny button before capture.
@@ -11,7 +11,7 @@
 2. **Category panel 02 Nature** (`screenshots/category-nature.png`): full-bleed landscape photo with a Floema trail-sign post, overlaid white grotesque "Signage and equipment for all facets of the great outdoors", index "02" + "Made to Last" label at the left rule, tan "Nature" tag pill, white "SEE NATURE PRODUCTS" pill with the line-drawn product icon inside the button.
 3. **Category panel 04 Golf** (`screenshots/category-golf.png`): same pattern - full-bleed clubhouse photo (Palmares), "Revamp your course with best practices golf equipment and signage", "SEE GOLF PRODUCTS", and a floating "Golf Catalogue / Download Now" card bottom-right (per-category lead magnet).
 4. **3D product configurator** (`screenshots/product-3d-configurator.png`): a rendered bench (red frame, wood slats) on the plain brand background with a "Colors" swatch row (+4 more) - an interactive 3D viewer/colour picker for the product line (rotation not exercised - unverified), a tee-sign product beside it. Below: "The Collections" section opening with a soft-focus leaf-shadow background.
-5. **Footer** (`screenshots/footer-lime.png`): full lime-yellow footer, giant black "R" logomark, Headquarters / Production / Floema Spain address columns, line-drawn product illustrations, legal row (Complaints Book, Whistleblowing Channel, policies - EU-compliant set), socials, "Made by Büro" credit, and the EU/Portugal funding logo strip (PRR, COMPETE 2030, Centro 2030).
+5. **Footer** (`screenshots/footer-lime.png`): full lime-yellow footer, giant black "R" logomark, Headquarters / Production / Floema Spain address columns, line-drawn product illustrations, legal row (Complaints Book, Whistleblowing Channel, policies - legal links), socials, "Made by Büro" credit, and the EU/Portugal funding logo strip (PRR, COMPETE 2030, Centro 2030).
 
 ## Animation / motion notes
 
@@ -31,6 +31,5 @@
 
 ## Unverified
 
-- Exact SOTM month name (archive position 6; SOTD May 13, 2026 verified).
 - Pointer-reactivity of the hero field; slide transition mechanics; 3D viewer rotation/zoom; all timings/easings.
 - Inner pages (Products, Sustainability, Journal), mobile layout, hover states, reduced-motion handling.
