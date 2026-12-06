@@ -2,6 +2,7 @@
 
 - Awwwards page: https://www.awwwards.com/sites/zentry
 - Live URL: https://zentry.com/
+- Site of the Month: August 2024 (from the official Awwwards SOTM archive: https://www.awwwards.com/websites/sites_of_the_month/)
 - Site of the Day: August 28, 2024 — score 7.67/10 (from the Awwwards page)
 - Studio: Resn PRO (from the Awwwards page credits)
 - Category tags: Games & Entertainment, Web & Interactive, Startups, Colorful, Scrolling, Responsive, Sound-Audio, Storytelling, UI design
@@ -11,7 +12,9 @@
 - Type: web3/AI "Human-Agentic OS" platform site
 - Captured: December 6, 2026, cloud browser (own screenshots). Site live but heavy: the renderer crashed once on load (recovered via fresh-browser move), and the preloader overlay never faded in this renderer — it was hidden via JS for the content captures (documented intervention).
 
-## Verified on the live site (own captures)
+## Observed on the live site (own captures, my browser only)
+
+Scope note: these are observations from my own cloud-browser session only. They are not an independent live verification. A separate reviewer check saw the preloader still covering the page after scrolling and the product videos failing with media error code 4, so a full live visual comparison was not completed; this page's captures may not match what other browsers show.
 
 1. `preloader-z-bolt.png` — preloader: black screen with the purple "Z" bolt mark. Note: this overlay (a fixed full-screen element, z-index 100) did not fade on its own within ~90 s in this renderer; it was manually faded via JS to capture the content beneath. On real devices the intro likely plays through — unverified.
 2. `hero-particle-flower.png` — hero: black field with a large iridescent purple/blue particle-flower WebGL form; monospace copy "Enter the Human-Agentic OS — The substrate where life, data, and AI form a perpetual engine, compounding intelligence, capability, and value." Nav: ZENTRY wordmark, pill buttons PRODUCTS / WHITEPAPER, links ZTERMINAL / ABOUT / CONTACT. (DOM also carries a "REDEFINE" / "WELCOME TO ZENTRY — HUMAN LIFE POWERS AI AND AI EXPANDS HUMAN POTENTIAL" statement, scroll-linked; not captured painted.)
@@ -38,4 +41,4 @@ Technical notes: the page scrolls natively (document height ~17.4k px), but scro
 - Sound design (Sound-Audio tag) — not tested.
 - All motion timing (stills only).
 - Mobile layout, reduced-motion fallbacks.
-- Exact SOTM month (not shown on the Awwwards detail page; not verified from the archive this pass).
+- Independent live verification: not done. Reviewer reported the preloader still covering after scroll and product video media error code 4 in their check; my captures are scoped to my own session.
