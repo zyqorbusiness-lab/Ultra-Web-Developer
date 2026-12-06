@@ -41,7 +41,7 @@ dead sites are marked, not skipped silently.
 | 22 | [immersive-garden-website](https://www.awwwards.com/sites/immersive-garden-website) | covered 6 Dec 2026 ([coverage](immersive-garden-website/COVERAGE.md)) | SOTD Jan 7, 2025 |
 | 23 | [david-whyte-experience](https://www.awwwards.com/sites/david-whyte-experience) | covered 6 Dec 2026 ([coverage](david-whyte-experience/COVERAGE.md)) | SOTD Dec 31, 2024 |
 | 24 | [thelinestudio-com](https://www.awwwards.com/sites/thelinestudio-com) | covered 6 Dec 2026 ([coverage](thelinestudio-com/COVERAGE.md)) | SOTD Nov 5, 2024 |
-| 25 | [kriss-ai](https://www.awwwards.com/sites/kriss-ai) | pending | |
+| 25 | [kriss-ai](https://www.awwwards.com/sites/kriss-ai) | covered 6 Dec 2026 ([coverage](kriss-ai/COVERAGE.md)) | SOTD Oct 24, 2024 |
 | 26 | [watson](https://www.awwwards.com/sites/watson) | pending | |
 | 27 | [zentry](https://www.awwwards.com/sites/zentry) | pending | |
 | 28 | [igloo-inc](https://www.awwwards.com/sites/igloo-inc) | pending | |
