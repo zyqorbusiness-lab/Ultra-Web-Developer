@@ -13,7 +13,7 @@ dead sites are marked, not skipped silently.
 | # | Awwwards page | status | month |
 |---|---|---|---|
 | 1 | [santioni-spirits](https://www.awwwards.com/sites/santioni-spirits) | covered 6 Dec 2026 | unverified |
-| 2 | [why-zero](https://www.awwwards.com/sites/why-zero) | pending | |
+| 2 | [why-zero](https://www.awwwards.com/sites/why-zero) | covered 6 Dec 2026 | unverified |
 | 3 | [era-residence](https://www.awwwards.com/sites/era-residence) | pending | |
 | 4 | [lama-lama-2](https://www.awwwards.com/sites/lama-lama-2) | pending | |
 | 5 | [son-daven](https://www.awwwards.com/sites/son-daven) | pending | |
