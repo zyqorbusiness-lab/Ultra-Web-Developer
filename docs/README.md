@@ -5,7 +5,10 @@ Everything in `docs/`, linked so nothing is orphaned.
 Agents: start at [../START-HERE.md](../START-HERE.md).
 
 ## Owner rules
-- [owner-rules.md](owner-rules.md) — the owner's rules from chat: Beast quality rule, senior-level standard, no AI slop, taste + two reference IDs, animation documentation, photos local-only, repo stays public
+- [owner-rules.md](owner-rules.md) — the owner's rules from chat: Beast quality rule, senior-level standard, no AI slop, taste + two reference IDs, animation documentation, repo stays public (the photos rule was overridden 2026-12-06, see owner-rules section 7)
+
+## Featured-site coverage (2026-12-06)
+- [featured-site-coverage/INDEX.md](featured-site-coverage/INDEX.md) — every website featured by the two reference accounts: full-page screenshot sets + observed animation details, with credits and unverified labels
 
 ## Taste profile (2026-12-04)
 - [taste-profile/TASTE-PROFILE.md](taste-profile/TASTE-PROFILE.md) — the owner's taste: clean, product-focused, animated hero, clear hierarchy

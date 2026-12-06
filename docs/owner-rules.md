@@ -58,10 +58,15 @@ is not true supersampled.
 
 ## 7. Reference photos
 
-Reference images from other designers stay in the local repo only
-(`docs/taste-profile/reference-photos/`, credits + private-study note).
-**Never upload them to GitHub.** Technique and structure only — never copy
-others' models, copy, photos or legal text.
+Reference images from other designers live in
+`docs/taste-profile/reference-photos/` with credits and a private-study
+note. **Overridden 2026-12-06:** the owner decided the 14 reference
+photos stay in the public repo, and allowed screenshots of sites
+featured by the two reference accounts (see
+`docs/featured-site-coverage/`). The earlier rule was "never upload them
+to GitHub" (2026-12-04); it no longer applies to these two sets. For any
+other third-party images, ask first. Technique and structure only —
+never copy others' models, copy, photos or legal text.
 
 ## 8. Repo stays public
 
