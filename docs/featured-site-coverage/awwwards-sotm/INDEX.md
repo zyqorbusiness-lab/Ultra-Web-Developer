@@ -80,7 +80,7 @@ Selected 16 (archive row, slug, score): #131 because-recollection 8.66,
 | 34 | [aim-ai-modernism-of-kharkiv](https://www.awwwards.com/sites/aim-ai-modernism-of-kharkiv) | covered 6 Dec 2026 ([coverage](aim-ai-modernism-of-kharkiv/COVERAGE.md)) | SOTM Feb 2024; SOTD Jan 29, 2024 |
 | 35 | [the-fabulous-cartier-journey](https://www.awwwards.com/sites/the-fabulous-cartier-journey) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 36 | [sculpting-harmony](https://www.awwwards.com/sites/sculpting-harmony) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
-| 37 | [lusion-v3](https://www.awwwards.com/sites/lusion-v3) | selected for the top-50 set (SOTD score 8.25/10, Awwwards detail page, surveyed 6 Dec 2026) | |
+| 37 | [lusion-v3](https://www.awwwards.com/sites/lusion-v3) | covered 6 Dec 2026 ([coverage](lusion-v3/COVERAGE.md)) | SOTM Nov 2023; SOTD Oct 2, 2023 |
 | 38 | [onnu-jonu-son](https://www.awwwards.com/sites/onnu-jonu-son) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 39 | [synchrodogs-portfolio](https://www.awwwards.com/sites/synchrodogs-portfolio) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
 | 40 | [aten7](https://www.awwwards.com/sites/aten7) | out of the top-50 set (owner rescope, 6 Dec 2026) | |
