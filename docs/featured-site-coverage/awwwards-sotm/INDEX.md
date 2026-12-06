@@ -31,7 +31,7 @@ dead sites are marked, not skipped silently.
 | 12 | [lando-norris](https://www.awwwards.com/sites/lando-norris) | covered 6 Dec 2026 ([coverage](lando-norris/COVERAGE.md)) | SOTD Nov 17, 2025 |
 | 13 | [ponpon-mania](https://www.awwwards.com/sites/ponpon-mania) | covered 6 Dec 2026 ([coverage](ponpon-mania/COVERAGE.md)) | SOTD Oct 22, 2025 |
 | 14 | [terminal-industries](https://www.awwwards.com/sites/terminal-industries) | covered 6 Dec 2026 ([coverage](terminal-industries/COVERAGE.md)) | SOTD Sep 3, 2025 |
-| 15 | [cartier-watches-wonders-2025](https://www.awwwards.com/sites/cartier-watches-wonders-2025) | pending | |
+| 15 | [cartier-watches-wonders-2025](https://www.awwwards.com/sites/cartier-watches-wonders-2025) | covered 6 Dec 2026 ([coverage](cartier-watches-wonders-2025/COVERAGE.md)) | SOTD Aug 18, 2025 |
 | 16 | [tracing-art](https://www.awwwards.com/sites/tracing-art) | pending | |
 | 17 | [montfort](https://www.awwwards.com/sites/montfort) | pending | |
 | 18 | [anime-js](https://www.awwwards.com/sites/anime-js) | pending | |
