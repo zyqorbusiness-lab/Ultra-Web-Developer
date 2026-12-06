@@ -34,7 +34,7 @@ dead sites are marked, not skipped silently.
 | 15 | [cartier-watches-wonders-2025](https://www.awwwards.com/sites/cartier-watches-wonders-2025) | covered 6 Dec 2026 ([coverage](cartier-watches-wonders-2025/COVERAGE.md)) | SOTD Aug 18, 2025 |
 | 16 | [tracing-art](https://www.awwwards.com/sites/tracing-art) | covered 6 Dec 2026 ([coverage](tracing-art/COVERAGE.md)) | SOTD Jul 22, 2025 |
 | 17 | [montfort](https://www.awwwards.com/sites/montfort) | covered 6 Dec 2026 ([coverage](montfort/COVERAGE.md)) | SOTD Jun 23, 2025 |
-| 18 | [anime-js](https://www.awwwards.com/sites/anime-js) | pending | |
+| 18 | [anime-js](https://www.awwwards.com/sites/anime-js) | covered 6 Dec 2026 ([coverage](anime-js/COVERAGE.md)) | SOTD May 6, 2025 |
 | 19 | [navigate](https://www.awwwards.com/sites/navigate) | pending | |
 | 20 | [siena-film-foundation](https://www.awwwards.com/sites/siena-film-foundation) | pending | |
 | 21 | [dropbox-brand](https://www.awwwards.com/sites/dropbox-brand) | pending | |
