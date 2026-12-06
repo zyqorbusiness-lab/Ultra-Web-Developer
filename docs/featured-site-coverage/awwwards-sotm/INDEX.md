@@ -46,7 +46,7 @@ dead sites are marked, not skipped silently.
 | 27 | [zentry](https://www.awwwards.com/sites/zentry) | covered 6 Dec 2026 ([coverage](zentry/COVERAGE.md)) | SOTD Aug 28, 2024 |
 | 28 | [igloo-inc](https://www.awwwards.com/sites/igloo-inc) | covered 6 Dec 2026 ([coverage](igloo-inc/COVERAGE.md)) | SOTD Jul 23, 2024 |
 | 29 | [slosh-seltzer](https://www.awwwards.com/sites/slosh-seltzer) | covered 6 Dec 2026 ([coverage](slosh-seltzer/COVERAGE.md)) | SOTD Jun 5, 2024 |
-| 30 | [inkfish](https://www.awwwards.com/sites/inkfish) | pending | |
+| 30 | [inkfish](https://www.awwwards.com/sites/inkfish) | covered 6 Dec 2026 ([coverage](inkfish/COVERAGE.md)) | SOTD May 23, 2024 |
 | 31 | [akaru-2](https://www.awwwards.com/sites/akaru-2) | pending | |
 | 32 | [bennett-clive](https://www.awwwards.com/sites/bennett-clive) | pending | |
 | 33 | [active-theory-v6](https://www.awwwards.com/sites/active-theory-v6) | pending | |
