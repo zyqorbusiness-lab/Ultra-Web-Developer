@@ -47,7 +47,7 @@ Targets are for a page with no documented brand exception. An exception (section
 | S17 | Hidden-until-JS content | disable JS | all content visible |
 | S18 | Phone as an afterthought: overflow, tap targets under 44 px, hover-only actions | 390 and 360 renders, measured targets | 0 overflow; tap equivalent for every hover |
 
-**Run on a real page (8 Dec 2026): `showcase/humdinger`.** `grep gradient` found 0; `box-shadow` found 1, a focus ring (pass, not elevation); `backdrop-filter` 0; emoji 0; border-radius values 99px, 50%, 24px, 18px, 6px, 2px (six values, no stated scale: S6 fires); `palette.mjs --check "#FFF4E2,#1B2340,#FF5533"` returned VERDICT FAIL (accent on canvas 2.92:1 against a 3:1 floor), so S1 fires meaningfully. The accent hex was chosen from the file's three most-used colours, so the result is a guess about which one is the accent. `consistency.mjs` was started on the page and produced no output within 100 s, so the script half is unverified on it.
+**Run on a real page (8 Dec 2026): `showcase/humdinger`.** `grep gradient` found 0; `box-shadow` found 1, a focus ring (pass, not elevation); `backdrop-filter` 0; emoji 0; border-radius values 99px, 50%, 24px, 18px, 10px, 6px, 2px (seven values on 9 Dec 2026, no stated scale: S6 fires); `palette.mjs --check "#FFF4E2,#1B2340,#FF5533"` returned VERDICT FAIL (accent on canvas 2.92:1 against a 3:1 floor), so S1 fires meaningfully. The accent hex was chosen from the file's three most-used colours, so the result is a guess about which one is the accent. `consistency.mjs` was started on the page and produced no output within 100 s, so the script half is unverified on it.
 
 ## 2. Before and after (the fix)
 
