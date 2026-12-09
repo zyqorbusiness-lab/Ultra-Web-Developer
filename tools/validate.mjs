@@ -46,8 +46,9 @@ if (!existsSync(join(ROOT, 'guidance', 'LICENSE'))) fail('guidance/LICENSE (Apac
 if (build !== vendored.skill_content_build) fail(`VENDORED.json build ${vendored.skill_content_build} != vendored ${build}`);
 else ok(`guidance v${vendored.npm_version} content ${build} matches VENDORED.json`);
 const guideCount = execFileSync('find', [join(ROOT, 'guidance/skills/modern-web-guidance/guides'), '-name', '*.md'], { encoding: 'utf8' }).trim().split('\n').length;
+const indexedGuides = JSON.parse(readFileSync(join(ROOT, 'guidance', 'skills', 'modern-web-guidance', 'gen', 'guides.json'), 'utf8')).length;
 if (guideCount < 200) fail(`expected 200+ guides, found ${guideCount}`);
-else ok(`${guideCount} raw guidance guide files present (214 unique guides; one file is an alias)`);
+else ok(`${guideCount} guide files on disk, ${indexedGuides} in the search index`);
 
 // 5. Component local references resolve
 const refRe = [

@@ -2,7 +2,7 @@
 // audit.mjs: one merged, ranked findings report across the repo's non-browser checkers, so a site review
 // reads top to bottom instead of five separate outputs.
 //   node tools/audit.mjs <site-folder> [--tier normal|advanced|premium] [--json]
-// Checkers merged: copy-lint (copy), slop-check (ui), seo-check (seo), tier-check (tier), web-security (security).
+// Checkers merged: copy-lint (copy), slop-check (ui), seo-check (seo), tier-check (tier), web-security (security), finish-check (finish).
 // Ranking: every FAIL first, then WARN; inside one severity, by area, then rule. A checker that is missing,
 // crashes or prints unreadable output is itself a FAIL finding, never silently skipped. Exit 1 when any FAIL
 // is present, else 0. --json prints {dir, fails, warns, checkers, findings}. The two browser checks
