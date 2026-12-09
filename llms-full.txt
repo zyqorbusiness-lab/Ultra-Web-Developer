@@ -1479,7 +1479,7 @@ Reference idea shape: "an object assembled by scroll". Client: an ADVANCED-tier 
 ---
 name: award-winning-reference-research
 description: Collect and verify award-winning website references from the top award galleries - Awwwards first, then FWA, CSS Design Awards and the Webby Awards, with curated galleries labelled as curated (never "award-winning") - plus Pinterest for visual web-design references. Every award claim must be verified on the gallery's own award page or feed with the date checked; thumbnails, footer badges and search snippets never count as proof. Includes scripts/award-refs.mjs (collect winners lists, verify one site's award and jury scores) and scripts/pin-log.mjs (log Pinterest references: cover seen vs pin page opened).
-when_to_use: before designing any site ("take references from Pinterest and award-winning sites", "use the best award websites as reference"), step 2 of the premium-website-playbook, when a reference list must only contain verified winners, when judging whether a site really won something
+when_to_use: before designing any site ("take references from Pinterest and award-winning sites", "use the best award websites as reference"), step 5 of the premium-website-playbook, when a reference list must only contain verified winners, when judging whether a site really won something
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.3.0
 ---
