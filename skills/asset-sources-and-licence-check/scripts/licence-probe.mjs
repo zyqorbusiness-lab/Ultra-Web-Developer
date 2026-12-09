@@ -98,7 +98,7 @@ console.log(JSON.stringify(credit, null, 1));
 console.error(`\nlicence: ${info.licence} -> ${ok ? 'ON the allow-list' : 'NOT on the allow-list (review before use)'}`);
 console.error(`original: ${info.original}`);
 for (const n of info.notes) console.error('note: ' + n);
-if (/^CC BY/.test(info.licence)) console.error('CC BY: the author name + licence must be visible as text on every page that shows it (credits-check tests this).');
+if (/^CC BY/.test(info.licence)) console.error('CC BY: the author name + licence must be visible as text on every page that shows it (the house credit rule).');
 if (flag === '--write' && target) {
   const out = target.replace(/\.part\d+$/i, '') + '.credit.json';
   if (fs.existsSync(out)) { console.error('refusing to overwrite ' + out); process.exit(1); }
