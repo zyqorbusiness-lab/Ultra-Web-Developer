@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* slop-check.mjs (Zyqor Studio, MIT). Node 22, no dependencies. Static check of HTML and CSS for 35 tells of generic, hurtful or lazy UI.
+/* slop-check.mjs (Zyqor Studio, MIT). Node 22, no dependencies. Static check of HTML and CSS for 36 tells of generic, hurtful or lazy UI.
    Usage: node slop-check.mjs <folder-or-file> [--json] [--rules]     --rules lists every rule with its severity and threshold.
    Exit 1 on any FAIL, 0 otherwise (WARN never blocks), 2 on bad input.
    It reads declared CSS and markup only (hex and rgb colours, plain px/rem/em/ch values). Computed or script-set styles are invisible to it, and the
