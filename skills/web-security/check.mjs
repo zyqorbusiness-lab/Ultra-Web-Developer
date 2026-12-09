@@ -51,7 +51,7 @@ function scanFolder(root) {
     const lines = s.split('\n');
     lines.forEach((line, i) => {
       if (line.length > 4000) return; // minified bundles: skip pattern noise
-      for (const [name, re] of SECRET_PATTERNS) if (re.test(line) && !/example|placeholder|your[_-]?key|xxxx/i.test(line)) add('HIGH', `Possible secret: ${name}`, `${rel(f)}:${i + 1}`, 'Remove it, rotate it at the provider, and load it server-side from an environment variable. Anything shipped to the browser is public.');
+      for (const [name, re] of SECRET_PATTERNS) { const m = line.match(re); if (m && !/example|placeholder|your[_-]?key|xxxx/i.test(m[0])) add('HIGH', `Possible secret: ${name}`, `${rel(f)}:${i + 1}`, 'Remove it, rotate it at the provider, and load it server-side from an environment variable. Anything shipped to the browser is public.'); }
     });
     if (/\.html?$/i.test(base)) {
       for (const m of s.matchAll(/<a\b[^>]*target=["']?_blank[^>]*>/gi)) if (!/rel=["'][^"']*noopener/i.test(m[0]) && !/rel=["'][^"']*noreferrer/i.test(m[0])) add('MEDIUM', 'target=_blank without rel="noopener"', `${rel(f)}: ${m[0].slice(0, 90)}`, 'Add rel="noopener noreferrer" so the opened page cannot control yours (reverse tabnabbing).');

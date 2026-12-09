@@ -93,7 +93,7 @@ Exit code `0` = PASS, `1` = FAIL, `2` = the harness itself could not run (bad pa
 ## Files
 
 - `qa.mjs` — the CLI. `lib/` — server, browser finder, in-page probes, pixel diff, report writer.
-- `tools/compare.mjs` — desktop vs phone crop of the same model. `tools/overflow.mjs` — the overflow finder alone, one URL, one width. `tools/weight.mjs` — bytes (first view and full scroll, by type), LCP and CLS with the shifting elements.
+- `tools/compare.mjs` — desktop vs phone crop of the same model. `tools/overflow.mjs` — the overflow finder alone, one URL, one width. `tools/weight.mjs` — bytes (first view and full scroll, by type), LCP and CLS with the shifting elements. `tools/shoot-report.mjs` — screenshots a report.html contact sheet into one JPEG for READMEs and hand-offs.
 - `adapters/browserbase.mjs` — optional remote browser.
 - `starter/` — `qa.config.json` and a GitHub Actions workflow.
 - `example/` — a 3-page site with two deliberate bugs, the real report it produced, the fixed site and its passing report.

@@ -12,7 +12,8 @@ const run = (dir) => spawnSync(process.execPath, ['skills/web-security/check.mjs
 
 test('a folder with a secret, an http form and a noopener-less blank link fails with exit 1', () => {
   const d = mkdtempSync(join(tmpdir(), 'ws-dirty-'));
-  writeFileSync(join(d, 'a.html'), '<script>const apiKey = "AKIAJ7K3LMNOPQ2RSTUV";</script>');
+  const KEY = 'AKIA' + 'J7K3LMNOPQ2RSTUV';   // built at run time: no key-shaped literal is committed (C261)
+  writeFileSync(join(d, 'a.html'), `<script>const apiKey = "${KEY}";</script>`);
   writeFileSync(join(d, 'b.html'), '<a href="https://x.invalid" target="_blank">y</a>');
   writeFileSync(join(d, 'c.html'), '<form action="http://f.invalid/post"></form>');
   const r = run(d);
@@ -25,7 +26,7 @@ test('a folder with a secret, an http form and a noopener-less blank link fails 
 
 test('a key string containing "example" is treated as a placeholder, not a finding', () => {
   const d = mkdtempSync(join(tmpdir(), 'ws-placeholder-'));
-  writeFileSync(join(d, 'a.html'), '<script>const apiKey = "AKIAIOSFODNN7EXAMPLE";</script>');
+  writeFileSync(join(d, 'a.html'), `<script>const apiKey = "${'AKIA' + 'IOSFODNN7EXAMPLE'}";</script>`);
   const r = run(d);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(!/Possible secret/.test(r.stdout), 'placeholder key must not be flagged');
@@ -35,4 +36,13 @@ test("the skill's own examples folder scans clean (exit 0, no findings)", () => 
   const r = run('skills/web-security/examples');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /No findings/);
+});
+
+test('a real key with "example" only in the surrounding text is still flagged (C261)', () => {
+  const d = mkdtempSync(join(tmpdir(), 'ws-surround-'));
+  const KEY = 'AKIA' + 'Q8W2ER5TY9UIOP1ZXC';
+  writeFileSync(join(d, 'a.html'), `<script>// example of a leak:\nconst apiKey = "${KEY}";</script>`);
+  const r = run(d);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /Possible secret: AWS access key/);
 });
