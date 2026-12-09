@@ -325,5 +325,5 @@ Real runs, so you know what the tool can and cannot tell you:
 - Zyqor Studio house tiers and rules (studio-defined): $300 simple but premium; $1k scroll-based 3D + premium; $10k everything; phone same quality; glass on chrome and controls only, never on reading text (owner picked this wording 9 Dec 2026, checklist in 2.3); PC no compromise; no endless loops.
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: per-tier use of the scroll-scrubbed video technique (connectors optional, stills-only fallback), previz-then-final cost discipline.
 - Awwwards scoring weights (Design 40%, Usability 30%, Creativity 20%, Content 10%), checked 8 Dec 2026 at https://www.awwwards.com/about-evaluation/ and https://www.webdesignawards.io/awards/awwwards.
-- Library sizes (minified bytes and gzip -9), section 2.5: three.js, loaders, matter.js (earlier measurement); GSAP, ScrollTrigger and Lenis re-measured 8 Dec 2026.
+- Library sizes (minified bytes and gzip -6, the unit section 2.5 declares and vendor-size.mjs computes), section 2.5: three.js, loaders, matter.js (earlier measurement); GSAP, ScrollTrigger and Lenis re-measured 8 Dec 2026.
 - igloo.inc (abeto) teardown, teardown notes removed 8 Dec 2026: the scroll-assembly technique in the section 2.4 example (inspiration only).

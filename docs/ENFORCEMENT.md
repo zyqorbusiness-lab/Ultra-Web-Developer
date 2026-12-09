@@ -37,6 +37,7 @@ Why it is not run by itself: the gate and the receipts are commands in this repo
 
 ## Written only (no command can fail on it)
 
+- CC BY assets show the author name and licence as text on every page that uses them (the house credit rule). No automated check covers this in this repo: the credit gate checks credit files and licences, not page visibility; the old automated check only ran on the source repo's site/ tree, which this repo does not have.
 - Taste, colour, type, motion and layout judgement in every skill.
 - The rules in `docs/owner-rules.md` that are not in the hygiene test (for example "AI is not mentioned on sites" outside copy-lint's own check).
 - The court process itself (critic rounds are done by people and agents, not by a test).
