@@ -6,7 +6,7 @@ Above the floor sit the person-read passes ([harden.md](harden.md), [polish.md](
 
 1. **Skills read.** Every skill on the route has a current read receipt: the file hash matches and the ACK code was given back. Enforced by the read-receipts check in [../tools/ship-gate.mjs](../tools/ship-gate.mjs) (with [../tools/read-receipt.mjs](../tools/read-receipt.mjs) and the route from `skills/premium-website-playbook/scripts/route.mjs`).
 2. **Copy.** Zero FAIL findings from copy-lint (`skills/taste-skill/scripts/copy-lint.mjs`): `copy-residue`, `copy-slop-word`, `copy-stock-phrase`, `copy-ai-mention`, `copy-award-claim`, `copy-check-bullet`, `copy-generic-cta`, `copy-em-dash`, `copy-cast-company`, plus `copy-exclaim` at two or more lines and any word-tic past its budget.
-3. **UI slop.** Zero FAIL findings from slop-check (`skills/anti-ui-slop/scripts/slop-rules.mjs`): `all-caps-body`, `blinking`, `autoplay-media`, plus `tiny-text` under 9px and `low-contrast` under 3:1.
+3. **UI slop.** Zero FAIL findings from slop-check (`skills/anti-ui-slop/scripts/slop-rules.mjs`): `all-caps-body`, `blinking`, `autoplay-media`, plus `tiny-text` under 9px, `low-contrast` under 3:1 and `marquee` (the marquee element).
 4. **SEO.** Zero errors from seo-check (`skills/seo-and-meta/scripts/seo-check.mjs`).
 5. **Tier.** tier-check passes for the tier the site claims (`skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs`): the budget belongs to the tier, never loosened.
 6. **Security.** Zero HIGH findings from web-security (`skills/web-security/check.mjs`): no `.git` in the deploy, no `.env`, no key or certificate files, no secret patterns in shipped code.
