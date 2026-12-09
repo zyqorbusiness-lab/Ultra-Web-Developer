@@ -73,3 +73,22 @@ test('ENFORCEMENT states the docs/ hygiene scan scope', () => {
     'docs/ENFORCEMENT.md must state the hygiene scan covers docs/ with the court folder excluded',
   );
 });
+
+test('on-disk guides minus indexed ids equals exactly the one named exception', () => {
+  const indexed = new Set(guides.map((g) => g.id));
+  const onDisk = new Set();
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.md')) onDisk.add(e.name.slice(0, -3));
+    }
+  };
+  walk(`${ROOT}/guidance/skills/modern-web-guidance/guides`);
+  const missing = [...onDisk].filter((id) => !indexed.has(id)).sort();
+  assert.deepEqual(missing, ['prompt-api'], `unexpected unindexed guides: ${missing.join(', ')}`);
+  assert.ok(
+    (vendored.known_upstream_index_gap || '').includes('prompt-api'),
+    'guidance/VENDORED.json must name the unindexed guide',
+  );
+});

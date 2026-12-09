@@ -9,5 +9,6 @@
   "licence": "Apache-2.0",
   "stewards": "Google Chrome, Microsoft Edge, Mozilla Firefox and MDN teams (per upstream README)",
   "telemetry_note": "The CLI collects anonymous usage data unless DISABLE_TELEMETRY=1. This repo's wrapper (tools/guidance.mjs, `npm run guidance`) sets DISABLE_TELEMETRY=1 by default.",
-  "update": "Run `npm run update-guidance` to re-vendor the latest npm release and rewrite this file."
+  "update": "Run `npm run update-guidance` to re-vendor the latest npm release and rewrite this file.",
+  "known_upstream_index_gap": "One on-disk guide, built-in-ai/prompt-api.md, is missing from the upstream search index (gen/guides.json), so search cannot find it; the file is vendored unmodified."
 }
