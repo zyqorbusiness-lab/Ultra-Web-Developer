@@ -111,3 +111,26 @@ test('SKIP exits 0 locally (same shallow repo, no CI env)', () => {
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
   assert.match(r.stdout, /SKIP/);
 });
+
+test('guard: an examples/ change with no bullet naming it exits 1', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'examples/demo-x'), { recursive: true });
+  writeFileSync(join(d, 'examples/demo-x/file.js'), 'x\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /touches examples\/demo-x\/file\.js/);
+});
+
+test('guard: an examples/ change whose bullet names it exits 0', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'examples/demo-x'), { recursive: true });
+  writeFileSync(join(d, 'examples/demo-x/file.js'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- updates examples/demo-x/file.js\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});

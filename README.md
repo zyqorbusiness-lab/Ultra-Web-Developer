@@ -17,7 +17,7 @@ It combines two repos that were never competitors:
 | Layer | From | What it gives you |
 |---|---|---|
 | Design brain | [best-website-designer](https://github.com/zyqorbusiness-lab/best-website-designer) (Zyqor Studio, MIT) | How to make a site look and feel hand-made and premium: idea, colour, type, layout, motion, 3D, phone parity, copy, QA. |
-| Technical guardrail | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (Google Chrome + Edge + Firefox + MDN stewards, Apache-2.0) | What the platform can do today: search 203 use-case guides (250 indexed platform features) and scan code for legacy patterns before you write UI. |
+| Technical guardrail | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (Google Chrome + Edge + Firefox + MDN stewards, Apache-2.0) | What the platform can do today: search 214 use-case guides (280 indexed platform features) and scan code for legacy patterns before you write UI. |
 | Build loop | this repo (+ [Gravitas](https://github.com/udaysharmadev/Gravitas) invariants, adapted in [skills/gravitas-thinking](skills/gravitas-thinking/)) | How to run the two together: brief → design → guidance-checked build → measured QA → evidence-based ship. See [WORKFLOW.md](WORKFLOW.md). |
 
 No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
@@ -71,14 +71,15 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
   [gravitas-thinking](skills/gravitas-thinking/) carries the working
   discipline: six agreements, planning depth, the verification order.
 - **[components/](components/README.md)** - 16 reusable UI components
-  (magnetic button, expanding search, split text, liquid glass card, sticky story, marquee,
-  cursor follower, image trail, preloader, page transition, pricing switcher,
-  quote carousel, mega menu, footer wordmark). Plain
+  (magnetic button, colourway morph, cursor follower, exploded callouts,
+  footer wordmark, giant type hero, image trail, marquee, mega menu,
+  orbit fan, page transition, preloader, quote carousel, split text,
+  sticky story, travelling product). Plain
   HTML/CSS/JS, no framework, no build step; keyboard and touch support,
   reduced-motion handling, own README and credits each. Self-contained: shared
   fonts, and demo assets live in `components/_shared/`.
 - **[guidance/](guidance/)** - Modern Web Guidance vendored from npm v1.0.4
-  (content build 2026_11_09-5bcc021b): the `search` / `retrieve` /
+  (content build 2026_12_03-43a3eefc): the `search` / `retrieve` /
   `legacy-scan` CLI and 214 guides across CSS, forms, performance,
   accessibility, UI components, security and more. Update with
   `npm run update-guidance`.
@@ -109,9 +110,9 @@ was *not* tested. The full loop: [WORKFLOW.md](WORKFLOW.md).
 
 ## Honest scope
 
-- 14 of the original 15 component demos are byte-equivalent to the live
-  gallery, with their shared assets re-homed into `_shared/`; run them
-  locally with any static server (`npx serve components`).
+- The 16 component demos are self-contained, with shared fonts and demo
+  assets in `_shared/`; run them locally with any static server
+  (`npx serve components`).
 - This repo is the **toolkit**. The owner's portfolio website lives in its own repo,
   [zyqor-portfolio](https://github.com/zyqorbusiness-lab/zyqor-portfolio), and is not part of this one.
   The skills originate from [best-website-designer](https://github.com/zyqorbusiness-lab/best-website-designer).

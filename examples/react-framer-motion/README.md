@@ -16,7 +16,7 @@ npm run dev
 ```
 
 React, ReactDOM and Vite are declared in this folder's `package.json` (not
-installed at the repo root — the root only carries `framer-motion` itself).
+installed at the repo root; the root has no npm dependencies at all).
 
 ## What each demo shows
 
@@ -39,6 +39,14 @@ Animation notes (what moves / how / trigger) are in the code comments in
   the same library, https://motion.dev) — see `vanilla-route.js` in this
   folder for the equivalent calls (`animate`, `scroll`, `spring`) with no
   framework. Do not pull React into a static build just for motion.
+
+## Bundle size
+
+A production build (`npm run build`) ships about 397 KB raw / 131 KB gzip of
+JavaScript: the React runtime plus framer-motion. That is above the NORMAL
+tier JS budget (80 KB gzip) and inside ADVANCED (250 KB); see
+[skills/premium-tiers-normal-advanced-premium](../../skills/premium-tiers-normal-advanced-premium/SKILL.md).
+Treat this starter as a starting point to tree-shake, not a shippable NORMAL site.
 
 Owner rules still apply: structure first, one saturated colour per screen,
 animation documented, nothing ships without the quality gate
