@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// contact-sheet.py needs Pillow; CI installs it in .github/workflows/ci.yml (ubuntu-latest has none).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LINT = join(ROOT, 'skills/build-spec-and-storyboard/scripts/spec-lint.mjs');
 const SHEET = join(ROOT, 'skills/build-spec-and-storyboard/scripts/contact-sheet.py');

@@ -21,6 +21,8 @@ jobs:
         run: |
           npm install
           npx playwright install --with-deps chromium
+      - name: Install Pillow (contact-sheet tests)
+        run: pip install pillow
       - name: Smoke + regression tests (structure, guidance CLI, components, router modes, collision checks)
         run: npm test
         env:
