@@ -21,8 +21,5 @@
     "audit": "node tools/audit.mjs",
     "finish-check": "node tools/finish-check.mjs"
   },
-  "license": "SEE LICENSE IN LICENSE",
-  "dependencies": {
-    "framer-motion": "^15.0.1"
-  }
+  "license": "SEE LICENSE IN LICENSE"
 }

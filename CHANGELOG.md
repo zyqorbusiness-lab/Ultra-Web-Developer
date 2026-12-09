@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased - 2026-12-08
+- Audit A1: the root package.json framer-motion dependency was redundant - examples/react-framer-motion/README.md installs its own copy via its own package.json, CI never installs root deps, and nothing else imports it. Removed from package.json and package-lock.json; README.md tech-stack line and examples/react-framer-motion/README.md now say the example self-installs and the repo root has no npm dependencies. tools/changelog-claim.mjs: examples/ added to the checked-and-nameable folders.
 - docs/ hygiene: the verbatim Hinglish line with timestamp in docs/owner-rules.md rewritten as a neutral house rule (no quote, no timestamp, no attribution); "owner rules" phrasings in docs/ENFORCEMENT.md, docs/owner-rules.md, docs/research-playbook.md reworded neutral; the docs/ scan in tests/skill-text-hygiene.test.mjs now runs the full marker set (PRIVATE + SKILL_ONLY + HINGLISH) with one explicit allowed line (English "cutting mat" in the oryzo-ai coverage doc; stale allowances fail the test).
 - C243: tests/skill-text-hygiene.test.mjs now scans docs/ (the court folder excluded, it quotes banned phrases as evidence) against the PRIVATE private-chat marker list.
 - History compacted to a fresh root on the owner's decision (9 Dec 2026): the 73-commit purge-day history was force-pushed away; this CHANGELOG and docs/court/ remain the work record, and a verified mirror bundle of the old history is kept outside the repo. (record only)

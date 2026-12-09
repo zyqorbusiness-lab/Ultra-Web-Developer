@@ -52,7 +52,7 @@ Third-party Google guidance, vendored unmodified, pattern-scanned for house-rule
 
 - **Language and runtime:** plain HTML, CSS and JavaScript for components and builds; Node.js 22 or newer (ES modules) for every script. No framework and no build step for the static components.
 - **Animation and 3D (vendored locally in `vendor/`):** GSAP with ScrollTrigger, Lenis smooth scroll, three.js.
-- **React:** one starter, [examples/react-framer-motion/](examples/react-framer-motion/README.md), uses framer-motion (the only npm dependency of the repo). Static builds stay dependency-free.
+- **React:** one starter, [examples/react-framer-motion/](examples/react-framer-motion/README.md), uses framer-motion, installed by that example's own `npm install`. The repo root has no npm dependencies; static builds stay dependency-free.
 - **Checks:** `tools/validate.mjs`, `node:test` tests (`npm test`), and the QA harness in [skills/qa-harness/](skills/qa-harness/SKILL.md), which drives a browser through Playwright.
 - **Guidance:** Google's Modern Web Guidance, vendored in `guidance/` (Apache-2.0).
 

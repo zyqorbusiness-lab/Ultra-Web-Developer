@@ -1,7 +1,7 @@
 # React + framer-motion starter
 
 This toolkit is static/vanilla first. This example is the React route:
-framer-motion (installed at the repo root, `npm i framer-motion`) driving the
+framer-motion (installed here, `npm install` in this folder) driving the
 same three product-hero patterns as the vanilla components —
 [colourway-morph](../../components/colourway-morph/README.md),
 [travelling-product](../../components/travelling-product/README.md),
