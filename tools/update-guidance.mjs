@@ -24,6 +24,21 @@ try {
   const dest = join(ROOT, 'guidance');
   rmSync(dest, { recursive: true, force: true });
   cpSync(pkg, dest, { recursive: true });
+  // Re-derive the upstream index gap (on-disk guides missing from gen/guides.json)
+  // so the known_upstream_index_gap record survives re-vendoring instead of being
+  // silently dropped by the template below.
+  const idx = JSON.parse(readFileSync(join(dest, 'skills/modern-web-guidance/gen/guides.json'), 'utf8'));
+  const indexed = new Set(idx.map((g) => g.id));
+  const onDisk = [];
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(join(dir, e.name), r);
+      else if (e.name.endsWith('.md')) onDisk.push({ id: e.name.slice(0, -3), rel: r });
+    }
+  };
+  walk(join(dest, 'skills/modern-web-guidance/guides'), '');
+  const gap = onDisk.filter((g) => !indexed.has(g.id)).map((g) => g.rel).sort();
   const vendored = {
     upstream: 'https://github.com/GoogleChrome/modern-web-guidance',
     upstream_source_repo: 'https://github.com/GoogleChrome/modern-web-guidance-src',
@@ -37,6 +52,7 @@ try {
     telemetry_note: 'The CLI collects anonymous usage data unless DISABLE_TELEMETRY=1. This repo\'s wrapper (tools/guidance.mjs, `npm run guidance`) sets DISABLE_TELEMETRY=1 by default.',
     update: 'Run `npm run update-guidance` to re-vendor the latest npm release and rewrite this file.'
   };
+  if (gap.length) vendored.known_upstream_index_gap = `On-disk guide(s) missing from the upstream search index (gen/guides.json), so search cannot find them (files vendored unmodified): ${gap.join(', ')}`;
   writeFileSync(join(dest, 'VENDORED.json'), JSON.stringify(vendored, null, 2) + '\n');
   console.log(`Vendored modern-web-guidance ${meta.version} (content ${build})`);
 } finally {

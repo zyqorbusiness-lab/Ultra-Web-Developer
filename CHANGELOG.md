@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased - 2026-12-08
+- Audit A10 (tools/): tools/update-guidance.mjs rewrites the vendored-guidance metadata file from a hardcoded template, which would silently drop the C245 known_upstream_index_gap record on the next re-vendor; it now re-derives the gap from the fresh copy and writes the field only when a gap exists. The invariant stays enforced by the readme-consistency test (on-disk minus indexed equals the one named exception, and VENDORED.json names it).
 - Audit A9 (tools/): tools/measure-bundle.mjs anchored its dependency check, temp entry file and esbuild aliases to the caller's working directory, so it broke or lied when run from anywhere but the repo root; all paths now resolve from the tool's own location. tests/measure-bundle.test.mjs pins it (a foreign CWD faking the dependencies must not make it proceed).
 - C245: guidance/VENDORED.json records the upstream index gap (one on-disk guide, built-in-ai/prompt-api.md, is missing from the upstream search index and stays vendored unmodified); tests/readme-consistency.test.mjs asserts on-disk guides minus indexed ids is exactly that one named file.
 - Audit A5-A8 (root docs): AGENTS.md house rules no longer claim a root npm dependency (the React example self-installs; root has none, stale since A1); START-HERE.md drops Matter.js from the vendor list (not vendored) and fixes the tests run locally only line (CI runs the suite); docs/ENFORCEMENT.md hygiene line now states the docs/ scan scope (court folder excluded). All four pinned in tests/readme-consistency.test.mjs.
