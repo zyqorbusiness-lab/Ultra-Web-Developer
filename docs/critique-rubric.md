@@ -3,11 +3,12 @@
 A scored review of a finished or half-finished page, written by someone who did not build it. Use it after the quality gate (`docs/quality-gate.md`) passes and before the owner sees screenshots. The gate checks that rules were followed. The critique checks that the result is good.
 
 Rules for the reviewer:
-1. Review from screenshots at 1440 and 390 plus the live page, not from the code.
+1. Review from screenshots at 1440 and 390 plus the live page, not from the code. Before scoring, open every capture and check it is valid: it shows what its name claims, at the width its name claims, with no blank or broken render. An invalid capture is recaptured, never scored from, because a verdict derived from a broken capture launders the breakage into an approval.
 2. Score each of the 10 criteria from 0 to 4 and write the evidence: what you saw, where (section name or selector), at which width. A score without evidence does not count.
 3. Do not read automated check output before scoring. Score first, then compare, so the tools do not anchor your eye.
 4. List fixes ranked by severity: 4 blocks launch, 3 fix before the owner sees it, 2 fix this round, 1 note. Each fix names one place and one change.
 5. A page may not go to the owner with any criterion at 0 or 1, or with a severity 3 or 4 fix open (mark a fix `"done": true` only after you looked at the result).
+6. A viewport or path nobody captured is unreviewed, not passed: name it in the scorecard and the page stays NOT READY. When fixes come back, score each one from the new captures as resolved, partial (moved, but the quality the fix named is still absent) or unresolved; the builder's narration of what was fixed is not evidence.
 
 Scale: 0 broken, 1 weak, 2 acceptable, 3 good, 4 excellent (would hold next to the 10 studies in `docs/featured-site-coverage/awwwards-sotd/`).
 
@@ -35,4 +36,4 @@ All ten scores are required. The total is out of 40; 32 or more with no 0 or 1 a
 
 Worked example: [critique-examples/humdinger.json](critique-examples/humdinger.json) (scored on 9 Dec 2026 from the no-WebGL path only; it says what was not seen and stays NOT READY).
 
-Credit: the idea of a scored review with ranked fixes follows the public Impeccable project (https://github.com/pbakaus/impeccable, Apache-2.0, read 9 Dec 2026): topic idea only, no text or code copied. The criteria, scale and script are our own.
+Credit: the idea of a scored review with ranked fixes follows the public Impeccable project (https://github.com/pbakaus/impeccable, Apache-2.0, read 9 Dec 2026): topic idea only, no text or code copied. The criteria, scale and script are our own. Rules 1 and 6 also take their topics from its finish reviewer (read 10 Dec 2026): validate captures before judging, name what went unreviewed, and score returned fixes as resolved, partial or unresolved rather than trusting narration. The wording is our own.

@@ -1,6 +1,6 @@
 # Polish: the final pass
 
-The last pass before a site is called done, after harden. Read each screen slowly at 1440 and 390. Most items are judgement; [lint] marks where a checker already watches. 14 items: 6 machine-checked [lint], 8 read by a person.
+The last pass before a site is called done, after harden. Read each screen slowly at 1440 and 390. Most items are judgement; [lint] marks where a checker already watches. 17 items: 6 machine-checked [lint], 11 read by a person.
 
 ## States on every control
 
@@ -25,8 +25,16 @@ The last pass before a site is called done, after harden. Read each screen slowl
 - Images and video have their final assets, compressed, with reserved dimensions. [lint: finish-img-dimensions]
 - No debug borders, no commented-out blocks, no console noise. [lint: qa-harness console probe]
 
+## Truth on the page
+
+- Sample and demo content is written on purpose and marked as sample wherever a visitor could take it for real (a labelled demo dashboard, an obviously fictional shop). Unmarked fake data reads as an invented claim.
+- Every proof element is real or removed: testimonials, client names and logos, ratings, usage numbers, press mentions. Invented proof is the fastest way to lose the owner's trust, and it is the first thing a stranger checks.
+- A fact nobody has answered yet (a price, a date, an address) never ships: not silently dropped, not filled with invented text. Get the real answer or cut the element. copy-lint fails bracket placeholders, so a marked TBD is not a ship option here.
+
 ## The last look
 
 - Open the site cold in a private window: first paint is intentional (no flash of unstyled type, no layout jump).
 - Tab order matches reading order; the skip link works. [lint: a11y-check]
 - The tab strip is finished: title, favicon, and the og image a share would show. [lint: seo-check in the ship gate]
+
+Credit: the truth items above follow the public Impeccable project (https://github.com/pbakaus/impeccable, Apache-2.0, read 10 Dec 2026): the topic of labelled sample data, real-only proof and no silently omitted answers; the wording and the stricter no-placeholder stance are our own.

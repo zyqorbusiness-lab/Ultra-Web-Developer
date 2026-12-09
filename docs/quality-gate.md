@@ -20,7 +20,17 @@ references, and the owner has judged it from screenshots.
    gate; "done" is only said after he accepts.
 5. Record the checklist results in the build report, including what still
    falls short of the references (e.g. no real photography) — honesty
-   over polish claims.
+   over polish claims. For each reference, classify its salient elements:
+   taken, adapted with the reason named (an owner answer, an accessibility
+   need, a product truth), or dropped with the reason named. A difference
+   with no cited reason is a defect to fix, not a choice.
+
+Credit: the element classification in step 5 follows the public Impeccable
+project (https://github.com/pbakaus/impeccable, Apache-2.0, read 10 Dec 2026):
+the topic of classifying every salient element against the reference and
+treating an uncited deviation as a defect. Our classes (taken / adapted /
+dropped) and wording are our own; we review against taste references, not
+approved comps, so their match/contradicted vocabulary does not apply as-is.
 
 ## The checklist
 
