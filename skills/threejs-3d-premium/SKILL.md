@@ -105,8 +105,9 @@ mark. Generated and code-built models are allowed (this repo's rule). What stays
 ## 3. Optimise once, ship the same file to both devices
 
 ```bash
-# gltf-transform (MIT), one command; keeps PBR, compresses geometry and textures
-npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 2048
+# gltf-transform (MIT). Never the bare `optimize` command: its defaults simplify and join geometry, merge
+# materials and lossy-compress the normal maps too (banned in model-optimisation-phone section 2). The safe recipe:
+bash skills/model-optimisation-phone/starter/recipe.sh in.glb out.glb   # or starter/optimise.mjs for guards + report + budget
 npx @gltf-transform/cli inspect out.glb      # triangles, draw calls, texture sizes, extensions
 ```
 
