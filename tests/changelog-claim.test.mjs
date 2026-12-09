@@ -155,3 +155,24 @@ test('guard: a root-doc change no bullet names exits 1 and prints it', () => {
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
   assert.match(r.stderr, /touches START-HERE\.md/);
 });
+
+test('guard: a root markdown doc outside the old named list (SECURITY.md) with no bullet exits 1', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'SECURITY.md'), 'x\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /touches SECURITY\.md/);
+});
+
+test('guard: a SECURITY.md change whose bullet names it exits 0', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'SECURITY.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- updates SECURITY.md contact info\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
