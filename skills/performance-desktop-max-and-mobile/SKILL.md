@@ -166,8 +166,8 @@ ffmpeg -i in-portrait.mov -vf "scale=1080:-2,fps=30" -c:v libx264 -preset slow -
 ## 6. JavaScript and CSS diet
 
 - **No library for one effect**: CSS scroll-driven animations, View Transitions, `IntersectionObserver` and Web
-  Animations cover much of what used to need a library. GSAP + ScrollTrigger + Lenis is ~90 KB gzip and worth it
-  for real scroll stories.
+  Animations cover much of what used to need a library. GSAP 3.15.1 + ScrollTrigger + Lenis 1.3.30 is 53 KB gzip (min, measured 9 Dec 2026)
+  and worth it for real scroll stories.
 - **Self-host and pin versions**: no `@latest`, no development CDNs (the Tailwind Play CDN is for
   development only).
 - Split by route and by feature (`import()` the configurator only when it is opened).
@@ -277,7 +277,7 @@ Weight can fail a tier while LCP passes, so check both. Before calling a file un
 |---|---|
 | Ship a blurry hero to hit a score | quality loss the client sees |
 | Lazy-load the LCP image | it becomes the slowest thing on the page |
-| Load three.js on pages without 3D | 150+ KB for nothing |
+| Load three.js on pages without 3D | 196 KB gzip for nothing (three.module + three.core min, 0.187.0, measured 9 Dec 2026) |
 | Stack many blurred glass layers on phone | GPU cost, jank |
 | Claim "90+ Lighthouse" without a run | house rule |
 
