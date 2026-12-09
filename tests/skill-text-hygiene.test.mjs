@@ -47,6 +47,22 @@ test('root markdown files carry no private-chat or Hinglish markers', () => {
   }
   assert.deepEqual(hits, []);
 });
+test('docs/ (excluding docs/court, which quotes banned phrases as evidence) carries no private-chat markers', () => {
+  const hits = [];
+  const walkDocs = (d, out = []) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { if (e.name !== 'court') walkDocs(p, out); }
+      else if (/\.md$/.test(e.name)) out.push(p);
+    }
+    return out;
+  };
+  for (const f of walkDocs(path.join(repo, 'docs'))) {
+    const t = fs.readFileSync(f, 'utf8');
+    for (const re of PRIVATE) if (re.test(t)) hits.push(`${path.relative(repo, f)}: ${re}`);
+  }
+  assert.deepEqual(hits, []);
+});
 test('START-HERE showcase count matches the showcase folder', () => {
   const dirs = fs.readdirSync(path.join(repo, 'showcase'), { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(repo, 'showcase', e.name, 'index.html'))).length;
   const m = fs.readFileSync(path.join(repo, 'START-HERE.md'), 'utf8').match(/showcase\/\]\([^)]*\): (\d+) full example builds?/);

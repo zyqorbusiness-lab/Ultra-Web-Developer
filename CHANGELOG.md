@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased - 2026-12-08
+- C243: tests/skill-text-hygiene.test.mjs now scans docs/ (the court folder excluded, it quotes banned phrases as evidence) against the PRIVATE private-chat marker list.
 - History compacted to a fresh root on the owner's decision (9 Dec 2026): the 73-commit purge-day history was force-pushed away; this CHANGELOG and docs/court/ remain the work record, and a verified mirror bundle of the old history is kept outside the repo. (record only)
 - C242: START-HERE.md step 6 no longer quotes the chat or the misspelt alias - now "Anti-slop (also called anti-AI-slop): polish until nothing reads as a default template"; same attribution removed from docs/owner-rules.md; tests/skill-text-hygiene.test.mjs PRIVATE list now bans owner-chat attribution patterns.
 - Glass wording resolved (owner delegated the pick 9 Dec 2026): skills/premium-tiers-normal-advanced-premium now rules glass on chrome and controls only, never on reading text; the older every-screen line and its OWNER TO CONFIRM marker are dropped from SKILL.md and CREDITS.md; tests/skill-text-hygiene.test.mjs pins the resolved wording; verdict note in docs/court/skill-premium-tiers-normal-advanced-premium.md. Tier price labels and their OWNER TO CONFIRM markers stay (prices not final, per the owner 9 Dec 2026).
