@@ -89,10 +89,10 @@ test('guard: a checked-dir change with no new bullet at all exits 1', () => {
   assert.match(r.stderr, /touches tests\/x\.test\.mjs/);
 });
 
-test('guard: the allow list passes unnamed (llms-full.txt, package-lock.json, CHANGELOG.md)', () => {
+test('guard: the allow list passes unnamed (llms-full.txt, llms.txt, CHANGELOG.md; package-lock.json needs package.json named, see below)', () => {
   const { d, g } = repo();
   writeFileSync(join(d, 'llms-full.txt'), 'x\n');
-  writeFileSync(join(d, 'package-lock.json'), '{}\n');
+  writeFileSync(join(d, 'llms.txt'), 'x\n');
   g(['add', '-A']);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
@@ -198,4 +198,49 @@ test('guard: a .github/ workflow change whose bullet names it exits 0', () => {
   g(['add', '-A']);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('guard: a bullet may name ci.yml by bare file name (rule-based naming)', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, '.github/workflows'), { recursive: true });
+  writeFileSync(join(d, '.github/workflows/ci.yml'), 'name: ci\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- ci.yml now installs Pillow before npm test\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('guard: package-lock.json is covered when a bullet names package.json', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'package.json'), '{}\n');
+  writeFileSync(join(d, 'package-lock.json'), '{}\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- package.json gains a script\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('guard: package-lock.json alone with no naming bullet exits 1', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'package-lock.json'), '{}\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /package-lock\.json/);
+});
+
+test('guard: a new root file (vercel.json) with no naming bullet exits 1; named exits 0', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'vercel.json'), '{}\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 1);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds vercel.json for the deploy output directory and docs/a.md\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 0);
 });

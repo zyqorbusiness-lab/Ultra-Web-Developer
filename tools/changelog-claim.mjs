@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // changelog-claim.mjs: every new CHANGELOG bullet must name the repo paths its change touches, and those paths
-// must be in the same change set. The reverse also holds: a touched path under skills/, tools/, tests/, docs/,
-// showcase/, components/, vendor/, examples/, .github/ or any root-level *.md file that no new bullet names
-// (path or parent folder) is a FAIL (CHANGELOG.md is on the allow list), so a commit never
-// carries work its log entry does not mention (allow list: llms-full.txt, package-lock.json, CHANGELOG.md).
+// must be in the same change set. The reverse also holds, rule-based: EVERY touched tracked path that no new
+// bullet names (full path, parent folder, or bare file name) is a FAIL, except the allow list:
+// CHANGELOG.md, the generated llms.txt and llms-full.txt, and package-lock.json when a bullet names
+// package.json. A commit never carries work its log entry does not mention.
 // A bullet that only records history carries "(record only)" and covers nothing.
 // Change set: the staged diff when present (pre-commit), else origin/main..HEAD when it exists (multi-commit push),
 // else HEAD~1..HEAD. Prints "changelog-claim: SKIP <reason>" and exits 0 when no base exists (shallow CI checkout).
@@ -34,14 +34,16 @@ if (staged.status === 0 && out(staged).trim()) {
 } else {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
-const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples)\\/[\\w./-]+|\\.github\\/[\\w./-]+|\\b[\\w-]+\\.md\\b', 'g');
-// the reverse guard: every touched path under the checked dirs must be named (path or parent folder)
-// by a new bullet, so a commit never carries work its log entry does not mention
-const CHECKED = /^(?:(?:skills|tools|tests|docs|showcase|components|vendor|examples)\/|\.github\/|[^/]+\.md$)/;
-const ALLOW = new Set(['llms-full.txt', 'package-lock.json', 'CHANGELOG.md']);
+const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b', 'g');
+// the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
+// or bare file name) by a new bullet, except the allow list below
+const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);
 const namedIn = (b) => b.includes('(record only)') ? [] : [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''));
-const uncovered = changed.filter((f) => CHECKED.test(f) && !ALLOW.has(f)
-  && !bullets.some((b) => namedIn(b).some((p) => f === p || f.startsWith(p + '/'))));
+const named = [...new Set(bullets.flatMap(namedIn))];
+const covers = (p, f) => f === p || f.startsWith(p + '/') || (!p.includes('/') && f.split('/').pop() === p);
+const pkgLockOk = named.some((p) => p === 'package.json' || p.endsWith('/package.json'));
+const uncovered = changed.filter((f) => !ALLOW.has(f) && !(f === 'package-lock.json' && pkgLockOk)
+  && !named.some((p) => covers(p, f)));
 const fails = uncovered.map((f) => `change touches ${f} but no new bullet names it or its parent folder`);
 if (!bullets.length) {
   if (fails.length) { console.error('changelog-claim: FAIL\n' + fails.map((f) => '  - ' + f).join('\n')); process.exit(1); }
@@ -53,7 +55,7 @@ for (const b of bullets) {
   if (!paths.length) { fails.push(`bullet names no repo path (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
   for (const p of paths) {
     const base = p.replace(/\/$/, '');
-    if (!changed.some((f) => f === base || f.startsWith(base + '/'))) fails.push(`bullet names ${p} but the change set does not touch it`);
+    if (!changed.some((f) => covers(base, f))) fails.push(`bullet names ${p} but the change set does not touch it`);
   }
 }
 if (fails.length) { console.error('changelog-claim: FAIL\n' + fails.map((f) => '  - ' + f).join('\n')); process.exit(1); }
