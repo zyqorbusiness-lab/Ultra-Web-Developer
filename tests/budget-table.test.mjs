@@ -31,3 +31,15 @@ test('both skills and both checkers agree on the total own-file budget, decimal 
     assert.equal(tiersMB * 1e6, B[t].own, `tiers SKILL total ${t}`);
   });
 });
+
+test('the LCP and CLS rows match the budget-check.mjs limits', () => {
+  const lcp = row(skill, 'LCP');
+  ['normal', 'advanced', 'premium'].forEach((t, i) => {
+    const sec = Number(lcp[i].match(/<= ([\d.]+) s/)[1]);
+    assert.equal(sec * 1000, B[t].lcp, `LCP ${t}`);
+  });
+  const cls = row(skill, 'CLS');
+  cls.forEach((c) => assert.equal(c, '<= 0.1', 'CLS row'));
+  assert.ok(script.includes("['CLS', +perf.cls.toFixed(3), 0.1]"), 'budget-check.mjs CLS limit changed; update the SKILL row and this test');
+});
+

@@ -46,6 +46,7 @@ console.log('  bytes by type: ' + Object.entries(bytes.byType).map(([k, v]) => `
 let over = 0; for (const [n, v, lim, isBytes] of checks) { const bad = v > lim; over += bad; console.log(`  ${bad ? 'OVER' : 'ok  '} ${n.padEnd(11)} ${isBytes ? kb(v) : v}  (limit ${isBytes ? kb(lim) : lim})`); }
 if (rawText) console.log(`  note: ${rawText} text file(s) over 1 KB arrived without content-encoding (counted at their gzip size; production should compress): ${rawUrls.slice(0, 5).join(', ')}`);
 if ((bytes.byType['3d'] || 0) > 0 && /swiftshader|llvmpipe|software/i.test(gl)) console.log(`  note: WebGL is software-rendered here (${gl.slice(0, 60)}); fps for 3D pages is not meaningful, measure on a real GPU`);
+if (fps && fps.avg < 60) console.log(`  info: scroll fps ${fps.avg} below the 60 fps bar (section 1; confirm on a real GPU before treating it as a fail)`);
 if (scrollCls > 0.1) console.log(`  info: layout shift during the scripted scroll ${scrollCls.toFixed(3)} (pins and sticky spacers count here; check it is intended)`);
 console.log(`  long tasks: ${perf.longN} (${Math.round(perf.long)} ms over 50 ms)` + (fps ? `   scroll fps: ${fps.avg} avg, worst frame ${fps.worstFrameMs} ms` : '   page too short to scroll'));
 if (errors.length) console.log('  page errors: ' + errors.slice(0, 3).join(' | '));

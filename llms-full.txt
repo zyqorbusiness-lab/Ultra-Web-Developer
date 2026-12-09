@@ -4803,7 +4803,7 @@ set the tier budget (section 1) -> critical path first (2) -> compress every ass
 
 `scripts/budget-check.mjs` loads a URL in Chrome and reports transferred bytes by type (with own files and vendor
 files apart), LCP, CLS, total long-task time, and frames per second during a scripted scroll, then compares them with
-the chosen tier. `examples/index.html` is a performance lab: lazy media, `content-visibility`, an animation that
+the chosen tier. `examples/index.html` is a performance lab: `content-visibility`, an animation that
 pauses off-screen and in hidden tabs, chunked work with `scheduler.yield`, and a live FPS/long-task readout.
 
 ---
@@ -5085,7 +5085,7 @@ Weight can fail a tier while LCP passes, so check both. Before calling a file un
 |---|---|
 | `scripts/vendor-size.mjs` | gzip -6 size of listed files summed against a tier JS budget (`--tier`); exit 1 when over |
 | `scripts/budget-check.mjs` | measures a URL: bytes by type (own vs vendor), LCP, CLS, long tasks, scroll fps; compares with `--tier normal|advanced|premium`; exits 1 over budget |
-| `examples/index.html` | performance lab: lazy media, content-visibility, IO + visibility pause, chunked work with scheduler.yield, live FPS and long-task readout; self-tests confirm the pause works |
+| `examples/index.html` | performance lab: content-visibility, IO + visibility pause, chunked work with scheduler.yield, live FPS and long-task readout; self-tests confirm the pause works |
 
 ## Sources
 
