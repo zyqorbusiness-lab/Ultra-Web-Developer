@@ -6945,7 +6945,7 @@ For several scenes in a row (dive, connector, dive), see [scroll-world](https://
 
 ---
 name: seo-and-meta
-description: Real search and sharing setup for a premium static site - titles and descriptions that earn the click, one H1, canonical URLs (including the desktop + separate phone build pattern), Open Graph and Twitter/X cards with a 1200x630 image, favicons, JSON-LD (LocalBusiness, Organization, Person, WebSite, BreadcrumbList) without fake reviews, sitemap.xml and robots.txt, and Google Search Console from adding the property to submitting the sitemap. Includes scripts/seo-check.mjs (static audit, exit 1 on errors), scripts/sitemap.mjs (writes sitemap.xml + robots.txt), a tested example page with live search/preview renderings, and a tested example.
+description: Real search and sharing setup for a premium static site - titles and descriptions that earn the click, one H1, canonical URLs (including the desktop + separate phone build pattern), Open Graph and Twitter/X cards with a 1200x630 image, favicons, JSON-LD (LocalBusiness, Organization, Person, WebSite, BreadcrumbList) without fake reviews, sitemap.xml and robots.txt, and Google Search Console from adding the property to submitting the sitemap. Includes scripts/seo-check.mjs (static audit, exit 1 on errors), scripts/sitemap.mjs (writes sitemap.xml + robots.txt), and a tested example page with live search/preview renderings.
 when_to_use: before any site goes live, when a client asks "why can't I find my site on Google", when connecting Google Search Console, when link previews on WhatsApp / iMessage / LinkedIn look wrong, when adding a sitemap or robots.txt, when a site has a separate phone build (m.html)
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.0.0
