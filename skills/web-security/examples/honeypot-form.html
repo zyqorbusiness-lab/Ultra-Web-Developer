@@ -3,14 +3,14 @@
 <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contact form with honeypot</title>
 <style>body{overflow-wrap:break-word}body{font:16px/1.5 system-ui;max-width:520px;margin:40px auto;padding:0 18px;background:#F3EEE4;color:#22312C}label{display:block;margin:14px 0 6px;font-weight:600}input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #8A9A90;border-radius:8px;background:#fff;box-sizing:border-box}button{margin-top:18px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#22312C;color:#F3EEE4;font:600 16px system-ui}
 /* the honeypot: off screen for people, still in the form for bots (not display:none, which some bots skip) */
-.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}#status{margin-top:12px;min-height:1.5em}</style></head>
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}#status{margin-top:12px;min-height:1.5em}.err{color:#A3261E;font-size:14px;margin:4px 0 0}[aria-invalid="true"]{border-color:#A3261E;outline:2px solid #A3261E33}</style></head>
 <body>
 <h1>Contact</h1>
 <!-- Replace the action with your form service or serverless function (https only). The server must ALSO reject a filled "website" field and too-fast submits. -->
 <form id="contact" action="https://formspree.io/f/your-form-id" method="post">
-  <label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="80">
-  <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120">
-  <label for="msg">Message</label><textarea id="msg" name="message" rows="5" required maxlength="4000"></textarea>
+  <label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="80" aria-describedby="name-err"><p class="err" id="name-err" hidden>Please enter your name.</p>
+  <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120" aria-describedby="email-err"><p class="err" id="email-err" hidden>Please enter a valid email address.</p>
+  <label for="msg">Message</label><textarea id="msg" name="message" rows="5" required maxlength="4000" aria-describedby="msg-err"></textarea><p class="err" id="msg-err" hidden>Please write a message.</p>
   <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
   <input type="hidden" name="_t" id="t">
   <button type="submit">Send my message</button>
@@ -18,6 +18,11 @@
 </form>
 <script>
 const f = document.getElementById('contact'), t0 = Date.now(); document.getElementById('t').value = t0;
+// errors in words, linked by aria-describedby; native validation focuses the first invalid field
+f.querySelectorAll('[required]').forEach((el) => {
+  el.addEventListener('invalid', () => { el.setAttribute('aria-invalid', 'true'); const err = document.getElementById(el.id + '-err'); if (err) err.hidden = false; });
+  el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); const err = document.getElementById(el.id + '-err'); if (err) err.hidden = true; });
+});
 f.addEventListener('submit', async (e) => {
   e.preventDefault(); const status = document.getElementById('status');
   if (f.website.value || Date.now() - t0 < 2500) { status.textContent = 'Thanks!'; return; } // silently drop bots
