@@ -98,7 +98,7 @@ v.ready.then(() => v.goTo('detail'));
 ```
 
 ## 5. Choosing WebP or KTX2
-- **WebP** is the download winner: on the Flight Helmet (CC0, Khronos) `optimise.mjs` gave 13.76 MB from 46 MB, validator 0 errors, and `verify.mjs` said IDENTICAL (worst view 43.6 dB, 0.235% changed; run again 8 Dec 2026 with three r187). The browser decodes WebP to full RGBA: 15 maps at 2048 px is about **272 MB of GPU memory** (the report's estimate, reproduced on 8 Dec).
+- **WebP** is the download winner: on the Flight Helmet (CC0, Khronos) `optimise.mjs` gave 13.76 MB from 46 MB, validator 0 errors, and `verify.mjs` said IDENTICAL (worst view 43.6 dB, 0.235% changed; run again 8 Dec 2026 with three r187). The browser decodes WebP to full RGBA: the helmet's 15 maps (12 at 2048 px, 3 at 1024) add up to about **272 MB of GPU memory** (the report's estimate, reproduced on 8 Dec).
 - **KTX2 (UASTC)** keeps textures compressed on the GPU (about 68 MB for the same maps) but the download grew to 35.7 MB, and ETC1S on colour failed the check. These two KTX2 figures are from an Oct 2026 run and were not re-run on 8 Dec 2026.
 - Rule of thumb: start with WebP. If the report's GPU estimate is over ~200 MB, or a phone tab reloads or crashes, first lower parts that are small on screen with `--max-for` (check with verify), then consider `--textures ktx2` and accept the bigger download.
 
