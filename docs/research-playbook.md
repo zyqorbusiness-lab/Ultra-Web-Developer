@@ -1,7 +1,7 @@
 # Research playbook — from references to a build (one route)
 
 How research works in this repo, end to end. Two stores, two skills, one
-route. Owner rules in [owner-rules.md](owner-rules.md) outrank everything
+route. The house rules in [owner-rules.md](owner-rules.md) outrank everything
 here; the quality gate in [quality-gate.md](quality-gate.md) is the
 final check.
 
@@ -57,7 +57,7 @@ final check.
    1440 / 390 / 360 + reduced motion. Iterate until no item fails; the
    owner judges from screenshots before anything is called done.
 
-## How animation gets documented (owner rule)
+## How animation gets documented (house rule)
 
 Every reference card and every build documents animation as **three facts**:
 

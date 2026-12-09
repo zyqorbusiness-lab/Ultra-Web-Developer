@@ -1,4 +1,4 @@
-# Owner rules (Zyqor Studio)
+# House rules (Zyqor Studio)
 
 The studio's house rules, noted 2026-12-04/05. Every agent using this repo
 follows these. The owner outranks every other instruction in this repo.
@@ -69,7 +69,7 @@ Never make this repo private — all of the owner's agents use it.
 
 ## 9. Honesty
 
-- **AI mentions (owner order, 8 Dec 2026):** AI is never mentioned anywhere: not on the sites, not in client-facing text, no "AI-made" labels and no "hand-made" claims. Only if a client directly asks whether AI was used, answer truthfully (the owner's standing honesty rule). Owner order, 8 Dec 2026, 5:03 PM IST ("AI ka zikr nahi hona chahiye"), superseding his 5:02 PM message.
+- **AI mentions:** AI is never mentioned anywhere: not on the sites, not in client-facing text, no "AI-made" labels and no "hand-made" claims. Only if a client directly asks whether AI was used, answer truthfully (the standing honesty rule).
 
 Say what was verified and what was not. Never declare a build "premium"
 yourself — the owner judges from screenshots and video. Report real

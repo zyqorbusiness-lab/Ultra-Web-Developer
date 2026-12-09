@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased - 2026-12-08
+- docs/ hygiene: the verbatim Hinglish line with timestamp in docs/owner-rules.md rewritten as a neutral house rule (no quote, no timestamp, no attribution); "owner rules" phrasings in docs/ENFORCEMENT.md, docs/owner-rules.md, docs/research-playbook.md reworded neutral; the docs/ scan in tests/skill-text-hygiene.test.mjs now runs the full marker set (PRIVATE + SKILL_ONLY + HINGLISH) with one explicit allowed line (English "cutting mat" in the oryzo-ai coverage doc; stale allowances fail the test).
 - C243: tests/skill-text-hygiene.test.mjs now scans docs/ (the court folder excluded, it quotes banned phrases as evidence) against the PRIVATE private-chat marker list.
 - History compacted to a fresh root on the owner's decision (9 Dec 2026): the 73-commit purge-day history was force-pushed away; this CHANGELOG and docs/court/ remain the work record, and a verified mirror bundle of the old history is kept outside the repo. (record only)
 - C242: START-HERE.md step 6 no longer quotes the chat or the misspelt alias - now "Anti-slop (also called anti-AI-slop): polish until nothing reads as a default template"; same attribution removed from docs/owner-rules.md; tests/skill-text-hygiene.test.mjs PRIVATE list now bans owner-chat attribution patterns.
