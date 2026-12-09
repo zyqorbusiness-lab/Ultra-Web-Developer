@@ -3296,7 +3296,7 @@ Desktop layout is designed first and designed fully:
   not fewer sections.
 - Sticky stage stacks above its chapter; horizontal tracks become native horizontal swipe with snap; ledgers stay
   ledgers (they already are one column).
-- Primary CTA visible without scrolling at 360px  and reachable with a thumb.
+- Primary CTA visible without scrolling at 360px and reachable with a thumb.
 - Every tap target at least 44 x 44 px.
 
 ---
@@ -3354,7 +3354,7 @@ notes, so reviews can check the page is that structure and not a template wearin
   --container:1440px;
   --gutter:clamp(1.5rem, 5vw, 5rem);           /* 24px at 360 -> 72px at 1440 -> 80px cap */
   --grid-gap:clamp(1rem, 2vw, 1.5rem);         /* 16 -> 24px */
-  --section-y:clamp(6rem, 12vw, 11rem);        /* 96 -> 176px between chapters */
+  --section-y:clamp(6rem, 12vw, 11rem);        /* 96px floor, 172.8px at 1440, 176px cap between chapters */
   /* 8-point scale (house rule) */
   --s-1:8px; --s-2:12px; --s-3:16px; --s-4:24px; --s-5:32px; --s-6:48px; --s-7:64px; --s-8:96px; --s-9:128px;
 }
@@ -3512,6 +3512,7 @@ Design and test at these widths; set breakpoints where the **content** breaks, n
 | Width | Why |
 |---|---|
 | 360 | small Android, the weakest width for the owner's audience |
+| 375 | iPhone SE and older: short height (667px) is the stressor, hero and CTA must fit |
 | 390 / 393 | current iPhone / Pixel portrait |
 | 430 | large phones |
 | 768 | tablet portrait: switch 4 to 8/12 columns here |
