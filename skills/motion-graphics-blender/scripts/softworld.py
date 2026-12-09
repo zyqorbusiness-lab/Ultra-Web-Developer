@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mk3d import *
 from mathutils import Vector
 
-a = args(dict(palette="#ff8fb1,#7fa8ff,#ffd23f,#5fd39a,#ff9a5c", count=14, seconds=6.0, fps=30, samples=12, w=810, h=1440,
+a = args(dict(palette="#ffc2d9,#c9d8ff,#ffe08a,#b8f0d0,#ffb48f", count=14, seconds=6.0, fps=30, samples=12, w=810, h=1440,
               seed=3, transparent=False, bg1="#fff4ec", bg2="#ffd9c7", hero_text="", out="", still="", stills="", still_dir="",
               frame=1, start=0, end=0, save_blend="", fmt="WEBP", fstop=1.8, style="clay"))
 random.seed(a["seed"]); T = a["seconds"]

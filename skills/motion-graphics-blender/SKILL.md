@@ -18,7 +18,7 @@ Why this skill exists: the owner's reference reels are made with real 3D, and ou
 Pipeline: **references → beat plan → Blender (this skill) → compositor ([effectcraft-compositing](../effectcraft-compositing/)) → [sound-design](../sound-design/) → QA ([video-editing-reels](../video-editing-reels/))**.
 
 ## 1. Setup
-- Blender 4.5 LTS (free, blender.org; supported until July 2027). `product_hero.py` and `product_podium.py` were run on 4.5.9 on 8 Dec 2026 (the podium still is kept in examples/; the hero render came out with a washed-out backdrop on the left even at 24 samples, so it is not shipped and its lighting needs tuning; GLB export worked). Not tested on Blender 5.x: 5.0 removed `use_nodes` for materials and worlds and some compositor nodes (release notes: https://developer.blender.org/docs/release_notes/5.0/rendering/), and `mk3d.py` sets `use_nodes = True` in several places, so expect changes there. The other scripts were not run in this pass. Python 3 + Pillow + numpy for the helper scripts. ffmpeg.
+- Blender 4.5 LTS (free, blender.org; supported until July 2027). `product_hero.py` and `product_podium.py` were run on 4.5.9 on 8 Dec 2026 (the podium still is kept in examples/; the hero render came out with a washed-out backdrop on the left even at 24 samples, so it is not shipped and its lighting needs tuning; GLB export worked). Not tested on Blender 5.x: 5.0 deprecates `use_nodes` for materials, worlds and scenes - it always returns True now and setting it has no effect, with removal planned for 6.0 (release notes: https://developer.blender.org/docs/release_notes/5.0/python_api/) - and `mk3d.py` sets `use_nodes = True` in several places. Harmless while the property still returns True, but expect changes for 6.0. The other scripts were not run in this pass. Python 3 + Pillow + numpy for the helper scripts. ffmpeg.
 - Fonts (TTF, SIL OFL): Archivo Black, Bricolage Grotesque ExtraBold, Inter Bold, Instrument Serif Italic → put them in `scripts/fonts/`.
 - Every script runs headless: `blender -b --factory-startup -P scripts/<name>.py -- --key value ...`
 
@@ -60,10 +60,10 @@ Numbers that look like the references: device tilt 8–16° pitch, 10–15° yaw
 
 ## 5. Template C — soft-3D world (`softworld.py`)
 ```
-blender -b --factory-startup -P scripts/softworld.py -- --palette "#ff8fb1,#7fa8ff,#ffd23f,#5fd39a,#ff9a5c" --count 14 \
+blender -b --factory-startup -P scripts/softworld.py -- --palette "#ffc2d9,#c9d8ff,#ffe08a,#b8f0d0,#ffb48f" --count 14 \
    --seconds 6 --out renders/world
 ```
-Spheres, pills, rounded cubes and tori in clay or glossy plastic, slow bob and spin, f/1.8 depth of field, pastel backdrop (or transparent). `--hero_text` (with `text_obj` in `mk3d.py`) exists only for a brand-logo wordmark that is a real 3D object; titles, captions and slogans stay in EffectCraft (v5 scope above).
+Spheres, pills, rounded cubes and tori in clay or glossy plastic, slow bob and spin, f/1.8 depth of field, pastel backdrop (or transparent). The example palette is kept outside the kit's banned hue range (175-320 deg at high saturation) - an earlier pastel blue failed the kit's own colour rule. `--hero_text` (with `text_obj` in `mk3d.py`) exists only for a brand-logo wordmark that is a real 3D object; titles, captions and slogans stay in EffectCraft (v5 scope above).
 
 ## 6. Mistakes we made (so you don't)
 - Text 100 % wide at a side-on camera angle → clipped letters. Keep 54 px margins at 1080 wide; check the first and last frames of each shot.
