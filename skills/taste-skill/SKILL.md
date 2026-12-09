@@ -37,6 +37,9 @@ These nine win over everything else in this skill.
 3. **One section per screen:** the hero alone on the first screen, every section exactly one or
    two screens tall at 1440x900, no second section heading peeking in. The one exception is a
    live `photo-chapters` section, three or four screens, set by the moment.
+   Repo note (10 Dec 2026): the rule-5 card loops are the sanctioned exception to
+   our motion skill's "no endless loops by default" (MO-R7); the 5 s pause-button
+   rule and the reduced-motion rest below are what keep them inside it.
 4. **Equal left and right content edges.**
 5. **Hover micro-animations:** a linked card lifts 2px, a photo zooms 1.02-1.03 inside its frame,
    buttons step on hover and press on click, underlines draw, card loops cycle in 2.5-4 s, repeat

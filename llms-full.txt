@@ -2444,7 +2444,7 @@ source: https://github.com/emilkowalski/skills
 
 # Emil Design Engineering (trimmed vendor)
 
-Upstream: https://github.com/emilkowalski/skills (MIT, 21 sub-skills; its HEAD on 8 Dec 2026 was f2a50de, 2 Dec 2026). This repo keeps only three, which hold what our own motion and performance skills do not. The other 18 (Swift, Expo, Sonner, a library picker, the animation audit family, apple-design, taste and prototype tools, mobile-native) are not carried; install them from upstream if you want them. Two edits to the vendored files: the "Initial Response" blocks (canned replies) were removed, and links to the removed sub-skills were reworded.
+Upstream: https://github.com/emilkowalski/skills (MIT, 21 sub-skills; its HEAD on 8 Dec 2026 was f2a50de, 2 Dec 2026; upstream added a 22nd, interrupt-ui, by 9 Dec - not carried). This repo keeps only three, which hold what our own motion and performance skills do not. The other 18 (Swift, Expo, Sonner, a library picker, the animation audit family, apple-design, taste and prototype tools, mobile-native) are not carried; install them from upstream if you want them. Two edits to the vendored files: the "Initial Response" blocks (canned replies) were removed, and links to the removed sub-skills were reworded.
 
 ## What each one adds (read in full on 8 Dec 2026)
 - `skills/emil-design-eng/SKILL.md`: a decision order for any animation (should it exist by frequency of use, purpose, easing, duration), custom curves instead of the weak CSS keywords, press feedback `scale(0.97)`, no `scale(0)` entrances, origin-aware popovers, `@starting-style` entries, `clip-path` reveals, asymmetric press and release timing, stagger 30 to 80 ms, and a Before/After/Why review table. New against our skills: the frequency rule, `transition: all` and `scale(0)` bans, `@starting-style`, blur to mask a crossfade. Its component examples assume React and Sonner in places: ignore those on a plain HTML site.
@@ -7412,6 +7412,9 @@ These nine win over everything else in this skill.
 3. **One section per screen:** the hero alone on the first screen, every section exactly one or
    two screens tall at 1440x900, no second section heading peeking in. The one exception is a
    live `photo-chapters` section, three or four screens, set by the moment.
+   Repo note (10 Dec 2026): the rule-5 card loops are the sanctioned exception to
+   our motion skill's "no endless loops by default" (MO-R7); the 5 s pause-button
+   rule and the reduced-motion rest below are what keep them inside it.
 4. **Equal left and right content edges.**
 5. **Hover micro-animations:** a linked card lifts 2px, a photo zooms 1.02-1.03 inside its frame,
    buttons step on hover and press on click, underlines draw, card loops cycle in 2.5-4 s, repeat
@@ -9127,8 +9130,7 @@ To update the snapshot to a newer upstream version:
 1. Get the latest commit SHA: `gh api repos/vercel-labs/web-interface-guidelines/commits/main --jq .sha`
 2. Download it: `curl -fsSL https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/<SHA>/command.md -o references/command.md`
 3. Review the changes, then update the Source URL and SHA-256 above (`shasum -a 256 references/command.md`)
-4. Regenerate `skills/web-design-guidelines.zip` so it matches the updated folder
-5. Re-check the top-20 above against the new snapshot and note the date here.
+4. Re-check the top-20 above against the new snapshot and note the date here.
 
 
 ======== skills/video-editing-reels/SKILL.md ========
