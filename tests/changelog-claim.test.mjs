@@ -134,3 +134,24 @@ test('guard: an examples/ change whose bullet names it exits 0', () => {
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
+
+test('guard: a root-doc-only change whose bullet names it exits 0', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'START-HERE.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes START-HERE.md wording\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('guard: a root-doc change no bullet names exits 1 and prints it', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'START-HERE.md'), 'x\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /touches START-HERE\.md/);
+});

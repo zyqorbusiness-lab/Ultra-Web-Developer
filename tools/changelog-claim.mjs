@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // changelog-claim.mjs: every new CHANGELOG bullet must name the repo paths its change touches, and those paths
 // must be in the same change set. The reverse also holds: a touched path under skills/, tools/, tests/, docs/,
-// showcase/, components/ or vendor/ that no new bullet names (path or parent folder) is a FAIL, so a commit never
+// showcase/, components/, vendor/, examples/ or a root doc (README, AGENTS, START-HERE, WORKFLOW, DESIGN,
+// BUILD-RULES, ROADMAP .md) that no new bullet names (path or parent folder) is a FAIL, so a commit never
 // carries work its log entry does not mention (allow list: llms-full.txt, package-lock.json, CHANGELOG.md).
 // A bullet that only records history carries "(record only)" and covers nothing.
 // Change set: the staged diff when present (pre-commit), else origin/main..HEAD when it exists (multi-commit push),
@@ -33,10 +34,11 @@ if (staged.status === 0 && out(staged).trim()) {
 } else {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
-const PATHRE = /(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples)\/[\w./-]+/g;
+const ROOT_DOCS = '(?:README|AGENTS|START-HERE|WORKFLOW|DESIGN|BUILD-RULES|ROADMAP)\\.md';
+const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples)\\/[\\w./-]+|\\b' + ROOT_DOCS + '\\b', 'g');
 // the reverse guard: every touched path under the checked dirs must be named (path or parent folder)
 // by a new bullet, so a commit never carries work its log entry does not mention
-const CHECKED = /^(?:skills|tools|tests|docs|showcase|components|vendor|examples)\//;
+const CHECKED = new RegExp('^(?:(?:skills|tools|tests|docs|showcase|components|vendor|examples)/|' + ROOT_DOCS + '$)');
 const ALLOW = new Set(['llms-full.txt', 'package-lock.json', 'CHANGELOG.md']);
 const namedIn = (b) => b.includes('(record only)') ? [] : [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''));
 const uncovered = changed.filter((f) => CHECKED.test(f) && !ALLOW.has(f)
