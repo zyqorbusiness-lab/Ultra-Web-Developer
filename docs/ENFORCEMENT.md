@@ -9,7 +9,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 - Every step of every tier route has a gate sentence, at least one skill, and a start command that points at a real file (`tests/skill-frontmatter.test.mjs`, `route.mjs --lint` inside validate).
 - Every asset has a valid credit record on the allow-list, root files included (`tools/credits-check.mjs`, `tests/credits-root.test.mjs`).
 - Markdown links resolve; no stale paths; every demo page declares a favicon; one three.js copy only.
-- Private-chat markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills and root docs (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
+- Private-chat markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
 - The vendored guidance, three.js and GSAP versions and licences match their records.
 
 ## Enforced when the command is run (`tools/ship-gate.mjs`)

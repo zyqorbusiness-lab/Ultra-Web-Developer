@@ -62,9 +62,10 @@ repo-gate runs `tools/changelog-claim.mjs`: every new CHANGELOG bullet names its
 
 ## House rules
 
-- No paid dependencies. Static files and Node >= 22 scripts; the one free
-  npm dependency is framer-motion (MIT) for the React example in
-  `examples/react-framer-motion/` — static builds stay dependency-free.
+- No paid dependencies. Static files and Node >= 22 scripts; the React
+  example in `examples/react-framer-motion/` installs its own free npm
+  dependencies (framer-motion, React, Vite). The repo root has none and
+  static builds stay dependency-free.
 - Component demos reference shared assets relatively; do not move files
   without updating references (`npm run validate` checks them).
 - Licences: original work is MIT (Zyqor Studio); `guidance/` is Apache-2.0

@@ -31,9 +31,9 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 - [showcase/](showcase/README.md): 1 full example build (a groovebox concept) that shows the skills in action. Use when: you want to see what a finished premium build looks like, or need a starting point for a new build.
 - [examples/](examples/react-framer-motion/README.md): React + Framer Motion starter. Use when: the project is in React; start here instead of vanilla.
 - [guidance/](guidance/README.md): vendored platform guidance (third-party, with search and scan scripts). Use when: you need guidance for a UI pattern: `npm run guidance -- search "<pattern>"`. Third-party Google guidance, vendored unmodified, pattern-scanned for house-rule conflicts, not read in full; see the overrides in [docs/INTEGRATION.md](docs/INTEGRATION.md).
-- [tests/](tests/): all test files (smoke, regression, components, fixtures). Use when: before running `npm test`, or to add a test with a new feature. Tests run locally only.
+- [tests/](tests/): all test files (smoke, regression, components, fixtures). Use when: before running `npm test`, or to add a test with a new feature. They run locally and in CI.
 - [tools/](tools/): repo utility scripts: validate.mjs (repo health check), link checker, credits builder, `skills/anti-ui-slop/scripts/slop-check.mjs` is run like a tool too (six UI tells, exit 1 on FAIL). `critique-score.mjs` (validates a critique scorecard), `skills-add.mjs` (copy chosen skills into another project: `node tools/skills-add.mjs <target-dir> [skill ...]`; local only, the package is private and nothing is published). Use when: always run `node tools/validate.mjs` before committing.
-- [vendor/](vendor/): vendored JS libraries: GSAP, ScrollTrigger, Lenis, three.js, Matter.js. Use when: animation or 3D needs a library; link these local copies, never a CDN, and they work offline.
+- [vendor/](vendor/): vendored JS libraries: GSAP, ScrollTrigger, Lenis, three.js. Use when: animation or 3D needs a library; link these local copies, never a CDN, and they work offline.
 - [.github/workflows/ci.yml](.github/workflows/ci.yml): the CI workflow (validate, npm test, legacy-scan). Use when: you want to know what GitHub runs on every push.
 
 ### Root files

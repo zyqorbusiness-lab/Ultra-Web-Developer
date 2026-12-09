@@ -46,3 +46,30 @@ test('README content-build stamp matches guidance/VENDORED.json', () => {
     `README.md must say "content build ${vendored.skill_content_build}"`,
   );
 });
+
+const agents = readFileSync(`${ROOT}/AGENTS.md`, 'utf8');
+const startHere = readFileSync(`${ROOT}/START-HERE.md`, 'utf8');
+const enforcement = readFileSync(`${ROOT}/docs/ENFORCEMENT.md`, 'utf8');
+
+test('AGENTS.md does not claim the repo root has an npm dependency', () => {
+  assert.ok(!agents.includes('the one free\n  npm dependency'), 'AGENTS.md still claims a root npm dependency');
+  assert.ok(agents.includes('The repo root has none'), 'AGENTS.md must state the root has no npm dependencies');
+});
+
+test('START-HERE vendor bullet matches the vendored libraries', () => {
+  assert.ok(!startHere.includes('Matter.js'), 'START-HERE.md lists Matter.js but vendor/ does not carry it');
+  for (const lib of ['GSAP', 'ScrollTrigger', 'Lenis', 'three.js']) {
+    assert.ok(startHere.includes(lib), `START-HERE.md does not name vendored ${lib}`);
+  }
+});
+
+test('START-HERE does not say tests run locally only (CI runs them)', () => {
+  assert.ok(!startHere.includes('Tests run locally only'), 'START-HERE.md still says tests run locally only');
+});
+
+test('ENFORCEMENT states the docs/ hygiene scan scope', () => {
+  assert.ok(
+    enforcement.includes('docs/ with the court folder excluded'),
+    'docs/ENFORCEMENT.md must state the hygiene scan covers docs/ with the court folder excluded',
+  );
+});
