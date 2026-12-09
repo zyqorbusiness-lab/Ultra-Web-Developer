@@ -88,7 +88,7 @@ a colour flood on variant switch, a single rotating product, a circular page-rev
 
 Ships only if:
 - [ ] The technique is visibly the star (a reviewer names it in one look) and is tied to **scroll or direct manipulation**, never a looping background.
-- [ ] 60 fps desktop, >= 45 fps mid phone: instancing for repeats, one renderer per page, DPR capped (desktop 2, phone 1.5), paused off-screen and when the tab is hidden.
+- [ ] 60 fps desktop, >= 45 fps mid phone: instancing for repeats, one renderer per page, DPR capped (desktop 2, phone 1.5-2), paused off-screen and when the tab is hidden.
 - [ ] Physics stable (fixed timestep, sleeping bodies, bounded count); same body count on phone unless the phone frame budget fails, and then it is written in the notes.
 - [ ] Shaders have a fallback (no WebGL2 -> static poster with the same composition) and no compile warnings.
 - [ ] Frame sequences / video scrub use real footage or our own renders of credited models; desktop 1920px and phone 1080px at the same visual quality (scroll-video-hero skill).

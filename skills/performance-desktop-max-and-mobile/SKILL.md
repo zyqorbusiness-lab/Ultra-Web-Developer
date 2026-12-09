@@ -41,7 +41,7 @@ On desktop, quality is the fixed point; everything else moves:
 ### Phone parity
 
 - Same assets, encoded for the phone's displayed size (srcset, a 9:16 video at 1080 x 1920, the same GLB).
-- DPR capped at 1.75-2 for WebGL; shadow map 1024 if needed (threejs skill).
+- DPR capped at 1.5-2 for WebGL; shadow map 1024 if needed (threejs skill).
 - Test with Chrome's **4x CPU throttle** and a slow 4G profile; aim for the same smoothness, accept a longer first load
   before accepting a worse picture.
 - Pause everything off-screen; phones heat up and throttle when animations run unseen.
