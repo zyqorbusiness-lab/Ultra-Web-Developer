@@ -105,12 +105,12 @@ const favicon = (document.querySelector('link[rel=icon]') || {}).href || '';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 $('#serp').innerHTML = `<div class="site"><img src="${favicon}" alt=""><span>${esc(meta('og:site_name') || host)}<small>${esc(canon)}</small></span></div><p class="t">${esc(title)}</p><p class="d">${esc(desc)}</p>`;
 $('#card').innerHTML = `<img src="og-card.jpg" width="1200" height="630" alt="${esc(meta('og:image:alt'))}"><div><small>${esc(host)}</small><b>${esc(meta('og:title'))}</b><p>${esc(meta('og:description'))}</p></div>`;
-// approximate pixel width of the title at Google's desktop size (20px Arial); about 600px is shown before it is cut
+// approximate pixel width of the title at Google's desktop size (20px Arial); about 600px is shown before it is cut. The 30-60 char window matches seo-check.mjs.
 const cv = document.createElement('canvas').getContext('2d'); cv.font = '20px Arial'; const tw = Math.round(cv.measureText(title).width);
 const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { return JSON.parse(s.textContent); } catch { return null; } });
 const items = ld.flatMap((j) => j ? (j['@graph'] || [j]) : [null]);
 const checks = [
-  ['Title length', `${title.length} chars, ~${tw}px`, title.length >= 30 && title.length <= 65 && tw <= 600],
+  ['Title length', `${title.length} chars, ~${tw}px`, title.length >= 30 && title.length <= 60 && tw <= 600],
   ['Description length', `${desc.length} chars`, desc.length >= 120 && desc.length <= 160],
   ['Exactly one <h1>', document.querySelectorAll('h1').length, document.querySelectorAll('h1').length === 1],
   ['Canonical is absolute https', canon, /^https:\/\//.test(canon)],
