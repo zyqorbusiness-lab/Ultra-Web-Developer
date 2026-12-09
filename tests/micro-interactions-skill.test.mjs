@@ -29,3 +29,12 @@ test('the tilt snippet resets the transform on pointerleave, as the text and exa
 test('no leftover citation markers like (X15) in the skill text', () => {
   assert.ok(!/\(X\d+\)/.test(SKILL), 'found an (X<n>) citation marker');
 });
+
+test('the quoted synth-click loudness is computed from the code, not typed (C257)', () => {
+  const click = SKILL.match(/function click\(\) \{[\s\S]*?\}/);
+  assert.ok(click, 'synth click code not found');
+  const gains = [...click[0].matchAll(/g\.gain\.exponentialRampToValueAtTime\(([\d.]+)/g)].map((m) => Number(m[1]));
+  const peakDbfs = 20 * Math.log10(Math.max(...gains));
+  assert.ok(peakDbfs <= -18, `peak ${peakDbfs.toFixed(1)} dBFS exceeds the -18 dBFS ceiling the text promises`);
+  assert.ok(SKILL.includes(`near ${Math.round(peakDbfs)}`), `text says near -24, code computes ${peakDbfs.toFixed(1)} dBFS`);
+});

@@ -40,5 +40,5 @@ Done means every box is ticked on the real page, not on the kit demo.
 - [ ] No horizontal overflow at any of the three sizes (hidden tooltips included).
 - [ ] Desktop and phone builds load the same photos/models (phone = compressed copies only).
 - [ ] Screenshots of every state (rest, pressed, sheet open, tooltip open) checked by eye.
-- [ ] Text contrast measured on real pixels behind each label (see SKILL.md §7b), every label ≥ 4.5:1.
+- [ ] Text contrast measured on real pixels behind each label (see SKILL.md §8), every label ≥ 4.5:1.
 - [ ] Credits for every photo, model, font and borrowed snippet are on the page and in the README.

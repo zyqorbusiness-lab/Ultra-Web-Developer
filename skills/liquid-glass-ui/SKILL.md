@@ -137,17 +137,17 @@ Every blurred layer is an offscreen pass the GPU redraws whenever anything under
 - **Hover-only.** Tooltips also open on keyboard focus and tap; every hover effect has a visible non-hover state.
 - **Glass over flat colour.** Nothing to refract, so it reads as a grey box; add the rim and depth, or give the section a real image.
 
-## 7b. Pitfalls we hit building this kit
+## 8. Pitfalls we hit building this kit
 
 - **A closed tooltip still widens a phone page.** An absolutely positioned tip with `opacity:0` counts toward scroll width; on a phone the layout viewport grows to fit it and every centred fixed bar drifts right (found on the starter at 390 px: page 474 px wide). Closed tips are `display:none`; the fade survives through `transition-behavior: allow-discrete` and `@starting-style`.
 - **A scrim with the same z-index as the photo paints under it.** `::before` comes first in tree order, so a `z-index:-1` scrim lies beneath a `z-index:-1` photo and does nothing. Photo at `-2`, scrim at `-1`. Check with a pixel probe, not by eye.
 - **Measure contrast on pixels, not on paper.** The example's labels were checked by screenshotting the backdrop behind each label (text hidden) and taking the worst of its 10th/90th percentile luminance against the text colour. Computed colours in `color-mix()` come back as `oklab(...)`; convert them through a canvas before you compute a ratio.
 
-## 8. Files
+## 9. Files
 
 ```
-kit/liquid-glass.css      the material and all parts (15 KB, 4.4 KB gzip)
-kit/liquid-glass.js       refraction, pointer light, parts behaviour (17 KB, 6.0 KB gzip)
+kit/liquid-glass.css      the material and all parts (15 KB, 4.5 KB gzip)
+kit/liquid-glass.js       refraction, pointer light, parts behaviour (17 KB, 5.9 KB gzip)
 example/index.html        desktop demo (Shoal, a concept app) over two CC0 photos
 example/m.html            phone build: same photos, same kit, phone layout + tab bar + bottom sheet
 screenshots/              two of our own screenshots (desktop and phone hero), used in README
