@@ -1,7 +1,7 @@
 ---
 name: sound-design
 description: Sound design for reels and promo videos (not for websites): which sound on which visual event, how early, how loud, how many per second, plus a scripted mix (sfx events to track, music with drop sync and ducking, voice cleanup, exact -14 LUFS).
-when_to_use: "add sound effects", "sfx on every beat", "whoosh/pop/click timing", "music ducking", "loudness for Instagram", "noise removal on my voice", any reel or promo that feels flat or silent. Not for site UI sounds (see accessibility-and-reduced-motion: sound off by default).
+when_to_use: "add sound effects", "sfx on every beat", "whoosh/pop/click timing", "music ducking", "loudness for Instagram", "noise removal on my voice", any reel or promo that feels flat or silent. Not for site UI sounds (see accessibility-and-reduced-motion: video is muted-autoplay only).
 license: MIT (code and text). Sound files are NOT included: download them yourself under their licence (below).
 version: 3.0.0
 ---
