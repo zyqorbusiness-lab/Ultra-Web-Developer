@@ -1,6 +1,6 @@
 # Credits: reference-research
 
-Free reference sources whose availability was checked 5 Dec 2026 and re-run 8 Dec 2026 (HTTP status from a plain request):
+Free reference sources whose availability was checked 5 Dec 2026 and re-run 8-9 Dec 2026 (HTTP status from a plain request):
 
 | Source | Status then |
 |---|---|
