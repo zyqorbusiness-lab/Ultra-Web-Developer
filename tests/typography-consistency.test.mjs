@@ -29,3 +29,12 @@ test('display tracking at 56-80px matches the owning skill table', () => {
   assert.ok(s, 'tracking table row not found in typography-premium');
   assert.ok(playbook.includes(`${s[1]} at 56-80px`), `playbook does not quote ${s[1]} at 56-80px`);
 });
+
+test('T-R4 tracking values match type-scale.mjs tracking() at the band edges', async () => {
+  const { tracking } = await import('../skills/typography-premium/scripts/type-scale.mjs');
+  const t = skill;
+  assert.equal(tracking(80), '-0.04em');
+  assert.equal(tracking(56), '-0.035em');
+  assert.match(t, /T-R4 \|[^\n]*-0\.04em at 80px\+, -0\.035em at 56-80px/);
+  assert.match(t, /56-80px[^\n]*-0\.035em/); // the by-size table row agrees
+});

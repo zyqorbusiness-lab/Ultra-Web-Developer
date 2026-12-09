@@ -64,7 +64,7 @@ Desktop type:
 | T-R1 | **One display face + one body face.** A mono is allowed as a third only for data (index numbers, specs, coordinates, prices). | House rule: 2-3 weights at most, clear heading/body contrast, one heading font and one body font. More families = no voice. |
 | T-R2 | **Two or three weights per family.** Typical: body 400 + 500/600; display one weight. | Every weight is a file and a decision; three is enough for hierarchy. |
 | T-R3 | **Banned as defaults: Inter, Geist, Space Grotesk** (and Roboto/Arial/Helvetica as visible faces). | These are the defaults of AI tools and UI kits; a premium site needs a voice. |
-| T-R4 | **Headlines get negative tracking, labels get positive tracking.** -0.04em at 80px+, -0.03em around 56px, 0 for body, +0.08 to +0.14em for small uppercase/mono labels. | Large type at default spacing looks loose and cheap; small caps at default spacing look cramped. |
+| T-R4 | **Headlines get negative tracking, labels get positive tracking.** -0.04em at 80px+, -0.035em at 56-80px, 0 for body, +0.08 to +0.14em for small uppercase/mono labels. | Large type at default spacing looks loose and cheap; small caps at default spacing look cramped. |
 | T-R5 | **Headline leading 0.92-1.05, body 1.5-1.7.** | Display type is read as a shape; body is read as lines. |
 | T-R6 | **Fluid sizes with `clamp()`**, never fixed px for headings. | House rule: never hardcode static pixel sizes for headings. One rule serves 360 to 1920. |
 | T-R7 | **Body measure 45-75 characters** (`max-width: 62ch` is a good default). | Long lines tire the eye; short lines break rhythm. |
