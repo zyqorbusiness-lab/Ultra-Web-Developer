@@ -6453,7 +6453,7 @@ Each step has a gate; do not start the next step until it is true.
 4. **Edit** — `python3 kit/ec_reel.py shots.json` (EffectCraft via `kit/templates/ec_kinetic/zq_lib.jsx`; app screens
    `kit/templates/ui_screen`). ref8 captions: 1-3 words, ≥ 90 px, ink/off-white base, ONE gradient keyword + ONE italic
    serif accent, Inter + Instrument Serif only. Glow OFF (max one subtle glow on one object). Textured moving background,
-   warm grade + grain. Something moves before 0.5 s, change every 0.4-0.8 s, no blank frames. Transitions are moves (push,
+   warm grade + grain. Something moves before 0.5 s, change every 0.4-1.0 s (the beat-plan rule, see video-editing-reels), no blank frames. Transitions are moves (push,
    zoom through a screen, warm spin-blur, light-leak burn, warm glitch). Sfx from Pinterest (`ZQ_SFX_DIR=…/assets/pinterest/sfx`):
    pop/card, click/tap, early whoosh + low hit/transition, riser into payoff, density and levels per the sound-design skill, voice on top.
 5. **Colour ban** — no purple, violet, purple-blue neon, blue neon, cyan glow, AI palettes (the blocked hue range lives in `kit/zq_config.json` under `banned`).
