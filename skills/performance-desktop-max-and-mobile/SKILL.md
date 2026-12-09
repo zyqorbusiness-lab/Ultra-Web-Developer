@@ -277,7 +277,7 @@ Weight can fail a tier while LCP passes, so check both. Before calling a file un
 |---|---|
 | Ship a blurry hero to hit a score | quality loss the client sees |
 | Lazy-load the LCP image | it becomes the slowest thing on the page |
-| Load three.js on pages without 3D | 196 KB gzip for nothing (three.module + three.core min, 0.187.0, measured 9 Dec 2026) |
+| Load three.js on pages without 3D | 199 KB gzip for nothing (vendor/three r187 min, gzip -6 by vendor-size.mjs, 9 Dec 2026) |
 | Stack many blurred glass layers on phone | GPU cost, jank |
 | Claim "90+ Lighthouse" without a run | house rule |
 
