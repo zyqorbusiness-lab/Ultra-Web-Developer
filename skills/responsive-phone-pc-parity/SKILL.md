@@ -264,8 +264,7 @@ Run `scripts/parity-check.mjs` at all 10 sizes on the site you are building and 
 PARITY OK at 10 sizes; screenshots in parity-shots/
 ```
 
-A size that fails prints `FAIL` with its findings on the same line: `overflow:` with the culprit elements and their right edge, `targets:` the small tap targets, `errors:` the console errors; the last line then reads `PARITY FAIL at <n> size(s)`. Warnings (not failures), such as a favicon 404, print as `warning:` lines. Typical results:
-
+A size that fails prints `FAIL` with its findings on the same line: `overflow:` with the culprit elements and their right edge, `targets:` the small tap targets, `errors:` the console errors; the last line then reads `PARITY FAIL at <n> size(s)`. Warnings (not failures), such as a favicon 404, print as `warning:` lines.
 
 Lessons:
 
