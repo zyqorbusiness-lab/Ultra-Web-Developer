@@ -19,7 +19,7 @@ This skill sits after `web-security` (headers, secrets, CSP, forms; static-site 
 This gate is defensive only. Allowed: source and config review, expected-access regression tests on fixtures, dependency and secret checks, manual triage, remediation verification.
 Not allowed, on any host including the owner's own staging or production: autonomous or agent-driven attack runs, exploit attempts, fuzzing, automated pentest tools, load tests on a live process. A person decides case by case if any hands-on testing beyond this is ever done; it is never part of the launch gate.
 
-- `authz-matrix.mjs` refuses every non-loopback host and has no override. Run it against a local copy with dummy data and test accounts.
+- `authz-matrix.mjs` refuses every non-loopback host, in `base` and in every route path (an absolute or protocol-relative path cannot bypass the check), and has no override. Run it against a local copy with dummy data and test accounts.
 - Never production user data, never a third party, never a shared service.
 - Write the scope in the run file first: what is reviewed, which fixture environment, which test accounts.
 - Free tools only.

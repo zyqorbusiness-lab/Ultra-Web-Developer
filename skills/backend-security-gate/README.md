@@ -6,4 +6,4 @@ Security gate for apps and sites with a backend: server-side authorisation first
 node skills/backend-security-gate/scripts/authz-matrix.mjs matrix.json
 ```
 
-Refuses every non-loopback host; there is no override. Exits 1 on any mismatch. MIT, Zyqor Studio.
+Refuses every non-loopback host, in `base` and in every route path; there is no override. Exits 1 on any mismatch. MIT, Zyqor Studio.

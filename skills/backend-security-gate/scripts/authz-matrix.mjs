@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // authz-matrix: run every route as every actor against YOUR OWN local or staging app and compare
 // the status codes with what you expect. Zero dependencies. Free. Sequential, with a small delay.
-// Safety: refuses every host that is not loopback. There is no override: run it against a local copy with dummy data.
+// Safety: refuses every host that is not loopback, in `base` and in every route path (an absolute
+// or protocol-relative path would otherwise override the base). There is no override: run it against
+// a local copy with dummy data.
 // Usage: node authz-matrix.mjs matrix.json [--delay 50]
 import { readFileSync } from 'node:fs';
 
@@ -23,6 +25,15 @@ if (!loopback.includes(base.hostname)) {
 
 const vars = cfg.vars || {};
 const fill = (s) => String(s).replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars ? vars[k] : `{{${k}}}`));
+// new URL(path, base) lets an absolute or protocol-relative path override the base, so every
+// resolved target is checked before anything is sent: a matrix file cannot point this runner off loopback.
+for (const route of cfg.routes) {
+  const target = new URL(fill(route.path), base);
+  if (!loopback.includes(target.hostname)) {
+    console.error(`refused: route path ${JSON.stringify(route.path)} resolves to ${target.hostname}, not loopback. This check runs only against a local copy with dummy data.`);
+    process.exit(2);
+  }
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const matches = (want, got) => (Array.isArray(want) ? want : [want]).includes(got);
 

@@ -61,6 +61,27 @@ test('authz-matrix catches BOLA and BFLA on a vulnerable app', async () => {
   assert.match(r.stdout, /2 mismatches/);
 });
 
+test('authz-matrix refuses a route path that is an absolute non-loopback URL (base bypass)', async () => {
+  const cfg = { base: 'http://127.0.0.1:1', actors: { anon: {} }, routes: [{ path: 'https://example.com/api/orders/2', expect: { anon: 200 } }] };
+  const r = await run(cfg);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /refused/);
+});
+
+test('authz-matrix refuses a protocol-relative route path to a non-loopback host', async () => {
+  const cfg = { base: 'http://127.0.0.1:1', actors: { anon: {} }, routes: [{ path: '//example.com/x', expect: { anon: 200 } }] };
+  const r = await run(cfg);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /refused/);
+});
+
+test('authz-matrix still accepts an absolute route URL when it resolves to loopback', async () => {
+  const s = app(false); const port = await listen(s);
+  const cfg = matrix(port); cfg.routes[0].path = `http://127.0.0.1:${port}/api/orders/{{userB_order}}`;
+  const r = await run(cfg); s.close();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('authz-matrix refuses every non-loopback host (no override)', async () => {
   const cfg = { base: 'https://example.com', actors: { anon: {} }, routes: [{ path: '/', expect: { anon: 200 } }] };
   const r = await run(cfg);
