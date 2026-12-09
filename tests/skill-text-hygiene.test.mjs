@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const root = path.resolve(import.meta.dirname, '..', 'skills');
 const PRIVATE = [/the owner calls/i, /owner[^\n]{0,40}\bin chat\b/i, /\bin chat\b[^\n]{0,40}\bowner/i, /Owner rules and checklists/i, /private notes/i, /WhatsApp[^\n]{0,60}\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i, /Owner messages/i, /DESIGN-LIBRARY-INDEX|BACKLOG\.md/, /\bSujon(?! Hoque\))[^\n]{0,40}\b(Oct|Nov|Dec) \d|\bSujon,/, /\bBunty\b/, new RegExp('\\bBolo' + 'Flow\\b'), /PC me no compromise/];
 const SKILL_ONLY = [/\bowner'?s? (rule|rules|brief|message)\b/i, /\bhis (rule|rules|own|list|brief)\b/i, /\bowner rules? \(/i];
-const OWNER_ATTR = [/\b[Oo]wner('s)? (order|decision|decided|picked|instruction)\b/i, /\bthe owner (asked|picked|decided|ordered|chose|said)\b/i, /\(\s*owner\s*:|\(\s*owner\s+(rule|decision|order)\b/i, /\bowner'?s? latest levels\b/i];
+const OWNER_ATTR = [/\b[Oo]wner('s)? (order|decision|decided|picked|instruction)\b/i, /\bthe owner (asked|picked|decided|ordered|chose|said)\b/i, /\(\s*owner\s*:|\(\s*owner\s+(rule|decision|order)\b/i, /\bowner'?s? latest levels\b/i, /\brules? from the owner\b/i];
 const HINGLISH = /(?<!["`.\w-])mat(?!["`:\w-])|\b(nahi|karo|hai|bhai|kaisa|kaisi|banao|kya|hoga|yaar|kaam|samjhana|chahiye|mujhe|bahut|accha|achha|wala|wali)\b/;
 // Sample scripts and breakdowns of real Hindi reels keep their on-screen text; each carries a note at the top saying so.
 const HINDI_SAMPLES = new Set(['reference-to-video/recipes/08_face_lock_real_photos_chat_ui.md', 'reference-to-video/kit/examples/ref8_breakdown/breakdown.md']);
