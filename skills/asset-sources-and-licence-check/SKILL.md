@@ -58,7 +58,7 @@ Search tips:
 | CC BY-SA | yes, but your adapted asset must carry CC BY-SA too | yes | yes, under the same licence | REVIEW (fails unless `--allow-flagged`) |
 | CC BY-ND | only unmodified; a crop or recolour can count as a modification | yes | no | FAIL |
 | CC BY-NC | no: a client site and a studio portfolio are commercial | yes | yes | FAIL |
-| Public domain (USDA, NASA, Smithsonian, author release) | yes | no (we credit anyway) | yes | PASS when written exactly as the gate spells it |
+| Public domain (USDA, NASA, Smithsonian, USFWS, NPS, author release) | yes | no (we credit anyway) | yes | PASS when written exactly as the gate spells it |
 | Unsplash / Pexels licence | yes, not as a bare resale or stock-competitor use | no (we credit anyway) | yes | PASS only with `"verified": true` |
 | SIL OFL 1.1 (fonts) | yes | keep the licence with the font files | yes, rename if modified | PASS |
 | "Free for personal use", "Royalty free" with no licence text, Pinterest, Google Images, Behance shots | no | n/a | n/a | FAIL: skip |
@@ -91,7 +91,7 @@ node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs https://po
    Exit code 0 = on the allow-list, 2 = needs review or no API (Sketchfab, Unsplash, Pexels: it prints the manual
    checklist), 1 = error (no such file, network).
 6. **Public domain on Commons** comes back as "Public domain (check which...)" on purpose: the gate only accepts the
-   named kinds (`Public domain (USDA)`, `(NASA)`, `(Smithsonian)`, `(author release)`). Read the template on the page
+   named kinds (`Public domain (USDA)`, `(NASA)`, `(Smithsonian)`, `(USFWS)`, `(NPS)`, `(author release)`). Read the template on the page
    (for example PD-USGov-USDA-ARS or PD-self) and write the matching words.
 7. **Write the date** you checked into `downloaded`. Licences can change later; what counts is what the page said
    when you took it.

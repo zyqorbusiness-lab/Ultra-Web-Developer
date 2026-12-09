@@ -102,7 +102,7 @@ for a folder holding one asset), with these keys, all non-empty:
 }
 ```
 Allowed licences, spelled exactly (the house rule): `CC0 1.0`, `CC BY 4.0`, `CC BY 3.0`, `CC BY 2.0`,
-`SIL OFL 1.1`, `MIT`, `Apache 2.0`, `Public domain (NASA|Smithsonian|USDA|author release)`. Unsplash and Pexels pass only
+`SIL OFL 1.1`, `MIT`, `Apache 2.0`, `Public domain (NASA|Smithsonian|USDA|USFWS|NPS|author release)`. Unsplash and Pexels pass only
 with `"verified": true` after the photo page was read. ITF FFL, Mixkit, CC BY-SA, CC BY 3.0 US and own-work
 "All rights reserved" are "review" licences (fail unless `--allow-flagged`). `downloaded` is `YYYY-MM-DD`; `changes`
 is specific ("cropped to the disc, colour-mask cut-out, 2048 px WebP", not "edited"). Your own renders are credited
@@ -112,6 +112,7 @@ too (author `Zyqor Studio`, licence `MIT`, attribution names any third-party pho
 node scripts/credit.mjs new img/salt.webp --title "Salt-crystals" --author "Nate Steiner" --author-url ... \
   --source https://commons.wikimedia.org/wiki/File:Salt-crystals.jpg --licence "CC0 1.0" --changes "cropped, WebP"
 node scripts/credit.mjs check site/          # same rules as the repo gate; exits 1 on any missing/invalid credit
+# (review licences fail the check too, unless --allow-flagged is passed - same as the gate)
 ```
 
 Every site has a **visible credits section or page** listing each asset (title, author, source link, licence), plus
