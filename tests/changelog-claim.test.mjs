@@ -176,3 +176,26 @@ test('guard: a SECURITY.md change whose bullet names it exits 0', () => {
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
+
+test('guard: a .github/ workflow change with no bullet naming it exits 1', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, '.github/workflows'), { recursive: true });
+  writeFileSync(join(d, '.github/workflows/ci.yml'), 'name: ci\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /touches \.github\/workflows\/ci\.yml/);
+});
+
+test('guard: a .github/ workflow change whose bullet names it exits 0', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, '.github/workflows'), { recursive: true });
+  writeFileSync(join(d, '.github/workflows/ci.yml'), 'name: ci\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- updates .github/workflows/ci.yml to install Pillow\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
