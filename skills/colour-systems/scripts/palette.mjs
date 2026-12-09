@@ -4,7 +4,7 @@
 //   node palette.mjs --seed 170 --mode light            -> palette from one seed hue (0-360), light paper canvas
 //   node palette.mjs --seed 170 --mode deep             -> same hue, deep coloured canvas (reads as a colour, never black)
 //   node palette.mjs --seed 25 --mode light --accent complement|split|analogous|<hue>
-//   node palette.mjs --check "#F3EDE1,#17423C,#8F6420"  -> check an existing palette (order: canvas, ink, accent)
+//   node palette.mjs --check "#F3EDE1,#17423C,#8C611C"  -> check an existing palette (order: canvas, ink, accent)
 //   add --css to print CSS custom properties, --json for machine output.
 // Exit code 1 when a check FAILs (banned colour, contrast below the floor), so it can gate a push.
 const args = typeof process !== 'undefined' && process.argv ? process.argv.slice(2) : [];
@@ -98,7 +98,15 @@ export function css(p) {
 if (typeof process !== 'undefined' && process.argv && import.meta.url === `file://${process.argv[1]}`) {
   let p;
   const chk = opt('check');
-  if (chk && chk !== true) { const [canvas, ink, accent] = chk.split(',').map((s) => s.trim().toUpperCase()); p = derive({ canvas, ink, accent }); }
+  if (chk) {
+    const parts = chk === true ? [] : chk.split(',').map((s) => s.trim().toUpperCase());
+    if (parts.length !== 3 || parts.some((c) => !/^#?[0-9A-F]{3}([0-9A-F]{3})?$/.test(c))) {
+      console.error('usage: palette.mjs --check "#canvas,#ink,#accent"  (three hex colours, comma-joined, one argument)');
+      process.exit(2);
+    }
+    const [canvas, ink, accent] = parts;
+    p = derive({ canvas, ink, accent });
+  }
   else { const seed = Number(opt('seed', 170)); const am = opt('accent', 'complement'); p = build(seed, opt('mode', 'light'), isNaN(Number(am)) ? am : Number(am)); }
   const rep = report(p);
   if (opt('json')) { console.log(JSON.stringify({ palette: p, ...rep }, null, 2)); }

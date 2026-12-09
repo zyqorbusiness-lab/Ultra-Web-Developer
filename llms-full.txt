@@ -2024,7 +2024,7 @@ Quick start (Node 22+, no install):
 ```bash
 node scripts/palette.mjs --seed 170 --mode light --css          # palette from one hue, printed as CSS tokens
 node scripts/palette.mjs --seed 25 --mode deep                  # same method, coloured deep canvas
-node scripts/palette.mjs --check "#F3EDE1,#17423C,#8F6420"      # check an existing palette (canvas, ink, accent); exit 1 on FAIL
+node scripts/palette.mjs --check "#F3EDE1,#17423C,#8C611C"      # check an existing palette (canvas, ink, accent); exit 1 on FAIL
 node scripts/palette-search.mjs bar night                      # search the 7 checked combinations (examples/combinations.json) by use, mode or hue
 ```
 
@@ -2168,7 +2168,7 @@ Role map, so nobody has to guess:
 | Page background | canvas | 60% of the screen |
 | Headlines, body text | ink | body 16-18px needs 4.5:1, aim for 7:1 |
 | Captions, meta, labels | muted | must still clear 4.5:1 (the script guarantees it) |
-| Hairlines, dividers, table rules | hairline (ink at 9-12% alpha) | replaces drop shadows |
+| Hairlines, dividers, table rules | hairline (ink at 7-12% alpha) | replaces drop shadows |
 | Raised panels, inputs | surface | one step away from canvas, never white |
 | Primary button | accent fill, on-accent label | the only filled button on a screen |
 | Secondary button | ink outline, transparent fill | never a second accent |
@@ -2184,10 +2184,10 @@ Role map, so nobody has to guess:
 ```css
 :root{ --c-accent: #A4517B; }
 @supports (color: oklch(0 0 0)){
-  :root{ --c-accent: oklch(0.55 0.12 352); }          /* same colour, exact */
+  :root{ --c-accent: oklch(0.55 0.12 350); }          /* same colour, exact */
 }
 @media (color-gamut: p3){
-  :root{ --c-accent: oklch(0.55 0.15 352); }          /* a little more chroma where the screen can show it */
+  :root{ --c-accent: oklch(0.55 0.15 350); }          /* a little more chroma where the screen can show it */
 }
 ```
 
@@ -2239,7 +2239,7 @@ node scripts/palette.mjs --check "#0F172A,#FFFFFF,#6366F1"   # FAIL: purple acce
 
 ## 7. Film grain (kills banding, adds a printed finish)
 
-Large flat areas and soft lighting falloffs band on 8-bit screens. A static noise overlay at 2-3% opacity hides the
+Large flat areas and soft lighting falloffs band on 8-bit screens. A static noise overlay at 2-3% opacity (3.5% on a deep canvas) hides the
 steps and makes the surface feel physical. It is one fixed layer with no animation, so it costs nothing on a phone.
 
 ```html
@@ -2300,7 +2300,7 @@ product **and** floods background, headline and button with the variant's colour
 ```
 
 ```js
-const variants = { sage:['#F8F4F0','#2E3A31','#4A5D4E'], clay:['#F5EEE4','#3A2418','#B4501E'] };
+const variants = { sage:['#F8F4F0','#2E3A31','#4A5D4E'], clay:['#F5EEE4','#3A2418','#B14D1A'] };
 function setVariant(name){ const [c,i,a] = variants[name]; const s = document.documentElement.style;
   s.setProperty('--c-canvas', c); s.setProperty('--c-ink', i); s.setProperty('--c-accent', a); }
 ```
