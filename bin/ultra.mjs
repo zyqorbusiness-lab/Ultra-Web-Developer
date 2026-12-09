@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// ultra: the Ultra Web Developer CLI. Zero dependencies; needs Node 22+.
+// list, install and doctor the skills from this package inside a target project.
+import { readdirSync, readFileSync, existsSync, mkdirSync, cpSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, resolve, dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SKILLS = join(PKG, 'skills');
+
+const USAGE = `ultra - Ultra Web Developer CLI
+
+  ultra list                     every skill in this package, with its one-line description
+  ultra install <name...>        copy skills into <target>/skills/<name>/
+  ultra install --all            copy all skills
+  ultra doctor                   check installed skills against this package's copies
+
+Options:
+  --to <dir>   target project (default: current directory)
+  --force      overwrite files that already exist
+  --version    print the package version
+  --help       this text
+`;
+
+const fail = (msg) => { console.error(`ultra: ${msg}`); process.exit(1); };
+
+const skillDirs = () => readdirSync(SKILLS, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(SKILLS, d.name, 'SKILL.md')))
+  .map((d) => d.name).sort();
+
+const describe = (s) => {
+  const t = readFileSync(join(SKILLS, s, 'SKILL.md'), 'utf8');
+  const desc = (t.match(/^description: (.+)$/m) || [])[1] || '';
+  return desc.length > 100 ? desc.slice(0, 97) + '...' : desc;
+};
+
+const walk = (dir, base = dir) => existsSync(dir)
+  ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+      const p = join(dir, d.name);
+      return d.isDirectory() ? walk(p, base) : [relative(base, p)];
+    }).sort()
+  : [];
+
+const hash = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+
+const args = process.argv.slice(2);
+const takeOpt = (flag) => { const i = args.indexOf(flag); if (i === -1) return null; args.splice(i, 1); return true; };
+const takeVal = (flag) => { const i = args.indexOf(flag); if (i === -1) return null; const v = args[i + 1]; if (!v || v.startsWith('--')) fail(`${flag} needs a value`); args.splice(i, 2); return v; };
+
+if (takeOpt('--help') || args[0] === 'help') { process.stdout.write(USAGE); process.exit(0); }
+if (takeOpt('--version')) { console.log(JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8')).version); process.exit(0); }
+const to = resolve(takeVal('--to') || '.');
+const force = takeOpt('--force');
+const cmd = args.shift();
+
+if (cmd === 'list') {
+  for (const s of skillDirs()) console.log(`${s}\n    ${describe(s)}`);
+} else if (cmd === 'install') {
+  let names;
+  if (takeOpt('--all')) names = skillDirs();
+  else {
+    names = args;
+    if (names.length === 0) fail('install needs skill names, or --all');
+    const known = new Set(skillDirs());
+    for (const n of names) if (!known.has(n)) fail(`no skill named "${n}". Run: ultra list`);
+  }
+  const destRoot = join(to, 'skills');
+  let copied = 0;
+  for (const n of names) {
+    const dest = join(destRoot, n);
+    if (existsSync(dest) && !force) fail(`${dest} already exists (use --force to overwrite)`);
+    mkdirSync(destRoot, { recursive: true });
+    cpSync(join(SKILLS, n), dest, { recursive: true });
+    copied += walk(dest).length;
+    console.log(`installed ${n} -> ${dest}`);
+  }
+  console.log(`${names.length} skill(s), ${copied} files.`);
+} else if (cmd === 'doctor') {
+  const destRoot = join(to, 'skills');
+  if (!existsSync(destRoot)) fail(`no skills folder at ${destRoot} (run ultra install first, or pass --to)`);
+  const installed = readdirSync(destRoot, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(destRoot, d.name, 'SKILL.md'))).map((d) => d.name).sort();
+  if (installed.length === 0) fail(`no skills installed at ${destRoot}`);
+  const known = new Set(skillDirs());
+  let problems = 0;
+  for (const n of installed) {
+    if (!known.has(n)) { console.log(`${n}: unknown (not in this package)`); problems++; continue; }
+    const mine = walk(join(SKILLS, n)), theirs = walk(join(destRoot, n));
+    const missing = mine.filter((f) => !theirs.includes(f));
+    const extra = theirs.filter((f) => !mine.includes(f));
+    const drifted = mine.filter((f) => theirs.includes(f) && hash(join(SKILLS, n, f)) !== hash(join(destRoot, n, f)));
+    if (missing.length || extra.length || drifted.length) {
+      problems++;
+      console.log(`${n}: NOT clean` +
+        (missing.length ? `\n    missing: ${missing.join(', ')}` : '') +
+        (extra.length ? `\n    extra: ${extra.join(', ')}` : '') +
+        (drifted.length ? `\n    drifted: ${drifted.join(', ')}` : ''));
+    } else console.log(`${n}: clean (${mine.length} files match this package)`);
+  }
+  if (problems) { console.error(`ultra doctor: ${problems} skill(s) need attention`); process.exit(1); }
+} else {
+  fail(cmd ? `unknown command "${cmd}" (try --help)` : 'no command given (try --help)');
+}

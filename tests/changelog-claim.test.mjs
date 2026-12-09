@@ -212,6 +212,18 @@ test('guard: a bare name covers only the ROOT file of that name (C251); nested f
   assert.equal(runTool(d).status, 0, 'full path names it');
 });
 
+test('guard: a bin/ change named by its full path exits 0, unnamed exits 1', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'bin'), { recursive: true });
+  writeFileSync(join(d, 'bin/ultra.mjs'), '#!/usr/bin/env node\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds a CLI\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 1, 'bin/ change with no naming bullet must fail');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds bin/ultra.mjs (the CLI)\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 0, 'full path names it');
+});
+
 test('guard: package-lock.json is covered when a bullet names package.json', () => {
   const { d, g } = repo();
   writeFileSync(join(d, 'package.json'), '{}\n');

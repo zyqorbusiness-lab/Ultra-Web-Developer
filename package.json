@@ -1,7 +1,6 @@
 {
   "name": "ultra-web-developer",
   "version": "2.0.0",
-  "private": true,
   "description": "Zyqor Studio's website-building toolkit: 43 skills + 16 reusable components + vendored Modern Web Guidance (Google Chrome, Apache-2.0) + an evidence-driven build workflow.",
   "type": "module",
   "engines": {
@@ -21,5 +20,14 @@
     "audit": "node tools/audit.mjs",
     "finish-check": "node tools/finish-check.mjs"
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "MIT",
+  "bin": {
+    "ultra": "bin/ultra.mjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "!skills/motion-graphics-blender/examples/product_podium-blender-4.5.9.png",
+    "!skills/motion-graphics-blender/examples/credit.json"
+  ]
 }

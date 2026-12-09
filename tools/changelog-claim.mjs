@@ -34,7 +34,7 @@ if (staged.status === 0 && out(staged).trim()) {
 } else {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
-const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b', 'g');
+const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);

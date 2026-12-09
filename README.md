@@ -22,6 +22,19 @@ It combines two repos that were never competitors:
 
 No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
 
+## CLI
+
+The repo doubles as an npm package with a small zero-dependency CLI (Node 22+) that puts the skills into any project:
+
+```bash
+npx ultra-web-developer list                                # every skill, with its one-line description
+npx ultra-web-developer install threejs-3d-premium --to .   # copy one skill into ./skills/
+npx ultra-web-developer install --all --to .                # copy all skills
+npx ultra-web-developer doctor --to .                       # flag drifted, missing, extra or unknown files
+```
+
+`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
+
 ## Quickstart
 
 ```bash
