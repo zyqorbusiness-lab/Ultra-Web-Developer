@@ -5754,8 +5754,8 @@ gradients (house rule). A deep tint is the default canvas; pure or near black on
 ### Step 8. Typography  ->  `typography-premium`
 
 One display face + one body face (+ an optional mono for numbers and labels), 2-3 weights total. Fluid
-scale with `clamp()`; display tracking negative (-0.03em around 56px, -0.04em at 80px and above), body line-height 1.5-1.65,
-measure 60-75 characters. Read the licence of every font; OFL is safe to self-host; Fontshare (ITF FFL) files are not
+scale with `clamp()`; display tracking negative (-0.035em at 56-80px, -0.04em at 80px and up), body line-height 1.5-1.7,
+measure 45-75 characters. Read the licence of every font; OFL is safe to self-host; Fontshare (ITF FFL) files are not
 committed to a public repo.
 
 ### Step 9. Layout  ->  `layout-grid-spacing`
