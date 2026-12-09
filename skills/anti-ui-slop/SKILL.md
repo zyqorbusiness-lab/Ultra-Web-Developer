@@ -83,7 +83,7 @@ Exercise each on the rendered page and record pass, fail or unverified:
 
 A gradient that is the client's own brand (kept to the brand surface, colour-systems R13); glass on one panel floating over a real subject; emoji inside user content of a playful product; a serif italic word that belongs to a stated display system. Every exception gets one line in the report: what, where, whose choice. Undocumented exceptions fail.
 
-## 5a. App screens (occasional client ask)
+## 6. App screens (occasional client ask)
 
 Ultra builds websites; an app screen is a rare ask, so it lives here as one section, not a skill. Rank before decorating: most bad app screens are unordered, not ugly.
 
@@ -97,7 +97,7 @@ Ultra builds websites; an app screen is a rare ask, so it lives here as one sect
 
 Numbers (margins, sizes, tap targets) are not fixed here. Take them from the current Apple HIG and Material 3 pages on the day of the job, and from `colour-systems` for contrast. iOS 26 changed system chrome (Liquid Glass tab bars and sheets), so do not copy older iOS spacing from memory; see `liquid-glass-ui` and keep a solid surface fallback. Red flags: promo banners above the title, price below the fold, colour-coded tags on every row, hamburger as primary mobile nav, upsells between the breakdown and Pay. No owner project has needed this yet; treat the section as unexercised.
 
-## 6. Keep it from coming back, and the report
+## 7. Keep it from coming back, and the report
 
 Keep the locks in tokens, `DESIGN.md` or agent instructions so every session starts from them. Give the agent real references when a layout choice is open ([reference-research](../reference-research/), [award-winning-reference-research](../award-winning-reference-research/)). Require 1440/390/360 screenshots viewed, not just taken.
 

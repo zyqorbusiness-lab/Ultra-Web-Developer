@@ -39,6 +39,15 @@ test('sample Hindi scripts carry their note', () => {
   for (const rel of HINDI_SAMPLES) assert.match(fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 1200), /[Ss]ample/);
 });
 
+test('no letter-suffixed section headings in any SKILL.md (## 7b style edits break numbering)', () => {
+  const hits = [];
+  for (const f of walk(root).filter((n) => n.endsWith('SKILL.md'))) {
+    const m = fs.readFileSync(f, 'utf8').match(/^## \d+[a-z]\./m);
+    if (m) hits.push(`${path.relative(root, f)}: ${m[0]}`);
+  }
+  assert.deepEqual(hits, []);
+});
+
 const repo = path.resolve(import.meta.dirname, '..');
 test('root markdown files carry no private-chat or Hinglish markers', () => {
   const hits = [];

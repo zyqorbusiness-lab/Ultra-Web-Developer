@@ -8,7 +8,7 @@ version: 2.0.0
 
 # Product hero system
 
-A product hero is a **stage**: one object, one saturated colour the object sets, and motion that keeps the object on screen while everything else rearranges. If there is no single hero object, this skill does not apply; use a normal product page or `anti-ui-slop` section 5a.
+A product hero is a **stage**: one object, one saturated colour the object sets, and motion that keeps the object on screen while everything else rearranges. If there is no single hero object, this skill does not apply; use a normal product page or `anti-ui-slop` section 6.
 
 Scope: only the five patterns below, because each has a runnable component here that was run at 1440 and 390 (8 Dec 2026). Other hero ideas (paper tears, product worlds, process cards, physics scroll) are not covered; build them from `motion-and-scroll-storytelling`, `threejs-3d-premium` or `build-spec-and-storyboard`.
 

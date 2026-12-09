@@ -10,7 +10,7 @@
 | "Chiaroscuro Charms Black Cherry Tomatoes Unveiled by Raju C Reddy" (halves cut out, raw + roasted) | Raju C Reddy | Wikimedia Commons | CC0 1.0 |
 | "Kitchen Wood" (board) | Rob Tuytel | Poly Haven | CC0 1.0 |
 
-The realism method in SKILL.md §7b (two multiplied shadows, raw/baked photo pairs, one pixel scale, oil pools, steam) is Zyqor Studio's own (MIT).
+The realism method in SKILL.md §8 (two multiplied shadows, raw/baked photo pairs, one pixel scale, oil pools, steam) is Zyqor Studio's own (MIT).
 
 Fonts from `../typography-premium/examples/fonts/` (SIL OFL 1.1).
 

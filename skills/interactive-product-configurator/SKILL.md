@@ -2,7 +2,7 @@
 name: interactive-product-configurator
 description: Drag-to-build and customise-your-product experiences (pizza builders, bowl builders, gift boxes, sneaker colourways, furniture finishes) - the anatomy, real photo layers cut from CC0 photos, pointer-event drag with a snap ring, tap-to-add on phones, spaced random placement and layer order, the live order ticket with an odometer, the "bake / finish" transition, honest order forms, accessibility for drag, and the QA script that drags, taps and fires.
 when_to_use: "build your own pizza / bowl / box", "product configurator", "drag and drop ingredients", "customise the product", "add to cart with a live price", "interactive ordering site", any site where the visitor assembles the product
-license: MIT (text and code). Demo photos: Wikimedia Commons (CC0 and CC BY 3.0) and Poly Haven (CC0), credited in CREDITS.md.
+license: MIT (text and code). Demo photos: Wikimedia Commons (CC0, CC BY 2.0 and CC BY 3.0) and Poly Haven (CC0), credited in CREDITS.md.
 version: 1.2.0
 ---
 
@@ -15,7 +15,7 @@ The pattern: a tray of real-photo ingredient bowls, the visitor drags sauce, pep
 ```
 the product + its parts (section 1) -> real photo layers, cut out once (2) -> stage: base, layers, z-order (3)
    -> input: drag with snap ring (desktop), tap-to-add (phone), click/Enter (keyboard) (4) -> placement (5)
-   -> live ticket (6) -> the finish transition (7) -> honest order (8) -> a11y (9) -> QA script (10)
+   -> live ticket (6) -> the finish transition (7) -> honest order (9) -> a11y (10) -> QA script (11)
 ```
 
 `examples/index.html` is a compact working builder on the shipped photo layers (drag, click, tap, remove,
@@ -159,7 +159,7 @@ third handful still finds room. A seeded random keeps a session stable.
 
 ## 7. The finish transition (bake, wrap, print)
 
-The bake, 2.6 s, one class on the stage. This table is the **shortcut the compact demo uses** (CSS filters and `--m` scale on one photo per piece). It reads as a photo filter; a build that must look like one real photo replaces the filter rows with the raw and baked photo pairs of 7b (R4, R5, R6).
+The bake, 2.6 s, one class on the stage. This table is the **shortcut the compact demo uses** (CSS filters and `--m` scale on one photo per piece). It reads as a photo filter; a build that must look like one real photo replaces the filter rows with the raw and baked photo pairs of section 8 (R4, R5, R6).
 
 | Element | Change |
 |---|---|
@@ -177,7 +177,7 @@ a sneaker gets laced; always one change that touches the whole product.
 
 ---
 
-## 7b. Realism: make it read as ONE real photo
+## 8. Realism: make it read as ONE real photo
 
 A first build of this pizza did not look real. The pieces were
 real photos, but they read as **stickers**: flat cut-outs on raw sauce, no shadow, one scale, cheese as white balls,
@@ -228,14 +228,14 @@ Checklist (realism):
 - [ ] steam/glow off with `prefers-reduced-motion` (bake is instant)
 - [ ] screenshot raw, mid-build and baked at 1440 and 390; a stranger would say "that's a real pizza"
 
-## 8. Honest ordering
+## 9. Honest ordering
 
 Concepts say so: "Concept: not sent" success state, a note under the button, fictional brand labels . Real client sites connect the summary to the order system and keep the same states (loading,
 success, error) from the micro-interactions skill.
 
 ---
 
-## 9. Accessibility for drag interfaces
+## 10. Accessibility for drag interfaces
 
 - Drag is never the only way: every option is a button (WCAG 2.2 SC 2.5.7 Dragging Movements).
 - The stage's `aria-label` and the ticket (a list) describe the result; the total is in a live region.
@@ -245,16 +245,17 @@ success, error) from the micro-interactions skill.
 
 ---
 
-## 10. QA (drag, tap, fire)
+## 11. QA (drag, tap, fire)
 
 A Playwright script written per project (`skills/qa-harness` is the runner): desktop drags the first bowl onto the base with `mouse.down/move/up`,
 clicks the others, fires, screenshots each state; phones tap the bowls and the sticky "Fire it". Assert the piece
-count per layer, the total, the fired state, the summary text, and 0 console errors. A pizza run: 32 pieces after 5
-handfuls, total $20.50, fired, 0 errors at 1440, 390 and 360.
+count per layer, the total, the fired state, the summary text, and 0 console errors. The shipped demo's self-tests add three handfuls, then assert the
+piece count (14 pepperoni), the total (17.50), that no piece lands outside the sauce, that remove works, and that Fire
+enables and disables honestly.
 
 ---
 
-## 11. Tiers
+## 12. Tiers
 
 | | NORMAL | ADVANCED | PREMIUM |
 |---|---|---|---|
@@ -265,7 +266,7 @@ handfuls, total $20.50, fired, 0 errors at 1440, 390 and 360.
 
 ---
 
-## 12. Do and don't
+## 13. Do and don't
 
 | Do | Because |
 |---|---|
@@ -285,7 +286,7 @@ handfuls, total $20.50, fired, 0 errors at 1440, 390 and 360.
 
 ---
 
-## 13. Pre-ship checklist
+## 14. Pre-ship checklist
 
 - [ ] Every photo/piece credited; CC BY authors visible on the page.
 - [ ] Drag (desktop), click/Enter (keyboard) and tap (phone) all add; remove works.
@@ -295,7 +296,7 @@ handfuls, total $20.50, fired, 0 errors at 1440, 390 and 360.
 - [ ] Phone: product + tray in the first screen at 390 x 844; sticky total bar; 360 x 740 checked.
 - [ ] Interaction QA script: counts, total, fired, 0 errors at 1440 / 390 / 360.
 
-## 14. Files
+## 15. Files
 
 | File | What |
 |---|---|
