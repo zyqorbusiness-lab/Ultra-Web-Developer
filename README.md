@@ -33,7 +33,7 @@ npx ultra-web-developer install --all --to .                # copy all skills
 npx ultra-web-developer doctor --to .                       # flag drifted, missing, extra or unknown files
 ```
 
-`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,154 files as a 13.6 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
+`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,100 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
 
 ## Quickstart
 

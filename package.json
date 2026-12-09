@@ -28,7 +28,9 @@
     "bin",
     "skills",
     "!skills/motion-graphics-blender/examples/product_podium-blender-4.5.9.png",
-    "!skills/motion-graphics-blender/examples/credit.json"
+    "!skills/motion-graphics-blender/examples/credit.json",
+    "!**/__pycache__/**",
+    "!skills/taste-skill/assets/.taste-skill/**"
   ],
   "repository": {
     "type": "git",
