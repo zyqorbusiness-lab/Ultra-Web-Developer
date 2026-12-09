@@ -184,7 +184,7 @@ $10k page adds the content, the flagship 3D and the speed of delivery. Never pro
 
 ---
 
-### 3b. Moving between tiers
+### 3.1 Moving between tiers
 
 **Upgrade path (the client wants more later)**: build NORMAL so it can grow.
 - NORMAL -> ADVANCED: keep the page, replace the hero photo with a pinned chapter of the same story, add GSAP +
@@ -198,7 +198,7 @@ $10k page adds the content, the flagship 3D and the speed of delivery. Never pro
   generic animation.
 - Keep every universal gate in section 2.4's last paragraph.
 
-### 3c. Writing the tier into the quote
+### 3.2 Writing the tier into the quote
 
 The tier belongs in the scope line the client approves (`client-site-delivery-workflow` §2; `brief.mjs --quote`
 prints it). Name what is **not** included as clearly as what is:

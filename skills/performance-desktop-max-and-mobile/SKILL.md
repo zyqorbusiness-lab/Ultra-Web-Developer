@@ -87,7 +87,7 @@ counts toward the total but not toward the first-load limits.
 
 ---
 
-### 2b. Loading choreography by tier
+### 2.1 Loading choreography by tier
 
 What arrives in which order is a design decision. The order the house uses:
 
@@ -231,7 +231,7 @@ traffic is high (Vercel's Hobby plan is for personal or non-commercial use only,
 
 ---
 
-### 10b. Lab data and field data
+### 10.1 Lab data and field data
 
 - **Lab** (one run on your machine): budget-check, Lighthouse, the Performance panel. Repeatable, good for finding
   causes. Lighthouse from the command line:
@@ -248,7 +248,7 @@ npx lighthouse https://example.com/ --preset=desktop --only-categories=performan
 - Report which kind a number is. "LCP 460 ms" from a headless run on a fast connection is not what a visitor on 4G
   gets; say "lab, desktop, no throttle".
 
-### 10c. Name the element that shifted (CLS probe)
+### 10.2 Name the element that shifted (CLS probe)
 
 An intermittent desktop CLS is a real shift for the visitors who hit it, so run the probe on several loads. It names the elements that moved:
 

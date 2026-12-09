@@ -4870,7 +4870,7 @@ counts toward the total but not toward the first-load limits.
 
 ---
 
-### 2b. Loading choreography by tier
+### 2.1 Loading choreography by tier
 
 What arrives in which order is a design decision. The order the house uses:
 
@@ -5014,7 +5014,7 @@ traffic is high (Vercel's Hobby plan is for personal or non-commercial use only,
 
 ---
 
-### 10b. Lab data and field data
+### 10.1 Lab data and field data
 
 - **Lab** (one run on your machine): budget-check, Lighthouse, the Performance panel. Repeatable, good for finding
   causes. Lighthouse from the command line:
@@ -5031,7 +5031,7 @@ npx lighthouse https://example.com/ --preset=desktop --only-categories=performan
 - Report which kind a number is. "LCP 460 ms" from a headless run on a fast connection is not what a visitor on 4G
   gets; say "lab, desktop, no throttle".
 
-### 10c. Name the element that shifted (CLS probe)
+### 10.2 Name the element that shifted (CLS probe)
 
 An intermittent desktop CLS is a real shift for the visitors who hit it, so run the probe on several loads. It names the elements that moved:
 
@@ -5404,7 +5404,7 @@ $10k page adds the content, the flagship 3D and the speed of delivery. Never pro
 
 ---
 
-### 3b. Moving between tiers
+### 3.1 Moving between tiers
 
 **Upgrade path (the client wants more later)**: build NORMAL so it can grow.
 - NORMAL -> ADVANCED: keep the page, replace the hero photo with a pinned chapter of the same story, add GSAP +
@@ -5418,7 +5418,7 @@ $10k page adds the content, the flagship 3D and the speed of delivery. Never pro
   generic animation.
 - Keep every universal gate in section 2.4's last paragraph.
 
-### 3c. Writing the tier into the quote
+### 3.2 Writing the tier into the quote
 
 The tier belongs in the scope line the client approves (`client-site-delivery-workflow` §2; `brief.mjs --quote`
 prints it). Name what is **not** included as clearly as what is:
@@ -6624,7 +6624,7 @@ you scroll, the phone has it too.
 
 ---
 
-### 6b. Container queries: components that recompose by their own width
+### 6.1 Container queries: components that recompose by their own width
 
 A card that sits in a 3-column grid on desktop, a 2-column grid on a tablet and full width on a phone should change
 layout by **its own width**, not the screen's. Container queries (supported in all current browsers) do that:
@@ -6642,7 +6642,7 @@ Rules: put `container-type` on a wrapper, not on the element you restyle; use `c
 with the card; keep one or two breakpoints per component. Page-level structure (the 12-column grid, the nav) stays
 on media queries.
 
-### 6c. Tablets and big screens
+### 6.2 Tablets and big screens
 
 | Size | What to check |
 |---|---|
@@ -6718,7 +6718,7 @@ work with touch.
 
 ---
 
-### 11b. Reading the checker's output
+### 11.1 Reading the checker's output
 
 Run `scripts/parity-check.mjs` at all 10 sizes on the site you are building and read every line of the report. Real output on this skill's own `examples/index.html` (run 9 Dec 2026 over `python3 -m http.server 8123` from the repo root, `node scripts/parity-check.mjs http://127.0.0.1:8123/skills/responsive-phone-pc-parity/examples/index.html`):
 

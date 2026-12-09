@@ -39,10 +39,10 @@ test('sample Hindi scripts carry their note', () => {
   for (const rel of HINDI_SAMPLES) assert.match(fs.readFileSync(path.join(root, rel), 'utf8').slice(0, 1200), /[Ss]ample/);
 });
 
-test('no letter-suffixed section headings in any SKILL.md (## 7b style edits break numbering)', () => {
+test('no letter-suffixed section headings in any skills markdown (## 7b style edits break numbering)', () => {
   const hits = [];
-  for (const f of walk(root).filter((n) => n.endsWith('SKILL.md'))) {
-    const m = fs.readFileSync(f, 'utf8').match(/^## \d+[a-z]\./m);
+  for (const f of walk(root).filter((n) => n.endsWith('.md'))) {
+    const m = fs.readFileSync(f, 'utf8').match(/^#{2,4} \d+[a-z]\./m);
     if (m) hits.push(`${path.relative(root, f)}: ${m[0]}`);
   }
   assert.deepEqual(hits, []);

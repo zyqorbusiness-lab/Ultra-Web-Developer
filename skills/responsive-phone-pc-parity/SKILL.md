@@ -152,7 +152,7 @@ you scroll, the phone has it too.
 
 ---
 
-### 6b. Container queries: components that recompose by their own width
+### 6.1 Container queries: components that recompose by their own width
 
 A card that sits in a 3-column grid on desktop, a 2-column grid on a tablet and full width on a phone should change
 layout by **its own width**, not the screen's. Container queries (supported in all current browsers) do that:
@@ -170,7 +170,7 @@ Rules: put `container-type` on a wrapper, not on the element you restyle; use `c
 with the card; keep one or two breakpoints per component. Page-level structure (the 12-column grid, the nav) stays
 on media queries.
 
-### 6c. Tablets and big screens
+### 6.2 Tablets and big screens
 
 | Size | What to check |
 |---|---|
@@ -246,7 +246,7 @@ work with touch.
 
 ---
 
-### 11b. Reading the checker's output
+### 11.1 Reading the checker's output
 
 Run `scripts/parity-check.mjs` at all 10 sizes on the site you are building and read every line of the report. Real output on this skill's own `examples/index.html` (run 9 Dec 2026 over `python3 -m http.server 8123` from the repo root, `node scripts/parity-check.mjs http://127.0.0.1:8123/skills/responsive-phone-pc-parity/examples/index.html`):
 
