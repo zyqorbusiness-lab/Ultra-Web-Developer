@@ -9,7 +9,7 @@ version: 3.0.0
 
 # Anti UI slop
 
-Slop is the generic look a model produces when nothing tells it otherwise: defaults nobody chose. A brand can use any tell on purpose; it is slop when it arrives as a default. The test: **can someone explain why this product does it this way?** Deliberate choices stay (section 5); unexplained defaults go. Score every item PASS/FAIL with evidence (screenshot, command output, file and line) per [`docs/quality-gate.md`](../../docs/quality-gate.md); any FAIL means another iteration.
+Slop is the generic look a model produces when nothing tells it otherwise: defaults nobody chose. A brand can use any tell on purpose; it is slop when it arrives as a default. The test: **can someone explain why this product does it this way?** Deliberate choices stay (section 5); unexplained defaults go. Score every item PASS/FAIL with evidence (screenshot, command output, file and line) per [`docs/quality-gate.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/quality-gate.md); any FAIL means another iteration.
 
 ## 0. What the script already enforces
 
@@ -51,10 +51,10 @@ Targets are for a page with no documented brand exception. An exception (section
 
 ## 2. Before and after (the fix)
 
-- **Hero.** Before: dark slate canvas, purple-indigo mesh gradient, centred headline, sparkle icon, two buttons, floating dashboard shot (S1, S7, S14). After: warm paper canvas, the product fills the hero, one pill CTA, one accent. Carriers: [giant-type-hero](../../components/giant-type-hero/), [colourway-morph](../../components/colourway-morph/).
+- **Hero.** Before: dark slate canvas, purple-indigo mesh gradient, centred headline, sparkle icon, two buttons, floating dashboard shot (S1, S7, S14). After: warm paper canvas, the product fills the hero, one pill CTA, one accent. Carriers: [giant-type-hero](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/giant-type-hero), [colourway-morph](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/colourway-morph).
 - **Cards.** Before: every card frosted with a soft drop shadow, three radii, three accents (S2, S4, S5, S6). After: solid surfaces separated by hairlines, glass only over the hero subject, one radius scale, one idea per card, asymmetric bento.
 - **Proof.** Before: "Trusted by 500+ clients", stars, three invented testimonials (S13, S15). After: real projects with live links, concepts labelled as concepts, stat chips only with sourced numbers; with no proof yet, show the work.
-- **Motion.** Before: every section `opacity 0 to 1, translateY(20px)`, linear 0.3 s (S12). After: custom easing (`cubic-bezier(.16,1,.3,1)` family), move the image inside the frame, everything still under `prefers-reduced-motion`. Carriers: [travelling-product](../../components/travelling-product/), [marquee](../../components/marquee/).
+- **Motion.** Before: every section `opacity 0 to 1, translateY(20px)`, linear 0.3 s (S12). After: custom easing (`cubic-bezier(.16,1,.3,1)` family), move the image inside the frame, everything still under `prefers-reduced-motion`. Carriers: [travelling-product](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/travelling-product), [marquee](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/marquee).
 
 ## 3. Test the states (screenshots hide this half)
 

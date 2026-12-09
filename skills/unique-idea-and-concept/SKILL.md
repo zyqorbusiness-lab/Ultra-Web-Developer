@@ -13,7 +13,7 @@ version: 1.0.0
 The question every client asks, "what makes a site unique and premium?", has one answer: strong sites do not start from a layout. They start from **one
 idea that belongs to the client**, and every colour, chapter, motion and interaction serves that idea.
 
-This skill sits inside the strategy step of [START-HERE.md](../../START-HERE.md) - after the brief, before references and structure. It is **how to choose,
+This skill sits inside the strategy step of [START-HERE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/START-HERE.md) - after the brief, before references and structure. It is **how to choose,
 shape and stage one idea into a site**.
 
 ```

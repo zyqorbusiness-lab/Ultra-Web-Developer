@@ -40,7 +40,7 @@ Source status below was checked on 2026-12-05 and re-run on 2026-12-08 (HTTP sta
 - **Whole websites** (structure, hierarchy, motion): award galleries and curated galleries, with award claims verified on the gallery's own page. Use [award-winning-reference-research](../award-winning-reference-research/). Pinterest (section 4 of that skill) for volume and mood only. Pinterest is never award evidence and never a licence to reuse an image.
 - **Shipped app and product screens** (flows, states, small decisions): Pttrns (pttrns.com, free, screenshots only), the App Store and Google Play listings (always current, but you see the marketing crop; installing an app is the user's choice), Figma Community (check whether a file is a real system or a fan recreation). Paid libraries with a free slice (Mobbin, Refero and similar) are demos, not working sources: do not create accounts or start trials.
 - **Dead ends (each re-read 8 Dec 2026):** screenlane.com redirects to pageflows.com (Page Flows); uisources.com redirects to screensdesign.com (ScreensDesign). UX Archive could not be read by script (403, then a crawl timeout), so it is neither recommended nor ruled out: open it in a browser first.
-- **This repo first.** Before any external gallery read [docs/taste-profile/TASTE-PROFILE.md](../../docs/taste-profile/TASTE-PROFILE.md) (the house taste and the 14 study photos).
+- **This repo first.** Before any external gallery read [docs/taste-profile/TASTE-PROFILE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) (the house taste and the 14 study photos).
 
 ## 3. What to extract from a reference (the decision, not the pixels)
 

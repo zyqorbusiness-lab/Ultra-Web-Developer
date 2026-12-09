@@ -29,5 +29,11 @@
     "skills",
     "!skills/motion-graphics-blender/examples/product_podium-blender-4.5.9.png",
     "!skills/motion-graphics-blender/examples/credit.json"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zyqorbusiness-lab/Ultra-Web-Developer.git"
+  },
+  "homepage": "https://github.com/zyqorbusiness-lab/Ultra-Web-Developer#readme",
+  "bugs": "https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/issues"
 }

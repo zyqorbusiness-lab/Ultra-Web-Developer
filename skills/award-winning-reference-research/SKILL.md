@@ -8,7 +8,7 @@ version: 1.3.0
 
 # Award-winning reference research
 
-Route map: [docs/research-playbook.md](../../docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
+Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
 
 **A reference is only as good as its proof.** "Award-winning" is a claim to verify, not a look. A gallery thumbnail, a badge the site drew on itself, or a search snippet is not proof. Proof is the gallery's own award page or feed, opened and read, with the date you checked.
 
@@ -104,4 +104,4 @@ Query table (search the need, not the vibe; run 2-3 queries, open the best 3-5 p
 
 The shortlist feeds `award-site-teardown-method`: one `teardown.mjs` run per site, then the playbook route. Take structure, rhythm, hierarchy, choreography, a measured technique. Never take logo, brand, copy, photos, illustrations, models, fonts or code without a licence. The result must read as designed, not collected.
 
-Worked example: `examples/verified/` holds two cards from `verify` run 8 Dec 2026 (floema: Site of the Day, jury 7.65; continuance: Site of the Day, jury 7.47), each with the gallery URL, award mark evidence, jury score, live URL and check time. Pool to pick from: [`docs/taste-profile/`](../../docs/taste-profile/TASTE-PROFILE.md) and [`docs/featured-site-coverage/`](../../docs/featured-site-coverage/INDEX.md).
+Worked example: `examples/verified/` holds two cards from `verify` run 8 Dec 2026 (floema: Site of the Day, jury 7.65; continuance: Site of the Day, jury 7.47), each with the gallery URL, award mark evidence, jury score, live URL and check time. Pool to pick from: [`docs/taste-profile/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) and [`docs/featured-site-coverage/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/featured-site-coverage/INDEX.md).

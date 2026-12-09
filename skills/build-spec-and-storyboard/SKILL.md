@@ -22,7 +22,7 @@ House rule: before any website, a full detailed structure (fonts, colours, desig
 
 ## 1. The spec: one template, two passes
 
-There is one document: [`PRE-BUILD-MAP.md`](PRE-BUILD-MAP.md). Copy it to `work/<project>/SPEC.md` (not in `site/`). Its ten sections are the headings `spec-lint.mjs` checks. Fill it in two passes that match [WORKFLOW.md](../../WORKFLOW.md):
+There is one document: [`PRE-BUILD-MAP.md`](PRE-BUILD-MAP.md). Copy it to `work/<project>/SPEC.md` (not in `site/`). Its ten sections are the headings `spec-lint.mjs` checks. Fill it in two passes that match [WORKFLOW.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/WORKFLOW.md):
 
 - **Pass 1, structure (Phase 3):** goal and beats, sitemap, stack, section order, DOM order, what is fixed or pinned, layering, button map, hero moments, scroll timeline, and an unstyled grey wireframe. No colour, type or spacing tokens yet.
 - **Pass 2, tokens (Phases 4-6):** colours (hex, role, contrast), type (size, weight, tracking, line height), spacing, motion (cubic-bezier, ms), assets with licences, styled storyboard stills, QA evidence.

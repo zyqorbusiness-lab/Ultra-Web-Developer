@@ -8,7 +8,7 @@ version: 2.0.0
 
 # Award-site teardown method
 
-> Route map: [docs/research-playbook.md](../../docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one route for a new project. Choosing and logging references lives in `reference-research` and `award-winning-reference-research`; this skill is the study of one chosen site.
+> Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one route for a new project. Choosing and logging references lives in `reference-research` and `award-winning-reference-research`; this skill is the study of one chosen site.
 
 Measure what is there, judge why it works, take the technique, leave everything that belongs to them. A teardown that
 ends in "it has nice 3D" is wasted; one that ends in "calm product-first grid, one lime accent, 3D viewer only on
@@ -151,7 +151,7 @@ Reference idea shape: "an object assembled by scroll". Client: an ADVANCED-tier 
 
 ## Sources
 
-- House rules (reference analysis, inference label, 3-second test, human-designed test, red-flag scan): [`docs/owner-rules.md`](../../docs/owner-rules.md).
+- House rules (reference analysis, inference label, 3-second test, human-designed test, red-flag scan): [`docs/owner-rules.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/owner-rules.md).
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: seam QA by screenshots.
 - Awwwards jury weighting, https://www.awwwards.com/ ; CSS Design Awards criteria, https://www.cssdesignawards.com/.
 - Floema, https://floema.com/en (Site of the Day 13 May 2026, jury 7.65, verified 8 Dec 2026 with `award-refs.mjs verify`; coverage in `docs/featured-site-coverage/awwwards-sotd/floema/COVERAGE.md`), measured 8 Dec 2026; inspiration only.

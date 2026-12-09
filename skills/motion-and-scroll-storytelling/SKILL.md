@@ -278,7 +278,7 @@ Owned by [scroll-video-hero](../scroll-video-hero/): the single-clip engine (Blo
 
 ## 8. Page transitions
 
-The working demo with the fallback and theme-switch variant is [`components/page-transition`](../../components/page-transition/). This section is the rule; the component is the code.
+The working demo with the fallback and theme-switch variant is [`components/page-transition`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/page-transition). This section is the rule; the component is the code.
 
 ```js
 // Same-document: a circular reveal from the click point, View Transitions API

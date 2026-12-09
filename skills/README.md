@@ -53,7 +53,7 @@ Goal: before any website, a full spec and storyboard first; real assets only; a 
 | [`kit-packaging-and-handoff`](kit-packaging-and-handoff/) | Package a kit / zip / PDF for a person who will hand it to an AI agent: nothing the user ever said may go missing, every script runs from a clean unzip, and claims about what was viewed or checked are exact. Includes a fill-in handoff checklist template. | 193 |
 | [`gravitas-thinking`](gravitas-thinking/) | The working discipline for every change, adapted from Gravitas (MIT): six agreements (ground before mutating, declared scope, fresh executed evidence, no blind retries, contract first, honest limits), planning depth, this repo's verification order, one worked example. | 42 |
 
-Also: the one-page ship checklist [`docs/QA_CHECKLIST.md`](../docs/QA_CHECKLIST.md).
+Also: the one-page ship checklist [`docs/QA_CHECKLIST.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/QA_CHECKLIST.md).
 
 ## Taste, product heroes and review (8 skills, added 2026-12-04/05)
 

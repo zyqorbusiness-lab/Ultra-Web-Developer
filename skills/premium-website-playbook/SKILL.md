@@ -63,7 +63,7 @@ Desktop is the full version; the phone recomposes it (see responsive-phone-pc-pa
 
 ## 1. The route at a glance
 
-The phases of [`START-HERE.md`](../../START-HERE.md), one step at a time. Strategy > references > structure >
+The phases of [`START-HERE.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/START-HERE.md), one step at a time. Strategy > references > structure >
 colour > typography > layout/UI > motion > build > quality gate > delivery. Every step has a gate: the step is not
 done until the gate passes.
 
@@ -101,7 +101,7 @@ QA because they change markup, and QA must test the final markup. QA and securit
 
 ## 2. The 26 skills, grouped by job
 
-Grouped by the canonical phases of [START-HERE.md](../../START-HERE.md).
+Grouped by the canonical phases of [START-HERE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/START-HERE.md).
 
 | Job | Skill | One line |
 |---|---|---|

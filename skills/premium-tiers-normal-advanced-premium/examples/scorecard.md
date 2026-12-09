@@ -1,6 +1,6 @@
 # Scorecard: 8 dimensions + 3 signature details
 
-> Not the critique rubric. This is the tier build scorecard (8 dimensions, scale 1-5, ship at 4.0). The reviewer rubric is [docs/critique-rubric.md](../../../docs/critique-rubric.md) (10 criteria, scale 0-4, JSON file checked by `tools/critique-score.mjs`). Do not feed this file to that tool.
+> Not the critique rubric. This is the tier build scorecard (8 dimensions, scale 1-5, ship at 4.0). The reviewer rubric is [docs/critique-rubric.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/critique-rubric.md) (10 criteria, scale 0-4, JSON file checked by `tools/critique-score.mjs`). Do not feed this file to that tool.
 
 Score on the 1440 x 900 screenshot, the 390 x 844 screenshot and a scroll recording. 1 = fails, 3 = fine, 5 = award level.
 Ship at **4.0 average with no 1s**. Write one sentence of evidence per score; a score with no evidence does not count.

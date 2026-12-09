@@ -19,7 +19,7 @@ list every control -> fill the state matrix (section 2) -> pick one behaviour pe
 ```
 
 `examples/index.html` runs every pattern here (tested at 1440 / 390 / 360 and with reduced motion). The repo's
-[`site/components/`](../../components/) has components built on the same rules
+[`site/components/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components) has components built on the same rules
 (magnetic-button, cursor-follower, image-trail, mega-menu, page-transition, preloader, quote-carousel, marquee,
 split-text, sticky-story, footer-wordmark). Effect-skinned search, pricing and buttons live in `skills/taste-skill/assets/components`.
 
@@ -85,7 +85,7 @@ Rules that keep it honest:
 - **Focus is never weaker than hover**: every hover visual has a `:focus-visible` twin.
 - **Disabled is checked in JS, not only styled**: pointer handlers return early, so a disabled control cannot fill, lean or ripple.
 - **Loading and success are real**: a loading label only while work runs, success only after it finished (MI-R3, MI-R5).
-- Reference implementations: [`magnetic-button`](../../components/magnetic-button/).
+- Reference implementations: [`magnetic-button`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/magnetic-button).
 
 Lock button width while the label changes (`min-width` from the widest label) so the layout does not jump.
 
@@ -110,7 +110,7 @@ Lock button width while the label changes (`min-width` from the widest label) so
 
 ## 4. Magnetic button (three layers)
 
-The working implementation is [`components/magnetic-button`](../../components/magnetic-button/); this section keeps the rules and the three layers.
+The working implementation is [`components/magnetic-button`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/magnetic-button); this section keeps the rules and the three layers.
 
 ```html
 <a class="mag" href="#contact"><span class="mag-fill" aria-hidden="true"></span>

@@ -201,7 +201,7 @@ Contact sheet: `storyboard.jpg` (frame number, section name, scroll % under each
 
 ## 9. QA checklist (evidence slots)
 
-Copy [../../docs/QA_CHECKLIST.md](../../docs/QA_CHECKLIST.md), add the checks
+Copy [../../docs/QA_CHECKLIST.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/QA_CHECKLIST.md), add the checks
 specific to this page, and leave an evidence slot per check. Evidence is pasted
 **after the last edit**; a green run from before the final change does not count.
 
@@ -216,7 +216,7 @@ specific to this page, and leave an evidence slot per check. Evidence is pasted
 ### Content, legal and tier
 
 - Real copy in every section, no placeholder text, no invented proof, every asset credited, concept label visible on a concept site.
-- Privacy, Terms and Contact pages start from [../../docs/legal-templates/](../../docs/legal-templates/) (original templates, not legal advice; brackets replaced, professional review noted).
+- Privacy, Terms and Contact pages start from [../../docs/legal-templates/](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/docs/legal-templates) (original templates, not legal advice; brackets replaced, professional review noted).
 - Tier gates (NORMAL / ADVANCED / PREMIUM): [../premium-tiers-normal-advanced-premium/SKILL.md](../premium-tiers-normal-advanced-premium/SKILL.md) section 2. Tick them for the tier chosen in section 1.
 
 ## 10. Review gate

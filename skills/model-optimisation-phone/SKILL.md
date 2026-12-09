@@ -8,7 +8,7 @@ version: 1.0.0
 
 # Model optimisation for phone
 
-**The rule this skill exists for** (the owner, Oct 2026): mobile gets the same premium model as desktop. Size is negotiable, looks are not. Compress it so nobody can see a difference.
+**The rule this skill exists for** (house rule, Oct 2026): mobile gets the same premium model as desktop. Size is negotiable, looks are not. Compress it so nobody can see a difference.
 
 So the job is never "make it small". The job is: **make it as small as it can be while a pixel comparison still says IDENTICAL**, and ship that one file to both builds.
 
