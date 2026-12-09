@@ -1,6 +1,6 @@
 ---
 name: scroll-video-hero
-description: The scroll-scrubbed video hero as a small drop-in engine. The visitor's scroll drives a video frame by frame (a camera flight, a product turning, a fly-through), with copy that rises in at chosen points. Covers getting a clip without AI renders, encoding it so scrubbing is smooth, a desktop and a phone cut of the same shot, a 4 KB vanilla engine, fallbacks and QA.
+description: The scroll-scrubbed video hero as a small drop-in engine. The visitor's scroll drives a video frame by frame (a camera flight, a product turning, a fly-through), with copy that rises in at chosen points. Covers getting a clip without AI renders, encoding it so scrubbing is smooth, a desktop and a phone cut of the same shot, a 5 KB vanilla engine, fallbacks and QA.
 when_to_use: "make the video at the top move with scroll", "scroll-world style hero", "Apple-style scroll video", "the camera flies in when I scroll", any landing page whose first screen is one strong shot
 license: MIT (code and text). The example clip is a render of a CC0 model; see example/*.credit.json.
 version: 1.0.0
@@ -63,7 +63,7 @@ Budgets that keep the first screen fast: desktop clip under 2 MB, phone clip und
 ```
 
 - `--sv-length` on `.sv` sets the scroll distance (default `420vh`: about four screens of scroll for the whole clip).
-- `.sv-beat` `data-at` is where the line appears (0 to 1 of the section), `data-len` how long it stays. Position each beat with your own CSS (`top`, `bottom`, alignment).
+- `.sv-beat` `data-at` is where the line's window starts (0 to 1 of the section; the first beat may start slightly negative so it is already visible on load, as in the example), `data-len` how long it stays. Position each beat with your own CSS (`top`, `bottom`, alignment).
 - `--sv-fit: contain` when the clip's background matches the page (no crop on any screen); the default `cover` is for full-bleed footage.
 - The phone clip is used on portrait or narrow screens (`max-aspect-ratio: 4/5` or `max-width: 700px`), and switches if the phone is rotated.
 
