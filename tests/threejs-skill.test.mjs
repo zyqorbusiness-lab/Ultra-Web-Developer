@@ -24,8 +24,8 @@ test('the threejs example loads the vendored three r187 and the shared CC0 HDRI 
   assert.match(html, /model-optimisation-phone\/starter\/studio_1k\.hdr/);
   assert.ok(existsSync(join(ROOT, 'skills/model-optimisation-phone/starter/studio_1k.hdr')));
   assert.match(html, /Sergej Majboroda, Poly Haven, CC0 1\.0/);
-  const pkg = JSON.parse(readFileSync(join(ROOT, 'node_modules/three/package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.187.0');
+  // the vendored build carries the release number in its banner (node_modules is gitignored; CI has no install step)
+  assert.match(readFileSync(join(ROOT, 'vendor/three/three.core.min.js'), 'utf8'), /"187"/);
 });
 
 test('the threejs optimisation section points at the owning skill recipe and keeps the inspect step', () => {
