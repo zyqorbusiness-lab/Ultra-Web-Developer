@@ -18,7 +18,7 @@ storyboard (unique-idea skill) -> motion tokens (section 2) -> per-interaction p
    -> video scrub if the idea is a camera move (7) -> transitions (8) -> reduced motion (9) -> review questions (10) -> QA
 ```
 
-`examples/index.html` runs every pattern below with pinned, self-hosted GSAP 3.15, ScrollTrigger and Lenis 1.3.30,
+`examples/index.html` runs every pattern below with pinned, self-hosted GSAP 3.15.1, ScrollTrigger 3.15.1 and Lenis 1.3.30,
 checked at 1440 / 390 / 360 and with reduced motion.
 
 ---
@@ -62,7 +62,7 @@ Desktop gets the full motion set:
 | MO-R10 | **Classical principles**: anticipation, follow-through, small overshoot only on small controls, acceleration and deceleration, stagger, masking. Avoid constant linear motion, everything at once, identical timing everywhere, repetitive zooms. | Classical animation principles. |
 | MO-R11 | **Scroll drives time, not the camera** for flights: a pre-rendered move scrubbed by scroll is smoother and more cinematic than a live camera you steer. | scroll-world (SKILL L21-26). |
 | MO-R12 | **Respect `prefers-reduced-motion`** with a version that still tells the story (section 9). | WCAG 2.3.3; vestibular disorders. |
-| MO-R13 | **Spend the motion budget in one layer.** Pick where motion lives (the scroll system, the content, or the characters); every other layer stays calm. | Measured live on two26.studio (6 Dec 2026): everything goes into a full Lenis scroll system + character animation over simple type and layout; nothing else competes. See `docs/featured-site-coverage/LESSONS.md`. |
+| MO-R13 | **Spend the motion budget in one layer.** Pick where motion lives (the scroll system, the content, or the characters); every other layer stays calm. | Measured live on two26.studio (6 Dec 2026): everything goes into a full Lenis scroll system + character animation over simple type and layout; nothing else competes. The per-site coverage note lives in `docs/featured-site-coverage/`. |
 
 ### Motion that reads as AI (banned)
 
@@ -208,7 +208,7 @@ tl.from('#object', { scale: 0.8, rotate: -12, ease: 'power2.out' })
   .to('#caption-1', { autoAlpha: 0 }, '>0.3')
   .from('#caption-2', { autoAlpha: 0, y: 24 }, '<');
 ```
-Rules: `scrub: 1` (1 s catch-up) feels premium; `scrub: true` feels mechanical; the owner's notes use 1.2 for the 3D
+Rules: `scrub: 1` (1 s catch-up) feels premium; `scrub: true` feels mechanical; house notes use 1.2 for the 3D
 product arc. `end: '+=200%'` = two screens of scroll for this chapter; more scroll = slower story.
 
 ### 5.3 Horizontal track
@@ -365,7 +365,7 @@ Which motion belongs to NORMAL, ADVANCED or PREMIUM (library, scroll, proof) is 
 | File | What |
 |---|---|
 | `examples/index.html` | tokens, IO reveals, Lenis + ScrollTrigger sync, pinned scrubbed chapter with linger, horizontal track with velocity skew, CSS scroll-driven progress bar, View Transition circle reveal, full reduced-motion path, self-tests |
-| `examples/vendor/` | GSAP 3.15.1, ScrollTrigger 3.15.1 (GreenSock Standard License), Lenis 1.3.30 (MIT), unmodified |
+| `examples/vendor/` | ScrollTrigger 3.15.1 (GreenSock Standard License), Lenis 1.3.30 (MIT), unmodified. GSAP 3.15.1 loads from the repo-root `vendor/` folder |
 
 ## Sources
 
