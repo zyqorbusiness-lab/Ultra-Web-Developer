@@ -37,8 +37,9 @@ test('skill.yaml states the real skill count', () => {
   assert.match(read('skill.yaml'), new RegExp(`${skills.length} skills`));
 });
 
-test('the shipped example brief passes brief.mjs --check', async () => {
+test('the shipped example briefs pass brief.mjs --check', async () => {
   const { check } = await import('../skills/client-site-delivery-workflow/scripts/brief.mjs');
-  const b = JSON.parse(read('skills/premium-website-playbook/examples/brief.example.json'));
-  assert.deepEqual(check(b).problems, []);
+  for (const f of ['skills/premium-website-playbook/examples/brief.example.json', 'skills/client-site-delivery-workflow/examples/brief.json']) {
+    assert.deepEqual(check(JSON.parse(read(f))).problems, [], f);
+  }
 });
