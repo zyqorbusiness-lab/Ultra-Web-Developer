@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// ship-gate.mjs: the one command that decides whether a site folder may be called done. It runs the repo's own checkers
+// and fails on anything that did not pass, including a checker that crashed, was missing or was not run.
+//   node tools/ship-gate.mjs <site-folder> --tier normal|advanced|premium [--type local-business] [--3d --video --configurator]
+//                           [--static-only] [--json out.json]
+// Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
+// copy-lint, tier-check, web-security check, a11y-check (browser), qa-harness (browser).
+// Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
+// Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the two browser checks and can therefore never PASS.
+// A written report goes to <site>/.build/gate-report.json. MIT, Zyqor Studio (Sujon Hoque) 2026.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+{ // the pre-push hook is a local convenience only; CI (.github/workflows/ci.yml) is the real gate
+  const inside = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', cwd: ROOT });
+  if (inside.status === 0) {
+    const hp = ((spawnSync('git', ['config', 'core.hooksPath'], { encoding: 'utf8', cwd: ROOT }).stdout) || '').trim();
+    if (hp !== '.githooks') console.error(`ship-gate: WARN core.hooksPath is ${hp ? `'${hp}'` : 'unset'} (expected .githooks); the local pre-push hook is disabled. Fix: npm run hooks. CI is the real gate.`);
+  }
+}
+const a = process.argv.slice(2);
+const opt = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
+const site = a.find((x, i) => !x.startsWith('--') && !['--tier', '--type', '--json'].includes(a[i - 1]));
+const tier = opt('--tier');
+if (!site || !['normal', 'advanced', 'premium'].includes(tier)) { console.error('usage: ship-gate.mjs <site-folder> --tier normal|advanced|premium [--type t] [--static-only] [--json out]'); process.exit(2); }
+const dir = path.resolve(site); if (!fs.existsSync(dir)) { console.error('no such folder: ' + site); process.exit(2); }
+const sk = (p) => path.join(ROOT, 'skills', p);
+const routeArgs = ['--tier', tier, ...(opt('--type') ? ['--type', opt('--type')] : []), ...['--3d', '--video', '--configurator'].filter((f) => a.includes(f))];
+const results = [];
+const push = (name, status, detail) => { results.push({ name, status, detail }); console.log(`${status.padEnd(7)} ${name}${detail ? '  ' + detail : ''}`); };
+
+// 1. read receipts
+{
+  const r = spawnSync(process.execPath, [sk('premium-website-playbook/scripts/route.mjs'), ...routeArgs, '--json'], { encoding: 'utf8' });
+  if (r.status !== 0) push('read-receipts', 'ERROR', 'route.mjs failed');
+  else {
+    const need = JSON.parse(r.stdout).mustRead;
+    let rec = {}; try { rec = JSON.parse(fs.readFileSync(path.join(dir, '.build', 'receipts.json'), 'utf8')); } catch {}
+    const bad = [];
+    for (const s of need) {
+      const p = sk(s + '/SKILL.md'); if (!fs.existsSync(p)) { bad.push(s + ' (skill missing)'); continue; }
+      const h = crypto.createHash('sha256').update(fs.readFileSync(p, 'utf8')).digest('hex');
+      if (!rec[s]) bad.push(s + ' (not read)'); else if (rec[s].sha256 !== h) bad.push(s + ' (changed since read)'); else if (!rec[s].acked) bad.push(s + ' (no ACK code given back)');
+    }
+    bad.length ? push('read-receipts', 'FAIL', `${bad.length} of ${need.length}: ${bad.slice(0, 6).join(', ')}${bad.length > 6 ? ', ...' : ''}; run: node tools/read-receipt.mjs ${site} --route ${routeArgs.join(' ')}`) : push('read-receipts', 'PASS', `${need.length} skills read`);
+  }
+}
+// 2. checkers
+const run = (name, script, args, browser) => {
+  if (browser && a.includes('--static-only')) return push(name, 'NOTRUN', '--static-only');
+  const p = path.join(ROOT, script); if (!fs.existsSync(p)) return push(name, 'ERROR', 'checker missing: ' + script);
+  const r = spawnSync(process.execPath, [p, ...args], { encoding: 'utf8', timeout: 600000, cwd: dir });
+  const lines = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean);
+  const flags = lines.filter((l) => /\b(fail|error|✗|✖|missing|violation)/i.test(l)).slice(0, 2).map((l) => l.trim().slice(0, 110));
+  const tail = r.status === 0 ? (lines.slice(-1)[0] || '') : (flags.length ? flags.join(' | ') : (lines.slice(-1)[0] || ''));
+  if (r.error) return push(name, 'ERROR', String(r.error.message));
+  r.status === 0 ? push(name, 'PASS', tail.slice(0, 120)) : r.status === 1 ? push(name, 'FAIL', tail.slice(0, 260)) : push(name, 'ERROR', `exit ${r.status}: ${tail.slice(0, 240)}`);
+};
+run('seo-check', 'skills/seo-and-meta/scripts/seo-check.mjs', [dir, '--quiet']);
+run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
+run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
+run('web-security', 'skills/web-security/check.mjs', [dir]);
+run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
+run('qa-harness', 'skills/qa-harness/qa.mjs', [dir, '--out', path.join(dir, '.build', 'qa-report')], true);
+
+const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
+const verdict = fail ? `GATE: FAIL ${fail}` : notrun ? `GATE: INCOMPLETE ${notrun} (checks not run: a site is not done until they run and pass)` : 'GATE: PASS';
+fs.mkdirSync(path.join(dir, '.build'), { recursive: true });
+const rep = { site: dir, tier, at: new Date().toISOString(), results, verdict };
+fs.writeFileSync(path.join(dir, '.build', 'gate-report.json'), JSON.stringify(rep, null, 1)); if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(rep, null, 1));
+if (fail) console.log(`ranked findings: node tools/audit.mjs ${site} --tier ${tier}`);
+console.log(verdict); process.exit(fail ? 1 : notrun ? 3 : 0);

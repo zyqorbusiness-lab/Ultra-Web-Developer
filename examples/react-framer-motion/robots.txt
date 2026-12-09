@@ -1,0 +1,5 @@
+# robots.txt for https://starter.example
+User-agent: *
+Allow: /
+
+Sitemap: https://starter.example/sitemap.xml

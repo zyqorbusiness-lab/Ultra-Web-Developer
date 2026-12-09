@@ -1,0 +1,47 @@
+/* colourway-morph: switching a variant floods the stage, headline and buttons
+   with its colour. Zyqor Components, MIT.
+   Three colours on screen at once: the page ink, a cream, and the one variant
+   colour (solid, strong and tint steps of the same hue). No black, no purple,
+   no neon, no gradient palette. Icons are inline SVG. */
+.cm{--cm-ink:var(--ink,#1F3B2D);--cm-cream:#F9F4E8;--cm-accent:#C6532F;--cm-strong:#8A3418;--cm-tint:#F3E2D6;
+  --cm-dur:.6s;--cm-ease:cubic-bezier(.65,0,.35,1);
+  color:var(--cm-ink);font:400 16px/1.55 var(--body,system-ui)}
+.cm-stage{background:var(--cm-tint);border:1px solid color-mix(in srgb,var(--cm-strong) 28%,transparent);
+  border-radius:14px;padding:clamp(22px,4vw,44px);
+  transition:background-color var(--cm-dur) var(--cm-ease),border-color var(--cm-dur) var(--cm-ease)}
+.cm-eyebrow{font:400 12px/1.4 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--cm-strong);margin:0 0 10px;
+  transition:color var(--cm-dur) var(--cm-ease)}
+.cm-title{font:750 clamp(38px,6.4vw,84px)/.95 var(--display,system-ui);font-stretch:88%;letter-spacing:-.03em;color:var(--cm-strong);margin:0;
+  transition:color var(--cm-dur) var(--cm-ease)}
+.cm-blurb{max-width:52ch;margin:14px 0 0;color:color-mix(in srgb,var(--cm-ink) 82%,var(--cm-tint))}
+.cm-product{display:block;width:min(560px,100%);height:auto;margin:clamp(18px,3vw,34px) auto 6px}
+.cm-product .cm-shoe-body{fill:var(--cm-accent);transition:fill var(--cm-dur) var(--cm-ease)}
+.cm-product .cm-shoe-deep{fill:var(--cm-strong);transition:fill var(--cm-dur) var(--cm-ease)}
+.cm-product .cm-shoe-sole{fill:var(--cm-cream)}
+.cm-product .cm-shoe-line{fill:none;stroke:var(--cm-cream);stroke-width:5;stroke-linecap:round}
+.cm-controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:clamp(18px,3vw,30px)}
+.cm-swatches{display:flex;flex-wrap:wrap;gap:10px}
+.cm-swatch{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:8px 16px 8px 10px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--cm-ink) 34%,transparent);background:var(--cm-cream);color:var(--cm-ink);
+  font:600 14px/1 var(--body,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:border-color .2s,scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.cm-swatch:active{scale:.96}
+.cm-swatch .cm-dot{width:26px;height:26px;border-radius:50%;background:var(--sw,#C6532F);border:1px solid color-mix(in srgb,var(--cm-ink) 22%,transparent);flex:none}
+.cm-swatch[aria-pressed="true"]{border-color:var(--cm-strong);box-shadow:inset 0 0 0 1px var(--cm-strong)}
+.cm-swatch:focus-visible,.cm-cta:focus-visible{outline:2px solid var(--cm-strong);outline-offset:3px}
+.cm-cta{display:inline-flex;align-items:center;gap:.6em;min-height:52px;padding:0 1.5em;border-radius:999px;
+  border:1px solid var(--cm-strong);background:var(--cm-strong);color:var(--cm-cream);
+  font:600 16px/1 var(--body,system-ui);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background-color var(--cm-dur) var(--cm-ease),border-color var(--cm-dur) var(--cm-ease),scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.cm-cta:active{scale:.96}
+.cm-cta .icon{width:1.05em;height:1.05em}
+.cm-status{font:400 12px/1.4 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--cm-strong);margin:16px 0 0;
+  transition:color var(--cm-dur) var(--cm-ease)}
+@media (hover:hover) and (pointer:fine){.cm-swatch:hover{border-color:var(--cm-strong)}}
+@media (prefers-reduced-motion:reduce){
+  .cm-stage,.cm-eyebrow,.cm-title,.cm-product .cm-shoe-body,.cm-product .cm-shoe-deep,.cm-cta,.cm-status{transition:none}
+}
+
+/* demo page only */
+.cm-demo{display:grid;gap:clamp(20px,4vw,36px)}
+.cm-note{color:var(--soft);max-width:62ch;margin:0}

@@ -1,0 +1,76 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SC = join(ROOT, 'skills/anti-ui-slop/scripts/slop-check.mjs'), FX = join(ROOT, 'skills/anti-ui-slop/fixtures');
+const run = (p) => spawnSync(process.execPath, [SC, p], { encoding: 'utf8' });
+const FIRST = ['bounce-easing', 'all-caps-body', 'blinking', 'tiny-text', 'flat-hierarchy', 'long-lines'];
+const RULES = [...FIRST, ...Object.keys(FIX)];
+for (const r of RULES) test(`${r}: fires on its bad fixture, silent on its clean fixture`, () => {
+  const bad = run(join(FX, `${r}-bad.html`)), clean = run(join(FX, `${r}-clean.html`));
+  assert.match(bad.stdout, new RegExp(`(FAIL|WARN) ${r}:`), bad.stdout);
+  assert.equal(clean.stdout.includes(`${r}:`), false, clean.stdout);
+  assert.equal(clean.status, 0);
+});
+test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
+  assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
+  assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
+  assert.equal(run(join(FX, 'tiny-text-bad.html')).status, 1);
+  assert.equal(run(join(FX, 'long-lines-bad.html')).status, 0);
+  assert.equal(spawnSync(process.execPath, [SC, '/nonexistent-q'], { encoding: 'utf8' }).status, 2);
+});
+test('every rule has exactly a bad and a clean fixture', () => { assert.deepEqual(readdirSync(FX).sort(), RULES.flatMap((r) => [`${r}-bad.html`, `${r}-clean.html`]).sort()); });
+test('components, skill examples/ pages and the Humdinger showcase have no slop-check FAIL (same scope as the harden test; qa-harness fixtures, vendored taste-skill assets and the video template are excluded)', () => {
+  const dirs = ['showcase/humdinger', 'skills/scroll-video-hero/example', 'skills/web-security/examples'];
+  for (const c of readdirSync(join(ROOT, 'components'))) if (existsSync(join(ROOT, 'components', c, 'index.html'))) dirs.push(join('components', c));
+  for (const s of readdirSync(join(ROOT, 'skills'))) if (existsSync(join(ROOT, 'skills', s, 'examples/index.html'))) dirs.push(join('skills', s, 'examples'));
+  const bad = dirs.filter((d) => run(join(ROOT, d)).status !== 0);
+  assert.deepEqual(bad, []);
+});
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { FIX, files as genFiles } from '../skills/anti-ui-slop/scripts/gen-fixtures.mjs';
+import { RULES as RULE_TABLE } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
+import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+test('a stylesheet linked by two pages is counted once, not twice', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-'));
+  writeFileSync(join(d, 'shared.css'), '.a{box-shadow:0 2px 8px rgba(0,0,0,.2)}.b{box-shadow:0 2px 8px rgba(0,0,0,.2)}.c{box-shadow:0 2px 8px rgba(0,0,0,.2)}');
+  const page = (t) => `<!doctype html><html><head><link rel="stylesheet" href="shared.css"><title>${t}</title></head><body><p>x</p></body></html>`;
+  writeFileSync(join(d, 'one.html'), page('one')); writeFileSync(join(d, 'two.html'), page('two'));
+  const r = run(d); // 3 identical shadows counted once: under the uniform-shadow bar of 5; counted twice (6) it would fire
+  assert.equal(r.stdout.includes('uniform-shadow'), false, r.stdout);
+});
+test('a small or tracked-out uppercase paragraph is a label, not a failure', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{text-transform:uppercase;font-size:12px}li{text-transform:uppercase;letter-spacing:.08em}');
+  assert.equal(run(d).status, 0, run(d).stdout);
+});
+
+test('the rule table has 26 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 26);
+  assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
+  for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
+});
+test('every rule has a documented threshold and SKILL.md names every rule id', () => {
+  const doc = readFileSync(join(ROOT, 'skills/anti-ui-slop/SKILL.md'), 'utf8');
+  for (const r of RULE_TABLE) { assert.ok(r.threshold.length > 10, r.id); assert.ok(doc.includes('`' + r.id + '`'), `SKILL.md misses ${r.id}`); }
+});
+test('FAIL rules from the new set exit 1 on their bad page', () => {
+  for (const r of RULE_TABLE.filter((x) => x.sev === 'FAIL' && !FIRST.includes(x.id))) assert.equal(run(join(FX, `${r.id}-bad.html`)).status, 1, r.id);
+  assert.equal(run(join(FX, 'low-contrast-bad.html')).status, 0);
+});
+test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
+  assert.equal(run(d).status, 1);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split('\n').length, 26);
+});
+
+test('an allow comment with a reason silences a rule; one without a reason does not', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-'));
+  writeFileSync(join(d, 'a.css'), '/* slop-check: allow transition-all - demo of every state */a{transition:all .3s}');
+  assert.equal(run(d).stdout.includes('transition-all:'), false);
+  writeFileSync(join(d, 'a.css'), '/* slop-check: allow transition-all - */a{transition:all .3s}');
+  assert.equal(run(d).stdout.includes('transition-all:'), true);
+});

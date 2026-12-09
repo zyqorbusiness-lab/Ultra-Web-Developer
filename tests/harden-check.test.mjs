@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const run = (files) => { const d = mkdtempSync(join(tmpdir(), 'hc-')); for (const [n, t] of Object.entries(files)) writeFileSync(join(d, n), t); return spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), d], { encoding: 'utf8' }); };
+test('a protected page passes', () => {
+  const r = run({ 'index.html': '<style>p{overflow-wrap:anywhere}</style><form><input required aria-invalid="false"><p role="alert"></p></form>' });
+  assert.equal(r.status, 0, r.stdout); assert.match(r.stdout, /PASS/);
+});
+test('no wrapping rule fails', () => { const r = run({ 'index.html': '<p>hi</p>' }); assert.equal(r.status, 1); assert.match(r.stdout, /FAIL long-text/); });
+test('a form without announced errors fails', () => { const r = run({ 'a.html': '<style>p{overflow-wrap:anywhere}</style><form><input></form>' }); assert.equal(r.status, 1); assert.match(r.stdout, /FAIL form-errors/); });
+test('a close-button-only dialog form is not a fillable form', () => { const r = run({ 'a.html': '<style>p{overflow-wrap:anywhere}</style><dialog><form method="dialog"><button>Close</button></form></dialog>' }); assert.equal(r.status, 0, r.stdout); });
+test('warnings never block', () => {
+  const css = 'p{overflow-wrap:anywhere}.a{display:flex}' + '.x{margin-left:1px}'.repeat(25);
+  const r = run({ 'a.html': '<p>x</p>', 'a.css': css }); assert.equal(r.status, 0); assert.match(r.stdout, /WARN flex-min-width/); assert.match(r.stdout, /WARN rtl/);
+});
+test('empty folder and missing folder are refused', () => { assert.equal(run({}).status, 1); assert.equal(spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), '/nonexistent-x'], { encoding: 'utf8' }).status, 2); });
+test('the Humdinger showcase site passes the hardening check (FAIL blocks)', () => {
+  const r = spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), join(ROOT, 'showcase/humdinger')], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout);
+});
+import { readdirSync, existsSync } from 'node:fs';
+// SCOPE (read this before reading the test name): the check runs over (1) every folder in components/ with an index.html and (2) skills/<name>/examples/ for every skill that has an examples/index.html,
+// plus the three single-page folders below. It does NOT run over:
+//  - skills/qa-harness/example/: buggy-by-design pages and committed report fixtures (the "fixed" site must stay byte-stable so the committed reports stay true; qa-harness is its own gate);
+//  - skills/taste-skill/assets/: 127 vendored lab pages and effect fixtures (vendored, keep their own frontmatter and checks);
+//  - skills/reference-to-video/kit/templates/: a UI mock-up page that is rendered to video frames, never shipped as a site;
+//  - the 24 skills with no HTML at all (text-only skills): nothing to check.
+const EXTRA = ['skills/scroll-video-hero/example', 'skills/web-security/examples', 'showcase/humdinger'];
+test('components, skill examples/ pages and three single-page folders pass harden-check (scope and exclusions are listed in the comment above)', () => {
+  const dirs = [...EXTRA];
+  for (const c of readdirSync(join(ROOT, 'components'))) if (existsSync(join(ROOT, 'components', c, 'index.html'))) dirs.push(join('components', c));
+  for (const s of readdirSync(join(ROOT, 'skills'))) if (existsSync(join(ROOT, 'skills', s, 'examples/index.html'))) dirs.push(join('skills', s, 'examples'));
+  assert.ok(dirs.length >= 20, 'found ' + dirs.length);
+  const bad = dirs.filter((d) => spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), join(ROOT, d)], { encoding: 'utf8' }).status !== 0);
+  assert.deepEqual(bad, []);
+});
+test('harden-check follows a stylesheet linked from outside the folder', () => {
+  const d = mkdtempSync(join(tmpdir(), 'hc-')); writeFileSync(join(d, 'shared.css'), 'p{overflow-wrap:anywhere}'); const sub = join(d, 'page'); mkdirSync(sub); writeFileSync(join(sub, 'index.html'), '<link rel="stylesheet" href="../shared.css"><p>x</p>');
+  assert.equal(spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), sub], { encoding: 'utf8' }).status, 0);
+});

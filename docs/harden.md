@@ -1,0 +1,34 @@
+# Harden: the edge-case pass
+
+Run this after the site looks done. The design is finished; this pass tries to break it. Items marked [lint] are checked by `node tools/finish-check.mjs <site>` or `node skills/pre-launch-checks/scripts/harden-check.mjs <folder>` (review prompts, WARN only); the rest are read by a person. Everything here also holds at 390 and 360 px wide, at 200% browser zoom, and with a slow connection. 16 items: 6 machine-checked [lint], 10 read by a person (4 finish-check, 2 harden-check).
+
+## Long text
+
+- Feed every heading, card, button and nav item the longest real text it could carry: a 40-character product name, a three-line testimonial, a surname with a hyphen. Nothing may overlap, clip or push a sibling. [lint: finish-clipped-text flags fixed-height hidden-overflow text blocks]
+- Truncation is allowed only when the full text stays reachable (a title, an aria-label, or a detail view). [lint: finish-truncated-text]
+- Long unbreakable strings (URLs, order numbers, email addresses) wrap or scroll their own box, never the page. [lint: harden-check long-text FAILs when no wrapping rule exists]
+
+## Empty states
+
+- Zero results, an empty cart, a first visit with no content: each gets a designed state that says what happened and what to do next. Never a blank area, never a bare spinner that stays.
+- A filtered list that empties keeps its filter visible so the way back is obvious.
+
+## Error states
+
+- Every form fails visibly: field-level message, the entered values kept, focus moved to the first error. A failed submit never clears the form.
+- A failed fetch shows a retry, not a frozen skeleton. The skeleton alone is not an error state.
+- The 404 page is designed (navigation home, search or popular pages), not the host default.
+- Images that fail to load leave their alt text and reserved space, not a broken-icon hole. [lint: finish-img-dimensions reserves the space]
+
+## i18n and formats
+
+- Dates, times, numbers and currencies go through `Intl` with a locale, never string-built (`${day}/${month}` is a bug).
+- Text leaves room to grow: German and Finnish run about a third longer than English. Buttons and chips sized to their English label will clip.
+- plural rules come from `Intl.PluralRules`, not `n === 1 ? '' : 's'`.
+- If the site will ever be read right-to-left, layout uses logical properties (`margin-inline-start`, `inset-inline-end`) so `dir="rtl"` flips it without overrides. [lint: harden-check rtl warns when left/right declarations appear with no logical properties]
+
+## Layout under stress
+
+- 100vh heroes get an svh/dvh fallback so the mobile URL bar does not resize the first screen. [lint: finish-vh-fallback]
+- Zoom to 200%: every control still reachable, no two-column text that becomes one-word-wide.
+- Orientation change mid-session loses no state (open cart, form contents, scroll position).

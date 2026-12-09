@@ -1,0 +1,20 @@
+{
+  "client": { "business": "Kettle & Co (fictional concept)", "contact_name": "Example Owner", "contact_channel": "email", "city": "Portland", "country": "US" },
+  "goal": "Show the loose-leaf tea range and take sample-box requests",
+  "audience": "Home tea drinkers, 25-45, mostly on phones in the evening",
+  "primary_action": "Request a sample box",
+  "tier": "premium",
+  "pages": ["home", "range", "about", "contact", "privacy"],
+  "features": ["css-motion", "real-photos", "smooth-scroll"],
+  "owned_assets": { "logo": false, "photos": false, "footage": false, "copy_notes": false },
+  "missing_assets_plan": "Own shoot of the range, or CC0 / CC BY photos with credit. Fonts: OFL from Google Fonts.",
+  "facts_sheet": "copy/facts.md",
+  "languages": ["en-US"],
+  "domain": { "has_domain": false, "name": "", "registrar_access": false },
+  "hosting": "vercel (client account)",
+  "form_backend": "none: label \"Concept: not sent\"",
+  "deadline": "2027-01-15",
+  "concept": true,
+  "references": [],
+  "approvals": { "scope_ok": false, "scope_ok_date": "", "copy_ok": false, "launch_ok": false }
+}

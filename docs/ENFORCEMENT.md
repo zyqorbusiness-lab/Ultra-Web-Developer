@@ -1,0 +1,47 @@
+# What is enforced and what is only written
+
+A rule in a skill is prose until a command or a test can fail on it. This page lists, as of 9 Dec 2026, which is which. Local results come from the commands named below; CI results are in the repo's Actions tab.
+
+## Enforced by `npm test` and `npm run validate` (they fail the repo)
+
+- Every skill folder has a SKILL.md; every own skill has name equal to its folder, a description, `when_to_use`, `license` and an x.y.z `version` (`tests/skill-frontmatter.test.mjs`). Three vendored skills are exempt by name.
+- Skill and component counts in the docs, `skill.yaml` and the indexes match the folders (`tests/index-consistency.test.mjs`).
+- Every step of every tier route has a gate sentence, at least one skill, and a start command that points at a real file (`tests/skill-frontmatter.test.mjs`, `route.mjs --lint` inside validate).
+- Every asset has a valid credit record on the allow-list, root files included (`tools/credits-check.mjs`, `tests/credits-root.test.mjs`).
+- Markdown links resolve; no stale paths; every demo page declares a favicon; one three.js copy only.
+- Private-chat markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills and root docs (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
+- The vendored guidance, three.js and GSAP versions and licences match their records.
+
+## Enforced when the command is run (`tools/ship-gate.mjs`)
+
+`npm run ship-gate -- <site-folder> --tier normal|advanced|premium` fails the site unless every check ran and passed:
+
+1. Read receipts: every skill on the tier's route was printed in full by `npm run read-receipt -- <site-folder> --route --tier <t>`, and its SKILL.md has not changed since. Each skill ends with an ACK code; the agent must give it back with `npm run read-receipt -- <site-folder> --ack <skill>:<code>` and the gate fails on any skill without it. This is a speed bump, not proof: a code can be copied without reading, so it shows the file was printed and handled, not understood.
+2. `seo-check`, `copy-lint`, `tier-check`, `web-security`, `a11y-check` and `qa-harness`.
+3. A failing checker shows up to two of its red-flag lines in the gate detail, not only its last line.
+4. A checker that crashes, is missing or does not run counts as FAIL or INCOMPLETE, never as a pass. `--static-only` skips the two browser checks and so can only end in `GATE: INCOMPLETE` (exit 3).
+
+Tested in `tests/ship-gate.test.mjs`: no receipts fails, a stale receipt fails, a broken SEO file fails, a clean site with receipts is INCOMPLETE under `--static-only`. The two browser checks are not run inside `npm test` (the qa-harness run alone takes about 70 s on three pages).
+
+For one ranked findings list instead of five checker outputs, run `npm run audit -- <site-folder> [--tier <t>]` (`tools/audit.mjs`): it merges copy-lint, slop-check, seo-check, tier-check, web-security and finish-check into a single report, every FAIL before any WARN, exits 1 on any FAIL, and a checker that cannot run is itself a FAIL finding. Tested in `tests/audit.test.mjs`.
+
+Limit: nothing forces an agent to run the gate. It binds only when someone runs it, or when a hook or CI calls it.
+
+Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (owner order, 9 Dec 2026: simple site = fast route, premium = full route); the gate still runs every checker.
+
+Why it is not run by itself: the gate and the receipts are commands in this repo, and no hook calls them. An agent that never runs them is not stopped.
+
+## Enforced by an agent hook (taste-skill only)
+
+`skills/taste-skill/scripts/gate.mjs` can run as a Stop hook (Claude Code, Codex, Antigravity). While a build is armed it blocks the agent from stopping with open FAILs from its browser checker and `copy-lint`, for a counted number of rounds. It binds only when that skill is loaded, the build was armed with `--start`, and the agent runtime honours the hook.
+
+## Written only (no command can fail on it)
+
+- Taste, colour, type, motion and layout judgement in every skill.
+- The owner rules in `docs/owner-rules.md` that are not in the hygiene test (for example "AI is not mentioned on sites" outside copy-lint's own check).
+- The court process itself (critic rounds are done by people and agents, not by a test).
+- Guidance guides: vendored and pattern-scanned, not read in full; overrides are in `docs/INTEGRATION.md`.
+
+## CI
+
+The workflow is `.github/workflows/ci.yml` (validate, npm test, legacy-scan). Its real results are in the repo's Actions tab. Until a run is seen there, every result in this repo is a local result.

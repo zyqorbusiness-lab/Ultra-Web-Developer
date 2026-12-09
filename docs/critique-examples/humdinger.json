@@ -1,0 +1,69 @@
+{
+  "target": "showcase/humdinger (reviewed 9 Dec 2026 on the no-WebGL still path, ?nogl, Chromium at 1440 and 390; the WebGL experience was NOT seen: headless boot timed out). Re-run after fixes: tagline enlarged at 1440 and the 390 empty band closed (seen in screenshots).",
+  "widths": [
+    1440,
+    390
+  ],
+  "scores": {
+    "1": {
+      "score": 4,
+      "evidence": "First screen at both widths says one thing: a pocket groovebox, tagline 'A whole band that fits in your jeans pocket.'"
+    },
+    "2": {
+      "score": 4,
+      "evidence": "Headlines are specific ('Rubber you can drum on.', 'A battery door with real screws.'); the page labels itself a concept (badge, 'Concept device, not for sale')."
+    },
+    "3": {
+      "score": 3,
+      "evidence": "1440 hero: the product render covers three letters of the giant name, so it reads 'Hum...ger'. Intentional product-over-type composition; the owner saw this screenshot on 9 Dec 2026 and approved it as is, so it is kept."
+    },
+    "4": {
+      "score": 4,
+      "evidence": "Lime, navy and cream only; navy text on lime and cream is high contrast in both hero and 'Turn it over' screens, at both widths."
+    },
+    "5": {
+      "score": 3,
+      "evidence": "Heavy grotesque for display, mono for labels. Tagline now larger at 1440 (seen). At 390 the name breaks as 'Hum / dinger', which reads fine."
+    },
+    "6": {
+      "score": 4,
+      "evidence": "390 is recomposed, not shrunk. The empty band between device and tagline is closed (seen after the fix). The Sound button shows 'SOUND' by design: its state is shown by inverted colours and moving bars plus aria-pressed (not a defect; earlier note withdrawn)."
+    },
+    "7": {
+      "score": 2,
+      "evidence": "Only stills seen. The 01/02/03 list highlights item 02 as it scrolls into view. Timing, easing and reduced-motion behaviour were not checked."
+    },
+    "8": {
+      "score": 2,
+      "evidence": "Hover, focus and pressed states were not exercised in this review; nav pills and the Sound toggle are present, nothing more is claimed."
+    },
+    "9": {
+      "score": 2,
+      "evidence": "Concept labelling is honest and every image has a credit file, but the footer, legal links and credits on the page itself were not reached in the four screens per width that were captured."
+    },
+    "10": {
+      "score": 4,
+      "evidence": "No stock layout or default gradient: a custom product render, a bespoke lime scene and wavy section edge; choices are specific to the product."
+    }
+  },
+  "fixes": [
+    {
+      "severity": 3,
+      "where": "hero, 1440",
+      "change": "Product over the name: owner approved as is on 9 Dec 2026. Do not change. (An outline-copy experiment was tried and rejected: stray strokes from the variable font.)",
+      "done": true
+    },
+    {
+      "severity": 3,
+      "where": "whole page",
+      "change": "Repeat this review on the WebGL path with hover, focus and reduced-motion tested, and scroll to the footer. Scores 7, 8 and 9 stay at 2 until then.",
+      "done": false
+    },
+    {
+      "severity": 1,
+      "where": "hero, 1440",
+      "change": "Tagline size raised.",
+      "done": true
+    }
+  ]
+}

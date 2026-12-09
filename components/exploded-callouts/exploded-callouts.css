@@ -1,0 +1,58 @@
+/* exploded-callouts: a product diagram whose layers separate with thin
+   lines and pill labels pointing at each part. Zyqor Components, MIT.
+   Three colours only, from --bg / --ink / --acc (demo fallbacks below). No
+   black, no purple, no neon, no gradient palette. Icons are inline SVG. */
+.ec{--ec-bg:var(--bg,#EDE6DA);--ec-ink:var(--ink,#1F3B2D);--ec-acc:var(--acc,#A8641F);--ec-deep:#7A4A14;--ec-cream:#F9F4E8;
+  color:var(--ec-ink);font:400 16px/1.55 var(--body,system-ui)}
+.ec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.ec-head h3{font:720 clamp(26px,3.6vw,44px)/1.05 var(--display,system-ui);letter-spacing:-.025em;margin:0}
+.ec-toggle{display:inline-flex;align-items:center;gap:.6em;min-height:52px;padding:0 1.4em;border-radius:999px;
+  border:1px solid var(--ec-deep);background:var(--ec-deep);color:var(--ec-cream);
+  font:600 15px/1 var(--body,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.ec-toggle:active{scale:.96}
+.ec-toggle .icon{width:1.05em;height:1.05em;transition:transform .35s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.ec.is-exploded .ec-toggle .icon{transform:rotate(180deg)}
+.ec-toggle:focus-visible{outline:2px solid var(--ec-deep);outline-offset:3px}
+.ec-figure{position:relative;border:1px solid color-mix(in srgb,var(--ec-ink) 16%,transparent);border-radius:14px;
+  background:color-mix(in srgb,var(--ec-bg) 72%,#FBF8F1 28%);padding:clamp(18px,3vw,32px)}
+.ec-diagram{display:block;width:min(360px,72%);height:auto;margin:0 auto}
+.ec-layer{transition:transform .6s cubic-bezier(.65,0,.35,1)}
+.ec.is-exploded .ec-layer-shade{transform:translateY(-64px)}
+.ec.is-exploded .ec-layer-bulb{transform:translateY(-30px)}
+.ec.is-exploded .ec-layer-stem{transform:translateY(8px)}
+.ec.is-exploded .ec-layer-base{transform:translateY(44px)}
+.ec-guide{stroke:color-mix(in srgb,var(--ec-ink) 34%,transparent);stroke-width:1.5;stroke-dasharray:5 6;opacity:0;transition:opacity .4s}
+.ec.is-exploded .ec-guide{opacity:1}
+.ec-fill-acc{fill:var(--ec-acc)}
+.ec-fill-deep{fill:var(--ec-deep)}
+.ec-fill-cream{fill:var(--ec-cream)}
+.ec-stroke{fill:none;stroke:var(--ec-deep);stroke-width:3;stroke-linecap:round}
+.ec-pills{list-style:none;margin:0;padding:0}
+.ec-pill{position:absolute;display:inline-flex;align-items:center;gap:8px;max-width:230px;
+  border:1px solid color-mix(in srgb,var(--ec-ink) 24%,transparent);border-radius:999px;background:var(--ec-cream);
+  padding:8px 14px 8px 8px;font-size:13.5px;line-height:1.3;
+  opacity:0;transform:translateY(6px);transition:opacity .45s cubic-bezier(.65,0,.35,1),transform .45s cubic-bezier(.65,0,.35,1);pointer-events:none}
+.ec.is-exploded .ec-pill{opacity:1;transform:none;pointer-events:auto}
+.ec-pill b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ec-deep);color:var(--ec-cream);
+  display:grid;place-items:center;font:600 12px/1 var(--mono,ui-monospace,monospace)}
+.ec-pill::before{content:"";position:absolute;top:50%;width:44px;height:1px;background:color-mix(in srgb,var(--ec-ink) 38%,transparent)}
+.ec-pill-shade{right:4%;top:12%}.ec-pill-shade::before{right:100%}
+.ec-pill-bulb{left:4%;top:34%}.ec-pill-bulb::before{left:100%}
+.ec-pill-stem{right:4%;top:56%}.ec-pill-stem::before{right:100%}
+.ec-pill-base{left:4%;top:78%}.ec-pill-base::before{left:100%}
+.ec-status{font:400 12px/1.4 var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ec-deep);margin:14px 0 0}
+@media (max-width:640px){
+  .ec-diagram{width:min(260px,78%)}
+  .ec-pills{display:grid;gap:8px;margin-top:18px}
+  .ec-pill{position:static;max-width:none;opacity:1;transform:none;pointer-events:auto}
+  .ec-pill::before{display:none}
+  .ec:not(.is-exploded) .ec-pill{opacity:.55}
+}
+@media (prefers-reduced-motion:reduce){
+  .ec-layer,.ec-pill,.ec-guide,.ec-toggle .icon{transition:none}
+}
+
+/* demo page only */
+.ec-demo{display:grid;gap:clamp(20px,4vw,36px)}
+.ec-note{color:var(--soft);max-width:62ch;margin:0}

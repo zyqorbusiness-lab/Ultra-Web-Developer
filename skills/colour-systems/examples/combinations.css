@@ -1,0 +1,87 @@
+/* Seven checked 3-colour palettes, generated or checked by skills/colour-systems/scripts/palette.mjs (every one VERDICT PASS).
+   The three light papers differ on purpose (green-tinted, neutral warm, cool); the four deep canvases are coloured.
+   Use: set data-palette="<slug>" on <html>, or copy one block into :root. After hand-tuning, re-run palette.mjs --check. */
+
+/* 1. Pine Workshop: ink 10.40, muted 4.94, accent 4.55, label 4.55 */
+[data-palette="pine-workshop"]{
+  color-scheme:light;
+  --c-canvas:#EEF1E7;
+  --c-ink:#093F31;
+  --c-accent:#A4517B;
+  --c-muted:#476F62;
+  --c-surface:#E6EBE1;
+  --c-hairline:#093F3117;
+  --c-on-accent:#EEF1E7;
+}
+
+/* 2. Walnut Counter: ink 11.09, muted 4.68, accent 4.61, label 4.61 */
+[data-palette="walnut-counter"]{
+  color-scheme:light;
+  --c-canvas:#F5F1EA;
+  --c-ink:#4F2A1D;
+  --c-accent:#946304;
+  --c-muted:#81665A;
+  --c-surface:#EFEAE3;
+  --c-hairline:#4F2A1D17;
+  --c-on-accent:#F5F1EA;
+}
+
+/* 3. Brass Observatory: ink 10.63, muted 4.94, accent 4.58, label 4.58 */
+[data-palette="brass-observatory"]{
+  color-scheme:light;
+  --c-canvas:#ECF0F3;
+  --c-ink:#173852;
+  --c-accent:#9D5D04;
+  --c-muted:#516A7D;
+  --c-surface:#E5EAED;
+  --c-hairline:#17385217;
+  --c-on-accent:#ECF0F3;
+}
+
+/* 4. Cellar Vault: ink 11.98, muted 4.72, accent 7.79, label 7.79 */
+[data-palette="cellar-vault"]{
+  color-scheme:dark;
+  --c-canvas:#462220;
+  --c-ink:#FAEBE6;
+  --c-accent:#6CD4BA;
+  --c-muted:#A9918D;
+  --c-surface:#4F2D2B;
+  --c-hairline:#FAEBE61F;
+  --c-on-accent:#462220;
+}
+
+/* 5. Greenhouse Night: ink 11.53, muted 4.92, accent 6.76, label 6.76 */
+[data-palette="greenhouse-night"]{
+  color-scheme:dark;
+  --c-canvas:#06372A;
+  --c-ink:#E2F3EF;
+  --c-accent:#F1A2C7;
+  --c-muted:#86A49C;
+  --c-surface:#124135;
+  --c-hairline:#E2F3EF1F;
+  --c-on-accent:#06372A;
+}
+
+/* 6. Deep Harbour: ink 11.59, muted 4.94, accent 6.84, label 6.84 */
+[data-palette="deep-harbour"]{
+  color-scheme:dark;
+  --c-canvas:#043440;
+  --c-ink:#E3F1F8;
+  --c-accent:#F9A1AE;
+  --c-muted:#85A2AB;
+  --c-surface:#113E4A;
+  --c-hairline:#E3F1F81F;
+  --c-on-accent:#043440;
+}
+
+/* 7. Vineyard Night: ink 11.87, muted 4.69, accent 7.54, label 7.54 */
+[data-palette="vineyard-night"]{
+  color-scheme:dark;
+  --c-canvas:#382C07;
+  --c-ink:#F1EFE2;
+  --c-accent:#AECA7E;
+  --c-muted:#9E977F;
+  --c-surface:#423713;
+  --c-hairline:#F1EFE21F;
+  --c-on-accent:#382C07;
+}

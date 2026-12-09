@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the repo is broken or wrong (script, component, link, test).
+labels: ["bug"]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: File or folder
+      description: Path in the repo, for example components/marquee or tools/validate.mjs.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what you got. Include exact error text or output.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Node version, OS, browser if relevant. Output of `node tools/validate.mjs` and `npm test` if relevant.
+  - type: textarea
+    id: unverified
+    attributes:
+      label: Not checked
+      description: Anything you did not try or could not reproduce.

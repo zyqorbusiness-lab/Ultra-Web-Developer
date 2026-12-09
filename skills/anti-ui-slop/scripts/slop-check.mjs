@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+/* slop-check.mjs (Zyqor Studio, MIT). Node 22, no dependencies. Static check of HTML and CSS for 26 tells of generic, hurtful or lazy UI.
+   Usage: node slop-check.mjs <folder-or-file> [--json] [--rules]     --rules lists every rule with its severity and threshold.
+   Exit 1 on any FAIL, 0 otherwise (WARN never blocks), 2 on bad input.
+   It reads declared CSS and markup only (hex and rgb colours, plain px/rem/em/ch values). Computed or script-set styles are invisible to it, and the
+   copy rules (filler phrases, lorem) and accessibility rules (zoom, focus rings) stay in taste-skill copy-lint and a11y-check to avoid two sources of truth. */
+import fs from 'node:fs'; import path from 'node:path';
+import { RULES } from './slop-rules.mjs';
+const args = process.argv.slice(2), JSON_OUT = args.includes('--json');
+if (args.includes('--rules')) { if (JSON_OUT) console.log(JSON.stringify(RULES.map((r) => ({ id: r.id, sev: r.sev, ...(r.failAt ? { failAt: r.failAt } : {}), threshold: r.threshold })), null, 1)); else for (const r of RULES) console.log(`${r.sev.padEnd(4)} ${r.id.padEnd(22)} ${r.threshold}`); process.exit(0); }
+const target = args.find((a) => !a.startsWith('--'));
+if (!target || !fs.existsSync(target)) { console.error('usage: node slop-check.mjs <folder-or-file> [--json] [--rules]'); process.exit(2); }
+const SKIP = new Set(['node_modules', '.git', 'vendor']);
+const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) walk(p, o); else if (/\.(html?|css)$/i.test(e.name)) o.push(p); } return o; };
+const files = fs.statSync(target).isDirectory() ? walk(target) : [target];
+const read = (f) => fs.readFileSync(f, 'utf8');
+const htmlFiles = files.filter((f) => /\.html?$/i.test(f));
+const html = htmlFiles.map(read).join('\n');
+let css = files.map((f) => (/\.css$/i.test(f) ? read(f) : [...read(f).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n'))).join('\n');
+const seenCss = new Set(files.map((f) => path.resolve(f)));
+for (const f of htmlFiles) for (const m of read(f).matchAll(/<link\b[^>]*>/gi)) {   // stylesheets linked from the pages count, even outside the folder; each resolved file counts once, at the first page that links it
+  if (!/rel=["']?stylesheet/i.test(m[0])) continue; const h = (m[0].match(/href=["']?([^"'\s>]+)/i) || [])[1]; if (!h || /^([a-z]+:)?\/\//i.test(h)) continue;
+  const p = path.resolve(path.dirname(f), h.split(/[?#]/)[0]); if (fs.existsSync(p) && fs.statSync(p).isFile() && !seenCss.has(p)) { seenCss.add(p); css += '\n' + read(p); }
+}
+// Documented exception: a CSS comment `/* slop-check: allow <rule-id> - <reason> */` silences that rule for the run. The reason is required (a bare allow is ignored).
+const allowed = new Set([...css.matchAll(/\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g)].map((m) => m[1]));
+css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2] }));
+const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+const ctx = { css, blocks, html, visible, files };
+const res = [];
+if (!files.length) res.push({ sev: 'FAIL', rule: 'no-input', detail: 'no .html or .css files found' });
+for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: hit.detail });
+const fails = res.filter((r) => r.sev === 'FAIL').length;
+if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
+else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`slop-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files, ${RULES.length} rules)`); }
+process.exit(fails ? 1 : 0);

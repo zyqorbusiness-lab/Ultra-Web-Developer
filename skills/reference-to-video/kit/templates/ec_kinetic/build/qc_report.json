@@ -1,0 +1,21 @@
+{
+ "pass": true,
+ "fails": [],
+ "warnings": [
+  "W 2.8 s with no motion (dead-still)"
+ ],
+ "passed": [
+  "F1 Pinterest/reference research pulled first: 1 of 1 ref folders found",
+  "F3 caption colour system: gradient keywords x2, one style",
+  "F4 gradients are curated presets, none in the banned range",
+  "F10 captions inside the 90% safe area, >= 40 px",
+  "F6 no Blender text/effects (EffectCraft does text + effects)",
+  "F11 1 reference(s) broken down at 60 fps and filled in",
+  "F12 Pinterest pin logged for music, sfx, b-roll, subject, effect, background",
+  "F13 7 make-it-ours changes written",
+  "F7 1 sound files, source logged (Pinterest pin / sources list)",
+  "F9 1080x1920 @ 30/1",
+  "F8 loudness -14.5 LUFS, true peak -1.3 dBTP",
+  "F5 banned purple/blue/cyan share: worst frame 0.0% (limit 6%)"
+ ]
+}

@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const TOOL = fileURLToPath(new URL('../tools/changelog-claim.mjs', import.meta.url));
+
+function repo() {
+  const d = mkdtempSync(join(tmpdir(), 'clc-'));
+  const g = (a) => spawnSync('git', a, { cwd: d, encoding: 'utf8' });
+  assert.equal(g(['init', '-q']).status, 0, 'git init');
+  g(['config', 'user.email', 't@example.com']); g(['config', 'user.name', 't']);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n');
+  writeFileSync(join(d, 'a.txt'), 'x\n');
+  assert.equal(g(['add', '-A']).status, 0); assert.equal(g(['commit', '-qm', 'init']).status, 0);
+  return { d, g };
+}
+const runTool = (d) => spawnSync('node', [TOOL], { cwd: d, encoding: 'utf8' });
+
+test('CHANGELOG-only change whose bullet names a repo path exits 1', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes skills/foo-bar/SKILL.md typos\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /does not touch/);
+});
+
+test('change touching the named path exits 0', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'skills/foo-bar'), { recursive: true });
+  writeFileSync(join(d, 'skills/foo-bar/SKILL.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes skills/foo-bar/SKILL.md typos\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('record-only bullet on a CHANGELOG-only change exits 0', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- (record only) b919467 was CHANGELOG-only; edits landed in 24a5ca4\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('a bullet naming no repo path and no record-only marker exits 1', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes assorted typos\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /names no repo path/);
+});
+
+test('guard: a touched path under a checked dir that no bullet names exits 1 and prints it', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'tools'), { recursive: true });
+  writeFileSync(join(d, 'tools/x.mjs'), 'x\n');
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md (docs only)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /touches tools\/x\.mjs/);
+});
+
+test('guard: a named parent folder covers its tree', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'docs/court'), { recursive: true });
+  writeFileSync(join(d, 'docs/court/verdict-x.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- court verdict under docs/court/\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('guard: a checked-dir change with no new bullet at all exits 1', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'tests'), { recursive: true });
+  writeFileSync(join(d, 'tests/x.test.mjs'), 'x\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /touches tests\/x\.test\.mjs/);
+});
+
+test('guard: the allow list passes unnamed (llms-full.txt, package-lock.json, CHANGELOG.md)', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'llms-full.txt'), 'x\n');
+  writeFileSync(join(d, 'package-lock.json'), '{}\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('SKIP exits 1 when CI=true (a mis-set fetch-depth cannot silently disable the check)', () => {
+  const { d } = repo();
+  const r = spawnSync('node', [TOOL], { cwd: d, encoding: 'utf8', env: { ...process.env, CI: 'true' } });
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match((r.stdout || '') + (r.stderr || ''), /SKIP/);
+});
+
+test('SKIP exits 0 locally (same shallow repo, no CI env)', () => {
+  const { d } = repo();
+  const r = spawnSync('node', [TOOL], { cwd: d, encoding: 'utf8', env: { ...process.env, CI: '' } });
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stdout, /SKIP/);
+});

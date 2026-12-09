@@ -1,0 +1,136 @@
+[
+ {
+  "id": 1,
+  "name": "Pine Workshop",
+  "mode": "light",
+  "feel": "light, green-tinted paper, green ink, rose accent",
+  "canvas": "#EEF1E7",
+  "ink": "#093F31",
+  "accent": "#A4517B",
+  "contrast": [
+   10.4,
+   4.94,
+   4.55,
+   4.55
+  ],
+  "suits": [
+   "Crafted goods",
+   "ecommerce"
+  ]
+ },
+ {
+  "id": 2,
+  "name": "Walnut Counter",
+  "mode": "light",
+  "feel": "light, neutral warm paper, brown ink, ochre accent",
+  "canvas": "#F5F1EA",
+  "ink": "#4F2A1D",
+  "accent": "#946304",
+  "contrast": [
+   11.09,
+   4.68,
+   4.61,
+   4.61
+  ],
+  "suits": [
+   "Editorial",
+   "interiors",
+   "real estate"
+  ]
+ },
+ {
+  "id": 3,
+  "name": "Brass Observatory",
+  "mode": "light",
+  "feel": "light, cool paper, navy ink, brass accent",
+  "canvas": "#ECF0F3",
+  "ink": "#173852",
+  "accent": "#9D5D04",
+  "contrast": [
+   10.63,
+   4.94,
+   4.58,
+   4.58
+  ],
+  "suits": [
+   "Product pages on a light stage"
+  ]
+ },
+ {
+  "id": 4,
+  "name": "Cellar Vault",
+  "mode": "deep",
+  "feel": "deep, oxblood canvas, mint accent",
+  "canvas": "#462220",
+  "ink": "#FAEBE6",
+  "accent": "#6CD4BA",
+  "contrast": [
+   11.98,
+   4.72,
+   7.79,
+   7.79
+  ],
+  "suits": [
+   "Bars",
+   "music",
+   "night scenes"
+  ]
+ },
+ {
+  "id": 5,
+  "name": "Greenhouse Night",
+  "mode": "deep",
+  "feel": "deep, pine canvas, pink accent",
+  "canvas": "#06372A",
+  "ink": "#E2F3EF",
+  "accent": "#F1A2C7",
+  "contrast": [
+   11.53,
+   4.92,
+   6.76,
+   6.76
+  ],
+  "suits": [
+   "Product stages",
+   "beauty"
+  ]
+ },
+ {
+  "id": 6,
+  "name": "Deep Harbour",
+  "mode": "deep",
+  "feel": "deep, ink-blue canvas, coral accent",
+  "canvas": "#043440",
+  "ink": "#E3F1F8",
+  "accent": "#F9A1AE",
+  "contrast": [
+   11.59,
+   4.94,
+   6.84,
+   6.84
+  ],
+  "suits": [
+   "Studios",
+   "cinematic scroll"
+  ]
+ },
+ {
+  "id": 7,
+  "name": "Vineyard Night",
+  "mode": "deep",
+  "feel": "deep, olive canvas, sage accent",
+  "canvas": "#382C07",
+  "ink": "#F1EFE2",
+  "accent": "#AECA7E",
+  "contrast": [
+   11.87,
+   4.69,
+   7.54,
+   7.54
+  ],
+  "suits": [
+   "Hospitality",
+   "events"
+  ]
+ }
+]

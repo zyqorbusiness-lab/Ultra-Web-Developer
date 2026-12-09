@@ -1,0 +1,23 @@
+name: Wrong rule, dead link or content problem
+description: A rule contradicts another, a number is wrong, a link is dead, or something does not belong.
+labels: ["content"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File path or START-HERE section.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: If two rules disagree, name both files and quote the lines.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Evidence
+      description: A source URL or a measurement. Say if it is your opinion.

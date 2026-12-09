@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Image trail and hover reveal &middot; Zyqor Components</title>
+<meta name="description" content="Pictures that follow the pointer and fall away, plus a project list where each row reveals its image beside the cursor. On a phone the list becomes a tap-to-open accordion with the same images.">
+<meta name="theme-color" content="#F0EAE0">
+<link rel="icon" href="../_shared/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../_shared/assets/fonts/bricolage-axes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../_shared/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_shared/base.css">
+<link rel="stylesheet" href="image-trail.css">
+<style>:root{--bg:#F0EAE0;--ink:#2A2F45;--acc:#D9573B}</style>
+
+</head>
+<body class="">
+<a class="skip" href="index.html#demo">Skip to the demo</a>
+<header class="cx-top">
+  <a href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>All components</span></a>
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/image-trail" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="cx-intro">
+  <p class="mono">Component &middot; image-trail</p>
+  <h1>Image <span class="serif">trail</span></h1>
+  <p class="lead">Pictures that follow the pointer and fall away, plus a project list where each row reveals its image beside the cursor. On a phone the list becomes a tap-to-open accordion with the same images.</p>
+  <div class="cx-chips"><span>Vanilla JS</span><span>2.8 KB</span><span>Touch accordion</span><span>Preloaded</span><span>Reduced motion</span></div>
+</section>
+<section class="cx-stage" id="demo" aria-label="Live demo">
+
+<div class="it it-area" data-image-trail data-images='["../_shared/assets/thumbs/still-09.webp", "../_shared/assets/thumbs/still-12.webp", "../_shared/assets/thumbs/still-01.webp", "../_shared/assets/thumbs/still-03.webp", "../_shared/assets/thumbs/still-08.webp", "../_shared/assets/thumbs/still-11.webp", "../_shared/assets/thumbs/still-10.webp", "../_shared/assets/thumbs/still-04.webp", "../_shared/assets/thumbs/still-02.webp", "../_shared/assets/thumbs/still-06.webp", "../_shared/assets/thumbs/still-07.webp", "../_shared/assets/thumbs/still-05.webp"]'>
+  <div><h2>Move <span class="serif">slowly.</span></h2><p>Move the pointer, drag a finger, or Tab here and use the arrow keys</p><img class="it-still" src="../_shared/assets/thumbs/still-12.webp" alt="" width="640" height="400" loading="lazy"></div>
+</div>
+<div class="hr-wrap">
+  <p class="mono">Hover list &middot; on a phone, tap a row</p>
+  <ul class="hr" data-hover-reveal>
+    <li class="hr-row" data-img="../_shared/assets/thumbs/still-09.webp" data-alt="Colour swatch"><button class="hr-toggle" type="button" aria-expanded="false"><span class="hr-n">01</span><span class="hr-t">Project one</span><span class="hr-m">Identity<svg class="hr-plus icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="hr-pane"><div></div></div></li><li class="hr-row" data-img="../_shared/assets/thumbs/still-12.webp" data-alt="Colour swatch"><button class="hr-toggle" type="button" aria-expanded="false"><span class="hr-n">02</span><span class="hr-t">Project two</span><span class="hr-m">Web<svg class="hr-plus icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="hr-pane"><div></div></div></li><li class="hr-row" data-img="../_shared/assets/thumbs/still-01.webp" data-alt="Colour swatch"><button class="hr-toggle" type="button" aria-expanded="false"><span class="hr-n">03</span><span class="hr-t">Project three</span><span class="hr-m">Motion<svg class="hr-plus icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="hr-pane"><div></div></div></li><li class="hr-row" data-img="../_shared/assets/thumbs/still-03.webp" data-alt="Colour swatch"><button class="hr-toggle" type="button" aria-expanded="false"><span class="hr-n">04</span><span class="hr-t">Project four</span><span class="hr-m">Identity<svg class="hr-plus icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="hr-pane"><div></div></div></li><li class="hr-row" data-img="../_shared/assets/thumbs/still-08.webp" data-alt="Colour swatch"><button class="hr-toggle" type="button" aria-expanded="false"><span class="hr-n">05</span><span class="hr-t">Project five</span><span class="hr-m">Web<svg class="hr-plus icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="hr-pane"><div></div></div></li><li class="hr-row" data-img="../_shared/assets/thumbs/still-11.webp" data-alt="Colour swatch"><button class="hr-toggle" type="button" aria-expanded="false"><span class="hr-n">06</span><span class="hr-t">Project six</span><span class="hr-m">Motion<svg class="hr-plus icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button><div class="hr-pane"><div></div></div></li>
+  </ul>
+</div>
+</section>
+<section class="cx-doc" aria-labelledby="use-h">
+  <div>
+    <h2 id="use-h">Use it</h2>
+    <p>Copy the folder <code>image-trail/</code> (the <code>.js</code> and <code>.css</code> files) into your project. No build step and no framework.</p>
+    <h3>Behaviour</h3>
+    <ul><li>Trail images are preloaded once and cloned, so the first pass never flashes empty boxes.</li><li>Keyboard: Tab to the trail area, then arrow keys move a marker that leaves the same trail; Enter drops an image, Home recentres. Tabbing through the list rows reveals each row image beside the row.</li><li>Hover list: the floating image eases after the pointer and leans with its speed; the images wipe between rows.</li><li>Touch and reduced motion: the list becomes an accordion (tap a row to open its image inline, one open at a time); the trail area shows one still image instead of the effect under reduced motion.</li><li>Rows are real buttons with <code>aria-expanded</code>; floating images are decorative and <code>aria-hidden</code>.</li></ul>
+    <h3>Credits</h3>
+    <ul><li>Technique: a pointer image trail and a hover-reveal project list, common in studio portfolios. Written from scratch; no code copied.</li><li>Images are Zyqor's own concept renders (models credited on each concept page).</li></ul>
+  </div>
+  <div>
+    <div class="cx-code"><pre><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;image-trail.css&quot;&gt;
+
+&lt;div class=&quot;it&quot; data-image-trail data-images=&#x27;[&quot;a.webp&quot;,&quot;b.webp&quot;,&quot;c.webp&quot;]&#x27;&gt;...&lt;/div&gt;
+
+&lt;ul class=&quot;hr&quot; data-hover-reveal&gt;
+  &lt;li class=&quot;hr-row&quot; data-img=&quot;project-one.webp&quot; data-alt=&quot;Project page&quot;&gt;
+    &lt;button class=&quot;hr-toggle&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot;&gt;
+      &lt;span class=&quot;hr-n&quot;&gt;01&lt;/span&gt;&lt;span class=&quot;hr-t&quot;&gt;Project two&lt;/span&gt;&lt;span class=&quot;hr-m&quot;&gt;Identity&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;div class=&quot;hr-pane&quot;&gt;&lt;div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+&lt;script type=&quot;module&quot; src=&quot;image-trail.js&quot;&gt;&lt;/script&gt;</code></pre></div>
+    <div class="cx-tablewrap"><table class="cx-table"><thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td>data-images</td><td>[]</td><td>JSON list of image URLs for the trail (preloaded once).</td></tr><tr><td>data-step</td><td>90</td><td>Pointer travel in px between two images.</td></tr><tr><td>life / max (JS)</td><td>900 / 9</td><td>How long an image stays (ms) and how many can be on screen.</td></tr><tr><td>--it-w</td><td>clamp(140px,16vw,240px)</td><td>Trail image width.</td></tr><tr><td>data-img (row)</td><td></td><td>Image for that list row.</td></tr></tbody></table></div>
+  </div>
+</section>
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="mailto:zyqorbusiness@gmail.com">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code in this folder is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="../index.html">All components</a></li><li><a href="https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/image-trail" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li></ul>
+</footer>
+<script src="../_shared/base.js" defer></script>
+<script type="module" src="image-trail.js"></script>
+<script src="../_shared/review-floor.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zyqor Components &middot; 16 UI components</title>
+<meta name="description" content="16 reusable UI components by Zyqor Studio: magnetic button, split text, sticky story, marquee, cursor, image trail, preloader, page transition, quote carousel, mega menu, footer wordmark, colourway morph, travelling product, giant type hero, orbit fan and exploded callouts. Plain HTML, CSS and JS, keyboard and phone ready, reduced motion respected.">
+<meta name="theme-color" content="#ECE6DA">
+<link rel="icon" href="_shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="_shared/base.css">
+<style>
+:root{--bg:#ECE6DA;--ink:#1F2B2A;--acc:#D8613A}
+.ci-intro{padding:clamp(48px,9vw,120px) var(--pad) clamp(28px,4vw,44px);max-width:1360px;margin:0 auto}
+.ci-intro h1{font:780 clamp(48px,10vw,150px)/.88 var(--display);letter-spacing:-.045em;font-stretch:82%;margin:.15em 0 .25em}
+.ci-intro h1 .serif{color:var(--acc)}
+.ci-intro p{max-width:60ch;color:var(--soft);font-size:clamp(16px,1.6vw,19px);margin:0}
+.ci-rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ci-rules span{font:400 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:8px 10px;border-radius:999px}
+.ci-grid{max-width:1360px;margin:0 auto;padding:0 var(--pad) clamp(60px,8vw,110px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.ci-card{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--bg) 70%,#fff 30%);transition:border-color .3s}
+.ci-card:hover,.ci-card:focus-visible{border-color:var(--ink)}
+.ci-img{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--line)}
+.ci-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease-out)}
+.ci-card:hover .ci-img img{transform:scale(1.04)}
+.ci-meta{display:grid;gap:6px;padding:16px 18px 20px}
+.ci-n{color:var(--soft)}
+.ci-t{font:700 22px/1.1 var(--display);letter-spacing:-.02em}
+.ci-d{font-size:14px;color:var(--soft)}
+@media (max-width:980px){.ci-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.ci-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="index.html#grid">Skip to the components</a>
+<header class="cx-top">
+  <span class="cx-brand">Zyqor <span class="serif">Components</span></span>
+  <nav><a class="cx-hide-s" href="https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Source</span></a></nav>
+</header>
+<main id="main">
+<section class="ci-intro">
+  <p class="mono" style="color:var(--soft)">Zyqor Studio &middot; free, MIT</p>
+  <h1>Components, in <span class="serif">detail.</span></h1>
+  <p>16 reusable pieces, each rebuilt from scratch as plain HTML, CSS and JavaScript you can copy. Each one has a live demo and the same quality on a phone as on a laptop.</p>
+  <div class="ci-rules"><span>No framework</span><span>Phone = desktop</span><span>Keyboard + touch</span><span>Reduced motion</span><span>SVG icons only</span><span>Real assets only</span><span>Credited</span></div>
+</section>
+<section class="ci-grid" id="grid" aria-label="Components"><a class="ci-card" href="colourway-morph/index.html"><span class="ci-img"><img src="colourway-morph/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">01</span><span class="ci-t">Colourway morph</span><span class="ci-d">Variant switch floods background, headline and buttons with the product colour.</span></span></a><a class="ci-card" href="cursor-follower/index.html"><span class="ci-img"><img src="cursor-follower/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">02</span><span class="ci-t">Cursor follower</span><span class="ci-d">Dot + lagging ring, label over work, sticky ring on links, hides over inputs, off on touch.</span></span></a><a class="ci-card" href="exploded-callouts/index.html"><span class="ci-img"><img src="exploded-callouts/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">03</span><span class="ci-t">Exploded callouts</span><span class="ci-d">Product layers separate with thin lines and pill labels on each part.</span></span></a><a class="ci-card" href="footer-wordmark/index.html"><span class="ci-img"><img src="footer-wordmark/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">04</span><span class="ci-t">Footer with wordmark</span><span class="ci-d">Giant per-letter rising wordmark, Gmail-on-desktop / mailto-on-phone, copy email, local time, legal links.</span></span></a><a class="ci-card" href="giant-type-hero/index.html"><span class="ci-img"><img src="giant-type-hero/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">05</span><span class="ci-t">Giant type hero</span><span class="ci-d">Viewport-wide condensed word behind the product, swapping per variant.</span></span></a><a class="ci-card" href="image-trail/index.html"><span class="ci-img"><img src="image-trail/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">06</span><span class="ci-t">Image trail and hover reveal</span><span class="ci-d">Pointer image trail and a hover-reveal project list that turns into a tap accordion on phones.</span></span></a><a class="ci-card" href="magnetic-button/index.html"><span class="ci-img"><img src="magnetic-button/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">07</span><span class="ci-t">Magnetic button</span><span class="ci-d">Leans toward the pointer, fills from the entry point, rolls its label; tap ripple on phones.</span></span></a><a class="ci-card" href="marquee/index.html"><span class="ci-img"><img src="marquee/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">08</span><span class="ci-t">Marquee</span><span class="ci-d">Unbroken loop, speeds up with scroll velocity, flips with scroll direction, drag with inertia.</span></span></a><a class="ci-card" href="mega-menu/index.html"><span class="ci-img"><img src="mega-menu/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">09</span><span class="ci-t">Mega menu</span><span class="ci-d">Desktop mega panels with hover intent + keyboard; phone full-screen accordion sheet with focus trap.</span></span></a><a class="ci-card" href="orbit-fan/index.html"><span class="ci-img"><img src="orbit-fan/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">10</span><span class="ci-t">Orbit fan</span><span class="ci-d">Ring of items rotates the active one to the front; drag, keys and dots.</span></span></a><a class="ci-card" href="page-transition/index.html"><span class="ci-img"><img src="page-transition/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">11</span><span class="ci-t">Page transition</span><span class="ci-d">Circle reveal from the click point between pages (native View Transitions + fallback) and for a theme switch.</span></span></a><a class="ci-card" href="preloader/index.html"><span class="ci-img"><img src="preloader/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">12</span><span class="ci-t">Preloader</span><span class="ci-d">Counts real bytes of the files it loads, never flashes on cached loads, panel-wipe exit.</span></span></a><a class="ci-card" href="quote-carousel/index.html"><span class="ci-img"><img src="quote-carousel/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">13</span><span class="ci-t">Quote carousel</span><span class="ci-d">Native scroll-snap swipe, mouse drag with inertia, accessible autoplay with Pause; real quotes, no fake reviews.</span></span></a><a class="ci-card" href="split-text/index.html"><span class="ci-img"><img src="split-text/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">14</span><span class="ci-t">Split text reveal</span><span class="ci-d">Line-mask rise, letter flip and scroll-scrub reading highlight; re-measures lines, screen-reader safe.</span></span></a><a class="ci-card" href="sticky-story/index.html"><span class="ci-img"><img src="sticky-story/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">15</span><span class="ci-t">Sticky storytelling</span><span class="ci-d">Pinned media with chapter wipes, progress line, numbered rail; same on phone.</span></span></a><a class="ci-card" href="travelling-product/index.html"><span class="ci-img"><img src="travelling-product/preview.webp" alt="" width="720" height="450" loading="lazy" decoding="async"></span><span class="ci-meta"><span class="ci-n mono">16</span><span class="ci-t">Travelling product</span><span class="ci-d">One product stays pinned while chapters rearrange around it on scroll.</span></span></a></section>
+
+</main>
+<footer class="cx-foot">
+  <div><a class="cx-hire" href="https://zyqor-portfolio.sites.tab.bot/" target="_blank" rel="noopener noreferrer">Hire Zyqor Studio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Websites from $300. Code here is MIT.</p></div>
+  <ul><li><a href="mailto:zyqorbusiness@gmail.com">zyqorbusiness@gmail.com</a></li><li><a href="https://wa.me/919547908593" target="_blank" rel="noopener noreferrer">WhatsApp +91 95479 08593</a></li></ul>
+  <ul><li><a href="https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li><li><a href="https://github.com/zyqorbusiness-lab/best-website-designer/blob/main/docs/how-top-designers-build-unique-sites.md" target="_blank" rel="noopener noreferrer">How top designers build unique sites</a></li></ul>
+</footer>
+<script src="_shared/base.js" defer></script>
+<script src="_shared/review-floor.js"></script>
+</body>
+</html>

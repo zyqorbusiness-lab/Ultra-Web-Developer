@@ -1,0 +1,91 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const GATE = join(ROOT, 'tools', 'ship-gate.mjs'), RECEIPT = join(ROOT, 'tools', 'read-receipt.mjs');
+const node = (args) => spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+
+function crc32(buf) { let c, crc = ~0; for (const b of buf) { c = (crc ^ b) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; } return ~crc >>> 0; }
+function png(w, h) {
+  const chunk = (t, d) => { const len = Buffer.alloc(4); len.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(w * 3, 60)]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.concat(Array(h).fill(row)))), chunk('IEND', Buffer.alloc(0))]);
+}
+// a small site that passes the four static checkers at the NORMAL tier
+function goodSite() {
+  const d = mkdtempSync(join(tmpdir(), 'gate-'));
+  writeFileSync(join(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harbour Bakery - fresh bread in Leith, Edinburgh</title><meta name="description" content="Harbour Bakery bakes sourdough and rye every morning in Leith. Order ahead or walk in before nine for the first loaves."><link rel="canonical" href="https://example.com/"><link rel="icon" href="favicon.svg"><meta property="og:title" content="Harbour Bakery"><meta property="og:description" content="Sourdough and rye, baked every morning in Leith."><meta property="og:image" content="https://example.com/og.png"><meta property="og:url" content="https://example.com/"><meta name="twitter:card" content="summary_large_image"><style>a:focus-visible{outline:3px solid #123}@media (prefers-reduced-motion:reduce){*{animation:none}}</style></head><body><main><h1>Bread from the harbour</h1><p>We bake in small batches and open at seven.</p></main></body></html>`);
+  writeFileSync(join(d, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml\n');
+  writeFileSync(join(d, 'sitemap.xml'), '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com/</loc></url></urlset>\n');
+  writeFileSync(join(d, 'og.png'), png(1200, 630));
+  return d;
+}
+// read the route, then say back every ACK code printed at the end of each skill
+function readAndAck(d, tier = 'normal') {
+  const rc = node([RECEIPT, d, '--route', '--tier', tier]); assert.equal(rc.status, 0, rc.stderr);
+  const toks = [...rc.stdout.matchAll(/^ACK ([\w-]+): ([0-9a-f]{8})/gm)].map((m) => m[1] + ':' + m[2]);
+  const ak = node([RECEIPT, d, '--ack', ...toks]); assert.equal(ak.status, 0, ak.stderr);
+  return rc;
+}
+const read = (d) => JSON.parse(readFileSync(join(d, '.build', 'gate-report.json'), 'utf8'));
+const status = (rep, name) => rep.results.find((r) => r.name === name).status;
+
+test('no read receipts: the gate fails and names the skills not read', () => {
+  const d = goodSite(); const r = node([GATE, d, '--tier', 'normal', '--static-only']);
+  assert.equal(r.status, 1, r.stdout);
+  const rep = read(d); assert.equal(status(rep, 'read-receipts'), 'FAIL');
+  assert.match(rep.results[0].detail, /not read/);
+});
+
+test('with receipts and a clean site, static-only can never PASS: it is INCOMPLETE (exit 3)', () => {
+  const d = goodSite();
+  const rc = readAndAck(d);
+  assert.match(rc.stdout, /skills\/taste-skill\/SKILL\.md/, 'the receipt tool prints the whole skill');
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']);
+  const rep = read(d);
+  for (const n of ['read-receipts', 'seo-check', 'copy-lint', 'tier-check', 'web-security']) assert.equal(status(rep, n), 'PASS', n + '\n' + r.stdout);
+  assert.equal(status(rep, 'a11y-check'), 'NOTRUN'); assert.equal(status(rep, 'qa-harness'), 'NOTRUN');
+  assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 2/);
+});
+
+test('a receipt whose skill changed since it was read is rejected', () => {
+  const d = goodSite(); readAndAck(d);
+  const f = join(d, '.build', 'receipts.json'); const rec = JSON.parse(readFileSync(f, 'utf8'));
+  rec['taste-skill'].sha256 = '0'.repeat(64); writeFileSync(f, JSON.stringify(rec));
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']); assert.equal(r.status, 1);
+  assert.match(read(d).results[0].detail, /taste-skill \(changed since read\)/);
+});
+
+test('a failing checker fails the gate even when everything else passes (broken SEO)', () => {
+  const d = goodSite(); readAndAck(d);
+  writeFileSync(join(d, 'robots.txt'), ''); // seo-check wants a Sitemap line
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']); assert.equal(r.status, 1, r.stdout);
+  assert.equal(status(read(d), 'seo-check'), 'FAIL');
+});
+
+test('gate refuses a missing folder and a missing tier (exit 2)', () => {
+  assert.equal(node([GATE, join(tmpdir(), 'no-such-site-xyz'), '--tier', 'normal']).status, 2);
+  assert.equal(node([GATE, goodSite()]).status, 2);
+  assert.ok(existsSync(GATE));
+});
+
+test('second factor: skills read but never acknowledged (no ACK code given back) fail the gate; a wrong code is refused', () => {
+  const d = goodSite(); node([RECEIPT, d, '--route', '--tier', 'normal']);
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']); assert.equal(r.status, 1);
+  assert.match(read(d).results[0].detail, /no ACK code given back/);
+  assert.equal(node([RECEIPT, d, '--ack', 'taste-skill:deadbeef']).status, 1);
+});
+
+test('a failing checker shows up to two red-flag lines in the gate detail, not just the last line', () => {
+  const d = goodSite(); readAndAck(d); writeFileSync(join(d, 'robots.txt'), '');
+  node([GATE, d, '--tier', 'normal', '--static-only']);
+  const det = read(d).results.find((x) => x.name === 'seo-check').detail;
+  assert.ok(det.length > 10 && det.split(' | ').length <= 2, det);
+});

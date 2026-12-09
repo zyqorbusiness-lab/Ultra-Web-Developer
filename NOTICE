@@ -1,0 +1,53 @@
+NOTICE
+======
+
+This repository bundles third-party open-source work. Including it here does
+not imply that any upstream author or organisation endorses this repository,
+Zyqor Studio, or any site built with it.
+
+1. Modern Web Guidance (guidance/)
+   Copyright Google LLC and contributors. Licensed under the Apache License,
+   Version 2.0 (guidance/LICENSE). Vendored unmodified from the npm package
+   modern-web-guidance 1.0.4; see guidance/VENDORED.json for the exact
+   upstream, version, content build and update path, and
+   guidance/THIRD_PARTY_NOTICES for upstream's own notices.
+   Upstream: https://github.com/GoogleChrome/modern-web-guidance
+   Docs:     https://developer.chrome.com/docs/modern-web-guidance
+   This repository is an independent bundle and is not a Google product.
+
+2. three.js, Lenis, GSAP and ScrollTrigger (vendor/, see vendor/README.md)
+   three.js: MIT, Copyright 2010-2026 three.js authors, https://github.com/mrdoob/three.js
+   Lenis: MIT, https://github.com/darkroomengineering/lenis
+   GSAP and ScrollTrigger: NOT MIT. GreenSock Standard "No Charge" Licence
+   (https://gsap.com/standard-license, effective 30 April 2025, read 8 Dec 2026),
+   Copyright 2026 GreenSock / Webflow. Free for any website including commercial
+   use; prohibited in tools that let users build visual animations without code
+   and compete with Webflow. This repository is a code kit and must not become
+   such a tool. The licence notice inside each file stays unaltered.
+
+3. Fonts (components/_shared/assets/fonts/, showcase/humdinger/fonts/)
+   Bricolage Grotesque (Mathieu Triay), Archivo (Omnibus-Type),
+   Instrument Serif (Rodrigo Fuenzalida, Jordan Egstad),
+   JetBrains Mono (JetBrains) - all SIL Open Font License 1.1.
+
+4. scroll-world
+   Engine rules adapted into the motion/scroll skills, MIT licence,
+   Copyright (c) 2026 cyw. https://github.com/oso95/scroll-world
+
+5. Gravitas (methodology credit, not vendored)
+   The workflow's evidence rules in WORKFLOW.md credit Gravitas by
+   udaysharmadev (MIT), https://github.com/udaysharmadev/Gravitas -
+   the six invariants are summarised there and linked, not copied.
+
+Design-skill additions (4 Dec 2026), all MIT:
+   skills/taste-skill/ from github.com/Leonxlnx/taste-skill (Leonxlnx; bundled photo/icon/object assets omitted, see UPSTREAM-ASSETS.md)
+   skills/emil-design-engineering/ from github.com/emilkowalski/skills (Emil Kowalski)
+   skills/vercel-web-design-guidelines/ from github.com/vercel-labs/agent-skills (Vercel; MIT per upstream README)
+   skills/anti-ui-slop/ credits two free Uizze pages (uizze.com) by link; nothing vendored.
+
+Licence scope: the MIT licence in LICENSE covers the original work in this
+repository (skills/, components/, docs/ except where a file states otherwise,
+tools/, tests/), except the Zyqor Z favicon (favicon.svg, components/_shared/favicon.svg) and
+skills/motion-graphics-blender/examples/product_podium-blender-4.5.9.png, which are all rights
+reserved until the owner decides. Everything listed above keeps its own licence. See also
+CREDITS.md.

@@ -1,0 +1,28 @@
+{
+  "name": "ultra-web-developer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Zyqor Studio's website-building toolkit: 43 skills + 16 reusable components + vendored Modern Web Guidance (Google Chrome, Apache-2.0) + an evidence-driven build workflow.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "guidance": "node tools/guidance.mjs",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "update-guidance": "node tools/update-guidance.mjs",
+    "ship-gate": "node tools/ship-gate.mjs",
+    "repo-gate": "node tools/repo-gate.mjs",
+    "hooks": "git config core.hooksPath .githooks",
+    "read-receipt": "node tools/read-receipt.mjs",
+    "llms": "node tools/build-llms.mjs",
+    "skills-add": "node tools/skills-add.mjs",
+    "audit": "node tools/audit.mjs",
+    "finish-check": "node tools/finish-check.mjs"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "framer-motion": "^15.0.1"
+  }
+}

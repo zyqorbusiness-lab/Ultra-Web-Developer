@@ -1,0 +1,23 @@
+name: Suggest a skill, component or reference
+description: Propose something new. It must be free, genuinely good, and not already in the repo.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to add
+      description: Name it and say what job it does in the build process (START-HERE Steps 1-10).
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source and licence
+      description: URL and licence (MIT, CC0, etc.). Paid or unclear licences are not accepted.
+    validations:
+      required: true
+  - type: textarea
+    id: bar
+    attributes:
+      label: Why it clears the quality bar
+      description: Check the repo for duplicates first and name what you searched.
