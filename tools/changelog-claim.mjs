@@ -19,17 +19,17 @@ const skip = (why) => {
 if (run('git', ['rev-parse', '--is-inside-work-tree']).status !== 0) skip('not a git checkout');
 const addedBullets = (d) => out(d).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1)).filter((l) => l.startsWith('- '));
 let mode, changed, bullets;
-const staged = run('git', ['diff', '--cached', '--name-only']);
+const staged = run('git', ['diff', '--cached', '--name-only', '--no-renames']);
 const hasOrigin = run('git', ['rev-parse', '--verify', '-q', 'origin/main']).status === 0
   && Number(out(run('git', ['rev-list', '--count', 'origin/main..HEAD'])).trim() || '0') > 0;
 if (staged.status === 0 && out(staged).trim()) {
   mode = 'staged'; changed = out(staged).trim().split('\n');
   bullets = addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md']));
 } else if (hasOrigin) {
-  mode = 'origin/main..HEAD'; changed = out(run('git', ['diff', '--name-only', 'origin/main..HEAD'])).trim().split('\n');
+  mode = 'origin/main..HEAD'; changed = out(run('git', ['diff', '--name-only', '--no-renames', 'origin/main..HEAD'])).trim().split('\n');
   bullets = addedBullets(run('git', ['diff', 'origin/main..HEAD', '--', 'CHANGELOG.md']));
 } else if (run('git', ['rev-parse', '--verify', '-q', 'HEAD~1']).status === 0) {
-  mode = 'HEAD~1..HEAD'; changed = out(run('git', ['diff', '--name-only', 'HEAD~1', 'HEAD'])).trim().split('\n');
+  mode = 'HEAD~1..HEAD'; changed = out(run('git', ['diff', '--name-only', '--no-renames', 'HEAD~1', 'HEAD'])).trim().split('\n');
   bullets = addedBullets(run('git', ['diff', 'HEAD~1', 'HEAD', '--', 'CHANGELOG.md']));
 } else {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
@@ -40,7 +40,7 @@ const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidan
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);
 const namedIn = (b) => b.includes('(record only)') ? [] : [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''));
 const named = [...new Set(bullets.flatMap(namedIn))];
-const covers = (p, f) => f === p || f.startsWith(p + '/') || (!p.includes('/') && f.split('/').pop() === p);
+const covers = (p, f) => p.includes('/') ? (f === p || f.startsWith(p + '/')) : f === p; // a bare name covers only the root file of that name (C251)
 const pkgLockOk = named.some((p) => p === 'package.json' || p.endsWith('/package.json'));
 const uncovered = changed.filter((f) => !ALLOW.has(f) && !(f === 'package-lock.json' && pkgLockOk)
   && !named.some((p) => covers(p, f)));

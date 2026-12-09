@@ -200,14 +200,16 @@ test('guard: a .github/ workflow change whose bullet names it exits 0', () => {
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
 
-test('guard: a bullet may name ci.yml by bare file name (rule-based naming)', () => {
+test('guard: a bare name covers only the ROOT file of that name (C251); nested files need the path or parent folder', () => {
   const { d, g } = repo();
   mkdirSync(join(d, '.github/workflows'), { recursive: true });
   writeFileSync(join(d, '.github/workflows/ci.yml'), 'name: ci\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- ci.yml now installs Pillow before npm test\n');
   g(['add', '-A']);
-  const r = runTool(d);
-  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+  assert.equal(runTool(d).status, 1, 'bare ci.yml must not cover .github/workflows/ci.yml');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .github/workflows/ci.yml now installs Pillow before npm test\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 0, 'full path names it');
 });
 
 test('guard: package-lock.json is covered when a bullet names package.json', () => {
@@ -243,4 +245,28 @@ test('guard: a new root file (vercel.json) with no naming bullet exits 1; named 
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds vercel.json for the deploy output directory and docs/a.md\n');
   g(['add', '-A']);
   assert.equal(runTool(d).status, 0);
+});
+
+test('guard: a rename lists both sides (--no-renames); naming only the new path exits 1 (C250)', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'tools'), { recursive: true });
+  writeFileSync(join(d, 'tools/old.mjs'), 'x\n');
+  g(['add', '-A']); g(['commit', '-qm', 'add old']);
+  assert.equal(g(['mv', 'tools/old.mjs', 'tools/new.mjs']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds tools/new.mjs\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 1, 'old path must be named too');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- renames tools/old.mjs to tools/new.mjs\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 0);
+});
+
+test('guard: "reword README.md" does not cover a nested README (C251)', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'skills/b'), { recursive: true });
+  writeFileSync(join(d, 'skills/b/README.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- reword README.md\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
 });
