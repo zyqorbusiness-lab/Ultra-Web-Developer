@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,4 +37,46 @@ test('T-R4 tracking values match type-scale.mjs tracking() at the band edges', a
   assert.equal(tracking(56), '-0.035em');
   assert.match(t, /T-R4 \|[^\n]*-0\.04em at 80px\+, -0\.035em at 56-80px/);
   assert.match(t, /56-80px[^\n]*-0\.035em/); // the by-size table row agrees
+});
+
+test('section 3 scale block matches type-scale.mjs --css output exactly', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync('node', [join(ROOT, 'skills/typography-premium/scripts/type-scale.mjs'), '--css'], { encoding: 'utf8' });
+  for (const m of out.matchAll(/^\s+(--fs-[a-z0-9]+:clamp\([^;]+\));/gm)) {
+    assert.ok(skill.includes(m[1]), `SKILL.md section 3 drifted from the tool: ${m[1]}`);
+  }
+});
+
+test('house scale table At 360/1440 column matches type-scale.mjs --check', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const tool = join(ROOT, 'skills/typography-premium/scripts/type-scale.mjs');
+  const at = (clamp, vw) => {
+    const out = execFileSync('node', [tool, '--check', clamp], { encoding: 'utf8' });
+    const line = out.split('\n').find((l) => l.trim().startsWith(`${vw}px wide`));
+    return Number(line.match(/->\s+([\d.]+)px/)[1]);
+  };
+  const rows = [
+    ['clamp(2.75rem, 6.5vw + 1rem, 6.5rem)', 44, 104],
+    ['clamp(2rem, 4vw + 0.5rem, 4rem)', 32, 64],
+    ['clamp(1.25rem, 2vw, 1.75rem)', 20, 28],
+    ['clamp(1rem, 1.1vw, 1.15rem)', 16, 16],
+  ];
+  for (const [clamp, at360, at1440] of rows) {
+    assert.ok(skill.includes(`\`${clamp}\``), `house table lost ${clamp}`);
+    assert.equal(at(clamp, 360), at360, `${clamp} at 360`);
+    assert.equal(at(clamp, 1440), at1440, `${clamp} at 1440`);
+  }
+  assert.ok(skill.includes('| 16 / 16px'), 'house Body row must quote the real 1440 value (16px, ceiling bites from about 1670px)');
+});
+
+test('section 11 font claims match the files on disk', () => {
+  const dir = join(ROOT, 'skills/typography-premium/examples/fonts');
+  for (const f of ['instrumentserif-400.woff2', 'instrumentserif-400-italic.woff2', 'jetbrainsmono-400.woff2']) {
+    assert.ok(existsSync(join(dir, f)), `missing ${f}`);
+    assert.ok(existsSync(join(dir, f + '.credit.json')), `missing credit for ${f}`);
+  }
+  for (const f of ['bricolage-axes.woff2', 'archivo-var.woff2']) {
+    assert.ok(!existsSync(join(dir, f)), `${f} is not in examples/fonts (loads from components/_shared)`);
+    assert.ok(existsSync(join(ROOT, 'components/_shared/assets/fonts', f)), `missing shared ${f}`);
+  }
 });

@@ -8404,7 +8404,7 @@ The studio's house values are also good and are what Zyqor concepts ship with:
 | H1 | `clamp(2.75rem, 6.5vw + 1rem, 6.5rem)` | 44 / 104px | 0.96 | -0.04em | 600 |
 | H2 | `clamp(2rem, 4vw + 0.5rem, 4rem)` | 32 / 64px | 1.04 | -0.03em | 600 |
 | H3 | `clamp(1.25rem, 2vw, 1.75rem)` | 20 / 28px | 1.2 | -0.02em | 500-600 |
-| Body | `clamp(1rem, 1.1vw, 1.15rem)` | 16 / 18.4px | 1.65 | 0 | 400 |
+| Body | `clamp(1rem, 1.1vw, 1.15rem)` | 16 / 16px (the 1.15rem = 18.4px ceiling only bites from about 1670px wide) | 1.65 | 0 | 400 |
 | Eyebrow / index | mono `0.75rem`, uppercase | 12px | 1 | +0.14em | 500 |
 
 (`type-scale.mjs --check` verified the H1 numbers.)
@@ -8613,7 +8613,7 @@ this repo, a `.credit.json` beside the file (the credit gate fails without it).
 |---|---|
 | `scripts/type-scale.mjs` | fluid scale generator, clamp evaluator, tracking/leading rules (ES module, also importable) |
 | `examples/index.html` | specimen: scale, pairing, masked reveal, italic keyword, mono tags, scroll-lit manifesto, self-tests |
-| `examples/fonts/` | Bricolage Grotesque, Archivo, Instrument Serif (roman + italic), JetBrains Mono, all SIL OFL 1.1, each with a `.credit.json` |
+| `examples/fonts/` | Instrument Serif (roman + italic) and JetBrains Mono 400, all SIL OFL 1.1, each with a `.credit.json`; the example's Bricolage Grotesque and Archivo load from `components/_shared/assets/fonts/` |
 
 ## Sources
 
