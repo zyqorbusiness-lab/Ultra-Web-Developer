@@ -37,6 +37,7 @@ add(/cubic-bezier|ease/i.test(tok) && /\d+\s*ms|\d(\.\d+)?\s*s\b/.test(tok), 'to
 add(/spacing|gap|margin|gutter/i.test(tok), 'tokens: spacing values (page edge, gaps) desktop and phone');
 
 // 3. banned palette: pure black, purple/violet hues, decorative gradients
+// The purple check below works on the HSL hue wheel (255-320); colour-systems R5 bans the same family on the OKLCH wheel (275-335). Different spaces, intentionally stated, not a drift.
 const isPurple = (h) => { const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.12) return false; let hue;
   if (mx === r) hue = 60 * (((g - b) / d) % 6); else if (mx === g) hue = 60 * ((b - r) / d + 2); else hue = 60 * ((r - g) / d + 4); if (hue < 0) hue += 360; return hue >= 255 && hue <= 320; };
