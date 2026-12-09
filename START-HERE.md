@@ -117,7 +117,7 @@ Layout assembles structure + colour + type on a grid. Anti-slop (also called ant
 - [skills/emil-design-engineering/SKILL.md](skills/emil-design-engineering/SKILL.md): 3 vendored sub-skills (polish and animation decisions, frame-drop diagnosis, layout-shift hunting with a script). Use: last polish pass or a jank bug.
 - [skills/taste-skill/SKILL.md](skills/taste-skill/SKILL.md): the "taste" skill, a vendored anti-slop frontend rule set (MIT). Use: when starting a professional site build.
 - [skills/anti-ui-slop/SKILL.md](skills/anti-ui-slop/SKILL.md): countable checklist that catches default-looking design (template heroes, repeated section skeletons, filler copy, colour and surface defaults). Use: before and after every UI pass, and again at the quality gate (Step 9).
-- Where the anti-slop skills came from: the owner asked for them on 4 Dec. The paid hosted service behind one of them (Uizze) was not bought; only a pointer note and free content are here.
+- Where the anti-slop skills came from: they were asked for on 4 Dec. The paid hosted service behind one of them (Uizze) was not bought; only a pointer note and free content are here.
 
 ## Step 7. Motion
 
@@ -126,7 +126,7 @@ Motion is designed after the static layout reads well, and prototyped before it 
 - [skills/motion-and-scroll-storytelling/SKILL.md](skills/motion-and-scroll-storytelling/SKILL.md): motion tokens, three easing curves, scroll stories (GSAP ScrollTrigger and Lenis), the motion-budget rule (one loud layer only). Use: for any scroll or reveal animation.
 - [skills/micro-interactions-and-cursor/SKILL.md](skills/micro-interactions-and-cursor/SKILL.md): hover, press, focus and cursor details for every control.
 - [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md): every animation needs a reduced-motion path. Do not skip.
-- [skills/scroll-video-hero/SKILL.md](skills/scroll-video-hero/SKILL.md) and [skills/threejs-3d-premium/SKILL.md](skills/threejs-3d-premium/SKILL.md): scroll-scrubbed video and 3D. **3D models: this repo bundles no model** (owner decision, 8 Dec 2026). The agent makes or generates the model per project: the client's product, or a free browser generator (Hyper3D, imageto3d.com, TRELLIS.2, Meshy; free-tier limits change, read each site's page), or code/Blender. Steps are in threejs-3d-premium section 2.
+- [skills/scroll-video-hero/SKILL.md](skills/scroll-video-hero/SKILL.md) and [skills/threejs-3d-premium/SKILL.md](skills/threejs-3d-premium/SKILL.md): scroll-scrubbed video and 3D. **3D models: this repo bundles no model** (house rule). The agent makes or generates the model per project: the client's product, or a free browser generator (Hyper3D, imageto3d.com, TRELLIS.2, Meshy; free-tier limits change, read each site's page), or code/Blender. Steps are in threejs-3d-premium section 2.
 
 ### Motion in React (Framer Motion)
 

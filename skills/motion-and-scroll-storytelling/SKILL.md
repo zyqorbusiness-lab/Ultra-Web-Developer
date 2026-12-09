@@ -53,7 +53,7 @@ Desktop gets the full motion set:
 | MO-R1 | **Purpose first.** Every animation answers: what changed, where it came from, what to notice, what action completed. | House rule: purpose first, motion second, decoration last. Animation exists to explain information. |
 | MO-R2 | **Different actions get different physics**: selection morphs, navigation keeps continuity, dragging has momentum, expansion changes shape, confirmation is short. | House rule: never reuse one scale/fade for every interaction. |
 | MO-R3 | **Central tokens, no scattered values.** | House rule: motion tokens; one change re-tunes the whole site. |
-| MO-R4 | **Reveals are fast and smooth: opacity + 16-24px rise, 400-520 ms, ease-out-expo, no bounce, no blur.** | What the owner picked after comparing three builds; the most reliable taste data recorded. |
+| MO-R4 | **Reveals are fast and smooth: opacity + 16-24px rise, 400-520 ms, ease-out-expo, no bounce, no blur.** | Picked after comparing three builds; the most reliable taste data recorded. |
 | MO-R5 | **Slow is for moments, not content.** 1.2-1.4 s only for image curtains, chapter changes, camera moves. | house rule, kept away from content reveals. |
 | MO-R6 | **Motion never blocks the user.** Interruptible; intros skippable; scroll never locked waiting for an animation. | House rule: no animation blocks user input. |
 | MO-R7 | **No endless loops by default.** Loops only when the idea IS motion, paused off-screen, stopped by reduced motion. | House rule for studio sites. |

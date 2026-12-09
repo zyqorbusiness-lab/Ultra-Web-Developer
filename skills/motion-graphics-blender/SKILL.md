@@ -6,7 +6,7 @@ license: MIT (code and text). Fonts are not included (SIL OFL, download them). E
 version: 2.1.0
 ---
 
-## v5 scope (owner decision: text and effects go to EffectCraft)
+## v5 scope (house rule: text and effects go to EffectCraft)
 **Blender is for real 3D OBJECTS only** — a product turntable, a device the camera flies around, a 3D logo object — rendered as a transparent PNG/WebP plate and composited in EffectCraft. **Never** use Blender for words/titles/captions (no 3D "SAVE"), glow, light sweeps, flat icons, simple tiles or UI cards: EffectCraft (`skills/reference-to-video/kit/templates/ec_kinetic/zq_lib.jsx`) does those, and qc.py fails a spec that uses Blender for text/effects. `text3d.py` is retired for reels. The face-lock v2 reel (Blender 3D SAVE + grey tiles + glow-on-dark) is the example of what not to ship.
 
 

@@ -124,7 +124,7 @@ Layout assembles structure + colour + type on a grid. Anti-slop (also called ant
 - [skills/emil-design-engineering/SKILL.md](skills/emil-design-engineering/SKILL.md): 3 vendored sub-skills (polish and animation decisions, frame-drop diagnosis, layout-shift hunting with a script). Use: last polish pass or a jank bug.
 - [skills/taste-skill/SKILL.md](skills/taste-skill/SKILL.md): the "taste" skill, a vendored anti-slop frontend rule set (MIT). Use: when starting a professional site build.
 - [skills/anti-ui-slop/SKILL.md](skills/anti-ui-slop/SKILL.md): countable checklist that catches default-looking design (template heroes, repeated section skeletons, filler copy, colour and surface defaults). Use: before and after every UI pass, and again at the quality gate (Step 9).
-- Where the anti-slop skills came from: the owner asked for them on 4 Dec. The paid hosted service behind one of them (Uizze) was not bought; only a pointer note and free content are here.
+- Where the anti-slop skills came from: they were asked for on 4 Dec. The paid hosted service behind one of them (Uizze) was not bought; only a pointer note and free content are here.
 
 ## Step 7. Motion
 
@@ -133,7 +133,7 @@ Motion is designed after the static layout reads well, and prototyped before it 
 - [skills/motion-and-scroll-storytelling/SKILL.md](skills/motion-and-scroll-storytelling/SKILL.md): motion tokens, three easing curves, scroll stories (GSAP ScrollTrigger and Lenis), the motion-budget rule (one loud layer only). Use: for any scroll or reveal animation.
 - [skills/micro-interactions-and-cursor/SKILL.md](skills/micro-interactions-and-cursor/SKILL.md): hover, press, focus and cursor details for every control.
 - [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md): every animation needs a reduced-motion path. Do not skip.
-- [skills/scroll-video-hero/SKILL.md](skills/scroll-video-hero/SKILL.md) and [skills/threejs-3d-premium/SKILL.md](skills/threejs-3d-premium/SKILL.md): scroll-scrubbed video and 3D. **3D models: this repo bundles no model** (owner decision, 8 Dec 2026). The agent makes or generates the model per project: the client's product, or a free browser generator (Hyper3D, imageto3d.com, TRELLIS.2, Meshy; free-tier limits change, read each site's page), or code/Blender. Steps are in threejs-3d-premium section 2.
+- [skills/scroll-video-hero/SKILL.md](skills/scroll-video-hero/SKILL.md) and [skills/threejs-3d-premium/SKILL.md](skills/threejs-3d-premium/SKILL.md): scroll-scrubbed video and 3D. **3D models: this repo bundles no model** (house rule). The agent makes or generates the model per project: the client's product, or a free browser generator (Hyper3D, imageto3d.com, TRELLIS.2, Meshy; free-tier limits change, read each site's page), or code/Blender. Steps are in threejs-3d-premium section 2.
 
 ### Motion in React (Framer Motion)
 
@@ -263,7 +263,7 @@ repo-gate runs `tools/changelog-claim.mjs`: every new CHANGELOG bullet names its
 
 ## Before you say done
 
-- **Beast quality gate (owner rule, 2026-12-04, strictest rule, no time
+- **Beast quality gate (house rule, the strictest rule, no time
   limit):** biggest focus on structure, colour theory, UI/UX design and
   animation. Keep upgrading until the site looks fully premium, a "beast"
   that cannot be upgraded further. Run the four-area checklist in
@@ -617,9 +617,9 @@ is not true supersampled.
 
 Reference images from other designers live in
 `docs/taste-profile/reference-photos/` with credits and a private-study
-note. **Overridden 2026-12-06:** the owner decided the 14 reference
-photos stay in the public repo, and allowed screenshots of sites
-featured by the two reference accounts (see
+note. **Overridden 2026-12-06 (house rule):** the 14 reference
+photos stay in the public repo, and screenshots of sites
+featured by the two reference accounts are allowed (see
 `docs/featured-site-coverage/`). The earlier rule was "never upload them
 to GitHub" (2026-12-04); it no longer applies to these two sets. Extended 8 Dec 2026: screenshots of any reference site may stay in the repo as study notes with credit to the source; video frames and Pinterest media still stay out. For any
 other third-party images, ask first. Technique and structure only —
@@ -693,7 +693,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 - Every step of every tier route has a gate sentence, at least one skill, and a start command that points at a real file (`tests/skill-frontmatter.test.mjs`, `route.mjs --lint` inside validate).
 - Every asset has a valid credit record on the allow-list, root files included (`tools/credits-check.mjs`, `tests/credits-root.test.mjs`).
 - Markdown links resolve; no stale paths; every demo page declares a favicon; one three.js copy only.
-- Private-chat markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
+- Private-chat markers, owner-decision attribution markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
 - The vendored guidance, three.js and GSAP versions and licences match their records.
 
 ## Enforced when the command is run (`tools/ship-gate.mjs`)
@@ -711,7 +711,7 @@ For one ranked findings list instead of five checker outputs, run `npm run audit
 
 Limit: nothing forces an agent to run the gate. It binds only when someone runs it, or when a hook or CI calls it.
 
-Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (owner order, 9 Dec 2026: simple site = fast route, premium = full route); the gate still runs every checker.
+Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (house rule: simple site = fast route, premium = full route); the gate still runs every checker.
 
 Why it is not run by itself: the gate and the receipts are commands in this repo, and no hook calls them. An agent that never runs them is not stopped.
 
@@ -1457,7 +1457,7 @@ Reference idea shape: "an object assembled by scroll". Client: an ADVANCED-tier 
 - [ ] Each taken technique mapped to a skill section or component.
 - [ ] Weight and reduced-motion findings compared with our tier budget and rules (borrow no site's weight or missing reduced-motion handling).
 - [ ] Credit line in the project notes, and in `CREDITS.md` when a technique is clearly derived.
-- [ ] One visit per site, no crawling. Screenshots of a reference site may stay in the repo as study notes (owner decision, 8 Dec 2026), each with credit to the source site; never put them in a client deliverable or portfolio.
+- [ ] One visit per site, no crawling. Screenshots of a reference site may stay in the repo as study notes (house rule), each with credit to the source site; never put them in a client deliverable or portfolio.
 - [ ] No "award-level" claim about our own site.
 
 ---
@@ -1576,7 +1576,7 @@ Query table (search the need, not the vibe; run 2-3 queries, open the best 3-5 p
 | Social proof | `testimonial section design`, `stats section web design` | Real numbers only, logo row placement |
 
 6. Credit what taught you: when a technique clearly comes from one pin or designer, name them in `CREDITS.md` as inspiration. Credit is honesty, not permission to copy.
-7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (owner decision, 8 Dec 2026). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
+7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (house rule). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
 
 ## 5. From reference to build
 
@@ -1633,7 +1633,7 @@ Not allowed, on any host including the owner's own staging or production: autono
 
 "I moved on" is not a state. A scanner hit with no reproduction is needs_validation, not confirmed.
 
-## Auto-upgrade rule (the owner's instruction)
+## Auto-upgrade rule
 
 If any case is confirmed: stop the other lanes on that area, fix, add a test that fails before and passes after, then widen. Ask "what else shares this shape" (same router, same loader, same mount, same role check) and review all of those too. Rotate any secret that could have been exposed. Record the finding and the fix in the report. Do not downgrade a finding because the fix is annoying.
 
@@ -2557,7 +2557,7 @@ version: 2.0.0
 
 # Gravitas thinking
 
-The six agreements below are also at the top of [AGENTS.md](../../AGENTS.md), which is the entry point for agents; this file adds the planning depths, the verification order and a worked example.
+[AGENTS.md](../../AGENTS.md) is the entry point for agents and points here; this file holds the six agreements, the planning depths, the verification order and a worked example.
 Upstream: [Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT), a reliability runtime for coding agents with hooks, validators and a CLI. Only the agreements travel here; the runtime is not vendored and needs upstream.
 One honest line: these agreements make any model's work verifiable; they do not turn one model into another. They remove the failures that make built sites look finished when they are not: ungrounded edits, silent scope creep, "done" with no evidence, the same failing command retried.
 
@@ -4370,7 +4370,7 @@ Desktop gets the full motion set:
 | MO-R1 | **Purpose first.** Every animation answers: what changed, where it came from, what to notice, what action completed. | House rule: purpose first, motion second, decoration last. Animation exists to explain information. |
 | MO-R2 | **Different actions get different physics**: selection morphs, navigation keeps continuity, dragging has momentum, expansion changes shape, confirmation is short. | House rule: never reuse one scale/fade for every interaction. |
 | MO-R3 | **Central tokens, no scattered values.** | House rule: motion tokens; one change re-tunes the whole site. |
-| MO-R4 | **Reveals are fast and smooth: opacity + 16-24px rise, 400-520 ms, ease-out-expo, no bounce, no blur.** | What the owner picked after comparing three builds; the most reliable taste data recorded. |
+| MO-R4 | **Reveals are fast and smooth: opacity + 16-24px rise, 400-520 ms, ease-out-expo, no bounce, no blur.** | Picked after comparing three builds; the most reliable taste data recorded. |
 | MO-R5 | **Slow is for moments, not content.** 1.2-1.4 s only for image curtains, chapter changes, camera moves. | house rule, kept away from content reveals. |
 | MO-R6 | **Motion never blocks the user.** Interruptible; intros skippable; scroll never locked waiting for an animation. | House rule: no animation blocks user input. |
 | MO-R7 | **No endless loops by default.** Loops only when the idea IS motion, paused off-screen, stopped by reduced motion. | House rule for studio sites. |
@@ -4701,7 +4701,7 @@ license: MIT (code and text). Fonts are not included (SIL OFL, download them). E
 version: 2.1.0
 ---
 
-## v5 scope (owner decision: text and effects go to EffectCraft)
+## v5 scope (house rule: text and effects go to EffectCraft)
 **Blender is for real 3D OBJECTS only** — a product turntable, a device the camera flies around, a 3D logo object — rendered as a transparent PNG/WebP plate and composited in EffectCraft. **Never** use Blender for words/titles/captions (no 3D "SAVE"), glow, light sweeps, flat icons, simple tiles or UI cards: EffectCraft (`skills/reference-to-video/kit/templates/ec_kinetic/zq_lib.jsx`) does those, and qc.py fails a spec that uses Blender for text/effects. `text3d.py` is retired for reels. The face-lock v2 reel (Blender 3D SAVE + grey tiles + glow-on-dark) is the example of what not to ship.
 
 
@@ -5320,7 +5320,7 @@ Ships only if:
 - [ ] Lighting: HDRI (1k .hdr, same file on phone), ACES Filmic (or AgX), a soft contact shadow, exposure tuned; day/night states both art-directed if present.
 - [ ] Cinematic scroll: 4-6 camera beats with eased transitions; the product reacts (rotates, separates, changes finish or light); type and UI follow.
 - [ ] At least one configurator or state change (finish, variant, light mode, exploded view) and 2-3 micro-interactions.
-- [ ] Liquid-glass UI with a non-glass fallback: glass on chrome and controls only, never on reading text; `slop-check` warns above 3 `backdrop-filter` declarations. (Owner decision 9 Dec 2026: he was shown both wordings and said to pick the better one; the `liquid-glass-ui` advice won over the older every-screen wording, which is dropped.)
+- [ ] Liquid-glass UI with a non-glass fallback: glass on chrome and controls only, never on reading text; `slop-check` warns above 3 `backdrop-filter` declarations. (House rule: the `liquid-glass-ui` advice won over the older every-screen wording, which is dropped.)
 - [ ] Phone runs the **same** live model, textures and HDRI (compressed), lazy and paused off-screen; a 1440 vs 390 side-by-side and a close-up crop prove it.
 - [ ] Desktop <= 8 MB own files; the model starts loading after first paint with a finished poster in place.
 - [ ] Maker logos/text on scans painted out; CC-BY attributions exact.
@@ -5376,7 +5376,7 @@ What follows from the JS budgets in `performance-desktop-max-and-mobile` §1:
   budget (250 KB) for that page, keeps the NORMAL weight budget (model <= 400 KB), and the notes say so. (This
   reconciles the two numbers; it is Zyqor's planning rule.)
 - **ADVANCED (250 KB)**: three.js + GLTFLoader + meshopt + GSAP + ScrollTrigger + Lenis = 286 KB with the full modules, 36 KB over the budget.
-  **The full-module stack is over the ADVANCED budget; only a tree-shaken or split bundle is allowed.** The budget does not move. Plainly: an ADVANCED flagship does not fit 250 KB with untreeshaken vendor files (Lenis is only 6 KB, so dropping it does not help). Owner's decision: the budget stays at 250 KB and only a tree-shaken bundle may ship. One measured build (9 Dec 2026): `showcase/humdinger/js/scene.js` + `GLTFLoader` + the meshopt decoder + GSAP + ScrollTrigger + Lenis, bundled with esbuild (minified, tree-shaking on, three.js 0.187.0 unminified source from npm) is 570,829 B raw and **156,761 B gzip-6 (156.8 KB), within 250 KB**, reproduced from the repo root with `npm i --no-save esbuild three@0.187.0` then `node tools/measure-bundle.mjs` (pinned to 0.187.0, matches vendor/three r187; the tool prints raw and gzip-6 size and exits 1 when over 250 KB). It includes the scene's own code; GLTFLoader and meshopt are bundled but this scene does not load a GLB, so a real GLB scene will be a little larger. Choose meshopt over Draco here (Draco's JS decoder alone is 120 KB; the WASM build is 75 KB (wrapper 11.7 KB + `.wasm` 63.5 KB, gzip-6, measured) but is a separate file to count, and still ten times meshopt's 8 KB).
+  **The full-module stack is over the ADVANCED budget; only a tree-shaken or split bundle is allowed.** The budget does not move. Plainly: an ADVANCED flagship does not fit 250 KB with untreeshaken vendor files (Lenis is only 6 KB, so dropping it does not help). House rule: the budget stays at 250 KB and only a tree-shaken bundle may ship. One measured build (9 Dec 2026): `showcase/humdinger/js/scene.js` + `GLTFLoader` + the meshopt decoder + GSAP + ScrollTrigger + Lenis, bundled with esbuild (minified, tree-shaking on, three.js 0.187.0 unminified source from npm) is 570,829 B raw and **156,761 B gzip-6 (156.8 KB), within 250 KB**, reproduced from the repo root with `npm i --no-save esbuild three@0.187.0` then `node tools/measure-bundle.mjs` (pinned to 0.187.0, matches vendor/three r187; the tool prints raw and gzip-6 size and exits 1 when over 250 KB). It includes the scene's own code; GLTFLoader and meshopt are bundled but this scene does not load a GLB, so a real GLB scene will be a little larger. Choose meshopt over Draco here (Draco's JS decoder alone is 120 KB; the WASM build is 75 KB (wrapper 11.7 KB + `.wasm` 63.5 KB, gzip-6, measured) but is a separate file to count, and still ten times meshopt's 8 KB).
 - **PREMIUM (600 KB)**: room for three.js, loaders, Draco or KTX2, GSAP, and your own scene code (aim < 100 KB).
 
 Matter.js (25 KB) makes 2D physics an ADVANCED technique that can also fit a NORMAL budget when it is the only
@@ -5539,7 +5539,7 @@ Real runs, so you know what the tool can and cannot tell you:
 
 - The only worked example in this repo is `showcase/humdinger/`, which is ADVANCED tier. The repo has no PREMIUM example; do not cite one.
 
-- Zyqor Studio house tiers and rules (studio-defined): $300 simple but premium; $1k scroll-based 3D + premium; $10k everything; phone same quality; glass on chrome and controls only, never on reading text (owner picked this wording 9 Dec 2026, checklist in 2.3); PC no compromise; no endless loops.
+- Zyqor Studio house tiers and rules (studio-defined): $300 simple but premium; $1k scroll-based 3D + premium; $10k everything; phone same quality; glass on chrome and controls only, never on reading text (house rule, checklist in 2.3); PC no compromise; no endless loops.
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: per-tier use of the scroll-scrubbed video technique (connectors optional, stills-only fallback), previz-then-final cost discipline.
 - Awwwards scoring weights (Design 40%, Usability 30%, Creativity 20%, Content 10%), checked 8 Dec 2026 at https://www.awwwards.com/about-evaluation/ and https://www.webdesignawards.io/awards/awwwards.
 - Library sizes (minified bytes and gzip -6, the unit section 2.5 declares and vendor-size.mjs computes), section 2.5: three.js, loaders, matter.js (earlier measurement); GSAP, ScrollTrigger and Lenis re-measured 8 Dec 2026.
@@ -7325,7 +7325,7 @@ version: 3.0.0
 
 # Sound design for reels (scripted)
 
-## Rules (measured from 6 reference reels, not published benchmarks; the owner's latest levels)
+## Rules (measured from 6 reference reels, not published benchmarks)
 | visual event | sound | timing | level vs voice |
 |---|---|---|---|
 | cut / whip / zoom-through | whoosh 0.3-0.6 s, plus a sub hit | starts 3-5 frames early, peaks on the cut (`lead` 0.12-0.3 s) | -10 dB (sub -14) |

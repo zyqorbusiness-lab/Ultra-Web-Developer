@@ -54,9 +54,9 @@ To use it, copy `footer-wordmark.js` and `footer-wordmark.css`. Everything else 
 ## Behaviour (desktop, phone, keyboard, reduced motion)
 
 - Wordmark letters rise in a stagger when the footer is a quarter visible, and the whole mark drifts up slightly with scroll.
-- Email opens Gmail compose on a desktop and the phone's mail app on touch (owner rule).
+- Email opens Gmail compose on a desktop and the phone's mail app on touch (house rule).
 - Copy feedback is short and quiet; if the clipboard is blocked, the address is shown instead.
-- Real Privacy and Terms links (owner rule: a site without them is a mistake).
+- Real Privacy and Terms links (house rule: a site without them is a mistake).
 - Buttons and links get a visible accent focus outline (`:focus-visible`).
 - `footerWordmark(root)` returns `{ destroy() }`: the scroll listener, IntersectionObserver, clock interval, copy timeouts and click handlers are all removed, so the footer unmounts cleanly. The auto-init stores the controller on the element (`el.__fw`).
 - prefers-reduced-motion: the wordmark is simply there, no rise, no drift.
@@ -75,7 +75,7 @@ CSS does the motion (letter rise, drift, underlines are transforms and transitio
 
 ## Credits
 
-- Technique: a per-letter rising footer wordmark. Written from scratch; no code copied. Owner rule: a site without Privacy and Terms links is a mistake, so the demo links real legal pages.
+- Technique: a per-letter rising footer wordmark. Written from scratch; no code copied. House rule: a site without Privacy and Terms links is a mistake, so the demo links real legal pages.
 - Contact details are Zyqor Studio's real ones.
 
 ## Licence

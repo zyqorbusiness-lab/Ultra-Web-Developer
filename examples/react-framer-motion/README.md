@@ -48,7 +48,7 @@ tier JS budget (80 KB gzip) and inside ADVANCED (250 KB); see
 [skills/premium-tiers-normal-advanced-premium](../../skills/premium-tiers-normal-advanced-premium/SKILL.md).
 Treat this starter as a starting point to tree-shake, not a shippable NORMAL site.
 
-Owner rules still apply: structure first, one saturated colour per screen,
+House rules still apply: structure first, one saturated colour per screen,
 animation documented, nothing ships without the quality gate
 ([owner-rules](../../docs/owner-rules.md)).
 

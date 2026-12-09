@@ -98,7 +98,7 @@ Query table (search the need, not the vibe; run 2-3 queries, open the best 3-5 p
 | Social proof | `testimonial section design`, `stats section web design` | Real numbers only, logo row placement |
 
 6. Credit what taught you: when a technique clearly comes from one pin or designer, name them in `CREDITS.md` as inspiration. Credit is honesty, not permission to copy.
-7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (owner decision, 8 Dec 2026). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
+7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (house rule). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
 
 ## 5. From reference to build
 

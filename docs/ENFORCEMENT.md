@@ -9,7 +9,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 - Every step of every tier route has a gate sentence, at least one skill, and a start command that points at a real file (`tests/skill-frontmatter.test.mjs`, `route.mjs --lint` inside validate).
 - Every asset has a valid credit record on the allow-list, root files included (`tools/credits-check.mjs`, `tests/credits-root.test.mjs`).
 - Markdown links resolve; no stale paths; every demo page declares a favicon; one three.js copy only.
-- Private-chat markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
+- Private-chat markers, owner-decision attribution markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
 - The vendored guidance, three.js and GSAP versions and licences match their records.
 
 ## Enforced when the command is run (`tools/ship-gate.mjs`)
@@ -27,7 +27,7 @@ For one ranked findings list instead of five checker outputs, run `npm run audit
 
 Limit: nothing forces an agent to run the gate. It binds only when someone runs it, or when a hook or CI calls it.
 
-Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (owner order, 9 Dec 2026: simple site = fast route, premium = full route); the gate still runs every checker.
+Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (house rule: simple site = fast route, premium = full route); the gate still runs every checker.
 
 Why it is not run by itself: the gate and the receipts are commands in this repo, and no hook calls them. An agent that never runs them is not stopped.
 

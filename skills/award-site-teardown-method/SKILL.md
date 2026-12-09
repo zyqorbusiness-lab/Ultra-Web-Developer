@@ -140,7 +140,7 @@ Reference idea shape: "an object assembled by scroll". Client: an ADVANCED-tier 
 - [ ] Each taken technique mapped to a skill section or component.
 - [ ] Weight and reduced-motion findings compared with our tier budget and rules (borrow no site's weight or missing reduced-motion handling).
 - [ ] Credit line in the project notes, and in `CREDITS.md` when a technique is clearly derived.
-- [ ] One visit per site, no crawling. Screenshots of a reference site may stay in the repo as study notes (owner decision, 8 Dec 2026), each with credit to the source site; never put them in a client deliverable or portfolio.
+- [ ] One visit per site, no crawling. Screenshots of a reference site may stay in the repo as study notes (house rule), each with credit to the source site; never put them in a client deliverable or portfolio.
 - [ ] No "award-level" claim about our own site.
 
 ---

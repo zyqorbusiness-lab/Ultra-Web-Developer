@@ -45,7 +45,7 @@ repo-gate runs `tools/changelog-claim.mjs`: every new CHANGELOG bullet names its
 
 ## Before you say done
 
-- **Beast quality gate (owner rule, 2026-12-04, strictest rule, no time
+- **Beast quality gate (house rule, the strictest rule, no time
   limit):** biggest focus on structure, colour theory, UI/UX design and
   animation. Keep upgrading until the site looks fully premium, a "beast"
   that cannot be upgraded further. Run the four-area checklist in

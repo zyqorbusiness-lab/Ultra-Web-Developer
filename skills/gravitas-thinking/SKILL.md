@@ -8,7 +8,7 @@ version: 2.0.0
 
 # Gravitas thinking
 
-The six agreements below are also at the top of [AGENTS.md](../../AGENTS.md), which is the entry point for agents; this file adds the planning depths, the verification order and a worked example.
+[AGENTS.md](../../AGENTS.md) is the entry point for agents and points here; this file holds the six agreements, the planning depths, the verification order and a worked example.
 Upstream: [Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT), a reliability runtime for coding agents with hooks, validators and a CLI. Only the agreements travel here; the runtime is not vendored and needs upstream.
 One honest line: these agreements make any model's work verifiable; they do not turn one model into another. They remove the failures that make built sites look finished when they are not: ungrounded edits, silent scope creep, "done" with no evidence, the same failing command retried.
 

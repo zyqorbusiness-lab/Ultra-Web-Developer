@@ -3,6 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const root = path.resolve(import.meta.dirname, '..', 'skills');
 const PRIVATE = [/the owner calls/i, /owner[^\n]{0,40}\bin chat\b/i, /\bin chat\b[^\n]{0,40}\bowner/i, /Owner rules and checklists/i, /private notes/i, /WhatsApp[^\n]{0,60}\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i, /Owner messages/i, /DESIGN-LIBRARY-INDEX|BACKLOG\.md/, /\bSujon(?! Hoque\))[^\n]{0,40}\b(Oct|Nov|Dec) \d|\bSujon,/, /\bBunty\b/, new RegExp('\\bBolo' + 'Flow\\b'), /PC me no compromise/];
 const SKILL_ONLY = [/\bowner'?s? (rule|rules|brief|message)\b/i, /\bhis (rule|rules|own|list|brief)\b/i, /\bowner rules? \(/i];
+const OWNER_ATTR = [/\b[Oo]wner('s)? (order|decision|decided|picked|instruction)\b/i, /\bthe owner (asked|picked|decided|ordered|chose|said)\b/i, /\(\s*owner\s*:|\(\s*owner\s+(rule|decision|order)\b/i, /\bowner'?s? latest levels\b/i];
 const HINGLISH = /(?<!["`.\w-])mat(?!["`:\w-])|\b(nahi|karo|hai|bhai|kaisa|kaisi|banao|kya|hoga|yaar|kaam|samjhana|chahiye|mujhe|bahut|accha|achha|wala|wali)\b/;
 // Sample scripts and breakdowns of real Hindi reels keep their on-screen text; each carries a note at the top saying so.
 const HINDI_SAMPLES = new Set(['reference-to-video/recipes/08_face_lock_real_photos_chat_ui.md', 'reference-to-video/kit/examples/ref8_breakdown/breakdown.md']);
@@ -21,7 +22,7 @@ function scan() {
   for (const f of walk(root)) {
     const rel = path.relative(root, f).split(path.sep).join('/'); const skill = rel.split('/')[0];
     const t = fs.readFileSync(f, 'utf8');
-    const bad = [...PRIVATE, ...SKILL_ONLY].filter((re) => re.test(t)).map(String);
+    const bad = [...PRIVATE, ...SKILL_ONLY, ...OWNER_ATTR].filter((re) => re.test(t)).map(String);
     if (/\.md$/.test(f) && !HINDI_SAMPLES.has(rel) && HINGLISH.test(t)) bad.push(String(HINGLISH));
     if (bad.length) (hits[skill] ||= []).push(`${rel}: ${bad.join(' ')}`);
   }
@@ -43,7 +44,8 @@ test('root markdown files carry no private-chat or Hinglish markers', () => {
   const hits = [];
   for (const f of fs.readdirSync(repo).filter((n) => /\.md$/.test(n))) {
     const t = fs.readFileSync(path.join(repo, f), 'utf8');
-    for (const re of [...PRIVATE, HINGLISH]) if (re.test(t)) hits.push(`${f}: ${re}`);
+    const res = f === 'CHANGELOG.md' ? [...PRIVATE, HINGLISH] : [...PRIVATE, ...OWNER_ATTR, HINGLISH]; // CHANGELOG is the dated work record; owner attributions stay there
+    for (const re of res) if (re.test(t)) hits.push(`${f}: ${re}`);
   }
   assert.deepEqual(hits, []);
 });
@@ -64,7 +66,7 @@ test('docs/ (excluding docs/court, which quotes banned phrases as evidence) carr
   for (const f of walkDocs(path.join(repo, 'docs'))) {
     const rel = path.relative(repo, f).split(path.sep).join('/');
     fs.readFileSync(f, 'utf8').split('\n').forEach((line, n) => {
-      for (const re of [...PRIVATE, ...SKILL_ONLY, HINGLISH]) {
+      for (const re of [...PRIVATE, ...SKILL_ONLY, ...OWNER_ATTR, HINGLISH]) {
         if (!re.test(line)) continue;
         const allowed = DOCS_ALLOWED.find(([af, sub]) => af === rel && line.includes(sub));
         if (allowed) { usedAllowed.add(allowed.join('|')); continue; }
@@ -225,7 +227,7 @@ test('premium-tiers: JS-size prose matches the gzip table it quotes', async () =
   assert.ok(t.includes(`= ${three + gl + mo + gs + st + le} KB with the full modules`));
   assert.ok(three + gl + mo + gs + st + le > 250);
   assert.ok(t.includes(`${three + gl + mo + gs + st + le - 250} KB over the budget`));
-  assert.match(t, /Owner's decision: the budget stays at 250 KB and only a tree-shaken bundle may ship/);
+  assert.match(t, /House rule: the budget stays at 250 KB and only a tree-shaken bundle may ship/);
   assert.match(t, /over the ADVANCED budget; only a tree-shaken or split bundle is allowed/);
 });
 test('playbook SEO ranges and scroll-video keyframe rule match the owning skills', async () => {
@@ -265,7 +267,7 @@ test('every ffmpeg code block that mentions scroll or scrub uses -g 4 only', asy
   }
   assert.deepEqual(bad, []);
 });
-test('glass wording is the owner-picked rule (9 Dec 2026): chrome and controls only, no "every screen" line', async () => {
+test('glass wording is the house rule: chrome and controls only, no "every screen" line', async () => {
   const { readFileSync } = await import('node:fs');
   const t = readFileSync('skills/premium-tiers-normal-advanced-premium/SKILL.md', 'utf8');
   assert.match(t, /glass on chrome and controls only, never on reading text/);

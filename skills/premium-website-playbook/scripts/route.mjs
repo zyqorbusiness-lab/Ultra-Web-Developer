@@ -81,7 +81,7 @@ export const ALSO = {
   deliver: ['client-site-delivery-workflow'],
 };
 
-// Owner order 9 Dec 2026: a simple (NORMAL) site takes the fast route. Only the skills whose checker the ship gate runs must be
+// House rule: a simple (NORMAL) site takes the fast route. Only the skills whose checker the ship gate runs must be
 // read in full; every other skill on the route is "consult when needed". ADVANCED and PREMIUM read the whole route.
 export const NORMAL_MUST_READ = ['taste-skill', 'premium-tiers-normal-advanced-premium', 'seo-and-meta', 'web-security', 'accessibility-and-reduced-motion', 'qa-harness'];
 export function mustRead(tier, steps) {

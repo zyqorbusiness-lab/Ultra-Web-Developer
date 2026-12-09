@@ -44,7 +44,7 @@ Not allowed, on any host including the owner's own staging or production: autono
 
 "I moved on" is not a state. A scanner hit with no reproduction is needs_validation, not confirmed.
 
-## Auto-upgrade rule (the owner's instruction)
+## Auto-upgrade rule
 
 If any case is confirmed: stop the other lanes on that area, fix, add a test that fails before and passes after, then widen. Ask "what else shares this shape" (same router, same loader, same mount, same role check) and review all of those too. Rotate any secret that could have been exposed. Record the finding and the fix in the report. Do not downgrade a finding because the fix is annoying.
 

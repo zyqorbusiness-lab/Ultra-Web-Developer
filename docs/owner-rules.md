@@ -55,9 +55,9 @@ is not true supersampled.
 
 Reference images from other designers live in
 `docs/taste-profile/reference-photos/` with credits and a private-study
-note. **Overridden 2026-12-06:** the owner decided the 14 reference
-photos stay in the public repo, and allowed screenshots of sites
-featured by the two reference accounts (see
+note. **Overridden 2026-12-06 (house rule):** the 14 reference
+photos stay in the public repo, and screenshots of sites
+featured by the two reference accounts are allowed (see
 `docs/featured-site-coverage/`). The earlier rule was "never upload them
 to GitHub" (2026-12-04); it no longer applies to these two sets. Extended 8 Dec 2026: screenshots of any reference site may stay in the repo as study notes with credit to the source; video frames and Pinterest media still stay out. For any
 other third-party images, ask first. Technique and structure only —

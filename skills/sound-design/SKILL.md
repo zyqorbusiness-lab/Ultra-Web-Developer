@@ -8,7 +8,7 @@ version: 3.0.0
 
 # Sound design for reels (scripted)
 
-## Rules (measured from 6 reference reels, not published benchmarks; the owner's latest levels)
+## Rules (measured from 6 reference reels, not published benchmarks)
 | visual event | sound | timing | level vs voice |
 |---|---|---|---|
 | cut / whip / zoom-through | whoosh 0.3-0.6 s, plus a sub hit | starts 3-5 frames early, peaks on the cut (`lead` 0.12-0.3 s) | -10 dB (sub -14) |

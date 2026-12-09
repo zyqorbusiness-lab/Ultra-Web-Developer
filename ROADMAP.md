@@ -1,6 +1,6 @@
 # ROADMAP
 
-What is done, what is next, and what is blocked on the owner. No dates are promised; the order is the owner's order of 9 Dec 2026. Status words: done, next, waiting (needs the owner's yes), not planned.
+What is done, what is next, and what is waiting on the owner. No dates are promised; the order below is the current house priority order. Status words: done, next, waiting (needs the owner's yes), not planned.
 
 ## Done (`npm test` locally; GitHub CI read on 9 Dec 2026: every run from 6fcb40e to 3abe178 completed success, last run https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/actions/runs/48216495464)
 - Court purge: weak, dated and portfolio-derived items deleted; verdicts in `docs/court/`.
@@ -21,5 +21,5 @@ What is done, what is next, and what is blocked on the owner. No dates are promi
 - Licence of the Z favicon and the podium image (all rights reserved until decided).
 
 ## Not planned
-- More than 10 Awwwards studies (owner: quality only, no 50, 100 or all).
+- More than 10 Awwwards studies (house rule: quality only, no 50, 100 or all).
 - Offensive security tools or attack plans.

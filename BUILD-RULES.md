@@ -4,7 +4,7 @@ Short build rules for text, font, colour, size, UI/UX and animation. Read this a
 
 How to read it. Each rule has two parts: **seen in** (a pattern noted in the 10 kept 2026 Awwwards Site of the Day studies; those notes are by observation, not measured) and **numbers live in** (the skill that holds the measurable values and its own checker). This file adds no numbers of its own. If a rule and its skill disagree, the skill wins and this file is wrong: fix it. The 24 older 2024-2025 studies were cut on 8 Dec 2026 (`docs/court/docset-awwwards-2024-2025-studies.md`), so nothing here comes from them.
 
-Security rule (owner order, 9 Dec 2026): pre-launch security work is **defensive only**. Never run offensive tools or attack plans against any host, even your own staging. Checklists are read and applied, not run as attacks.
+Security rule (house rule): pre-launch security work is **defensive only**. Never run offensive tools or attack plans against any host, even your own staging. Checklists are read and applied, not run as attacks.
 
 ## Text
 1. Words are strategy: write the hero sentence first; it drives the structure. Seen in: era-residence, son-daven (sales number before romance). Numbers live in: `skills/taste-skill` (`copy-lint.mjs`).
