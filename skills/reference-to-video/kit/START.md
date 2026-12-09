@@ -2,7 +2,7 @@
 
 Run commands from `skills/reference-to-video/`; the kit tools live in `kit/`. Each step has a gate: do not start the next step until it is true. A copy-paste version for any agent is `MASTER_PROMPT.txt`.
 
-Setup once: python3 + `pip install -r kit/requirements.txt`, ffmpeg/ffprobe on PATH, `pip install yt-dlp`, and the EffectCraft CLI (`EFFECTCRAFT_CLI` env var, see `ec_reel.py`). Work in `projects/<topic>/`. **Needs EffectCraft:** `ec_reel.py`, the templates and recipes 07-18. Not needed: `ref_breakdown.py`, `qc.py` on a spec, `audio_gap.py`, the mix scripts.
+Setup once: python3 + `pip install -r kit/requirements.txt`, ffmpeg/ffprobe on PATH, `pip install yt-dlp`, and the EffectCraft CLI (`EFFECTCRAFT_CLI` env var, see `ec_reel.py`). Work in `projects/<topic>/`. **Needs EffectCraft:** `ec_reel.py`, the templates and recipes 07-17. Not needed: `ref_breakdown.py`, `qc.py` on a spec, `audio_gap.py`, the mix scripts.
 
 ## 0. Ground rules (always)
 - Concepts are labelled as concepts. No fake clients, reviews, results or numbers. Real faces only with permission.
