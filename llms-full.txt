@@ -3781,7 +3781,7 @@ checklist.md              what "done" means
 
 ---
 name: micro-interactions-and-cursor
-description: The small interactions judges click on and clients feel - a full state matrix for every control (hover, focus, press, disabled, loading, success, error), the magnetic button with its three layers, a lerp cursor with context labels, cursor-proximity border light and tilt, tactile press feedback, the squish toggle, odometer numbers (real numbers only), accordion height physics, real-action toasts, opt-in sound, skeletons, forms that confirm honestly, and the touch equivalent of every pointer effect. Numeric specs, tested vanilla code, links to the 15 components in components/.
+description: The small interactions judges click on and clients feel - a full state matrix for every control (hover, focus, press, disabled, loading, success, error), the magnetic button with its three layers, a lerp cursor with context labels, cursor-proximity border light and tilt, tactile press feedback, the squish toggle, odometer numbers (real numbers only), accordion height physics, real-action toasts, opt-in sound, skeletons, forms that confirm honestly, and the touch equivalent of every pointer effect. Numeric specs, tested vanilla code, links to the components in components/.
 when_to_use: "add hover effects / click effects", "magnetic button", "custom cursor", "make buttons feel premium", "micro-interactions", "the site feels dead", "button states", "form success state", "add sound on click", reviewing interaction quality before shipping
 license: MIT (text and code). Sources in CREDITS.md.
 version: 1.1.0
@@ -3800,7 +3800,7 @@ list every control -> fill the state matrix (section 2) -> pick one behaviour pe
 ```
 
 `examples/index.html` runs every pattern here (tested at 1440 / 390 / 360 and with reduced motion). The repo's
-[`site/components/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components) has components built on the same rules
+[`components/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components) folder has components built on the same rules
 (magnetic-button, cursor-follower, image-trail, mega-menu, page-transition, preloader, quote-carousel, marquee,
 split-text, sticky-story, footer-wordmark). Effect-skinned search, pricing and buttons live in `skills/taste-skill/assets/components`.
 
@@ -3972,6 +3972,7 @@ document.querySelectorAll('.lit').forEach((el) => el.addEventListener('pointermo
   const r = el.getBoundingClientRect(); el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px');
   if (el.dataset.tilt !== undefined && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     el.style.transform = `perspective(1000px) rotateX(${((e.clientY - r.top) / r.height - 0.5) * -8}deg) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 8}deg)`;
+  el.addEventListener('pointerleave', () => (el.style.transform = ''));
 }));
 ```
 The radial gradient here is light on a border, in the accent hue only (allowed by the colour rules). Tilt max ±8°,
@@ -4033,7 +4034,7 @@ Odometer numbers use `font-variant-numeric: tabular-nums` so the width does not 
 
 A toast appears only after a real action, says what happened in plain words ("Link copied", "Message sent"), sits in
 an `aria-live="polite"` region, auto-dismisses after 3-4 s, pauses on hover/focus, and can be dismissed. Never a toast
-for scrolling, for page load, or with invented system text (X15). A command palette (⌘K) only where there is a lot to
+for scrolling, for page load, or with invented system text. A command palette (⌘K) only where there is a lot to
 search (a library index), not on every site.
 
 ---
@@ -4041,7 +4042,7 @@ search (a library index), not on every site.
 ## 10. Sound (opt-in)
 
 - Ask at the door or offer a toggle; **off by default**; remember the choice (`localStorage`).
-- Sounds on click/press only, 40-120 ms, quiet (-18 to -24 dBFS peak), never on scroll or hover.
+- Sounds on click/press only, 40-120 ms, quiet (peak at or below -18 dBFS; the synth click below sits near -24), never on scroll or hover.
 - A visible mute: four equaliser bars that flatten into a 1px line when muted.
 - Use licensed or self-recorded samples (credited), or synthesise a tiny click with Web Audio (no asset needed):
 
