@@ -86,7 +86,7 @@ House structure list. Each line: what it is, when to use it, how the phone versi
 | 14 | Multi-scene WebGL portal | several worlds joined by shader transitions | flagship, premium tier only | same scenes, compressed | untested spec, not built here |
 
 Decision: pick by **what the visitor must do** (read, compare, buy, explore) and **what the idea needs on screen
-the whole time** (the product = 03/07, the type = 10, the collection = 05/11). Only 02, 05 and 07 are exercised by the demo; the other eleven rows are specs from the owner's system, labelled untested until built. Only 02, 05 and 07 are exercised by the demo; the other eleven rows are specs from the owner's system, labelled untested until built. Record the number in the project
+the whole time** (the product = 03/07, the type = 10, the collection = 05/11). Only 02, 05 and 07 are exercised by the demo; the other eleven rows are house system specs, labelled untested until built. Record the number in the project
 notes, so reviews can check the page is that structure and not a template wearing its name.
 
 ---
@@ -340,7 +340,7 @@ centerpiece").
 - [ ] Every section has one focal point (3-second test written down for 1440 and 390).
 - [ ] Story order: problem, product, how, proof (real), details, CTA (or a stated reason it differs).
 - [ ] All spacing from tokens; `layoutAudit()` distinct spacing count is low (under about 24) and none look random.
-- [ ] `layoutAudit()` at 1440, 390 and 360: no overflow, no small tap targets, no paragraph over 75-80 characters a line.
+- [ ] `layoutAudit()` at 1440, 390 and 360: no overflow, no small tap targets, no paragraph over 75 characters a line.
 - [ ] Container 1440, gutters fluid, sections on `--section-y`.
 - [ ] No 3-up card grid, no bento (unless chosen), no decorative arrows.
 - [ ] One deliberate grid break.

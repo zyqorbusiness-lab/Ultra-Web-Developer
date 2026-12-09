@@ -25,7 +25,7 @@
       // long lines in paragraphs: width / average character width
       if (el.tagName === 'P' && el.textContent.trim().length > 120) {
         const ch = parseFloat(cs.fontSize) * 0.5; const chars = Math.round(r.width / ch);
-        if (chars > (opts.maxChars || 80)) out.longLines.push(`p "${el.textContent.trim().slice(0, 40)}..." ~${chars} chars/line`);
+        if (chars > (opts.maxChars || 75)) out.longLines.push(`p "${el.textContent.trim().slice(0, 40)}..." ~${chars} chars/line`);
       }
       // spacing values actually used
       for (const prop of ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'rowGap', 'columnGap']) {
