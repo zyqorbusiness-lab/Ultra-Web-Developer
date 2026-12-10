@@ -1,5 +1,6 @@
 # Harden: the edge-case pass
 
+A WARN here is a question, not a verdict. When the answer is a deliberate design decision, record it where the decision lives with an allow comment: `/* harden-check: allow <rule> - <reason> */` in the CSS, or the same inside an HTML comment. The reason is required (a bare allow is ignored), the run then prints it as a NOTE so a reader can weigh it, and a FAIL can never be waived: a FAIL means the code offers no protection at all, not protection you chose not to take. Same shape as `slop-check: allow`.
 Run this after the site looks done. The design is finished; this pass tries to break it. Items marked [lint] are checked by `node tools/finish-check.mjs <site>` or `node skills/pre-launch-checks/scripts/harden-check.mjs <folder>` (review prompts, WARN only); the rest are read by a person. Everything here also holds at 390 and 360 px wide, at 200% browser zoom, and with a slow connection. 17 items: 7 machine-checked [lint], 10 read by a person (4 finish-check, 3 harden-check).
 
 ## Long text

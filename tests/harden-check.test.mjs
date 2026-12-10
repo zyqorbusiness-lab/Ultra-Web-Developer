@@ -27,6 +27,20 @@ test('content hidden for a script reveal warns, and the js-scoped or noscript pa
   assert.doesNotMatch(run({ 'a.html': '<style>p{overflow-wrap:anywhere}.menu{opacity:0}</style><nav class="menu"><a href="/">Home</a></nav>' }).stdout, /script-gated-content/);
 });
 
+test('a documented exception waives a WARN only when it gives a reason, and never a FAIL', () => {
+  const base = 'p{overflow-wrap:anywhere}.a{display:flex}' + '.x{margin-left:1px}'.repeat(25);
+  const withCss = (extra) => run({ 'a.html': '<p>x</p>', 'a.css': extra + base });
+  const waived = withCss('/* harden-check: allow rtl - art-directed LTR composition, not localised */');
+  assert.equal(waived.status, 0, waived.stdout);
+  assert.doesNotMatch(waived.stdout, /WARN rtl/);
+  assert.match(waived.stdout, /NOTE rtl-allowed: art-directed LTR composition/);
+  assert.match(waived.stdout, /1 allowed/);
+  assert.match(withCss('/* harden-check: allow rtl */').stdout, /WARN rtl/);            // no reason, no waiver
+  assert.match(withCss('<!-- harden-check: allow rtl - a real reason given here -->').stdout, /NOTE rtl-allowed/);
+  const fail = run({ 'a.html': '<!-- harden-check: allow long-text - we accept the overflow here --><p>hi</p>' });
+  assert.equal(fail.status, 1, fail.stdout); assert.match(fail.stdout, /FAIL long-text/);  // a FAIL is never waived
+});
+
 test('empty folder and missing folder are refused', () => { assert.equal(run({}).status, 1); assert.equal(spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), '/nonexistent-x'], { encoding: 'utf8' }).status, 2); });
 test('the Humdinger showcase site passes the hardening check (FAIL blocks)', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), join(ROOT, 'showcase/humdinger')], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout);

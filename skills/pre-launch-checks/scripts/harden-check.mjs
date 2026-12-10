@@ -3,7 +3,10 @@
    checker in this repo covers: long text, forms in a bad state, empty states, right-to-left readiness, and content that only a script reveals.
    Usage: node harden-check.mjs <folder> [--json]     Exit 1 when any FAIL is found. WARN never blocks.
    It reads HTML and CSS text only. It cannot prove a page survives 200-character names or a Hebrew translation; it catches the cases
-   where the code gives no protection at all. Run the real long-text and RTL passes in the browser as the skill says. */
+   where the code gives no protection at all. Run the real long-text and RTL passes in the browser as the skill says.
+   Documented exception: a CSS comment reading "harden-check: allow <rule> - <reason>" (or the same inside an HTML comment) waives that
+   WARN for the run, the way slop-check does. The reason is required: a bare allow is ignored. A FAIL can never be waived - a FAIL means
+   the code offers no protection at all, not protection we chose not to take. */
 import fs from 'node:fs'; import path from 'node:path';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json'), dir = args.find((a) => !a.startsWith('--'));
 if (!dir || !fs.existsSync(dir)) { console.error('usage: node harden-check.mjs <folder> [--json]'); process.exit(2); }
@@ -15,7 +18,13 @@ const linked = new Set();
 for (const f of html) for (const m of read(f).matchAll(/<link\b[^>]*>/gi)) { if (!/rel=["']?stylesheet/i.test(m[0])) continue; const h = (m[0].match(/href=["']?([^"'\s>]+)/i) || [])[1]; if (!h || /^([a-z]+:)?\/\//i.test(h)) continue; const p = path.resolve(path.dirname(f), h.split(/[?#]/)[0]); if (fs.existsSync(p) && fs.statSync(p).isFile()) linked.add(p); }
 const css = [...files.map(read), ...[...linked].filter((p) => !files.includes(p)).map(read)].join('\n');   // inline <style> blocks are part of the html text
 const res = [];
-const add = (sev, rule, detail) => res.push({ sev, rule, detail });
+// Documented exceptions, WARN only. Same shape as slop-check's: the rule id, a dash, and a reason a reader can weigh.
+const allowed = new Map();
+for (const m of css.matchAll(/harden-check:\s*allow\s+([\w-]+)\s+-\s+([^*>]{10,}?)\s*(?:\*\/|-->)/g)) allowed.set(m[1], m[2].replace(/\s+/g, ' ').trim());
+const add = (sev, rule, detail) => {
+  if (sev === 'WARN' && allowed.has(rule)) { res.push({ sev: 'NOTE', rule: `${rule}-allowed`, detail: allowed.get(rule) }); return; }
+  res.push({ sev, rule, detail });
+};
 if (!files.length) add('FAIL', 'no-input', 'no .html or .css files found');
 // 1. Long text: some wrapping rule must exist.
 if (files.length && !/overflow-wrap\s*:\s*(anywhere|break-word)|word-break\s*:\s*break-word|text-wrap\s*:\s*(balance|pretty)|hyphens\s*:\s*auto/.test(css)) add('FAIL', 'long-text', 'no overflow-wrap/word-break/hyphens rule anywhere: a long name or URL will overflow its box');
@@ -65,5 +74,5 @@ if (hideRules.length) {
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
-else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`harden-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files)`); }
+else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); const warns = res.filter((r) => r.sev === 'WARN').length, notes = res.filter((r) => r.sev === 'NOTE').length; console.log(`harden-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${warns} warn, ${notes} allowed, ${files.length} files)`); }
 process.exit(fails ? 1 : 0);
