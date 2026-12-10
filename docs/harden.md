@@ -1,6 +1,6 @@
 # Harden: the edge-case pass
 
-Run this after the site looks done. The design is finished; this pass tries to break it. Items marked [lint] are checked by `node tools/finish-check.mjs <site>` or `node skills/pre-launch-checks/scripts/harden-check.mjs <folder>` (review prompts, WARN only); the rest are read by a person. Everything here also holds at 390 and 360 px wide, at 200% browser zoom, and with a slow connection. 16 items: 6 machine-checked [lint], 10 read by a person (4 finish-check, 2 harden-check).
+Run this after the site looks done. The design is finished; this pass tries to break it. Items marked [lint] are checked by `node tools/finish-check.mjs <site>` or `node skills/pre-launch-checks/scripts/harden-check.mjs <folder>` (review prompts, WARN only); the rest are read by a person. Everything here also holds at 390 and 360 px wide, at 200% browser zoom, and with a slow connection. 17 items: 7 machine-checked [lint], 10 read by a person (4 finish-check, 3 harden-check).
 
 ## Long text
 
@@ -31,4 +31,5 @@ Run this after the site looks done. The design is finished; this pass tries to b
 
 - 100vh heroes get an svh/dvh fallback so the mobile URL bar does not resize the first screen. [lint: finish-vh-fallback]
 - Zoom to 200%: every control still reachable, no two-column text that becomes one-word-wide.
+- Nothing that a visitor needs starts invisible: a reveal that hides content until a script runs also hides it when the script never runs. Hide only under a `.js` class the page sets itself, or add a `<noscript>` story. [lint: harden-check script-gated-content warns when a heading sits inside an opacity-0 or visibility-hidden block with no js gate]
 - Orientation change mid-session loses no state (open cart, form contents, scroll position).

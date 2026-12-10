@@ -18,6 +18,15 @@ test('warnings never block', () => {
   const css = 'p{overflow-wrap:anywhere}.a{display:flex}' + '.x{margin-left:1px}'.repeat(25);
   const r = run({ 'a.html': '<p>x</p>', 'a.css': css }); assert.equal(r.status, 0); assert.match(r.stdout, /WARN flex-min-width/); assert.match(r.stdout, /WARN rtl/);
 });
+test('content hidden for a script reveal warns, and the js-scoped or noscript patterns do not', () => {
+  const page = (css, extra = '') => ({ 'a.html': `<style>p{overflow-wrap:anywhere}</style>${extra}<style>${css}</style><section class="rv"><h2>Work</h2><p>x</p></section>` });
+  const bad = run(page('.rv{opacity:0}.rv.in{opacity:1}'));
+  assert.equal(bad.status, 0, bad.stdout); assert.match(bad.stdout, /WARN script-gated-content/);
+  assert.doesNotMatch(run(page('.js .rv{opacity:0}.js .rv.in{opacity:1}')).stdout, /script-gated-content/);
+  assert.doesNotMatch(run(page('.rv{opacity:0}', '<noscript><style>.rv{opacity:1}</style></noscript>')).stdout, /script-gated-content/);
+  assert.doesNotMatch(run({ 'a.html': '<style>p{overflow-wrap:anywhere}.menu{opacity:0}</style><nav class="menu"><a href="/">Home</a></nav>' }).stdout, /script-gated-content/);
+});
+
 test('empty folder and missing folder are refused', () => { assert.equal(run({}).status, 1); assert.equal(spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), '/nonexistent-x'], { encoding: 'utf8' }).status, 2); });
 test('the Humdinger showcase site passes the hardening check (FAIL blocks)', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), join(ROOT, 'showcase/humdinger')], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout);

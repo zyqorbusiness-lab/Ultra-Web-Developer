@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* harden-check.mjs (Zyqor Studio, MIT). Node 22, no dependencies. Static check of a site folder for the "hardening" gaps no other
-   checker in this repo covers: long text, forms in a bad state, empty states, and right-to-left readiness.
+   checker in this repo covers: long text, forms in a bad state, empty states, right-to-left readiness, and content that only a script reveals.
    Usage: node harden-check.mjs <folder> [--json]     Exit 1 when any FAIL is found. WARN never blocks.
    It reads HTML and CSS text only. It cannot prove a page survives 200-character names or a Hebrew translation; it catches the cases
    where the code gives no protection at all. Run the real long-text and RTL passes in the browser as the skill says. */
@@ -42,6 +42,27 @@ if (phys >= 20 && logical === 0) add('WARN', 'rtl', `${phys} physical left/right
 // 6. Fixed pixel widths on content boxes.
 const fixed = (css.match(/(^|[;{\s])width\s*:\s*\d{3,}px/g) || []).length;
 if (fixed >= 8) add('WARN', 'fixed-widths', `${fixed} fixed pixel widths of 100px or more: check zoom 200% and 320px width`);
+// 7. Content that starts hidden and is only revealed by script: with scripting off the page is blank.
+// A hide scoped to .js (or a page with a <noscript> story) is the correct pattern and is not flagged.
+const hideRules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+  .filter(([, , body]) => /(^|[;\s])opacity\s*:\s*0(?:\.0+)?\s*(?:;|$)|visibility\s*:\s*hidden/i.test(body))
+  .map(([, sel]) => sel.trim())
+  .filter((sel) => sel && !/(^|[\s,>+~])\.js(?![\w-])|no-js|data-js|\[hidden\]|:not\(|@media\s+print|prefers-reduced-motion|\.sr-only|\.skip|\.visually-hidden/i.test(sel));
+if (hideRules.length) {
+  for (const f of html) {
+    const t = read(f);
+    if (/<noscript\b/i.test(t)) continue;                       // a no-script story exists
+    for (const sel of hideRules) {
+      for (const m of sel.matchAll(/\.([\w-]+)/g)) {
+        const cls = m[1];
+        // the class must sit on a structural container that holds a heading: that is page content, not a menu or a modal
+        const re = new RegExp(`<(section|main|article|div)\\b[^>]*class=["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>([\\s\\S]{0,2500})`, 'i');
+        const hit = t.match(re);
+        if (hit && /<h[1-3]\b/i.test(hit[2])) { add('WARN', 'script-gated-content', `${path.relative(dir, f) || f}: "${sel}" starts hidden (opacity 0 or visibility hidden) around a heading, and nothing here proves a no-script reader ever sees it; hide only under a .js class, or add a <noscript> story`); break; }
+      }
+    }
+  }
+}
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
 else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`harden-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files)`); }

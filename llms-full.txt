@@ -5126,7 +5126,7 @@ Defensive only: source and config review, expected-access regression tests on fi
 | 2 | Secrets and dependencies | gitleaks on git history, `npm audit` (section 1 below) | always run |
 | 3 | `backend-security-gate` (apps with logins, an API or user data) | source and config review per that skill, then `authz-matrix.mjs` on a local copy with dummy data (loopback only), manual triage of each finding, fix, regression test | always run for such apps |
 | 4 | Exposed files, Lighthouse, local load test, legal pass (sections 2 to 5 below) | commands below | run; the load test (autocannon) runs only on a local build, never on a live site |
-| 5 | Hardening (long text, form errors, empty states, right-to-left readiness), static | `node skills/pre-launch-checks/scripts/harden-check.mjs <folder>` | always run on sites with text or forms; any FAIL blocks launch, WARN is listed in the report. It reads code only: also resize to 320 px, zoom to 200%, paste a 200-character name and test one right-to-left language in the browser |
+| 5 | Hardening (long text, form errors, empty states, right-to-left readiness, script-gated content), static | `node skills/pre-launch-checks/scripts/harden-check.mjs <folder>` | always run on sites with text or forms; any FAIL blocks launch, WARN is listed in the report. It reads code only: also resize to 320 px, zoom to 200%, paste a 200-character name and test one right-to-left language in the browser |
 
 Rules for the gate
 - Do not trust any tool fully. The server must check on every request that this user may access that data. A clean run means the listed checks passed on that date and commit, not "unhackable".
