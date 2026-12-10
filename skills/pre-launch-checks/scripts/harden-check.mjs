@@ -90,7 +90,11 @@ if (hideRules.length) {
         const hit = t.match(re);
         // an overlay that declares itself as one (role, aria-hidden, hidden) is UI state, not the page's content
         const overlay = hit && /\b(role=["']?(status|alert|dialog|menu|navigation|tooltip)|aria-hidden=["']?true|\shidden[\s>])/i.test(hit[0].slice(0, 200));
-        if (hit && !overlay && /<h[1-3]\b/i.test(hit[2])) { add('WARN', 'script-gated-content', `${path.relative(dir, f) || f}: "${sel}" starts hidden (opacity 0 or visibility hidden) around a heading, and nothing here proves a no-script reader ever sees it; hide only under a .js class, or add a <noscript> story`); break; }
+        // Content, not just a heading: a paragraph, a list, a table, a quote or a form with real text in it counts too.
+        // A skeleton made of empty divs and spans does not, which is what keeps the rule quiet on loaders.
+        const text = hit ? hit[2].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+        const isContent = hit && (/<h[1-3]\b/i.test(hit[2]) || /<form\b[\s\S]{0,400}?<(input|select|textarea)\b/i.test(hit[2]) || (/<(p|ul|ol|table|blockquote)\b/i.test(hit[2]) && text.length >= 60));
+        if (isContent && !overlay) { add('WARN', 'script-gated-content', `${path.relative(dir, f) || f}: "${sel}" starts hidden (opacity 0 or visibility hidden) around page content, and nothing here proves a no-script reader ever sees it; hide only under a .js class, or add a <noscript> story`); break; }
       }
     }
   }

@@ -62,6 +62,15 @@ test('the script-gated rule stays quiet on overlays, state classes, inline child
   assert.equal(fires(scripted), false, scripted.stdout);
 });
 
+test('the script-gated rule reads paragraphs and forms as content, and stays quiet on a skeleton', () => {
+  const page = (css, body) => run({ 'a.html': `<style>p{overflow-wrap:anywhere}</style><style>${css}</style>${body}` });
+  const fires = (r) => /script-gated-content/.test(r.stdout);
+  const para = '<p>' + 'We build one page at a time and ship it when it holds up. '.repeat(2) + '</p>';
+  assert.ok(fires(page('.rv{opacity:0}', `<section class="rv">${para}</section>`)), 'a hidden paragraph block is content');
+  assert.ok(fires(page('.rv{opacity:0}', '<section class="rv"><form><label>Email <input name="e"></label></form></section>')), 'a hidden form is content');
+  assert.equal(fires(page('.sk{opacity:0}', '<section class="sk"><div></div><div></div><span></span></section>')), false, 'a skeleton is not content');
+});
+
 test('empty folder and missing folder are refused', () => { assert.equal(run({}).status, 1); assert.equal(spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), '/nonexistent-x'], { encoding: 'utf8' }).status, 2); });
 test('the Humdinger showcase site passes the hardening check (FAIL blocks)', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), join(ROOT, 'showcase/humdinger')], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout);
