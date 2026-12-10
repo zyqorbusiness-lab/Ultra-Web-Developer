@@ -22,3 +22,6 @@
 .mq-card:hover img{transform:scale(1.04)}
 .mq-card figcaption{position:absolute;left:10px;bottom:10px;font:400 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--bg);padding:7px 9px;border-radius:999px}
 .mq-label{padding:0 var(--pad);display:flex;justify-content:space-between;gap:12px;color:var(--soft)}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

@@ -23,3 +23,6 @@
 .st-btn{font:600 14px/1 var(--body);background:transparent;color:var(--ink);border:1px solid currentColor;border-radius:999px;padding:12px 16px;cursor:pointer;min-height:44px}
 .st-btn:hover{background:var(--ink);color:var(--bg)}
 .st-spacer{height:30vh}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

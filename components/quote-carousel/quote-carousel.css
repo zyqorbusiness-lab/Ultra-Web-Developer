@@ -21,3 +21,6 @@
 @media (prefers-reduced-motion:reduce){.qc-slide{transition:none;transform:none}}
 /* demo page only */
 .qc-note{color:var(--soft);font-size:14px;margin:18px 0 0;max-width:62ch}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

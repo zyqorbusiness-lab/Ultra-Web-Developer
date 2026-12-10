@@ -56,3 +56,6 @@ html.mm-lock{overflow:hidden}
 .mm-hero{padding:clamp(40px,7vw,90px) var(--pad)}
 .mm-hero h2{font:760 clamp(40px,7vw,104px)/.92 var(--display);letter-spacing:-.04em;margin:0;max-width:12ch}
 @media (max-width:899px){.mm-demo .mm-list{position:absolute;inset:72px 0 0}}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

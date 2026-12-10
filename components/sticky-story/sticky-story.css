@@ -32,3 +32,6 @@
 .ss-step p{color:var(--soft);max-width:44ch;margin:0;font-size:clamp(16px,1.4vw,18px)}
 .ss-wrap{padding:0 calc(var(--pad) + 56px) 0 var(--pad);max-width:1400px;margin:0 auto}
 @media (max-width:860px){.ss-wrap{padding:0 var(--pad)}}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
