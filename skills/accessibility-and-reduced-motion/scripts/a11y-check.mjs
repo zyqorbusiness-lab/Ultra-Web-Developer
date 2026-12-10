@@ -14,7 +14,10 @@ const target = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').s
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 if (!target) { console.error('usage: node a11y-check.mjs <url|folder> [--pages a.html,b.html] [--json out.json]'); process.exit(2); }
 const MAX = +opt('max', 12);
-let pw; try { pw = await import(process.env.PLAYWRIGHT || 'playwright'); } catch { console.error('Playwright not found: npm i -D playwright (or set PLAYWRIGHT)'); process.exit(2); }
+const here = path.dirname(new URL(import.meta.url).pathname);
+const pwCandidates = [process.env.PLAYWRIGHT, 'playwright', path.join(here, '../../../skills/qa-harness/node_modules/playwright/index.mjs')].filter(Boolean);
+let pw; for (const c of pwCandidates) { try { pw = await import(c); break; } catch {} }
+if (!pw) { console.error('Playwright not found: npm i -D playwright (or set PLAYWRIGHT)'); process.exit(2); }
 const chromium = pw.chromium || pw.default?.chromium;
 
 let server = null; let urls = [];
@@ -41,7 +44,30 @@ function inPage({ max, touch }) {
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const blend = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+  // A pill drawn as a positioned sibling behind the label is the real background (a pressed segmented control is the common
+  // case). Walking only the ancestors reads the transparent button and then the page surface, which invents a contrast failure.
+  const covers = (a, b) => a.left <= b.left + 1 && a.top <= b.top + 1 && a.right >= b.right - 1 && a.bottom >= b.bottom - 1;
+  const zOf = (e) => { const z = getComputedStyle(e).zIndex; return z === 'auto' ? 0 : (parseInt(z, 10) || 0); };
+  function paintedBehind(el) {
+    const r = el.getBoundingClientRect();
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const own = zOf(n);
+      for (const sib of n.parentElement ? n.parentElement.children : []) {
+        if (sib === n || sib.contains(el)) continue;
+        const cs = getComputedStyle(sib);
+        if (cs.position === 'static' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+        if (zOf(sib) > own) continue;                                   // painted on top, not behind
+        if (cs.backgroundImage !== 'none') return null;                  // unknown: image or gradient behind
+        const c = parse(cs.backgroundColor); if (!c || c.a < 1) continue;
+        if (covers(sib.getBoundingClientRect(), r)) return c;
+      }
+    }
+    return undefined;
+  }
   function bgOf(el) {
+    const behind = paintedBehind(el);
+    if (behind === null) return null;
+    if (behind) return behind;
     const stack = [];
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
       const s = getComputedStyle(n);
