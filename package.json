@@ -1,6 +1,6 @@
 {
   "name": "ultra-web-developer",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Zyqor Studio's website-building toolkit: 43 skills + 16 reusable components + vendored Modern Web Guidance (Google Chrome, Apache-2.0) + an evidence-driven build workflow.",
   "type": "module",
   "engines": {

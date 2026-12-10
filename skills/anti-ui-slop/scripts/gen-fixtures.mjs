@@ -37,6 +37,7 @@ export const FIX = {
   'tight-line-height': [['p{line-height:1}', `<p>${T}</p>`], ['p{line-height:1.6}.copy h2{line-height:1.05}.mo-wh__text{line-height:1.16}', `<p>${T}</p>`]],
   'autoplay-media': [['p{font-size:16px}', '<video autoplay src="a.mp4"></video>'], ['p{font-size:16px}', '<video autoplay muted loop playsinline src="a.mp4"></video>']],
   'cursor-none': [['body{cursor:none}', `<p>${T}</p>`], ['@media (pointer:fine){.dot{cursor:none}}body{cursor:auto}', `<p>${T}</p>`]],
+  'italic-serif': [['h1 em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400}', '<h1>Build <em>quietly</em></h1>'], ['blockquote{font-style:italic}h1{font-family:"Bricolage Grotesque",sans-serif}h1 em{font-family:"Bricolage Grotesque";font-style:italic}', '<h1>Build <em>quietly</em></h1><blockquote>Slow is smooth</blockquote>']],
 };
 export const files = () => Object.entries(FIX).flatMap(([id, [bad, clean]]) => [[`${id}-bad.html`, page(id, 'bad', ...bad)], [`${id}-clean.html`, page(id, 'clean', ...clean)]]);
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

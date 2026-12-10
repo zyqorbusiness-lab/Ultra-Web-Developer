@@ -1,4 +1,4 @@
-// The 37 rules of slop-check. Each rule: id, default severity, a one-line threshold (printed by --rules), check(ctx) -> [{detail, sev?}].
+// The 38 rules of slop-check. Each rule: id, default severity, a one-line threshold (printed by --rules), check(ctx) -> [{detail, sev?}].
 // ctx: css (comments stripped), blocks [{sel, body}], html, visible (page text without tags), files.
 const px = (v, base = 16) => { const m = String(v ?? '').trim().match(/^(-?[\d.]+)(px|rem)$/); return m ? parseFloat(m[1]) * (m[2] === 'px' ? 1 : base) : null; }; // em is parent-relative: its px size is unknown here, so null (rules skip what they cannot resolve)
 const decl = (body, prop) => { const m = body.match(new RegExp('(?:^|[;\\s])' + prop + '\\s*:\\s*([^;]+)', 'i')); return m ? m[1].trim() : null; };
@@ -42,6 +42,15 @@ export const RULES = [
     check: ({ css }) => { const f = FAMILIES(css); return f.length && f.every((x) => GENERIC.has(x)) && !/@font-face/i.test(css) ? [{ detail: `only default fonts (${[...new Set(f)].join(', ')}): the page has no typographic voice of its own` }] : []; } },
   { id: 'too-many-fonts', sev: 'WARN', threshold: 'more than 3 distinct first font families (monospace and generic keywords excluded)',
     check: ({ css }) => { const f = [...new Set(FAMILIES(css).filter((x) => !/mono|^serif$|^sans-serif$|^system-ui$|^inherit$/.test(x) && !/^var\(/.test(x)))]; return f.length > 3 ? [{ detail: `${f.length} font families (${f.join(', ')}): one display and one body, plus an optional mono` }] : []; } },
+  { id: 'italic-serif', sev: 'WARN', threshold: 'font-style:italic on h1-h4, or on an em, i or accent class inside one (the italic display keyword); a sans family named in the same rule exempts it; blockquote, cite and body emphasis are not read',
+    check: ({ blocks }) => blocks.flatMap((b) => {
+      if (!/font-style\s*:\s*italic/i.test(b.body)) return [];
+      const hit = b.sel.split(',').some((p) => { const segs = p.trim().split(/[\s>+~]+/).filter(Boolean); const last = segs[segs.length - 1] || ''; const before = segs.slice(0, -1).join(' '); const head = /^h[1-4]$/i.test(last) || /\.(display|headline|display-title|hero-title)$/i.test(last); const em = /(^|\.|#)(em|i|accent|italic)$/i.test(last) && /h[1-4](?![\w-])/i.test(before); return head || em; });
+      if (!hit) return [];
+      const fam = decl(b.body, 'font-family');
+      if (fam && !/serif|var\(/i.test(fam)) return []; // an explicit sans face is deliberate italic emphasis, not the serif keyword
+      return [{ detail: `"${b.sel}": italic display type${fam ? ' (' + fam.split(',')[0].trim() + ')' : ''}: the italic serif keyword headline is the default editorial flourish; a brand either commits to it across the page or sets emphasis another way` }];
+    }) },
   { id: 'centered-everything', sev: 'WARN', threshold: '6 or more text-align:center declarations and none left, start or right',
     check: ({ css }) => { const c = all(css, /text-align\s*:\s*center/gi).length; return c >= 6 && !/text-align\s*:\s*(left|start|right|end)/i.test(css) ? [{ detail: `${c} centred blocks and no left-aligned text: a whole page centred has no edge to read along` }] : []; } },
   { id: 'pure-black-on-white', sev: 'WARN', threshold: 'one rule with a resolvable color #000 and background #fff (or the reverse)',
