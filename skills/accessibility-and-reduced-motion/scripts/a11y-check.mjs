@@ -132,6 +132,7 @@ function inPage({ max, touch }) {
       else if (touch) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} passes WCAG by spacing only; < 44x44 on touch: ${nm}`); }
     } else if (touch && (w < 44 || h < 44)) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} < 44x44 on touch: ${nm}`); }
   }
+  out.unknown = cunknown;   // text whose background could not be resolved: the caller counts it, so a PASS cannot hide it
   return out;
 }
 
@@ -145,7 +146,7 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
       const inf = await page.evaluate(() => (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => (a.effect.target && (a.effect.target.id || a.effect.target.className || a.effect.target.tagName)) + ' ' + (a.animationName || '')).slice(0, 8));
       for (const x of inf) res.warn.push('reduced-motion: infinite animation still running: ' + String(x).slice(0, 80));
     } else {
-      const r = await page.evaluate(inPage, { max: MAX, touch }); res.fail.push(...r.fail); res.warn.push(...r.warn);
+      const r = await page.evaluate(inPage, { max: MAX, touch }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0);
       // focus ring: real Tab presses on the first focusables
       let noRing = 0; const seenF = new Set();
       for (let i = 0; i < 14; i++) {
@@ -168,9 +169,10 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
 await browser.close(); if (server) server.close();
 if (opt('json')) fs.writeFileSync(opt('json'), JSON.stringify(report, null, 1));
 for (const r of report) {
-  console.log(`\n${r.url} @ ${r.size}${r.motion === 'reduce' ? ' (reduced motion)' : ''}: ${r.fail.length} FAIL, ${r.warn.length} warn`);
+  console.log(`\n${r.url} @ ${r.size}${r.motion === 'reduce' ? ' (reduced motion)' : ''}: ${r.fail.length} FAIL, ${r.warn.length} warn${r.unknown ? `, ${r.unknown} to check by eye` : ''}`);
   for (const f of r.fail) console.log('  FAIL ' + f);
   for (const w of r.warn.slice(0, 8)) console.log('  warn ' + w);
 }
-console.log(fails ? `\nVERDICT: FAIL (${fails} runs with failures)` : '\nVERDICT: PASS');
+const unknown = report.reduce((n, r) => n + (r.unknown || 0), 0);
+console.log(fails ? `\nVERDICT: FAIL (${fails} runs with failures)${unknown ? `; ${unknown} text blocks still to check by eye` : ''}` : `\nVERDICT: PASS${unknown ? ` (${unknown} text blocks to check by eye: an unknown background is not a pass)` : ''}`);
 process.exit(fails ? 1 : 0);

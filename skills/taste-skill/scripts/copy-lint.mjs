@@ -90,8 +90,8 @@ function readHtml(raw) {
   const html = strip(raw);
   const all = tidy(decode(html.replace(/<[^>]+>/g, ' ')));
   const blocks = [], lines = [], headings = [], unread = [];
-  let block = '', line = '', head = null, foot = 0, skip = null, eyebrows = 0;
-  const flushLine = () => { const t = squash(line); if (t) lines.push({ text: t, footer: foot > 0 }); line = ''; };
+  let block = '', line = '', head = null, foot = 0, skip = null, eyebrows = 0, liDepth = 0;
+  const flushLine = () => { const t = squash(line); if (t) lines.push({ text: t, footer: foot > 0, li: liDepth > 0 }); line = ''; };
   const flushBlock = () => { flushLine(); const t = squash(block); if (t) blocks.push({ text: t, heading: head ? head.level : 0, footer: foot > 0 }); block = ''; };
   const endSkip = () => { const t = squash(skip.text); if (t) unread.push(t); skip = null; };
   for (const m of html.matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)|</g)) {
@@ -132,6 +132,7 @@ function readHtml(raw) {
       continue;
     }
     if (tag === 'footer') { flushBlock(); foot = Math.max(0, foot + (close ? -1 : 1)); continue; }
+    if (tag === 'li') { flushLine(); liDepth = Math.max(0, liDepth + (close ? -1 : 1)); continue; }
     if (BLOCK.has(tag)) { flushBlock(); if (head) { head.text += ' '; head.main += ' '; } continue; }
     if (APART.has(tag)) { flushLine(); block += ' '; if (head) { head.text += ' '; head.main += ' '; } continue; }
     if (LINE.has(tag)) { flushLine(); if (!/\s$/.test(block)) block += ' '; }
@@ -389,7 +390,7 @@ function lintRead(R, isHtml) {
   }
   endRun();
   if (strips.length) add('WARN', 'copy-stat-strip', strips, `stat strip x${strips.length}`, 'a strip only of figures the brief gives (a price, hours, a count); otherwise put each number in the sentence it proves, or leave it out');
-  const numbered = R.lines.filter((l) => /^0\d\.?$/.test(l.text)).length;
+  const numbered = R.lines.filter((l) => /^0\d\.?$/.test(l.text) && !l.li).length;   // a numeral inside a list row is list numbering, not a numbered step
   if (numbered >= 6) add('WARN', 'copy-numbered', numbered, `${numbered} step numbers`, 'number only steps that happen in order');
   if (R.eyebrows >= 5) add('WARN', 'copy-eyebrows', R.eyebrows, `${R.eyebrows} eyebrow or kicker labels`, 'one or two a page; a heading that names the thing needs no label over it');
 

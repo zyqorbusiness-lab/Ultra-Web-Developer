@@ -35,4 +35,6 @@ test('a pressed pill painted as a positioned sibling behind the label is the bac
   // a photo behind the text is reported as unknown, not measured against the page paper
   assert.doesNotMatch(r.stdout, /FAIL contrast: [\d.]+:1 < 4.5 "Text over a photograph"/, r.stdout);
   assert.match(r.stdout, /warn contrast: 1 text blocks sit on images, glass or media/, r.stdout);
+  // and the count is printed in the verdict, so a PASS cannot hide an unknown background
+  assert.match(r.stdout, /VERDICT: [^\n]*to check by eye/, r.stdout);
 });
