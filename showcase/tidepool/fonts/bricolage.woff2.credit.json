@@ -1,0 +1,13 @@
+{
+ "title": "Bricolage Grotesque",
+ "author": "Mathieu Triay",
+ "author_url": "https://github.com/ateliertriay/bricolage",
+ "source_url": "https://fonts.google.com/specimen/Bricolage+Grotesque",
+ "licence": "SIL OFL 1.1",
+ "licence_url": "https://openfontlicense.org/open-font-license-official-text/",
+ "attribution": "Bricolage Grotesque by Mathieu Triay, SIL Open Font License 1.1 (https://github.com/ateliertriay/bricolage)",
+ "changes": "subset to Latin basic (U+0020-007E, U+00A0-00FF, punctuation), kern/liga/calt kept, variable axes kept, woff2; the full file lives in components/_shared/assets/fonts/. OFL permits subsetting and conversion; family name unchanged.",
+ "downloaded": "2026-10-27",
+ "file": "bricolage.woff2",
+ "credit_written_by": "credit added in this repo"
+}

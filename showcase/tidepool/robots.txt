@@ -1,0 +1,5 @@
+# robots.txt for https://tidepool.example
+User-agent: *
+Allow: /
+
+Sitemap: https://tidepool.example/sitemap.xml

@@ -28,7 +28,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 - [docs/](docs/README.md): all studies, references, QA checklists and notes. Use when: you need a reference, the taste profile, or a quality gate.
 - [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): studies of ten 2026 Awwwards Sites of the Day (each verified with award-refs on 8 Dec 2026). Use when: you want the structure and motion of an award-level site.
 - [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): the house taste profile and 14 reference photos. Use when: choosing 3-5 references for a new project.
-- [showcase/](showcase/README.md): 1 full example build (a groovebox concept) that shows the skills in action. Use when: you want to see what a finished premium build looks like, or need a starting point for a new build.
+- [showcase/](showcase/README.md): 2 full example build (a groovebox concept) that shows the skills in action. Use when: you want to see what a finished premium build looks like, or need a starting point for a new build.
 - [examples/](examples/react-framer-motion/README.md): React + Framer Motion starter. Use when: the project is in React; start here instead of vanilla.
 - [guidance/](guidance/README.md): vendored platform guidance (third-party, with search and scan scripts). Use when: you need guidance for a UI pattern: `npm run guidance -- search "<pattern>"`. Third-party Google guidance, vendored unmodified, pattern-scanned for house-rule conflicts, not read in full; see the overrides in [docs/INTEGRATION.md](docs/INTEGRATION.md).
 - [tests/](tests/): all test files (smoke, regression, components, fixtures). Use when: before running `npm test`, or to add a test with a new feature. They run locally and in CI.

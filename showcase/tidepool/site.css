@@ -1,0 +1,102 @@
+/* Tidepool concept page · Zyqor Studio · MIT
+   One accent (sea green), a cool stone ground, two faces and a mono for numbers.
+   Motion is the dial and one reveal; both stop under prefers-reduced-motion. */
+
+@font-face{font-family:"Bricolage";src:url("fonts/bricolage.woff2") format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrainsmono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  --ink:#16211d;
+  --ink-soft:#55635d;
+  --paper:#eceee9;
+  --paper-2:#e2e6df;
+  --accent:#0f6b5c;
+  --accent-deep:#0a4f44;
+  --display:"Bricolage",system-ui,sans-serif;
+  --body:"Archivo",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+h1,h2{font-family:var(--display);font-weight:640;font-stretch:92%;letter-spacing:-.03em;line-height:1.02;margin:0}
+h1{font-size:clamp(2.6rem,6vw,4.6rem);max-width:14ch}
+h2{font-size:clamp(1.7rem,2.6vw,2.4rem);max-width:20ch}
+p{margin:0 0 1.1em;max-width:62ch}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:var(--accent-deep)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:2px}
+::selection{background:var(--accent);color:var(--paper)}
+
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:9;background:var(--ink);color:var(--paper);padding:.6em 1em;border-radius:3px}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.4rem clamp(1.1rem,4vw,3.4rem)}
+.mark{display:inline-flex;align-items:center;gap:.55rem;color:var(--ink);text-decoration:none;font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.mark svg{width:26px;height:26px;color:var(--accent)}
+.bar nav{display:flex;gap:clamp(.9rem,2.4vw,2rem);font-size:.9375rem}
+.bar nav a{color:var(--ink-soft);text-decoration:none;padding-block:.35rem;border-bottom:1px solid transparent;transition:color .2s var(--ease),border-color .2s var(--ease)}
+.bar nav a:hover,.bar nav a:focus-visible{color:var(--ink);border-bottom-color:var(--accent)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:center;
+  padding:clamp(1rem,3vw,2rem) clamp(1.1rem,4vw,3.4rem) clamp(3rem,7vw,5.5rem)}
+.lede{font-size:clamp(1.05rem,1.35vw,1.25rem);color:var(--ink-soft);margin-top:1.5rem}
+.accent{color:var(--accent)}
+.cta-row{margin:2rem 0 .9rem}
+.cta{display:inline-block;font-family:var(--display);font-weight:600;font-size:1rem;color:var(--paper);background:var(--accent);
+  padding:.85em 1.35em;border-radius:6px 14px 6px 6px;text-decoration:none;transition:background .2s var(--ease),transform .2s var(--ease)}
+.cta:hover{background:var(--accent-deep);transform:translateY(-1px)}
+.cta:active{transform:translateY(0)}
+.small{font-size:.8125rem;line-height:1.5;color:var(--ink-soft);max-width:46ch}
+
+.dial-wrap{justify-self:center;width:min(100%,420px)}
+.dial{width:100%;height:auto;display:block}
+.face{fill:#dfe4dc}
+.rim{fill:none;stroke:var(--ink);stroke-width:2.4;opacity:.75}
+.marks path{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;opacity:.7}
+.marks .fine{stroke-width:1.2;opacity:.4}
+.marks .tide-mark{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:.9}
+.hand line{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+.hand circle{fill:var(--accent)}
+.hand{transform-origin:160px 160px;animation:swell 9s var(--ease) infinite alternate}
+.hub{fill:var(--ink)}
+.dial-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;fill:var(--ink-soft)}
+.dial-label.dim{opacity:.65}
+@keyframes swell{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+
+.band{padding:clamp(2.6rem,6vw,5rem) clamp(1.1rem,4vw,3.4rem);border-top:1px solid rgb(22 33 29 / .12)}
+/* the reveal only exists when the script is present, so a no-JS reader still gets the content */
+.js .band{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .band.in{opacity:1;transform:none}
+.band.alt{background:var(--paper-2)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:clamp(1rem,3vw,3rem);margin-top:1.8rem}
+.split p{color:var(--ink-soft)}
+.split p:last-child{margin-bottom:0}
+
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1px;margin:2.4rem 0 0;
+  background:rgb(22 33 29 / .14);border:1px solid rgb(22 33 29 / .14);border-radius:4px 10px 4px 4px;overflow:hidden}
+.spec div{background:var(--paper-2);padding:1.1rem 1.2rem}
+.spec dt{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:.35rem}
+.spec dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500}
+
+.foot{padding:clamp(2.6rem,6vw,4.5rem) clamp(1.1rem,4vw,3.4rem) clamp(2rem,4vw,3rem);background:var(--ink);color:var(--paper)}
+.signoff{font-family:var(--display);font-weight:680;font-stretch:80%;font-size:clamp(2.6rem,9vw,6rem);line-height:.92;letter-spacing:-.04em;margin:0 0 1.4rem}
+.foot .small{color:#b9c4bd;max-width:56ch}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-bottom:clamp(2rem,6vw,3rem)}
+  .dial-wrap{order:-1;width:min(100%,330px);justify-self:start}
+  .bar nav{font-size:.875rem}
+}
+@media (max-width:420px){
+  .bar{flex-wrap:wrap;gap:.6rem 1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .hand{animation:none}
+  .js .band{opacity:1;transform:none;transition:none}
+  .cta,.bar nav a{transition:none}
+}

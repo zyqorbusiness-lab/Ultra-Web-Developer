@@ -67,6 +67,14 @@ test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 38);
 });
 
+test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-'));
+  writeFileSync(join(d, 'a.html'), '<!doctype html><html><head><style>.dial-label{font-size:8px}</style></head><body><svg viewBox="0 0 320 320"><text class="dial-label">HIGH WATER</text></svg></body></html>');
+  assert.equal(run(d).stdout.includes('tiny-text:'), false, 'svg text class should be skipped');
+  writeFileSync(join(d, 'a.html'), '<!doctype html><html><head><style>p{font-size:8px}</style></head><body><p>small</p></body></html>');
+  assert.equal(run(d).stdout.includes('tiny-text:'), true, 'real CSS px under 9 must still fire');
+});
+
 test('an allow comment with a reason silences a rule; one without a reason does not', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-'));
   writeFileSync(join(d, 'a.css'), '/* slop-check: allow transition-all - demo of every state */a{transition:all .3s}');

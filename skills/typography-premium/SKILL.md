@@ -114,7 +114,9 @@ Every shipped `.woff2` is listed here; `tests/skill-text-hygiene.test.mjs` fails
 |---|---|---|
 | Archivo (variable) | `archivo-var.woff2` | `components/_shared`, this skill's example |
 | Bricolage Grotesque (axes cut) | `bricolage-axes.woff2` | `components/_shared`, this skill's example |
+| Archivo (tidepool subset) | `archivo.woff2` | `showcase/tidepool` |
 | Bricolage Grotesque (humdinger cut) | `bricolage-hd.woff2` | `showcase/humdinger` |
+| Bricolage Grotesque (tidepool subset) | `bricolage.woff2` | `showcase/tidepool` |
 | DM Sans | `dmsans-hd.woff2` | `showcase/humdinger` |
 | Instrument Serif (regular, italic) | `instrumentserif-400.woff2`, `instrumentserif-400-italic.woff2` | `skills/liquid-glass-ui` example, this skill's example, `components/_shared` (italic) |
 | Inter Tight (variable) | `intertight-var.woff2` | `skills/liquid-glass-ui` example |
