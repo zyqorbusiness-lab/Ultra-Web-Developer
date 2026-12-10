@@ -41,6 +41,27 @@ test('a documented exception waives a WARN only when it gives a reason, and neve
   assert.equal(fail.status, 1, fail.stdout); assert.match(fail.stdout, /FAIL long-text/);  // a FAIL is never waived
 });
 
+test('the script-gated rule stays quiet on overlays, state classes, inline children and a no-js fallback', () => {
+  const page = (css, body, extra = '') => run({ 'a.html': `<style>p{overflow-wrap:anywhere}</style>${extra}<style>${css}</style>${body}` });
+  const section = (cls, inner = '<h2>Work</h2>') => `<section class="${cls}">${inner}</section>`;
+  const fires = (r) => /script-gated-content/.test(r.stdout);
+  // the real case still fires
+  assert.ok(fires(page('.rv{opacity:0}.rv.in{opacity:1}', section('rv'))));
+  // a class that is only a prefix of another must not be read as that class
+  assert.equal(fires(page('.cf{opacity:0}', '<div class="cf-grid"><h2>Work</h2></div>')), false);
+  // an overlay's own class, a state modifier, an inline child
+  assert.equal(fires(page('.mm-panel{opacity:0}', section('mm-panel'))), false);
+  assert.equal(fires(page('.panel.is-open{opacity:0}', section('panel is-open'))), false);
+  assert.equal(fires(page('.card a{opacity:0}', section('card', '<h2>Work</h2><a href="/">x</a>'))), false);
+  // an element that declares itself an overlay
+  assert.equal(fires(page('.pl{visibility:hidden}', '<div class="pl" role="status" aria-live="polite"><h2>Loading</h2></div>')), false);
+  // a no-js fallback for the same class is a no-script story
+  assert.equal(fires(page('.rise{opacity:0}html:not(.js) .rise{opacity:1}', section('rise'))), false);
+  // a script body full of braces must not be parsed as CSS selectors
+  const scripted = run({ 'a.html': '<style>p{overflow-wrap:anywhere}</style><p>x</p><script>if (a) { b("}") }</script>' });
+  assert.equal(fires(scripted), false, scripted.stdout);
+});
+
 test('empty folder and missing folder are refused', () => { assert.equal(run({}).status, 1); assert.equal(spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), '/nonexistent-x'], { encoding: 'utf8' }).status, 2); });
 test('the Humdinger showcase site passes the hardening check (FAIL blocks)', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'skills/pre-launch-checks/scripts/harden-check.mjs'), join(ROOT, 'showcase/humdinger')], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout);

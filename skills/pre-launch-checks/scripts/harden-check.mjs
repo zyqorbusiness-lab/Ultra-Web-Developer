@@ -16,20 +16,32 @@ const files = walk(dir), html = files.filter((f) => /\.html?$/i.test(f)), read =
 // Stylesheets linked from the pages count too, even when they live outside the folder (shared CSS). Local hrefs only.
 const linked = new Set();
 for (const f of html) for (const m of read(f).matchAll(/<link\b[^>]*>/gi)) { if (!/rel=["']?stylesheet/i.test(m[0])) continue; const h = (m[0].match(/href=["']?([^"'\s>]+)/i) || [])[1]; if (!h || /^([a-z]+:)?\/\//i.test(h)) continue; const p = path.resolve(path.dirname(f), h.split(/[?#]/)[0]); if (fs.existsSync(p) && fs.statSync(p).isFile()) linked.add(p); }
-const css = [...files.map(read), ...[...linked].filter((p) => !files.includes(p)).map(read)].join('\n');   // inline <style> blocks are part of the html text
+const own = new Set(files.map((f) => path.resolve(f)));   // resolve both sides: a page that links its own stylesheet must not count its CSS twice
+const css = [...files.map(read), ...[...linked].filter((p) => !own.has(p)).map(read)].join('\n');   // inline <style> blocks are part of the html text
 const res = [];
 // Documented exceptions, WARN only. Same shape as slop-check's: the rule id, a dash, and a reason a reader can weigh.
 const allowed = new Map();
 for (const m of css.matchAll(/harden-check:\s*allow\s+([\w-]+)\s+-\s+([^*>]{10,}?)\s*(?:\*\/|-->)/g)) allowed.set(m[1], m[2].replace(/\s+/g, ' ').trim());
+// Rule matching reads CSS with comments stripped: a comment between rules must not end up inside a selector string.
+const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+const cs = strip(css);
+// Rule blocks are read from stylesheets and <style> blocks only. A <script> body holds braces and quoted strings that would
+// otherwise be parsed as selectors (that produced a selector reading `");` on our own preloader page).
+const sheets = [...files.filter((f) => /\.css$/i.test(f)).map(read), ...html.flatMap((f) => [...read(f).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1])), ...[...linked].filter((p) => !own.has(p)).map(read)];
+const cssRules = strip(sheets.join('\n'));
+// A class the CSS un-hides when there is no .js class on the root is a no-script story, not script-gated content.
+const noJsSafe = new Set([...cssRules.matchAll(/([^{}]*(?::not\(\.?js\)|\.no-js)[^{}]*)\{([^}]*)\}/gi)]
+  .filter(([, , b]) => /opacity\s*:\s*1|visibility\s*:\s*visible/i.test(b))
+  .flatMap(([, sel]) => [...sel.matchAll(/\.([\w-]+)/g)].map((m) => m[1])));
 const add = (sev, rule, detail) => {
   if (sev === 'WARN' && allowed.has(rule)) { res.push({ sev: 'NOTE', rule: `${rule}-allowed`, detail: allowed.get(rule) }); return; }
   res.push({ sev, rule, detail });
 };
 if (!files.length) add('FAIL', 'no-input', 'no .html or .css files found');
 // 1. Long text: some wrapping rule must exist.
-if (files.length && !/overflow-wrap\s*:\s*(anywhere|break-word)|word-break\s*:\s*break-word|text-wrap\s*:\s*(balance|pretty)|hyphens\s*:\s*auto/.test(css)) add('FAIL', 'long-text', 'no overflow-wrap/word-break/hyphens rule anywhere: a long name or URL will overflow its box');
+if (files.length && !/overflow-wrap\s*:\s*(anywhere|break-word)|word-break\s*:\s*break-word|text-wrap\s*:\s*(balance|pretty)|hyphens\s*:\s*auto/.test(cs)) add('FAIL', 'long-text', 'no overflow-wrap/word-break/hyphens rule anywhere: a long name or URL will overflow its box');
 // 2. Flex/grid children that hold text need min-width:0 somewhere when flex or grid is used.
-if (/display\s*:\s*(inline-)?(flex|grid)/.test(css) && !/min-(width|inline-size)\s*:\s*0|minmax\(\s*0/.test(css)) add('WARN', 'flex-min-width', 'flex/grid is used but no min-width:0 or minmax(0,...) appears: long text can push columns out');
+if (/display\s*:\s*(inline-)?(flex|grid)/.test(cs) && !/min-(width|inline-size)\s*:\s*0|minmax\(\s*0/.test(cs)) add('WARN', 'flex-min-width', 'flex/grid is used but no min-width:0 or minmax(0,...) appears: long text can push columns out');
 // 3. Forms: error feedback must be announced and tied to a field.
 for (const f of html) {
   const t = read(f);
@@ -37,7 +49,7 @@ for (const f of html) {
   const forms = [...t.matchAll(/<form\b[\s\S]*?<\/form>/gi)].map((m) => m[0]).filter((x) => /<(input|select|textarea)\b/i.test(x));
   if (forms.length) {
     if (!/role=["']?(alert|status)|aria-live=|aria-errormessage=|aria-describedby=/i.test(t)) add('FAIL', 'form-errors', `${path.relative(dir, f) || f}: a form with no role=alert, aria-live, aria-errormessage or aria-describedby: errors would be silent to a screen reader`);
-    if (/<input\b[^>]*\brequired\b/i.test(t) && !/aria-invalid|:invalid|:user-invalid|setCustomValidity/i.test(t + css)) add('WARN', 'invalid-state', `${path.relative(dir, f) || f}: required inputs but no invalid state is styled or set`);
+    if (/<input\b[^>]*\brequired\b/i.test(t) && !/aria-invalid|:invalid|:user-invalid|setCustomValidity/i.test(t + cs)) add('WARN', 'invalid-state', `${path.relative(dir, f) || f}: required inputs but no invalid state is styled or set`);
   }
 }
 // 4. Empty / loading / failure states for data that arrives later.
@@ -53,10 +65,18 @@ const fixed = (css.match(/(^|[;{\s])width\s*:\s*\d{3,}px/g) || []).length;
 if (fixed >= 8) add('WARN', 'fixed-widths', `${fixed} fixed pixel widths of 100px or more: check zoom 200% and 320px width`);
 // 7. Content that starts hidden and is only revealed by script: with scripting off the page is blank.
 // A hide scoped to .js (or a page with a <noscript> story) is the correct pattern and is not flagged.
-const hideRules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+// A hidden overlay or a state modifier is UI that a click opens, not page content a reader is owed: cursor dots, menu
+// panels, scrims, drawers, toasts. Content classes (.rv, .hero, .card) stay in scope.
+const uiState = (sel) => /\.(is|has|js|no|on|open|active)-[\w-]+/i.test(sel)
+  || /\b(panel|scrim|menu|drawer|modal|dialog|popover|sheet|toast|tooltip|cursor|preloader|overlay|backdrop|dropdown|nav)\b/i.test(sel);
+const hideRules = [...cssRules.matchAll(/([^{}]+)\{([^}]*)\}/g)]
   .filter(([, , body]) => /(^|[;\s])opacity\s*:\s*0(?:\.0+)?\s*(?:;|$)|visibility\s*:\s*hidden/i.test(body))
   .map(([, sel]) => sel.trim())
-  .filter((sel) => sel && !/(^|[\s,>+~])\.js(?![\w-])|no-js|data-js|\[hidden\]|:not\(|@media\s+print|prefers-reduced-motion|\.sr-only|\.skip|\.visually-hidden/i.test(sel));
+  .filter((sel) => sel && !/(^|[\s,>+~])\.js(?![\w-])|no-js|data-js|\[hidden\]|:not\(|@media\s+print|prefers-reduced-motion|\.sr-only|\.skip|\.visually-hidden/i.test(sel))
+  .filter((sel) => !uiState(sel))
+  // A selector that ends on an inline child (.menu a, .card span) hides a decoration, not the content container.
+  .filter((sel) => !/(^|[\s>+~])(a|span|svg|i|em|b|strong|img|path|use|code)$/i.test(sel))
+  .filter((sel) => ![...sel.matchAll(/\.([\w-]+)/g)].some((m) => noJsSafe.has(m[1])));
 if (hideRules.length) {
   for (const f of html) {
     const t = read(f);
@@ -65,9 +85,12 @@ if (hideRules.length) {
       for (const m of sel.matchAll(/\.([\w-]+)/g)) {
         const cls = m[1];
         // the class must sit on a structural container that holds a heading: that is page content, not a menu or a modal
-        const re = new RegExp(`<(section|main|article|div)\\b[^>]*class=["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>([\\s\\S]{0,2500})`, 'i');
+        // the class must be a whole token: \bcf\b would also match class="cf-grid"
+        const re = new RegExp(`<(section|main|article|div)\\b[^>]*class=["'][^"']*(?<![\\w-])${cls}(?![\\w-])[^"']*["'][^>]*>([\\s\\S]{0,2500})`, 'i');
         const hit = t.match(re);
-        if (hit && /<h[1-3]\b/i.test(hit[2])) { add('WARN', 'script-gated-content', `${path.relative(dir, f) || f}: "${sel}" starts hidden (opacity 0 or visibility hidden) around a heading, and nothing here proves a no-script reader ever sees it; hide only under a .js class, or add a <noscript> story`); break; }
+        // an overlay that declares itself as one (role, aria-hidden, hidden) is UI state, not the page's content
+        const overlay = hit && /\b(role=["']?(status|alert|dialog|menu|navigation|tooltip)|aria-hidden=["']?true|\shidden[\s>])/i.test(hit[0].slice(0, 200));
+        if (hit && !overlay && /<h[1-3]\b/i.test(hit[2])) { add('WARN', 'script-gated-content', `${path.relative(dir, f) || f}: "${sel}" starts hidden (opacity 0 or visibility hidden) around a heading, and nothing here proves a no-script reader ever sees it; hide only under a .js class, or add a <noscript> story`); break; }
       }
     }
   }
