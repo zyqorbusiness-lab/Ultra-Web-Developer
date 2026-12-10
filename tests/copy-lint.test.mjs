@@ -19,3 +19,12 @@ test('copy-numbered: a numeral inside a list row is list numbering, not a number
   // and on a run of five rows plus a real step, the step alone is under the threshold of six
   assert.doesNotMatch(run('<ul>' + [1, 2, 3, 4, 5].map((n) => `<li>0${n} row</li>`).join('') + '</ul>' + steps(1)).stdout, /copy-numbered/);
 });
+
+test('copy-numbered: a numbered section wearing list markup is still counted (N24)', () => {
+  // a row that holds a heading is a section, not list numbering
+  const headed = run('<ol>' + [1, 2, 3, 4, 5, 6].map((n) => `<li><h2>Chapter ${n}</h2><span>0${n}</span></li>`).join('') + '</ol>');
+  assert.match(headed.stdout, /copy-numbered/, headed.stdout);
+  // a row that runs long is not plain numbering either
+  const long = 'A project row with a long description that runs well past the short-row limit the rule allows for plain list numbering, so this row is not simple numbering any more.';
+  assert.match(run('<ul>' + [1, 2, 3, 4, 5, 6].map((n) => `<li><span>0${n}</span> ${long}</li>`).join('') + '</ul>').stdout, /copy-numbered/);
+});

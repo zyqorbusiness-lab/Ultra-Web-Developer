@@ -90,13 +90,15 @@ function readHtml(raw) {
   const html = strip(raw);
   const all = tidy(decode(html.replace(/<[^>]+>/g, ' ')));
   const blocks = [], lines = [], headings = [], unread = [];
-  let block = '', line = '', head = null, foot = 0, skip = null, eyebrows = 0, liDepth = 0;
-  const flushLine = () => { const t = squash(line); if (t) lines.push({ text: t, footer: foot > 0, li: liDepth > 0 }); line = ''; };
+  let block = '', line = '', head = null, foot = 0, skip = null, eyebrows = 0, liStack = [], liSeq = 0; const liRows = new Map();
+  const liCur = () => (liStack.length ? liStack[liStack.length - 1] : null);
+  const flushLine = () => { const t = squash(line); if (t) lines.push({ text: t, footer: foot > 0, li: liCur() }); line = ''; };
   const flushBlock = () => { flushLine(); const t = squash(block); if (t) blocks.push({ text: t, heading: head ? head.level : 0, footer: foot > 0 }); block = ''; };
   const endSkip = () => { const t = squash(skip.text); if (t) unread.push(t); skip = null; };
   for (const m of html.matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)|</g)) {
     if (m[4] !== undefined || m[0] === '<') {
       const t = tidy(decode(m[4] ?? '<'));
+      if (liCur()) { const r = liRows.get(liCur()); r.len += t.length; }
       if (skip) { skip.text += t; continue; }
       block += t; line += t; if (head) { head.text += t; if (!head.grey) head.main += t; }
       continue;
@@ -126,19 +128,27 @@ function readHtml(raw) {
       else if (!close && (attrOf(a, 'class') || '').split(/\s+/).includes('muted')) head.grey = { tag, depth: 1 };
     }
     if (/^h[1-6]$/.test(tag)) {
+      if (!close && liCur()) liRows.get(liCur()).head = true;
       flushBlock();
       if (!close) head = { level: +tag[1], text: '', main: '', grey: null };
       else if (head) { const t = squash(head.text); if (t && head.level <= 4) headings.push({ level: head.level, text: t, main: squash(head.main), footer: foot > 0 }); head = null; }
       continue;
     }
     if (tag === 'footer') { flushBlock(); foot = Math.max(0, foot + (close ? -1 : 1)); continue; }
-    if (tag === 'li') { flushLine(); liDepth = Math.max(0, liDepth + (close ? -1 : 1)); continue; }
+    if (tag === 'li') {
+      flushLine();
+      if (close) liStack.pop(); else { const id = ++liSeq; liRows.set(id, { len: 0, head: false }); liStack.push(id); }
+      continue;
+    }
     if (BLOCK.has(tag)) { flushBlock(); if (head) { head.text += ' '; head.main += ' '; } continue; }
     if (APART.has(tag)) { flushLine(); block += ' '; if (head) { head.text += ' '; head.main += ' '; } continue; }
     if (LINE.has(tag)) { flushLine(); if (!/\s$/.test(block)) block += ' '; }
   }
   flushBlock();
   if (skip) endSkip();
+  // A numeral inside a short list row with no heading in it is list numbering. A row that holds a heading, or runs long,
+  // is a section wearing list markup and stays counted - the same shape N23 gave slop-check (N24).
+  for (const l of lines) l.liExempt = l.li != null && (liRows.get(l.li) || { len: 999 }).len <= 120 && !(liRows.get(l.li) || {}).head;
   return { title: squash(title), meta: squash(meta), blocks, lines, headings, eyebrows, all: squash(all), unread, kind: declaredKind(raw), brands: brandsOf(raw, squash(title)) };
 }
 // the client's name as the page writes it: og:site_name or application-name, the logo's text (a class ending in logo,
@@ -390,7 +400,7 @@ function lintRead(R, isHtml) {
   }
   endRun();
   if (strips.length) add('WARN', 'copy-stat-strip', strips, `stat strip x${strips.length}`, 'a strip only of figures the brief gives (a price, hours, a count); otherwise put each number in the sentence it proves, or leave it out');
-  const numbered = R.lines.filter((l) => /^0\d\.?$/.test(l.text) && !l.li).length;   // a numeral inside a list row is list numbering, not a numbered step
+  const numbered = R.lines.filter((l) => /^0\d\.?$/.test(l.text) && !l.liExempt).length;   // a numeral in a short list row with no heading is list numbering, not a step
   if (numbered >= 6) add('WARN', 'copy-numbered', numbered, `${numbered} step numbers`, 'number only steps that happen in order');
   if (R.eyebrows >= 5) add('WARN', 'copy-eyebrows', R.eyebrows, `${R.eyebrows} eyebrow or kicker labels`, 'one or two a page; a heading that names the thing needs no label over it');
 
