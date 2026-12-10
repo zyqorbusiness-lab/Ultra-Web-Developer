@@ -15,6 +15,16 @@ for (const r of RULES) test(`${r}: fires on its bad fixture, silent on its clean
   assert.equal(clean.stdout.includes(`${r}:`), false, clean.stdout);
   assert.equal(clean.status, 0);
 });
+test('numbered-section-labels: a numbered section hiding inside a list row is still a section label (N23)', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-li-'));
+  const page = (body) => { writeFileSync(join(d, 'index.html'), `<style>p{color:#333;background:#fff}</style>${body}`); return run(d).stdout; };
+  const row = (n, inner) => `<li><span>0${n}</span>${inner}</li>`;
+  const long = 'A project row with a long description that runs well past the short-row limit the rule allows for plain list numbering, so this row is not simple numbering any more.';
+  assert.match(page('<ol>' + [1, 2, 3].map((n) => row(n, '<h2>About</h2>')).join('') + '</ol>'), /numbered-section-labels/, 'a list row holding a heading is a section');
+  assert.match(page('<ul>' + [1, 2, 3].map((n) => row(n, long)).join('') + '</ul>'), /numbered-section-labels/, 'a long list row is not plain numbering');
+  assert.doesNotMatch(page('<ul>' + [1, 2, 3].map((n) => row(n, 'First project')).join('') + '</ul>'), /numbered-section-labels/, 'short rows are list numbering');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);

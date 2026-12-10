@@ -17,7 +17,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 `npm run ship-gate -- <site-folder> --tier normal|advanced|premium` fails the site unless every check ran and passed:
 
 1. Read receipts: every skill on the tier's route was printed in full by `npm run read-receipt -- <site-folder> --route --tier <t>`, and its SKILL.md has not changed since. Each skill ends with an ACK code; the agent must give it back with `npm run read-receipt -- <site-folder> --ack <skill>:<code>` and the gate fails on any skill without it. This is a speed bump, not proof: a code can be copied without reading, so it shows the file was printed and handled, not understood.
-2. `seo-check`, `copy-lint`, `tier-check`, `web-security`, `a11y-check` and `qa-harness`.
+2. `seo-check`, `copy-lint`, `tier-check`, `web-security`, `a11y-check` and `qa-harness`. These are gates for a site folder that ships: a component demo or a skill example page inside this repo is not a site, has no robots.txt, sitemap.xml or OG image, and reading its seo-check FAIL as a defect is a mistake we have already made once. The static checkers that do apply to every page in the repo are harden-check, slop-check and finish-check.
 3. A failing checker shows up to two of its red-flag lines in the gate detail, not only its last line.
 4. A checker that crashes, is missing or does not run counts as FAIL or INCOMPLETE, never as a pass. `--static-only` skips the two browser checks and so can only end in `GATE: INCOMPLETE` (exit 3).
 
