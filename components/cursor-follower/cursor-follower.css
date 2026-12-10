@@ -33,3 +33,6 @@ html.cf-native-off input,html.cf-native-off textarea,html.cf-native-off select{c
 .cf-touch{display:none;color:var(--soft)}
 @media (hover:none),(pointer:coarse){.cf-touch{display:block}}
 @media (max-width:760px){.cf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-grid a:nth-child(3){display:none}}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

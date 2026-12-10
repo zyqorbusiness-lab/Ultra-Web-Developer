@@ -18,3 +18,6 @@
 html.pt-night{--bg:#193F47;--ink:#EEE7DB;--line:rgb(238 231 219 / .18);--soft:color-mix(in srgb,#EEE7DB 72%,#193F47)}
 html.pt-night .pt-card{color:#193F47}
 @media (max-width:640px){.pt-demo{grid-template-columns:1fr}}
+
+/* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
