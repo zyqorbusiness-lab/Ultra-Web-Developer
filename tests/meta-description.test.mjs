@@ -17,6 +17,13 @@ export const descriptionOf = (html) => {
   return null;
 };
 
+export const lengthProblem = (d) => {
+  if (!d) return 'no meta description';
+  if (d.length < 50) return `description is ${d.length} chars, under 50`;
+  if (d.length > 160) return `description is ${d.length} chars, over 160`;
+  return null;
+};
+
 const pages = [];
 for (const group of ['components', 'showcase']) {
   const base = path.join(root, group);
@@ -38,10 +45,8 @@ test('meta description: every demo and starter page has one of 50 to 160 charact
   assert.ok(pages.length > 30, `expected the sweep to find pages, found ${pages.length}`);
   const bad = [];
   for (const p of pages) {
-    const d = descriptionOf(fs.readFileSync(p, 'utf8'));
-    if (!d) bad.push(`${path.relative(root, p)}: no meta description`);
-    else if (d.length < 50) bad.push(`${path.relative(root, p)}: description is ${d.length} chars, under 50`);
-    else if (d.length > 160) bad.push(`${path.relative(root, p)}: description is ${d.length} chars, over 160`);
+    const problem = lengthProblem(descriptionOf(fs.readFileSync(p, 'utf8')));
+    if (problem) bad.push(`${path.relative(root, p)}: ${problem}`);
   }
   assert.deepEqual(bad, [], bad.join('\n'));
 });
@@ -51,4 +56,13 @@ test('meta description: the reader finds a description and rejects a missing or 
   assert.equal(descriptionOf("<meta content='a b' name='description'>"), 'a b');
   assert.equal(descriptionOf('<title>t</title>'), null);
   assert.equal(descriptionOf('<meta name="description" content="">'), '');
+});
+
+test('meta description: the length check fails on too short, too long and missing, and passes on the edges', () => {
+  assert.match(lengthProblem(null), /no meta description/);
+  assert.match(lengthProblem(''), /no meta description/);
+  assert.match(lengthProblem('x'.repeat(49)), /under 50/);
+  assert.match(lengthProblem('x'.repeat(161)), /over 160/);
+  assert.equal(lengthProblem('x'.repeat(50)), null);
+  assert.equal(lengthProblem('x'.repeat(160)), null);
 });
