@@ -34,13 +34,14 @@ for (const e of fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true 
   }
 }
 
-test('meta description: every demo and starter page has one of a useful length', () => {
+test('meta description: every demo and starter page has one of 50 to 160 characters', () => {
   assert.ok(pages.length > 30, `expected the sweep to find pages, found ${pages.length}`);
   const bad = [];
   for (const p of pages) {
     const d = descriptionOf(fs.readFileSync(p, 'utf8'));
     if (!d) bad.push(`${path.relative(root, p)}: no meta description`);
     else if (d.length < 50) bad.push(`${path.relative(root, p)}: description is ${d.length} chars, under 50`);
+    else if (d.length > 160) bad.push(`${path.relative(root, p)}: description is ${d.length} chars, over 160`);
   }
   assert.deepEqual(bad, [], bad.join('\n'));
 });
