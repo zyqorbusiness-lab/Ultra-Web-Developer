@@ -57,9 +57,11 @@ function inPage({ max, touch }) {
         const cs = getComputedStyle(sib);
         if (cs.position === 'static' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
         if (zOf(sib) > own) continue;                                   // painted on top, not behind
+        if (!covers(sib.getBoundingClientRect(), r)) continue;          // not under this text, so it is not its background
         if (cs.backgroundImage !== 'none') return null;                  // unknown: image or gradient behind
+        if (['VIDEO', 'CANVAS', 'IMG', 'PICTURE'].includes(sib.tagName) || sib.querySelector(':scope > img, :scope > video, :scope > canvas')) return null; // media behind the text
         const c = parse(cs.backgroundColor); if (!c || c.a < 1) continue;
-        if (covers(sib.getBoundingClientRect(), r)) return c;
+        return c;
       }
     }
     return undefined;
