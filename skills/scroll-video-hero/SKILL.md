@@ -48,6 +48,7 @@ Budgets that keep the first screen fast: desktop clip under 2 MB, phone clip und
 ## 3. Mount it
 
 ```html
+<script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="scroll-video.css">
 <section class="sv" data-scroll-video data-webm
          data-src-desktop="clip-d.mp4" data-src-phone="clip-m.mp4"
@@ -83,8 +84,20 @@ At 1440x900, 390x844 and 360x740, plus a reduced-motion run:
 - 0 console errors (aborted range requests while seeking are normal media behaviour, not errors);
 - `video.currentTime` follows the scroll (re-run 8 Dec 2026 on `python3 -m http.server`, headless Chromium: 0, 1.43, 2.86, 3.94 s at 0, 30, 60 and 95 % of the section at 1440x900; 0, 1.46, 2.91, 3.95 s at 390x844; no console errors, no horizontal overflow; reduced motion (emulated): still layout, 1975 px tall, all four beats visible, poster shown, no clip requested);
 - no horizontal overflow; the phone uses the phone clip;
-- reduced motion shows the still layout with every beat visible.
+- reduced motion shows the still layout with every beat visible;
+- with scripting off the same still layout applies, so every beat and its copy is on the page rather than hidden behind a script.
+
 The repo's [`qa-harness`](../qa-harness/) skill runs these checks on any page.
+
+## No-script readers
+
+The beats and the video start hidden, and only the script reveals them. So the hidden state hangs off a `.js` class that a one-line inline script puts on `<html>` before first paint:
+
+```html
+<script>document.documentElement.classList.add('js')</script>
+```
+
+With scripting off the class is absent, `.js .sv-beat` never applies, and the stylesheet's still layout takes over: the section becomes auto-height, the beats stack as ordinary copy, the video and the progress bar are dropped. Same rules as the reduced-motion path, so the two cannot drift apart. `scroll-video.js` also adds the class itself, but that runs after the markup, so the inline line is what prevents a flash of every beat at once. Without either, a no-script reader gets a blank hero: `harden-check` reports it as `script-gated-content`.
 
 ## Multi-scene chains
 

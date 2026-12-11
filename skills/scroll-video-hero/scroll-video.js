@@ -16,6 +16,9 @@
    - Reduced motion, Save-Data, or a video that cannot load: the poster stays and the copy reads as normal text.
    - The clip only loads when the section is near the screen.
    - Add data-webm and put clip-*.webm (VP9) next to the mp4s for browsers without H.264 (some Linux Chromium builds). */
+// The stylesheet hides beats and video under .js; the page sets it inline, this covers a page that forgot.
+document.documentElement.classList.add('js');
+
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const saveData = navigator.connection && navigator.connection.saveData;
 const clamp = (v) => Math.min(1, Math.max(0, v));

@@ -5,6 +5,7 @@
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scroll video hero: example &middot; Zyqor Studio</title>
+<script>document.documentElement.classList.add('js')</script>
 <meta name="description" content="A scroll-scrubbed video hero: scroll to fly the camera in. Desktop and phone clips of the same shot, poster fallback, reduced motion.">
 <meta name="theme-color" content="#EAE3D6">
 <link rel="preload" as="image" href="poster-d.webp" media="(min-aspect-ratio: 4/5) and (min-width: 701px)">
@@ -24,6 +25,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 ui-s
 .sv-beat p{max-width:34ch;margin:14px 0 0;font-size:clamp(16px,1.4vw,19px)}
 .b1{top:16vh}.b2{bottom:16vh}.b3{top:18vh;text-align:right;display:flex;flex-direction:column;align-items:flex-end}.b4{bottom:14vh}
 .hint{position:absolute;left:50%;bottom:48px;translate:-50% 0;font:500 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:calc(.75 - var(--sv-p,0) * 8)}
+html:not(.js) .hint{display:none} /* nothing scrolls without a script, so the hint would be a lie */
 .after{padding:16vh var(--pad);max-width:900px}
 .after h2{font:700 clamp(32px,4.4vw,60px)/1 ui-serif,Georgia,serif;letter-spacing:-.03em;margin:0 0 18px}
 .after a{color:var(--acc-text)} /* the accent itself is 3.4:1 on this ground; text takes the darker shade of the same hue at 4.7:1 */
