@@ -5324,7 +5324,7 @@ Ships only if:
 - [ ] Lighting: HDRI (1k .hdr, same file on phone), ACES Filmic (or AgX), a soft contact shadow, exposure tuned; day/night states both art-directed if present.
 - [ ] Cinematic scroll: 4-6 camera beats with eased transitions; the product reacts (rotates, separates, changes finish or light); type and UI follow.
 - [ ] At least one configurator or state change (finish, variant, light mode, exploded view) and 2-3 micro-interactions.
-- [ ] Liquid-glass UI with a non-glass fallback: glass on chrome and controls only, never on reading text; `slop-check` warns above 3 `backdrop-filter` declarations. (House rule: the `liquid-glass-ui` advice won over the older every-screen wording, which is dropped.)
+- [ ] Liquid-glass UI with a non-glass fallback: glass on chrome and controls only, never on reading text; `slop-check` warns above 3 `backdrop-filter` rules, a rule counting once however many prefixed copies it carries. (House rule: the `liquid-glass-ui` advice won over the older every-screen wording, which is dropped.)
 - [ ] Phone runs the **same** live model, textures and HDRI (compressed), lazy and paused off-screen; a 1440 vs 390 side-by-side and a close-up crop prove it.
 - [ ] Desktop <= 8 MB own files; the model starts loading after first paint with a finished poster in place.
 - [ ] Maker logos/text on scans painted out; CC-BY attributions exact.

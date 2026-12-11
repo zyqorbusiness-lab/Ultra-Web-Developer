@@ -32,6 +32,15 @@ test('checklist.md section references point at sections that exist', () => {
   }
 });
 
+test('every skill that quotes the glass ceiling quotes the same number and the same unit', () => {
+  const rules = readFileSync(join(ROOT, 'skills', 'anti-ui-slop', 'scripts', 'slop-rules.mjs'), 'utf8');
+  const n = rules.match(/id: 'glass-overuse'.*threshold: 'more than (\d+) backdrop-filter/s)[1];
+  for (const f of ['skills/liquid-glass-ui/SKILL.md', 'skills/premium-tiers-normal-advanced-premium/SKILL.md']) {
+    const t = readFileSync(join(ROOT, f), 'utf8');
+    assert.ok(t.includes(`above ${n} \`backdrop-filter\` rules`), `${f} must quote "above ${n} backdrop-filter rules" so the unit matches the checker, not declarations`);
+  }
+});
+
 test('the quoted slop-check glass-overuse ceiling matches the checker threshold', () => {
   const rules = readFileSync(join(ROOT, 'skills', 'anti-ui-slop', 'scripts', 'slop-rules.mjs'), 'utf8');
   const t = rules.match(/id: 'glass-overuse'.*threshold: 'more than (\d+) backdrop-filter/s);
