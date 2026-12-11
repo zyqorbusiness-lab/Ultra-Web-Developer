@@ -50,7 +50,7 @@ a:hover{color:var(--accent-deep)}
 .cta{display:inline-block;font-family:var(--display);font-weight:600;font-size:1rem;color:var(--paper);background:var(--accent);
   padding:.85em 1.35em;border-radius:6px 14px 6px 6px;text-decoration:none;transition:background .2s var(--ease),transform .2s var(--ease)}
 .cta:hover{background:var(--accent-deep);color:var(--paper);transform:translateY(-1px)}
-.cta:active{transform:translateY(0)}
+.cta:active{transform:translateY(0) scale(.985);background:var(--ink);color:var(--paper)}
 .small{font-size:.8125rem;line-height:1.5;color:var(--ink-soft);max-width:46ch}
 
 .dial-wrap{justify-self:center;width:min(100%,420px)}
@@ -76,6 +76,10 @@ a:hover{color:var(--accent-deep)}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:clamp(1rem,3vw,3rem);margin-top:1.8rem}
 .split p{color:var(--ink-soft)}
 .split p:last-child{margin-bottom:0}
+/* Notes band: a statement carries the section and the prose sits under it in one column, so the last
+   band does not repeat the dial band's heading-plus-two-columns shape. */
+.notes .statement{font-family:var(--display);font-weight:640;font-stretch:90%;font-size:clamp(1.8rem,4.4vw,3.2rem);line-height:1.06;letter-spacing:-.02em;max-width:24ch;margin:1.5rem 0 0;text-wrap:balance}
+.notes .split{grid-template-columns:minmax(0,1fr);gap:1rem;max-width:62ch;margin-top:2rem}
 
 .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1px;margin:2.4rem 0 0;
   background:rgb(22 33 29 / .14);border:1px solid rgb(22 33 29 / .14);border-radius:4px 10px 4px 4px;overflow:hidden}

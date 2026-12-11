@@ -1,5 +1,5 @@
 {
-  "target": "showcase/tidepool, reviewed 11 Dec 2026 from captures at 1440x900 and 390x844 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in an earlier pass the same day, so the reviewer was not blind to their output.",
+  "target": "showcase/tidepool, reviewed 11 Dec 2026, second pass the same day after the two severity-2 fixes from captures at 1440x900 and 390x844 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in an earlier pass the same day, so the reviewer was not blind to their output.",
   "widths": [
     1440,
     390
@@ -15,7 +15,7 @@
     },
     "3": {
       "score": 3,
-      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The dial, materials and notes bands share the same heading plus two-column shape, so the middle of the page has no second visual anchor; that is the one place the eye has nothing to land on."
+      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The materials band is anchored by the spec strip. The notes band now opens on a display-size statement ('A clock that answers one question can be read at a glance.') with the prose in one column under it, which is a different shape from the dial band's heading plus two columns. Still 3, not 4, because the dial band is the one section left with nothing but two columns of text."
     },
     "4": {
       "score": 4,
@@ -34,8 +34,8 @@
       "evidence": "The one move is the dial hand, which is the product's own behaviour, and the bands fade in once. With prefers-reduced-motion: reduce the hand animation is none and all three bands are already marked in, so nothing waits on a scroll. Scored 3 rather than 4 because the hand's rate was not timed against the 24 h 50 min cycle."
     },
     "8": {
-      "score": 3,
-      "evidence": "Focus rings are drawn on every control (2 px solid accent at 3 px offset: skip link, brand, three nav links, CTA), nav links gain an accent underline and ink text on hover. The CTA hover used to erase its own label (measured: text and background both rgb(10,79,68)); fixed in this pass and re-measured as cream on deep accent. Pressed is a 1 px transform only, which is barely perceptible, and there are no loading, empty, error or success states to design because the page has no form."
+      "score": 4,
+      "evidence": "Focus rings are drawn on every control (2px solid accent at 3px offset: skip link, brand, three nav links, CTA). Nav links gain an accent underline and ink text on hover; the CTA hover keeps its label (measured cream on deep accent after the fix) and its pressed state now holds an ink fill with a 0.985 scale while the mouse is down (measured rgb(22,33,29) fill, cream label). There are no loading, empty, error or success states to design because the page has no form."
     },
     "9": {
       "score": 4,
@@ -62,14 +62,14 @@
     {
       "severity": 2,
       "where": "bands, 1440",
-      "change": "The dial, materials and notes bands all use the same heading plus two-column shape, so nothing anchors the middle of the page visually. Give one of them a different shape (a wide spec strip, a full-width figure) rather than repeating the same grid.",
-      "done": false
+      "change": "The dial, materials and notes bands all used the same heading plus two-column shape, so nothing anchored the middle of the page. The notes band now opens on a display-size statement with the prose in a single column under it (measured statement 672x109, prose column 620 wide at 1440), which gives that section its own shape and its own focal line.",
+      "done": true
     },
     {
       "severity": 2,
       "where": "hero, CTA, all widths",
-      "change": "Pressed state is a 1 px transform change only, which a mouse user will not see. Make the press read: a small inward scale or a darker fill that holds while the mouse is down.",
-      "done": false
+      "change": "Pressed state was a 1px transform only. It now holds an ink fill with a 0.985 scale while the mouse is down, measured as rgb(22,33,29) behind a cream label.",
+      "done": true
     }
   ]
 }
