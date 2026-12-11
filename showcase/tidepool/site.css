@@ -95,6 +95,13 @@ a:hover{color:var(--accent-deep)}
 @media (max-width:420px){
   .bar{flex-wrap:wrap;gap:.6rem 1rem}
 }
+/* Touch targets: the nav links measure 41x35 on a phone and the skip link and brand 27 tall, all under the
+   44x44 floor. The padding widens the hit box without moving the text, and the negative margin keeps the
+   row the same width so the header does not reflow. */
+@media (pointer:coarse),(max-width:860px){
+  .bar nav a,.mark,.skip{display:inline-flex;align-items:center;min-height:44px}
+  .bar nav a{padding-inline:.4rem;margin-inline:-.4rem}
+}
 @media (prefers-reduced-motion:reduce){
   .hand{animation:none}
   .js .band{opacity:1;transform:none;transition:none}
