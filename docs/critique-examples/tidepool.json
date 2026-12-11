@@ -1,5 +1,5 @@
 {
-  "target": "showcase/tidepool, reviewed 11 Dec 2026, fourth pass the same day after the dial band figure was redrawn in CSS, from captures at 1440x900, 390x844 and 320x640 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in earlier passes the same day, so the reviewer was not blind to their output.",
+  "target": "showcase/tidepool, reviewed 11 Dec 2026, fifth pass the same day after a copy pass, from captures at 1440x900, 390x844 and 320x640 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in earlier passes the same day, so the reviewer was not blind to their output.",
   "widths": [
     1440,
     390,
@@ -12,7 +12,7 @@
     },
     "2": {
       "score": 4,
-      "evidence": "Headlines are specific and true: 'One hand, one revolution per lunar day', 'Brass, glass, and a case that ages', 'What this concept is testing'. The CTA says 'Read the concept notes', not 'Learn more', and the hero states 'Concept piece. Nothing here is for sale and no part of it has been manufactured.'"
+      "evidence": "Headlines are specific and true: 'One hand, one revolution per lunar day', 'Brass, glass, and a case that ages', 'What this concept is testing'. The CTA says 'Read the concept notes', not 'Learn more', and the hero states 'Concept piece. Nothing here is for sale and no part of it has been manufactured.' The copy pass took out the two contrast frames ('rather than printed', 'not a mechanical one') and the one virtue word the page used about its own trade, and split two long sentences: 24 sentences, mean 15.3 words, against 22 sentences at 17.2 before."
     },
     "3": {
       "score": 4,
@@ -76,6 +76,12 @@
       "severity": 2,
       "where": "dial band, all widths",
       "change": "The figure's SVG labels were set in user units, so they scaled with the viewBox: at a 355px rendered width the 9.5-unit labels drew at 9.92px and the 11-unit numbers at 11.49px, under the 11px label floor and the 12px eyebrow floor, and the tiny-text rule skipped them because they sat in an SVG. The figure is now drawn in CSS - two grid rows, bars as elements, labels at 11px, numbers at 12px - so the sizes no longer scale. Measured 11/12/11px at 1440, 390 and 320, and the checker now measures SVG text against its viewBox when a width is declared.",
+      "done": true
+    },
+    {
+      "severity": 3,
+      "where": "dial, materials and notes bands, all widths",
+      "change": "The copy leaned on contrast frames and called its own trade honest. 'The face is etched and ink-filled rather than printed' is now 'etched and ink-filled, so the marks stay sharp'; 'a quartz tide module, not a mechanical one... The honest trade is written on the back plate' is now two plain sentences with the trade named and the praise removed; the design-rule list became a sentence and a half. copy-lint INFO findings fall from 5 to 3, and the three left are the product truth ('One hand, one revolution per lunar day'), a real materials heading, and a rhythm note that improved with the split sentences.",
       "done": true
     }
   ]
