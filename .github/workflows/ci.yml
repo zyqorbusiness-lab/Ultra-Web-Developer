@@ -8,14 +8,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2  # changelog-claim.mjs needs HEAD~1
+          fetch-depth: 0  # the claim check diffs the whole pushed range, so it needs the base commit
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Validate repo structure
         run: node tools/validate.mjs
       - name: CHANGELOG claim check
-        run: node tools/changelog-claim.mjs
+        # The pushed range, not the last commit: a change split across two commits is claimed by one bullet, and the
+        # check has to see both. github.event.before is all zeros on a new branch, and the tool falls back to HEAD~1.
+        run: node tools/changelog-claim.mjs --range "${{ github.event.before }}..${{ github.event.after || github.sha }}"
       - name: Install qa-harness browser (for the collision regression tests)
         working-directory: skills/qa-harness
         run: |

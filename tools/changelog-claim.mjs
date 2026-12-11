@@ -20,45 +20,62 @@ const skip = (why) => {
 };
 if (run('git', ['rev-parse', '--is-inside-work-tree']).status !== 0) skip('not a git checkout');
 const addedBullets = (d) => out(d).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1)).filter((l) => l.startsWith('- '));
-let mode, changed, bullets;
+let mode, spans;
 const staged = run('git', ['diff', '--cached', '--name-only', '--no-renames']);
 const hasOrigin = run('git', ['rev-parse', '--verify', '-q', 'origin/main']).status === 0
   && Number(out(run('git', ['rev-list', '--count', 'origin/main..HEAD'])).trim() || '0') > 0;
-if (staged.status === 0 && out(staged).trim()) {
-  mode = 'staged'; changed = out(staged).trim().split('\n');
-  bullets = addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md']));
+const span = (label, range) => ({ label, changed: out(run('git', ['diff', '--name-only', '--no-renames', ...range])).trim().split('\n').filter(Boolean), bullets: addedBullets(run('git', ['diff', ...range, '--', 'CHANGELOG.md'])) });
+// The unit of judgement is a pushed range, not a commit: one bullet may honestly cover a change split across two
+// commits, and CI passes the range it is building (--range before..after). Without --range the tool picks the same
+// range a push would: the staged diff, then origin/main..HEAD, then the single-commit fallback HEAD~1..HEAD.
+const argRange = (() => { const i = process.argv.indexOf('--range'); return i > 0 ? process.argv[i + 1] : null; })();
+if (argRange) {
+  const [from, to] = argRange.split('..');
+  const zeros = /^0+$/.test(from || '');
+  if (!to || zeros || run('git', ['rev-parse', '--verify', '-q', from]).status !== 0) {
+    mode = 'HEAD~1..HEAD (the pushed range had no usable base)'; spans = [span('HEAD~1..HEAD', ['HEAD~1', 'HEAD'])];
+  } else {
+    mode = `${from.slice(0, 7)}..${to.slice(0, 7)}`; spans = [span(mode, [from, to])];
+  }
+} else if (staged.status === 0 && out(staged).trim()) {
+  mode = 'staged'; spans = [{ label: 'staged', changed: out(staged).trim().split('\n'), bullets: addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md'])) }];
 } else if (hasOrigin) {
-  mode = 'origin/main..HEAD'; changed = out(run('git', ['diff', '--name-only', '--no-renames', 'origin/main..HEAD'])).trim().split('\n');
-  bullets = addedBullets(run('git', ['diff', 'origin/main..HEAD', '--', 'CHANGELOG.md']));
+  mode = 'origin/main..HEAD'; spans = [span(mode, ['origin/main', 'HEAD'])];
 } else if (run('git', ['rev-parse', '--verify', '-q', 'HEAD~1']).status === 0) {
-  mode = 'HEAD~1..HEAD'; changed = out(run('git', ['diff', '--name-only', '--no-renames', 'HEAD~1', 'HEAD'])).trim().split('\n');
-  bullets = addedBullets(run('git', ['diff', 'HEAD~1', 'HEAD', '--', 'CHANGELOG.md']));
+  mode = 'HEAD~1..HEAD'; spans = [span('HEAD~1..HEAD', ['HEAD~1', 'HEAD'])];
 } else {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
+const allFails = [];
+for (const { label: spanLabel, changed: spanChanged, bullets: spanBullets } of spans) {
 const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);
 const namedIn = (b) => b.includes('(record only)') ? [] : [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''));
-const named = [...new Set(bullets.flatMap(namedIn))];
+const named = [...new Set(spanBullets.flatMap(namedIn))];
 const covers = (p, f) => p.includes('/') ? (f === p || f.startsWith(p + '/')) : f === p; // a bare name covers only the root file of that name (C251)
 const pkgLockOk = named.some((p) => p === 'package.json' || p.endsWith('/package.json'));
-const uncovered = changed.filter((f) => !ALLOW.has(f) && !(f === 'package-lock.json' && pkgLockOk)
+const uncovered = spanChanged.filter((f) => !ALLOW.has(f) && !(f === 'package-lock.json' && pkgLockOk)
   && !named.some((p) => covers(p, f)));
-const fails = uncovered.map((f) => `change touches ${f} but no new bullet names it or its parent folder`);
-if (!bullets.length) {
-  if (fails.length) { console.error('changelog-claim: FAIL\n' + fails.map((f) => '  - ' + f).join('\n')); process.exit(1); }
-  console.log(`changelog-claim: PASS (no new CHANGELOG bullets, ${mode})`); process.exit(0);
-}
-for (const b of bullets) {
-  if (b.includes('(record only)')) continue;
-  const paths = [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, ''));
-  if (!paths.length) { fails.push(`bullet names no repo path (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
-  for (const p of paths) {
-    const base = p.replace(/\/$/, '');
-    if (!changed.some((f) => covers(base, f))) fails.push(`bullet names ${p} but the change set does not touch it`);
+const fails = uncovered.map((f) => `[${spanLabel}] change touches ${f} but no new bullet names it or its parent folder`);
+
+  const bullets = spanBullets, changed = spanChanged;
+  if (!bullets.length) {
+    if (fails.length) allFails.push(...fails);
+    continue;
   }
+  for (const b of bullets) {
+    if (b.includes('(record only)')) continue;
+    const paths = [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, ''));
+    if (!paths.length) { fails.push(`[${spanLabel}] bullet names no repo path (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
+    for (const p of paths) {
+      const base = p.replace(/\/$/, '');
+      if (!changed.some((f) => covers(base, f))) fails.push(`[${spanLabel}] bullet names ${p} but the change set does not touch it`);
+    }
+  }
+  allFails.push(...fails);
 }
-if (fails.length) { console.error('changelog-claim: FAIL\n' + fails.map((f) => '  - ' + f).join('\n')); process.exit(1); }
-console.log(`changelog-claim: PASS (${bullets.length} bullet(s), ${mode})`);
+if (allFails.length) { console.error('changelog-claim: FAIL\n' + allFails.map((f) => '  - ' + f).join('\n')); process.exit(1); }
+console.log(`changelog-claim: PASS (${spans.reduce((n, x) => n + x.bullets.length, 0)} bullet(s), ${mode})`);
+process.exit(0);

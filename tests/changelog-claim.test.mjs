@@ -293,3 +293,49 @@ test('guard: a root dotfile (.gitignore) is claimable by name; unnamed exits 1',
   g(['add', '-A']);
   assert.equal(runTool(d).status, 0, 'naming .gitignore must cover it');
 });
+
+test('guard: a change split across two commits, claimed by one bullet, passes when the pushed range is checked', () => {
+  const { d, g } = repo();
+  const range = (r) => spawnSync('node', [TOOL, '--range', r], { cwd: d, encoding: 'utf8' });
+  writeFileSync(join(d, '.gitignore'), 'node_modules/\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n');
+  g(['add', '-A']); g(['commit', '-qm', 'c1']);
+  mkdirSync(join(d, 'tools'), { recursive: true });
+  writeFileSync(join(d, 'tools/x.mjs'), 'export const x = 1;\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- .gitignore and tools/x.mjs: one change, two commits\n');
+  g(['add', '-A']); g(['commit', '-qm', 'c2']);
+  assert.equal(range('HEAD~2..HEAD').status, 0, 'a split change with one honest bullet must pass over the range');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- .gitignore and tools/x.mjs: one change, two commits, plus skills/never-touched/SKILL.md\n');
+  g(['add', '-A']); g(['commit', '-q', '--amend', '--no-edit']);
+  assert.equal(range('HEAD~2..HEAD').status, 1, 'a path outside the range must still fail');
+});
+
+test('guard: a root dotfile (.gitignore) is claimable by name; unnamed exits 1', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, '.gitignore'), 'node_modules/\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- ignore build output\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 1, 'a dotfile change with no naming bullet must fail');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore build output\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 0, 'naming .gitignore must cover it');
+});
+
+test('guard: in a two-commit range each commit is judged on its own diff, so a local run cannot pass where CI fails', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, '.gitignore'), 'node_modules/\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n');
+  g(['add', '-A']); g(['commit', '-qm', 'c1']);
+  mkdirSync(join(d, 'tools'), { recursive: true });
+  writeFileSync(join(d, 'tools/x.mjs'), 'export const x = 1;\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- tools/x.mjs: add x\n');
+  g(['add', '-A']); g(['commit', '-qm', 'c2']);
+  g(['update-ref', 'refs/remotes/origin/main', 'HEAD~1']);
+  assert.equal(runTool(d).status, 0, 'each commit names its own paths');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- tools/x.mjs: add x and the ignore file\n');
+  g(['add', '-A']); g(['commit', '-q', '--amend', '--no-edit']);
+  assert.equal(runTool(d).status, 0, 'the amended bullet names only its own path');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- tools/x.mjs: add x, .gitignore untouched\n');
+  g(['add', '-A']); g(['commit', '-q', '--amend', '--no-edit']);
+  assert.equal(runTool(d).status, 1, 'a commit that claims its parent path must fail here, as it does in CI');
+});
