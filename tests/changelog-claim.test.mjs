@@ -282,3 +282,14 @@ test('guard: "reword README.md" does not cover a nested README (C251)', () => {
   const r = runTool(d);
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
 });
+
+test('guard: a root dotfile (.gitignore) is claimable by name; unnamed exits 1', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, '.gitignore'), 'node_modules/\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- ignore build output\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 1, 'a dotfile change with no naming bullet must fail');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore build output\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 0, 'naming .gitignore must cover it');
+});

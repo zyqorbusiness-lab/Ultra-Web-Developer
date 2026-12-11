@@ -5,6 +5,8 @@
 // CHANGELOG.md, the generated llms.txt and llms-full.txt, and package-lock.json when a bullet names
 // package.json. A commit never carries work its log entry does not mention.
 // A bullet that only records history carries "(record only)" and covers nothing.
+// Root dotfiles (.gitignore and friends) are claimable by name: they have no extension the pattern above would catch, and a
+// commit that edits one is a real change that a bullet has to mention.
 // Change set: the staged diff when present (pre-commit), else origin/main..HEAD when it exists (multi-commit push),
 // else HEAD~1..HEAD. Prints "changelog-claim: SKIP <reason>" and exits 0 when no base exists (shallow CI checkout).
 // Exit 0 PASS/SKIP, 1 FAIL. MIT, Zyqor Studio (Sujon Hoque) 2026.
@@ -34,7 +36,7 @@ if (staged.status === 0 && out(staged).trim()) {
 } else {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
-const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b', 'g');
+const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);
