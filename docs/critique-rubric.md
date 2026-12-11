@@ -34,6 +34,6 @@ Save the review as JSON and check it with `node tools/critique-score.mjs <file.j
 ```
 All ten scores are required. The total is out of 40; 32 or more with no 0 or 1 and no open severity 3 or 4 fix is the bar for "ready for the owner".
 
-Worked example: [critique-examples/humdinger.json](critique-examples/humdinger.json) (scored on 9 Dec 2026 from the no-WebGL path only; it says what was not seen and stays NOT READY).
+Worked examples: [critique-examples/humdinger.json](critique-examples/humdinger.json) is a live review scored twice, on 9 Dec 2026 from the no-WebGL path and on 11 Dec 2026 from the WebGL path, with what was not seen stated in the target line; [critique-examples/blocked-example.json](critique-examples/blocked-example.json) is the other side, a card that may not ship because one criterion sits below the bar and a severity-3 fix is open.
 
 Credit: the idea of a scored review with ranked fixes follows the public Impeccable project (https://github.com/pbakaus/impeccable, Apache-2.0, read 9 Dec 2026): topic idea only, no text or code copied. The criteria, scale and script are our own. Rules 1 and 6 also take their topics from its finish reviewer (read 10 Dec 2026): validate captures before judging, name what went unreviewed, and score returned fixes as resolved, partial or unresolved rather than trusting narration. The wording is our own.

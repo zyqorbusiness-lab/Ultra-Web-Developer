@@ -1,0 +1,63 @@
+{
+  "target": "demonstration card, not a real review: shows what a scorecard looks like when it may not ship (one criterion below the bar and one open severity-3 fix)",
+  "widths": [
+    1440,
+    390
+  ],
+  "scores": {
+    "1": {
+      "score": 3,
+      "evidence": "First screen carries two competing messages and no single subject."
+    },
+    "2": {
+      "score": 3,
+      "evidence": "Two of the four headlines are generic and could sit on any page."
+    },
+    "3": {
+      "score": 2,
+      "evidence": "The composition is the stock split hero with the product centred."
+    },
+    "4": {
+      "score": 3,
+      "evidence": "Palette is coherent but the accent is used on four unrelated elements."
+    },
+    "5": {
+      "score": 3,
+      "evidence": "One display face, one body face, and the scale steps are even."
+    },
+    "6": {
+      "score": 3,
+      "evidence": "The 390 layout is the 1440 layout stacked, not recomposed."
+    },
+    "7": {
+      "score": 2,
+      "evidence": "Section transitions were captured but no timing or easing was measured."
+    },
+    "8": {
+      "score": 2,
+      "evidence": "Hover and pressed states were not exercised in this pass."
+    },
+    "9": {
+      "score": 3,
+      "evidence": "Footer reached; the credits line names no licence for the typeface."
+    },
+    "10": {
+      "score": 2,
+      "evidence": "The layout is a template shape with a different palette on it."
+    }
+  },
+  "fixes": [
+    {
+      "severity": 3,
+      "where": "hero, 1440",
+      "change": "Two subjects compete for the first screen; pick one and give the other a later section.",
+      "done": false
+    },
+    {
+      "severity": 2,
+      "where": "footer",
+      "change": "Name the typeface licence in the credits line.",
+      "done": false
+    }
+  ]
+}

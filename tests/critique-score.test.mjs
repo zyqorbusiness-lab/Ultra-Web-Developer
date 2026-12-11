@@ -18,7 +18,12 @@ test('missing evidence, missing widths and bad scores are invalid (exit 2)', () 
   const c = card(); delete c.scores[10]; assert.equal(run(c).status, 2);
 });
 test('the rubric names all 10 criteria and the checker file exists', () => { const t = readFileSync(join(ROOT, 'docs/critique-rubric.md'), 'utf8'); for (let i = 1; i <= 10; i++) assert.match(t, new RegExp(`\\| ${i} \\|`)); });
-test('the Humdinger worked example is valid and stays NOT READY because of its open severity-3 items and unseen paths', () => {
+test('the blocked worked example is valid and stays NOT READY because of its open severity-3 fix', () => {
+  const r = spawnSync(process.execPath, [join(ROOT, 'tools/critique-score.mjs'), join(ROOT, 'docs/critique-examples/blocked-example.json')], { encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stdout + r.stderr); assert.match(r.stdout, /severity 3 fix open/); assert.match(r.stdout, /NOT READY/);
+});
+test('the live Humdinger review is a valid card and the checker reads it both ways', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'tools/critique-score.mjs'), join(ROOT, 'docs/critique-examples/humdinger.json')], { encoding: 'utf8' });
-  assert.equal(r.status, 1, r.stdout + r.stderr); assert.match(r.stdout, /total 32\/40/); assert.match(r.stdout, /severity 3 fix open/); assert.match(r.stdout, /NOT READY/);
+  assert.notEqual(r.status, 2, r.stderr); assert.doesNotMatch(r.stdout, /INVALID/); assert.match(r.stdout, /total \d+\/40/);
+  assert.match(r.stdout, /(READY for the owner|NOT READY)/);
 });

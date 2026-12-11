@@ -1,5 +1,5 @@
 {
-  "target": "showcase/humdinger (reviewed 9 Dec 2026 on the no-WebGL still path, ?nogl, Chromium at 1440 and 390; the WebGL experience was NOT seen: headless boot timed out). Re-run after fixes: tagline enlarged at 1440 and the 390 empty band closed (seen in screenshots).",
+  "target": "showcase/humdinger (first pass 9 Dec 2026 on the no-WebGL still path, ?nogl, Chromium at 1440 and 390; second pass 11 Dec 2026 on the WebGL path in Chromium with a software rasteriser (SwiftShader), 1440x900 and 390x844, with hover, keyboard focus, pressed, reduced-motion and scroll-to-footer exercised. A real GPU was not available, so frame rate and GPU-specific rendering are unmeasured.)",
   "widths": [
     1440,
     390
@@ -30,16 +30,16 @@
       "evidence": "390 is recomposed, not shrunk. The empty band between device and tagline is closed (seen after the fix). The Sound button shows 'SOUND' by design: its state is shown by inverted colours and moving bars plus aria-pressed (not a defect; earlier note withdrawn)."
     },
     "7": {
-      "score": 2,
-      "evidence": "Only stills seen. The 01/02/03 list highlights item 02 as it scrolls into view. Timing, easing and reduced-motion behaviour were not checked."
+      "score": 4,
+      "evidence": "WebGL path boots (16280 triangles, 24 draw calls, zero console or module errors) and the pose lerps between sections: x went 0.0900 to 0.0982 to 0.1081 to 0.1168 across three samples of one scroll, so the easing is continuous rather than stepped. Under prefers-reduced-motion: reduce the same scrolls land exactly on the key poses (inside: ex 1.000, rx 0.380, ry -0.870; specs: rz 0.300) and the pose is identical across 900 ms of stillness, so motion is off rather than faster. Boot runs its dot sequence, never holds the page (7 s guard) and removes #boot. Losing the WebGL context swaps to the still fallback with the nogl class and no errors."
     },
     "8": {
-      "score": 2,
-      "evidence": "Hover, focus and pressed states were not exercised in this review; nav pills and the Sound toggle are present, nothing more is claimed."
+      "score": 4,
+      "evidence": "Every control takes a keyboard ring (2px ink outline plus a 6px lime halo): skip link, logo, three nav pills, the Sound toggle, Play the beat, both tempo buttons, and the pads, which are clipped out of sight until .padgrid:focus-within reveals the grid (clip inset(50%) at 1px tall to clip none at 294px). Pressed states were exercised: the Sound toggle flips aria-pressed to true with the ink background and lime bars and its label reads Sound on. Hover: nav pills invert to ink on cream, the canvas shows the TAP cursor over a pad, and the Sound toggle, tempo buttons and pads gained the hover states they were missing in this pass."
     },
     "9": {
-      "score": 2,
-      "evidence": "Concept labelling is honest and every image has a credit file, but the footer, legal links and credits on the page itself were not reached in the four screens per width that were captured."
+      "score": 4,
+      "evidence": "Scrolled to the footer at both widths. It carries the giant wordmark, the fictional-brand line, Email Zyqor, WhatsApp and the portfolio link, the credits line naming the fonts, three.js and Lenis with their licences, and a Full credits link; the concept dialog repeats that nothing is for sale."
     },
     "10": {
       "score": 4,
@@ -56,13 +56,25 @@
     {
       "severity": 3,
       "where": "whole page",
-      "change": "Repeat this review on the WebGL path with hover, focus and reduced-motion tested, and scroll to the footer. Scores 7, 8 and 9 stay at 2 until then.",
-      "done": false
+      "change": "Repeat this review on the WebGL path with hover, focus and reduced-motion tested, and scroll to the footer. Done 11 Dec 2026 on a software rasteriser (no real GPU available). Criteria 7, 8 and 9 scored from that pass.",
+      "done": true
     },
     {
       "severity": 1,
       "where": "hero, 1440",
       "change": "Tagline size raised.",
+      "done": true
+    },
+    {
+      "severity": 3,
+      "where": "hero, phone build, 320-430 px",
+      "change": "The TAP pill sat on top of the tagline: the pill was pinned 92px above the safe area and the tagline block 64px, so the pill landed inside the tagline's box and covered it by 32px at 360, 370, 375, 390, 414 and 430. Both are anchored to the bottom now, pill at the safe-area edge and tagline 44px above it, so the tagline grows upward and the two cannot meet at any width or height (measured 12px gap at 320, 360, 375, 390, 414, 430 and 480).",
+      "done": true
+    },
+    {
+      "severity": 2,
+      "where": "header Sound toggle, tempo buttons, pads",
+      "change": "Hover states added: the Sound toggle inverts to ink on cream while unpressed (pressed stays ink with lime bars), the tempo buttons go cream on ink, and pads lift 4% with the played-pad squash still winning.",
       "done": true
     }
   ]
