@@ -85,6 +85,24 @@ test('tiny-text skips type sized inside an SVG, where user units are not CSS px'
   assert.equal(run(d).stdout.includes('tiny-text:'), true, 'real CSS px under 9 must still fire');
 });
 
+test('tiny-text measures SVG text against the viewBox when the svg has a declared width (N27)', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-'));
+  const page = (svg, css) => { writeFileSync(join(d, 'a.html'), `<!doctype html><html><head><style>${css}</style></head><body>${svg}</body></html>`); return run(d); };
+  const text = '<text class="lbl">HIGH WATER</text>';
+  const fig = `<figure class="figure"><svg viewBox="0 0 340 132">${text}</svg></figure>`;
+  // the shape that shipped in the tidepool figure: 9.5 user units in a 340-wide box drawn at 100% of the column
+  const pct = page(fig, '.figure svg{width:100%}.lbl{font-size:9.5px}');
+  assert.match(pct.stdout, /tiny-text: "\.lbl": 9\.5 user units in a 340-wide viewBox drawn 320px wide renders at about 8\.9px/, pct.stdout);
+  assert.equal(pct.status, 0, 'an estimate warns, it never fails');
+  assert.doesNotMatch(page(fig, '.figure svg{width:100%}.lbl{font-size:13px}').stdout, /tiny-text:/, '13 units at 320/340 clears the floor');
+  // a px width on the element itself is exact, not a viewport assumption
+  assert.match(page(`<figure class="figure"><svg viewBox="0 0 340 132" width="340">${text}</svg></figure>`, '.lbl{font-size:9.5px}').stdout, /drawn 340px wide renders at about 9\.5px/);
+  // no declared width anywhere: the scale is unknown, so the class stays skipped
+  assert.doesNotMatch(page(fig, '.lbl{font-size:9.5px}').stdout, /tiny-text:/, 'no width means no scale to measure');
+  // another svg's width is not this svg's width: the 26px logo mark must not scale the 340-wide figure (it did before this guard)
+  assert.doesNotMatch(page(fig, '.mark svg{width:26px}.lbl{font-size:9.5px}').stdout, /tiny-text:/, 'a rule for a different svg is not this svg width');
+});
+
 test('an allow comment with a reason silences a rule; one without a reason does not', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-'));
   writeFileSync(join(d, 'a.css'), '/* slop-check: allow transition-all - demo of every state */a{transition:all .3s}');

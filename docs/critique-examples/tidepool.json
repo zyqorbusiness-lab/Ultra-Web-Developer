@@ -1,8 +1,9 @@
 {
-  "target": "showcase/tidepool, reviewed 11 Dec 2026, third pass the same day after the dial band gained a figure from captures at 1440x900 and 390x844 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in an earlier pass the same day, so the reviewer was not blind to their output.",
+  "target": "showcase/tidepool, reviewed 11 Dec 2026, fourth pass the same day after the dial band figure was redrawn in CSS, from captures at 1440x900, 390x844 and 320x640 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in earlier passes the same day, so the reviewer was not blind to their output.",
   "widths": [
     1440,
-    390
+    390,
+    320
   ],
   "scores": {
     "1": {
@@ -15,7 +16,7 @@
     },
     "3": {
       "score": 4,
-      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The materials band is anchored by the spec strip, the notes band opens on a display-size statement, and the dial band now carries a drawn figure: two bars to scale, a clock day against a tide day, with the extra 50 minutes in the accent colour and a dashed rule at 24 h (figure 575x223 at 1440, 355x138 at 390, nothing clipped, no overflow). Every section now has something to look at."
+      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The materials band is anchored by the spec strip, the notes band opens on a display-size statement, and the dial band carries a drawn figure: two bars to scale, a clock day against a tide day, the extra 50 minutes in the accent colour past a dashed rule at 24 h (bar 445 wide at 1440, 225 at 390, 155 at 320; the extra block measures 3.3% of the track against the 3.36% the arithmetic asks for, so the scale is honest). Every section has something to look at."
     },
     "4": {
       "score": 4,
@@ -23,7 +24,7 @@
     },
     "5": {
       "score": 4,
-      "evidence": "Bricolage for display, one body face, mono for the spec labels; the headline steps down cleanly from the h1 to the band headings, measure stays around 45-55 characters in the two-column bands, and no size looks accidental at either width."
+      "evidence": "Bricolage for display, one body face, mono for the spec labels; the headline steps down cleanly from the h1 to the band headings, measure stays around 45-55 characters in the two-column bands, and no size looks accidental at any of the three widths. The figure's labels are set in CSS px, not SVG user units, so they hold the 11px label floor by construction: measured 11px labels, 12px numbers, 11px note and 13px caption at 1440, 390 and 320 alike."
     },
     "6": {
       "score": 4,
@@ -69,6 +70,12 @@
       "severity": 2,
       "where": "hero, CTA, all widths",
       "change": "Pressed state was a 1px transform only. It now holds an ink fill with a 0.985 scale while the mouse is down, measured as rgb(22,33,29) behind a cream label.",
+      "done": true
+    },
+    {
+      "severity": 2,
+      "where": "dial band, all widths",
+      "change": "The figure's SVG labels were set in user units, so they scaled with the viewBox: at a 355px rendered width the 9.5-unit labels drew at 9.92px and the 11-unit numbers at 11.49px, under the 11px label floor and the 12px eyebrow floor, and the tiny-text rule skipped them because they sat in an SVG. The figure is now drawn in CSS - two grid rows, bars as elements, labels at 11px, numbers at 12px - so the sizes no longer scale. Measured 11/12/11px at 1440, 390 and 320, and the checker now measures SVG text against its viewBox when a width is declared.",
       "done": true
     }
   ]

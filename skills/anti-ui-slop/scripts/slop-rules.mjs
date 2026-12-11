@@ -15,6 +15,39 @@ const gradients = (css) => all(css, /(?:linear|radial|conic)-gradient\(([^;]*)/g
 const FAMILIES = (css) => all(css, /font-family\s*:\s*([^;}]+)/gi).map((m) => m[1].split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase());
 // Classes set on SVG <text>/<tspan>: their font-size is in user units, which scale with the viewBox, so the rendered size is not the declared number.
 const SVG_TEXT = (html) => new Set([...String(html ?? '').matchAll(/<(?:text|tspan)\b[^>]*\bclass\s*=\s*["']([^"']+)["']/gi)].flatMap((m) => m[1].split(/\s+/).filter(Boolean)));
+// An <svg> whose text carries classes, with the viewBox width and any width the markup or CSS gives it. A viewBox makes user units scale:
+// 9.5 units in a 340-wide box drawn 355px wide renders at 9.92px, not 9.5px. The rendered width is exact when the markup or a CSS rule
+// states it in px, and otherwise assumed to be the 320px narrowest viewport for a percentage width (the smallest phone the repo supports,
+// so the estimate errs low and never invents a warning a wider screen would not deserve). No width declared: the scale is unknown, skip.
+const SVG_ELS = (html) => {
+  const h = String(html ?? '');
+  return [...h.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi)].map((m) => {
+    const vb = (m[1].match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)/i) || [])[1];
+    const w = (m[1].match(/\swidth\s*=\s*["']([\d.]+)(?:px)?["']/i) || [])[1];
+    const cls = [...m[2].matchAll(/<(?:text|tspan)\b[^>]*\bclass\s*=\s*["']([^"']+)["']/gi)].flatMap((x) => x[1].split(/\s+/).filter(Boolean));
+    const own = ((m[1].match(/\bclass\s*=\s*["']([^"']+)["']/i) || [])[1] || '').split(/\s+/).filter(Boolean);
+    const id = (m[1].match(/\bid\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+    const parent = [...h.slice(0, m.index).matchAll(/<([a-z][\w-]*)\b([^>]*)>/gi)].pop() || [null, '', ''];
+    const pcls = ((parent[2].match(/\bclass\s*=\s*["']([^"']+)["']/i) || [])[1] || '').split(/\s+/).filter(Boolean);
+    return { vbw: vb ? parseFloat(vb) : null, w: w ? parseFloat(w) : null, cls, own, id, ptag: parent[1].toLowerCase(), pcls };
+  });
+};
+const NARROWEST = 320; // the smallest supported viewport, used only to scale a percentage-width svg
+// The width this svg is drawn at, from the last CSS rule that names it: a bare `svg`, or a compound naming the svg's own class or id,
+// or the class or tag of the element it sits in. A rule for a different svg on the page is not this svg's width (a 26px logo mark must
+// not scale a 340-wide figure), so an unmatched rule leaves the width unknown and the class unmeasured.
+const svgWidth = (blocks, el) => {
+  const names = (p) => p.split(/(?=[.#])/).filter(Boolean);
+  const fits = (p) => names(p).every((t) => t[0] === '.' ? (el.own.includes(t.slice(1)) || el.pcls.includes(t.slice(1))) : t[0] === '#' ? el.id === t.slice(1) : t.toLowerCase() === el.ptag || t.toLowerCase() === 'svg');
+  let out = null;
+  for (const b of blocks) {
+    const ok = b.sel.split(',').some((p) => { const segs = p.trim().split(/[\s>+~]+/).filter(Boolean); const last = segs.pop() || ''; if (!/^svg([.#][\w-]+)*$/.test(last)) return false; return fits(last) && segs.every((x, i) => i === segs.length - 1 ? fits(x) : true); });
+    if (!ok) continue;
+    const v = (decl(b.body, 'width') || '').trim(), m = v.match(/^([\d.]+)(px|%)$/);
+    if (m) out = m[2] === 'px' ? parseFloat(m[1]) : NARROWEST;
+  }
+  return out;
+};
 const GENERIC = new Set(['inter', 'roboto', 'open sans', 'arial', 'helvetica', 'helvetica neue', 'system-ui', '-apple-system', 'segoe ui', 'sans-serif', 'poppins', 'lato', 'montserrat']);
 
 export const RULES = [
@@ -24,8 +57,19 @@ export const RULES = [
     check: ({ blocks }) => blocks.filter((b) => /text-transform\s*:\s*uppercase/i.test(b.body) && !isLabel(b.body) && /(^|[\s,>+~])(p|li|article|blockquote|body|\.lead|\.body|\.copy|\.text)(?![\w-])/i.test(b.sel)).map((b) => ({ detail: `"${b.sel}": uppercase on reading text (capitals only for short labels)` })) },
   { id: 'blinking', sev: 'FAIL', threshold: '<blink>, or a *blink* keyframes that really flashes (steps or an opacity drop to 0) at 1s or faster; a slow pulse named blink is not blinking; caret/cursor animations are exempt; WARN for an infinite step animation that is not a caret',
     check: ({ html, css, blocks }) => { const o = []; if (/<blink\b/i.test(html)) o.push({ detail: 'a <blink> element' }); for (const m of css.matchAll(/@keyframes\s+([\w-]*blink[\w-]*)/gi)) { const name = m[1]; let depth = 0, end = -1; const start = css.indexOf('{', m.index); for (let k = start; k >= 0 && k < css.length; k++) { if (css[k] === '{') depth++; else if (css[k] === '}' && --depth === 0) { end = k; break; } } const body = end > start ? css.slice(start + 1, end) : ''; const flips = /opacity\s*:\s*0(?:\.0+)?(?![\d.])/.test(body); let dur = null, stepped = /steps\s*\(|step-(?:start|end)/.test(body), caret = /caret|cursor|typing/i.test(name); for (const b of blocks) { const a = decl(b.body, 'animation'), an = decl(b.body, 'animation-name'), ad = decl(b.body, 'animation-duration'); if (a && new RegExp('\\b' + name + '\\b').test(a)) { const t = a.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); if (/steps\s*\(|step-(?:start|end)/.test(a)) stepped = true; if (/caret|cursor|typing/i.test(b.sel)) caret = true; } if (an && ad && new RegExp('\\b' + name + '\\b').test(an)) { const t = ad.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); } } if (dur !== null && dur <= 1 && (flips || stepped) && !caret) o.push({ detail: `@keyframes ${name}: hard on/off flashing every ${dur}s (1s or faster)` }); } for (const b of blocks) { const a = decl(b.body, 'animation'); if (a && /\bstep-(end|start)\b|steps\(\s*1/i.test(a) && /\binfinite\b/i.test(a) && !/caret|cursor|typing/i.test(b.sel + a)) o.push({ sev: 'WARN', detail: `"${b.sel}": infinite step animation; above 3 flashes a second it fails WCAG 2.3.1` }); } return o; } },
-  { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: 'font-size under 11px WARN, under 9px FAIL (sup, sub, kbd exempt); em sizes skipped because the parent size is unknown; a class set on an SVG text or tspan element is skipped because its user units scale with the viewBox',
-    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); return blocks.flatMap((b) => { const v = px(decl(b.body, 'font-size')); return v !== null && v < 11 && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${v}px (body 16px or more, labels 11px or more)` }] : []; }); } },
+  { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: 'font-size under 11px WARN, under 9px FAIL (sup, sub, kbd exempt); em sizes skipped because the parent size is unknown; a class set on an SVG text or tspan element is measured in user units against the svg viewBox and any width the markup or CSS gives it (a percentage width is scaled at the 320px narrowest viewport), and is skipped when no width is declared because the scale is then unknown - an estimated size warns and never fails',
+    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const v = px(decl(b.body, 'font-size')); return v !== null && v < 11 && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${v}px (body 16px or more, labels 11px or more)` }] : []; });
+      for (const el of SVG_ELS(html)) {
+        const w = el.w ?? svgWidth(blocks, el); if (!el.vbw || !w) continue;   // no declared width: the scale is unknown
+        const scale = w / el.vbw;
+        for (const c of new Set(el.cls)) {
+          const own = blocks.filter((b) => new RegExp('\\.' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])').test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).filter((v) => v !== null);
+          if (!own.length) continue;
+          const units = Math.min(...own), rendered = units * scale;
+          if (rendered < 11) out.push({ detail: `".${c}": ${units} user units in a ${el.vbw}-wide viewBox drawn ${Math.round(w)}px wide renders at about ${rendered.toFixed(1)}px (labels 11px or more)` });
+        }
+      }
+      return out; } },
   { id: 'flat-hierarchy', sev: 'WARN', threshold: 'declared h1 size under 1.8x declared body size',
     check: ({ blocks }) => { const body = blocks.filter((b) => /^(html|body|html,\s*body|:root)$/i.test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).find((v) => v !== null); const h1 = blocks.filter((b) => /(^|,\s*)h1$/i.test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).find((v) => v !== null); return body && h1 && h1 / body < 1.8 ? [{ detail: `h1 ${h1}px, body ${body}px (ratio ${(h1 / body).toFixed(2)}): the headline barely stands out; aim for 2x or more` }] : []; } },
   { id: 'long-lines', sev: 'WARN', threshold: 'max-width over 75ch on reading text',

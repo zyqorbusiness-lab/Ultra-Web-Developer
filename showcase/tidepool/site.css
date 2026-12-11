@@ -77,18 +77,21 @@ a:hover{color:var(--accent-deep)}
 .split p{color:var(--ink-soft)}
 .split p:last-child{margin-bottom:0}
 /* Dial band: a drawn figure carries the section, so the middle of the page has a focal element and not
-   two columns of prose. Bars are drawn to scale: the tide day is 1490 minutes against the clock day's 1440,
-   so the extra 50 minutes is the last 3.4% of the second bar. */
+   two columns of prose. The bars are drawn in CSS rather than in an SVG so the labels stay at real CSS px
+   at every width instead of scaling with a viewBox: 11px labels, 12px numbers, 11px note. Bars are to
+   scale - the tide day is 1490 minutes against the clock day's 1440, so the extra 50 minutes is the last
+   3.4% of the track, drawn past the 24-hour mark rather than inflated. */
 .dialband{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(1.4rem,4vw,3.4rem)}
 .figure{margin:0}
-.figure svg{width:100%;height:auto;display:block}
+.dayrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.9rem;margin-bottom:1.1rem}
+.figure-label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.figure-num{font-family:var(--mono);font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.daybar{position:relative;height:8px}
+.daybar i{position:absolute;inset:0;background:var(--ink-soft);border-radius:4px}
+.daybar.tide::after{content:"";position:absolute;left:100%;top:-9px;bottom:-9px;border-left:1px dashed var(--accent)}
+.daybar.tide b{position:absolute;left:100%;top:0;width:3.4%;height:8px;background:var(--accent);border-radius:4px}
+.figure-note{margin:1.3rem 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--accent)}
 .figure figcaption{margin-top:.9rem;font-size:.8125rem;line-height:1.5;color:var(--ink-soft);max-width:40ch}
-.daybar rect{fill:var(--ink-soft)}
-.daybar rect.extra{fill:var(--accent)}
-.figure-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;fill:var(--ink-soft)}
-.figure-num{font-family:var(--mono);font-size:11px;fill:var(--ink)}
-.figure-note{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;fill:var(--accent)}
-.figure-rule{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 4}
 @media (max-width:860px){.dialband{grid-template-columns:minmax(0,1fr)}}
 /* Notes band: a statement carries the section and the prose sits under it in one column, so the last
    band does not repeat the dial band's heading-plus-two-columns shape. */
