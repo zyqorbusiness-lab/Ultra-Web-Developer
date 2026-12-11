@@ -20,6 +20,15 @@ test('copy-numbered: a numeral inside a list row is list numbering, not a number
   assert.doesNotMatch(run('<ul>' + [1, 2, 3, 4, 5].map((n) => `<li>0${n} row</li>`).join('') + '</ul>' + steps(1)).stdout, /copy-numbered/);
 });
 
+test('copy-stat-strip: a list row\'s own number is not a figure in a strip', () => {
+  // the humdinger beat build: an ordered list of steps whose numbers are set in their own element
+  const stepsList = '<ol class="steps">' + ['Kick', 'Snare + hat', 'Bass', 'Lead'].map((t, i) => `<li><b>${i + 1}</b> ${t}.</li>`).join('') + '</ol>';
+  assert.doesNotMatch(run(stepsList).stdout, /copy-stat-strip/, run(stepsList).stdout);
+  // a real strip of figures still fires: bare figures outside a list row
+  const strip = '<div><p>98%</p><p>4.9/5</p><p>12k</p></div>';
+  assert.match(run(strip).stdout, /copy-stat-strip/, run(strip).stdout);
+});
+
 test('copy-numbered: a numbered section wearing list markup is still counted (N24)', () => {
   // a row that holds a heading is a section, not list numbering
   const headed = run('<ol>' + [1, 2, 3, 4, 5, 6].map((n) => `<li><h2>Chapter ${n}</h2><span>0${n}</span></li>`).join('') + '</ol>');

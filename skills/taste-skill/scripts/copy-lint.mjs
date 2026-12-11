@@ -393,8 +393,11 @@ function lintRead(R, isHtml) {
     if ((run.s >= 3 || (run.s >= 2 && run.s + run.t >= 3)) && !(units.size === 1 && !units.has(''))) strips.push(run.l.join(' / '));
     run = { s: 0, t: 0, l: [] };
   };
-  for (const { text: l } of R.lines) {
+  for (const line of R.lines) {
+    const l = line.text;
     if (/^0\d\.?$/.test(l)) continue;
+    // a bare 1-4 numeral inside a short list row is that row's number, not a figure in a strip (the same exemption copy-numbered takes)
+    if (line.liExempt && /^\d{1,2}\.?$/.test(l)) continue;
     if (PRICE.test(l) && /[.,]\d{2}\b|[$€£]|eur|kr|chf/i.test(l)) continue;
     if (TIME.test(l)) { run.t++; run.l.push(l); } else if (STAT.test(l)) { run.s++; run.l.push(l); } else if (wc(l) > 9) endRun();
   }
