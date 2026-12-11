@@ -49,7 +49,7 @@ a:hover{color:var(--accent-deep)}
 .cta-row{margin:2rem 0 .9rem}
 .cta{display:inline-block;font-family:var(--display);font-weight:600;font-size:1rem;color:var(--paper);background:var(--accent);
   padding:.85em 1.35em;border-radius:6px 14px 6px 6px;text-decoration:none;transition:background .2s var(--ease),transform .2s var(--ease)}
-.cta:hover{background:var(--accent-deep);transform:translateY(-1px)}
+.cta:hover{background:var(--accent-deep);color:var(--paper);transform:translateY(-1px)}
 .cta:active{transform:translateY(0)}
 .small{font-size:.8125rem;line-height:1.5;color:var(--ink-soft);max-width:46ch}
 
@@ -86,6 +86,8 @@ a:hover{color:var(--accent-deep)}
 .foot{padding:clamp(2.6rem,6vw,4.5rem) clamp(1.1rem,4vw,3.4rem) clamp(2rem,4vw,3rem);background:var(--ink);color:var(--paper)}
 .signoff{font-family:var(--display);font-weight:680;font-stretch:80%;font-size:clamp(2.6rem,9vw,6rem);line-height:.92;letter-spacing:-.04em;margin:0 0 1.4rem}
 .foot .small{color:#b9c4bd;max-width:56ch}
+.foot-links{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin:1.4rem 0 0;font-size:.9375rem}
+.foot-links a{color:var(--paper);text-decoration-color:var(--accent);text-underline-offset:.18em}
 
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;padding-bottom:clamp(2rem,6vw,3rem)}
@@ -99,7 +101,7 @@ a:hover{color:var(--accent-deep)}
    44x44 floor. The padding widens the hit box without moving the text, and the negative margin keeps the
    row the same width so the header does not reflow. */
 @media (pointer:coarse),(max-width:860px){
-  .bar nav a,.mark,.skip{display:inline-flex;align-items:center;min-height:44px}
+  .bar nav a,.mark,.skip,.foot-links a{display:inline-flex;align-items:center;min-height:44px}
   .bar nav a{padding-inline:.4rem;margin-inline:-.4rem}
 }
 @media (prefers-reduced-motion:reduce){

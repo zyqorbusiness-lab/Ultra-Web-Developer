@@ -1,0 +1,75 @@
+{
+  "target": "showcase/tidepool, reviewed 11 Dec 2026 from captures at 1440x900 and 390x844 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in an earlier pass the same day, so the reviewer was not blind to their output.",
+  "widths": [
+    1440,
+    390
+  ],
+  "scores": {
+    "1": {
+      "score": 4,
+      "evidence": "First screen at both widths says one thing: a wall clock for the tide, 'The water, across the room.' Every band answers the same question and the page names its own job ('Tidepool is a wall clock with one job')."
+    },
+    "2": {
+      "score": 4,
+      "evidence": "Headlines are specific and true: 'One hand, one revolution per lunar day', 'Brass, glass, and a case that ages', 'What this concept is testing'. The CTA says 'Read the concept notes', not 'Learn more', and the hero states 'Concept piece. Nothing here is for sale and no part of it has been manufactured.'"
+    },
+    "3": {
+      "score": 3,
+      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The dial, materials and notes bands share the same heading plus two-column shape, so the middle of the page has no second visual anchor; that is the one place the eye has nothing to land on."
+    },
+    "4": {
+      "score": 4,
+      "evidence": "One accent (sea green #0f6b5c) on a stone ground (#eceee9) with an ink text colour; the accent appears only on the dial marks, the headline span, the CTA and the nav underline. Body text is dark on light in every band, and the footer is cream on ink."
+    },
+    "5": {
+      "score": 4,
+      "evidence": "Bricolage for display, one body face, mono for the spec labels; the headline steps down cleanly from the h1 to the band headings, measure stays around 45-55 characters in the two-column bands, and no size looks accidental at either width."
+    },
+    "6": {
+      "score": 4,
+      "evidence": "390 is recomposed, not shrunk: the dial moves above the headline, the two-column bands become single column, the spec table stacks. Headline, lede and CTA all sit inside the first 844 px (CTA top 707), no horizontal overflow (scrollWidth 390 on a 390 viewport), and every link and the skip link take a 44 px touch height."
+    },
+    "7": {
+      "score": 3,
+      "evidence": "The one move is the dial hand, which is the product's own behaviour, and the bands fade in once. With prefers-reduced-motion: reduce the hand animation is none and all three bands are already marked in, so nothing waits on a scroll. Scored 3 rather than 4 because the hand's rate was not timed against the 24 h 50 min cycle."
+    },
+    "8": {
+      "score": 3,
+      "evidence": "Focus rings are drawn on every control (2 px solid accent at 3 px offset: skip link, brand, three nav links, CTA), nav links gain an accent underline and ink text on hover. The CTA hover used to erase its own label (measured: text and background both rgb(10,79,68)); fixed in this pass and re-measured as cream on deep accent. Pressed is a 1 px transform only, which is barely perceptible, and there are no loading, empty, error or success states to design because the page has no form."
+    },
+    "9": {
+      "score": 4,
+      "evidence": "Concept labelled twice (hero small print and footer), no price, no availability, no invented proof or testimonials; the footer credits Zyqor Studio, states the fonts are the studio's own licensed copies and that the dial is drawn in code, and now carries Email, WhatsApp and the portfolio link at both widths."
+    },
+    "10": {
+      "score": 4,
+      "evidence": "The focal object is an SVG dial drawn in code with its own mark system and an asymmetric CTA radius; no stock hero, no default gradient, no purple, no three-card row. The choices follow the product (tide marks, moon window) rather than a template."
+    }
+  },
+  "fixes": [
+    {
+      "severity": 3,
+      "where": "hero, CTA, all widths",
+      "change": "Hovering the primary CTA erased its label: the global a:hover rule outranked the button's own colour, so text and background both became rgb(10,79,68). The hover rule now sets the paper colour explicitly; re-measured cream on deep accent and screenshotted.",
+      "done": true
+    },
+    {
+      "severity": 3,
+      "where": "footer, all widths",
+      "change": "The footer had no contact or portfolio link, unlike the other showcase. Email Zyqor, WhatsApp and the portfolio link are now there, 44 px tall on touch and wrapping to two rows at 390.",
+      "done": true
+    },
+    {
+      "severity": 2,
+      "where": "bands, 1440",
+      "change": "The dial, materials and notes bands all use the same heading plus two-column shape, so nothing anchors the middle of the page visually. Give one of them a different shape (a wide spec strip, a full-width figure) rather than repeating the same grid.",
+      "done": false
+    },
+    {
+      "severity": 2,
+      "where": "hero, CTA, all widths",
+      "change": "Pressed state is a 1 px transform change only, which a mouse user will not see. Make the press read: a small inward scale or a darker fill that holds while the mouse is down.",
+      "done": false
+    }
+  ]
+}
