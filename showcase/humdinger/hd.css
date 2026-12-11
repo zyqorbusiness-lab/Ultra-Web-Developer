@@ -51,6 +51,8 @@ html.nogl #still{display:block}html.nogl #gl{display:none}
 .top-r{display:flex;gap:8px;align-items:center}
 .concept{background:var(--ink);color:var(--pop);padding:9px 12px;border-radius:99px}
 .snd{appearance:none;border:1.5px solid var(--ink);background:var(--cream);color:var(--ink);border-radius:99px;padding:8px 14px 8px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px;transition:transform .15s}
+.snd:hover:not([aria-pressed="true"]){background:var(--ink);color:var(--cream)}
+.snd:hover:not([aria-pressed="true"]) i::before,.snd:hover:not([aria-pressed="true"]) i::after{background:var(--cream)}
 .snd:active{transform:translateY(2px)}
 .snd i{width:18px;height:14px;display:inline-flex;gap:2px;align-items:flex-end}
 .snd i::before,.snd i::after{content:"";width:4px;height:6px;background:var(--ink);border-radius:2px}
@@ -109,7 +111,8 @@ html.nogl #still{display:block}html.nogl #gl{display:none}
 .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .tempo{display:flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:99px;padding:4px;background:var(--cream)}
 .tempo output{min-width:9ch;text-align:center}
-.tb{appearance:none;border:0;background:var(--ink);color:var(--cream);width:40px;height:40px;border-radius:50%;font:500 20px/1 var(--f-b);cursor:pointer}
+.tb{appearance:none;border:0;background:var(--ink);color:var(--cream);width:40px;height:40px;border-radius:50%;font:500 20px/1 var(--f-b);cursor:pointer;transition:background .15s,color .15s}
+.tb:hover{background:var(--cream);color:var(--ink)}
 .tb:active{transform:translateY(2px)}
 .modes{display:flex;gap:8px;margin:16px 0 0}.modes span{border:1.5px solid var(--ink);border-radius:6px;padding:5px 8px;opacity:.35}.modes span.on{opacity:1;background:var(--ink);color:var(--pop)}
 .keys{margin:14px 0 0;text-transform:none;letter-spacing:.02em;font-size:13px;opacity:.75;max-width:44ch;line-height:1.5}
@@ -118,7 +121,7 @@ html.nogl #still{display:block}html.nogl #gl{display:none}
 .padgrid:focus-within,html.nogl .padgrid{clip-path:none;height:auto;overflow:visible;background:var(--ink);padding:10px;border-radius:18px}
 html.nogl .padgrid{left:8%;top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:repeat(4,clamp(64px,7vw,96px))}
 .pb{appearance:none;border:0;border-radius:10px;background:var(--cream);color:var(--ink);aspect-ratio:1;font:500 11px/1.1 var(--f-m);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;transition:transform .09s,background .09s;min-height:44px}
-.pb kbd{font:inherit;opacity:.5}.pb.hit{transform:scale(.92);background:var(--pop)}
+.pb kbd{font:inherit;opacity:.5}.pb:hover{transform:scale(1.04)}.pb.hit{transform:scale(.92);background:var(--pop)}
 /* anywhere */
 #anywhere .h2{position:absolute;left:var(--pad);top:clamp(92px,13vh,130px);z-index:3}
 .strip{position:absolute!important;inset:0;display:flex;width:300vw;will-change:transform}

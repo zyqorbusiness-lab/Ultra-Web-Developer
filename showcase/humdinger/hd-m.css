@@ -15,7 +15,7 @@ body{font-size:17px}
 .wordmark span{display:block}
 .intro{left:20px;right:20px;bottom:max(22px,env(safe-area-inset-bottom))}
 .lead{font-size:22px}
-.hint-pad{white-space:nowrap;letter-spacing:.04em;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px)}
+.hint-pad{white-space:nowrap;letter-spacing:.04em;bottom:max(22px,env(safe-area-inset-bottom))}
 .hint-scroll{display:none}
 /* flip: labels at the bottom, one active at a time, under the device */
 #flip .h2,#inside .h2{left:20px;top:72px;transform:none;text-align:left}
@@ -57,7 +57,9 @@ html.nogl .padgrid{left:20px;right:20px;top:120px;transform:none;grid-template-c
 @media (max-width:370px){.h2{font-size:40px}.lead{font-size:20px}.parts li{grid-template-columns:104px 1fr}.parts li span{font-size:13px}.steps li{font-size:19px}.sheet dd{font-size:12.5px}.logo{font-size:20px}.snd{padding:6px 10px 6px 8px}}
 
 .snd,.btn,.tb{min-height:44px}.tb{min-width:44px}.logo{display:inline-flex;align-items:center;min-height:44px}.foot-links a{display:inline-flex;align-items:center;min-height:44px}
-/* 390: close the empty band between the device and the tagline */
-.intro{bottom:calc(clamp(28px,5vh,56px) + 64px)!important}
+/* Hero bottom stack: the TAP pill sits at the safe-area edge and the tagline block sits 44px above it.
+   Both are anchored to the bottom, so the intro grows upward and the two cannot collide at any
+   phone width or height (the old fixed +92px pill / +64px intro pair overlapped by 32px at 360-430). */
+.intro{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 44px)!important}
 .intro .lead{font-size:22px}
 @media (max-width:370px){.intro .lead{font-size:20px}}
