@@ -7,7 +7,8 @@
 // copy-lint, tier-check, web-security check, a11y-check (browser), qa-harness (browser).
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
 // Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the two browser checks and can therefore never PASS.
-// A written report goes to <site>/.build/gate-report.json. MIT, Zyqor Studio (Sujon Hoque) 2026.
+// A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
+// git ignores it (.build/ in .gitignore), so running the gate never dirties the working tree. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 { // the pre-push hook is a local convenience only; CI (.github/workflows/ci.yml) is the real gate

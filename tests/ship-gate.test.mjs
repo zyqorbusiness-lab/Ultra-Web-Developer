@@ -89,3 +89,10 @@ test('a failing checker shows up to two red-flag lines in the gate detail, not j
   const det = read(d).results.find((x) => x.name === 'seo-check').detail;
   assert.ok(det.length > 10 && det.split(' | ').length <= 2, det);
 });
+
+test('the gate writes into .build, and git ignores that folder so a run leaves the tree clean', () => {
+  const ig = readFileSync(join(ROOT, '.gitignore'), 'utf8').split('\n').map((l) => l.trim());
+  assert.ok(ig.includes('.build/'), '.build/ is missing from .gitignore, so running the gate would leave a site folder dirty');
+  const gate = readFileSync(join(ROOT, 'tools', 'ship-gate.mjs'), 'utf8');
+  assert.match(gate, /\.build\/gate-report\.json/, 'the gate header should say where its report goes');
+});
