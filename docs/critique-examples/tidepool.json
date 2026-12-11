@@ -1,5 +1,5 @@
 {
-  "target": "showcase/tidepool, reviewed 11 Dec 2026, second pass the same day after the two severity-2 fixes from captures at 1440x900 and 390x844 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in an earlier pass the same day, so the reviewer was not blind to their output.",
+  "target": "showcase/tidepool, reviewed 11 Dec 2026, third pass the same day after the dial band gained a figure from captures at 1440x900 and 390x844 in Chromium (no WebGL: the page is SVG and CSS), with hover, pressed, keyboard focus, reduced motion and scroll to the footer exercised. Not reviewed: the hand's animation rate was not timed against the 24 h 50 min cycle, reduced motion was checked at 1440 only, and no real touch device was used. The a11y, tier and slop checkers had been run on this folder in an earlier pass the same day, so the reviewer was not blind to their output.",
   "widths": [
     1440,
     390
@@ -14,8 +14,8 @@
       "evidence": "Headlines are specific and true: 'One hand, one revolution per lunar day', 'Brass, glass, and a case that ages', 'What this concept is testing'. The CTA says 'Read the concept notes', not 'Learn more', and the hero states 'Concept piece. Nothing here is for sale and no part of it has been manufactured.'"
     },
     "3": {
-      "score": 3,
-      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The materials band is anchored by the spec strip. The notes band now opens on a display-size statement ('A clock that answers one question can be read at a glance.') with the prose in one column under it, which is a different shape from the dial band's heading plus two columns. Still 3, not 4, because the dial band is the one section left with nothing but two columns of text."
+      "score": 4,
+      "evidence": "Hero has one focal point (the dial, 420x420 at 1440, first in the phone order at 390) and an obvious next step (the CTA, 233x53, above the fold at both widths). The materials band is anchored by the spec strip, the notes band opens on a display-size statement, and the dial band now carries a drawn figure: two bars to scale, a clock day against a tide day, with the extra 50 minutes in the accent colour and a dashed rule at 24 h (figure 575x223 at 1440, 355x138 at 390, nothing clipped, no overflow). Every section now has something to look at."
     },
     "4": {
       "score": 4,

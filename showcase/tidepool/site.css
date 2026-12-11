@@ -76,6 +76,20 @@ a:hover{color:var(--accent-deep)}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:clamp(1rem,3vw,3rem);margin-top:1.8rem}
 .split p{color:var(--ink-soft)}
 .split p:last-child{margin-bottom:0}
+/* Dial band: a drawn figure carries the section, so the middle of the page has a focal element and not
+   two columns of prose. Bars are drawn to scale: the tide day is 1490 minutes against the clock day's 1440,
+   so the extra 50 minutes is the last 3.4% of the second bar. */
+.dialband{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(1.4rem,4vw,3.4rem)}
+.figure{margin:0}
+.figure svg{width:100%;height:auto;display:block}
+.figure figcaption{margin-top:.9rem;font-size:.8125rem;line-height:1.5;color:var(--ink-soft);max-width:40ch}
+.daybar rect{fill:var(--ink-soft)}
+.daybar rect.extra{fill:var(--accent)}
+.figure-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;fill:var(--ink-soft)}
+.figure-num{font-family:var(--mono);font-size:11px;fill:var(--ink)}
+.figure-note{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;fill:var(--accent)}
+.figure-rule{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 4}
+@media (max-width:860px){.dialband{grid-template-columns:minmax(0,1fr)}}
 /* Notes band: a statement carries the section and the prose sits under it in one column, so the last
    band does not repeat the dial band's heading-plus-two-columns shape. */
 .notes .statement{font-family:var(--display);font-weight:640;font-stretch:90%;font-size:clamp(1.8rem,4.4vw,3.2rem);line-height:1.06;letter-spacing:-.02em;max-width:24ch;margin:1.5rem 0 0;text-wrap:balance}
