@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="poster-m.webp" media="(max-aspect-ratio: 4/5), (max-width: 700px)">
 <link rel="stylesheet" href="../scroll-video.css">
 <style>body{overflow-wrap:break-word}
-:root{--bg:#EAE3D6;--ink:#233A35;--acc:#C8552E;--pad:clamp(20px,6vw,88px)}
+:root{--bg:#EAE3D6;--ink:#233A35;--acc:#C8552E;--acc-text:#A8431F;--pad:clamp(20px,6vw,88px)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .top{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);font-weight:650;letter-spacing:-.01em}
@@ -26,9 +26,10 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 ui-s
 .hint{position:absolute;left:50%;bottom:48px;translate:-50% 0;font:500 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:calc(.75 - var(--sv-p,0) * 8)}
 .after{padding:16vh var(--pad);max-width:900px}
 .after h2{font:700 clamp(32px,4.4vw,60px)/1 ui-serif,Georgia,serif;letter-spacing:-.03em;margin:0 0 18px}
-.after a{color:var(--acc)}
+.after a{color:var(--acc-text)} /* the accent itself is 3.4:1 on this ground; text takes the darker shade of the same hue at 4.7:1 */
 .after code{font:500 14px ui-monospace,Menlo,monospace;background:rgb(35 58 53 / .08);padding:2px 6px;border-radius:4px}
 @media (max-width:700px){.b1{top:12vh}.b3{top:12vh}}
+@media (pointer:coarse){.top a{display:inline-flex;align-items:center;min-height:44px}} /* the brand link is the one touch target in the header */
 </style>
 </head>
 <body>
