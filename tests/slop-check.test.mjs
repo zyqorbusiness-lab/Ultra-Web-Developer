@@ -85,6 +85,19 @@ test('tiny-text skips type sized inside an SVG, where user units are not CSS px'
   assert.equal(run(d).stdout.includes('tiny-text:'), true, 'real CSS px under 9 must still fire');
 });
 
+test('bounce-easing and glass-overuse read what the page uses, not what it declares', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-'));
+  const page = (css) => { writeFileSync(join(d, 'a.html'), `<!doctype html><html><head><style>${css}</style></head><body><p>x</p></body></html>`); return run(d); };
+  // a spring token in the drawer that nothing references is not motion on the page
+  assert.doesNotMatch(page(':root{--snap:cubic-bezier(.34,1.56,.64,1)}.b{transition:transform .4s ease-out}').stdout, /bounce-easing/);
+  // the same token used by a transition is motion the reader sees
+  assert.match(page(':root{--snap:cubic-bezier(.34,1.56,.64,1)}.b{transition:transform .4s var(--snap)}').stdout, /bounce-easing/);
+  // a rule and its -webkit- prefix are one glass surface, not two
+  assert.doesNotMatch(page('.a{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.b{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.c{backdrop-filter:blur(8px)}').stdout, /glass-overuse/);
+  // four separate surfaces still fire
+  assert.match(page('.a{backdrop-filter:blur(8px)}.b{backdrop-filter:blur(8px)}.c{backdrop-filter:blur(8px)}.d{backdrop-filter:blur(8px)}').stdout, /glass-overuse/);
+});
+
 test('tiny-text measures SVG text against the viewBox when the svg has a declared width (N27)', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-'));
   const page = (svg, css) => { writeFileSync(join(d, 'a.html'), `<!doctype html><html><head><style>${css}</style></head><body>${svg}</body></html>`); return run(d); };

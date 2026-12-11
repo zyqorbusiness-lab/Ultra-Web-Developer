@@ -55,7 +55,8 @@ section.block{padding:clamp(4rem,10vw,9rem) 0;border-bottom:1px solid var(--c-ha
 .prices b{font-family:var(--font-mono);font-weight:400}
 .manifesto{height:200vh}
 .manifesto .stick{position:sticky;top:0;height:100svh;display:grid;place-items:center}
-.manifesto p{font-family:var(--font-display);font-size:var(--fs-h3);line-height:1.12;letter-spacing:-.015em;max-width:20ch;text-align:left}
+.manifesto .display{font-family:var(--font-display);font-size:var(--fs-h3);line-height:1.12;letter-spacing:-.015em;max-width:20ch;text-align:left}
+/* slop-check: allow linear-easing - the word reveal is set from scroll position, so linear tracks the scrub instead of easing a state change */
 .manifesto .w{opacity:.15;transition:opacity .2s linear}
 .giant{font-family:var(--font-sans);font-size:var(--fs-giant);font-weight:800;font-stretch:75%;letter-spacing:-.045em;line-height:.85;padding:clamp(3rem,8vw,6rem) 0 1rem;overflow-wrap:anywhere}
 footer{padding:2rem 0 4rem;font-size:var(--fs-small);color:var(--c-muted)}
@@ -92,7 +93,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   </div>
 </section>
 <section class="manifesto" aria-label="Manifesto">
-  <div class="stick"><p id="man">A premium site is mostly restraint: three colours, two typefaces, one idea, and the patience to set the headline by hand.</p></div>
+  <div class="stick"><p id="man" class="display">A premium site is mostly restraint: three colours, two typefaces, one idea, and the patience to set the headline by hand.</p></div>
 </section>
 <div class="giant" aria-hidden="true">Specimen</div>
 </main>

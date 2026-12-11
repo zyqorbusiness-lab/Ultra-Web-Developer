@@ -3730,7 +3730,7 @@ Glass changes with whatever is behind it, so contrast is checked against the wor
 
 Every blurred layer is an offscreen pass the GPU redraws whenever anything under it moves.
 
-- **Budget:** a guess, not measured (no frame-time numbers were recorded for this kit). The one checked number is `slop-check`'s `glass-overuse` rule, which warns above 3 `backdrop-filter` declarations in a page's CSS. Treat 3 as the default ceiling, count the nav, the tab bar and each visible card, and measure frame time on a real phone before going above it.
+- **Budget:** a guess, not measured (no frame-time numbers were recorded for this kit). The one checked number is `slop-check`'s `glass-overuse` rule, which warns above 3 `backdrop-filter` rules in a page's CSS, a rule counting once however many prefixed copies it carries. Treat 3 as the default ceiling, count the nav, the tab bar and each visible card, and measure frame time on a real phone before going above it.
 - Refraction runs on small controls only on phones and machines with 4 cores / 4 GB or less (area under 90,000 px²), and without the colour split.
 - Big surfaces (cards, sheets) do not refract unless you ask (`data-lg-refract="on"`). Their blur alone carries them.
 - Never animate `backdrop-filter` values or blur radius. Animate `transform` and `opacity` only.
