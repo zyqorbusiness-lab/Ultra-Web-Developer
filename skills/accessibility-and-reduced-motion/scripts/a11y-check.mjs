@@ -93,8 +93,13 @@ function inPage({ max, touch }) {
     if (fg.a === 0 || (s.webkitTextFillColor && /rgba\(0, 0, 0, 0\)|transparent/.test(s.webkitTextFillColor))) { cunknown++; continue; }
     const bg = bgOf(el); if (!bg) { cunknown++; continue; }
     const size = parseFloat(s.fontSize), bold = +s.fontWeight >= 700; const large = size >= 24 || (bold && size >= 18.66);
-    const r = ratio(blend(fg, bg), bg); const need = large ? 3 : 4.5;
-    if (r + 0.005 < need) { cfail++; if (cfail <= max) F('contrast', `${r.toFixed(2)}:1 < ${need} "${t.nodeValue.trim().slice(0, 40)}" (${s.color} on rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)}), ${size}px)`); }
+    // Cumulative opacity, the element's own times every ancestor's, belongs in the blend: rgba(35,58,53,.7) and
+    // rgb(35,58,53) at opacity .7 paint the same pixels, so they must get the same verdict (C282).
+    let op = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const o = parseFloat(getComputedStyle(n).opacity); if (!Number.isNaN(o)) op *= o; }
+    if (op < 0.05) { cunknown++; continue; } // invisible at measure time, a reveal that has not run: unmeasured, not a pass
+    const eff = op < 1 ? { ...fg, a: fg.a * op } : fg;
+    const r = ratio(blend(eff, bg), bg); const need = large ? 3 : 4.5;
+    if (r + 0.005 < need) { cfail++; if (cfail <= max) F('contrast', `${r.toFixed(2)}:1 < ${need} "${t.nodeValue.trim().slice(0, 40)}" (${s.color}${op < 1 ? ` at opacity ${op.toFixed(2)}` : ''} on rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)}), ${size}px)`); }
   }
   if (cfail > max) F('contrast', `${cfail - max} more`);
   if (cunknown) Wn('contrast', `${cunknown} text blocks sit on images, glass or media: check those by eye or with the screenshot`);
