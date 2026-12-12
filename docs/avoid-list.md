@@ -19,7 +19,7 @@ Every item below is a rule already written in this repo and checkable: the five 
 | 6 | Bouncy overshoot easing on ordinary UI | anti-ui-slop | slop-check: bounce-easing (WARN) |
 | 7 | Capitals on reading text | anti-ui-slop | slop-check: all-caps-body (FAIL) |
 | 8 | Hard on/off flashing at 1s or faster | anti-ui-slop | slop-check: blinking (FAIL) |
-| 9 | Text under 11px | anti-ui-slop | slop-check: tiny-text (WARN, FAIL under 9px) |
+| 9 | Text under 12px | responsive-phone-pc-parity (owns the number) | slop-check: tiny-text (WARN under 12, FAIL under 9) |
 | 10 | A headline barely larger than the body text | anti-ui-slop | slop-check: flat-hierarchy (WARN) |
 | 11 | Reading lines over 80ch | anti-ui-slop | slop-check: long-lines (WARN) |
 | 12 | The violet-to-blue template gradient | anti-ui-slop | slop-check: purple-blue-gradient (WARN) |

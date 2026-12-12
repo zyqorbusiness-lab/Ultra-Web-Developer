@@ -10,7 +10,9 @@ const args = process.argv.slice(2), JSON_OUT = args.includes('--json');
 if (args.includes('--rules')) { if (JSON_OUT) console.log(JSON.stringify(RULES.map((r) => ({ id: r.id, sev: r.sev, ...(r.failAt ? { failAt: r.failAt } : {}), threshold: r.threshold })), null, 1)); else for (const r of RULES) console.log(`${r.sev.padEnd(4)} ${r.id.padEnd(22)} ${r.threshold}`); process.exit(0); }
 const target = args.find((a) => !a.startsWith('--'));
 if (!target || !fs.existsSync(target)) { console.error('usage: node slop-check.mjs <folder-or-file> [--json] [--rules]'); process.exit(2); }
-const SKIP = new Set(['node_modules', '.git', 'vendor']);
+// .build holds what the ship gate generates for a folder it is checking, including a report page nobody ships;
+// reading it makes the checker judge its own output, which is how the favicon sweep failed in A120 (C283).
+const SKIP = new Set(['node_modules', '.git', 'vendor', '.build']);
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) walk(p, o); else if (/\.(html?|css)$/i.test(e.name)) o.push(p); } return o; };
 const files = fs.statSync(target).isDirectory() ? walk(target) : [target];
 const read = (f) => fs.readFileSync(f, 'utf8');

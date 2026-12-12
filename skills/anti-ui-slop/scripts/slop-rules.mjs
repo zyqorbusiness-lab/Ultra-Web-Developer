@@ -50,6 +50,11 @@ const svgWidth = (blocks, el) => {
 };
 const GENERIC = new Set(['inter', 'roboto', 'open sans', 'arial', 'helvetica', 'helvetica neue', 'system-ui', '-apple-system', 'segoe ui', 'sans-serif', 'poppins', 'lato', 'montserrat']);
 
+// The label floor: one number, owned by skills/responsive-phone-pc-parity/SKILL.md and pinned to it by
+// tests/parity-check.test.mjs. The rule text and both comparisons read this constant, so the message cannot drift
+// from the number the check uses.
+export const LABEL_FLOOR = 12;
+
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or an animation named bounce/elastic/wobble/jello/rubber',
     check: ({ css }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -60,8 +65,8 @@ export const RULES = [
     check: ({ blocks }) => blocks.filter((b) => /text-transform\s*:\s*uppercase/i.test(b.body) && !isLabel(b.body) && /(^|[\s,>+~])(p|li|article|blockquote|body|\.lead|\.body|\.copy|\.text)(?![\w-])/i.test(b.sel)).map((b) => ({ detail: `"${b.sel}": uppercase on reading text (capitals only for short labels)` })) },
   { id: 'blinking', sev: 'FAIL', threshold: '<blink>, or a *blink* keyframes that really flashes (steps or an opacity drop to 0) at 1s or faster; a slow pulse named blink is not blinking; caret/cursor animations are exempt; WARN for an infinite step animation that is not a caret',
     check: ({ html, css, blocks }) => { const o = []; if (/<blink\b/i.test(html)) o.push({ detail: 'a <blink> element' }); for (const m of css.matchAll(/@keyframes\s+([\w-]*blink[\w-]*)/gi)) { const name = m[1]; let depth = 0, end = -1; const start = css.indexOf('{', m.index); for (let k = start; k >= 0 && k < css.length; k++) { if (css[k] === '{') depth++; else if (css[k] === '}' && --depth === 0) { end = k; break; } } const body = end > start ? css.slice(start + 1, end) : ''; const flips = /opacity\s*:\s*0(?:\.0+)?(?![\d.])/.test(body); let dur = null, stepped = /steps\s*\(|step-(?:start|end)/.test(body), caret = /caret|cursor|typing/i.test(name); for (const b of blocks) { const a = decl(b.body, 'animation'), an = decl(b.body, 'animation-name'), ad = decl(b.body, 'animation-duration'); if (a && new RegExp('\\b' + name + '\\b').test(a)) { const t = a.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); if (/steps\s*\(|step-(?:start|end)/.test(a)) stepped = true; if (/caret|cursor|typing/i.test(b.sel)) caret = true; } if (an && ad && new RegExp('\\b' + name + '\\b').test(an)) { const t = ad.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); } } if (dur !== null && dur <= 1 && (flips || stepped) && !caret) o.push({ detail: `@keyframes ${name}: hard on/off flashing every ${dur}s (1s or faster)` }); } for (const b of blocks) { const a = decl(b.body, 'animation'); if (a && /\bstep-(end|start)\b|steps\(\s*1/i.test(a) && /\binfinite\b/i.test(a) && !/caret|cursor|typing/i.test(b.sel + a)) o.push({ sev: 'WARN', detail: `"${b.sel}": infinite step animation; above 3 flashes a second it fails WCAG 2.3.1` }); } return o; } },
-  { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: 'font-size under 11px WARN, under 9px FAIL (sup, sub, kbd exempt); em sizes skipped because the parent size is unknown; a class set on an SVG text or tspan element is measured in user units against the svg viewBox and any width the markup or CSS gives it (a percentage width is scaled at the 320px narrowest viewport), and is skipped when no width is declared because the scale is then unknown - an estimated size warns and never fails',
-    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const v = px(decl(b.body, 'font-size')); return v !== null && v < 11 && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${v}px (body 16px or more, labels 11px or more)` }] : []; });
+  { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: `font-size under ${LABEL_FLOOR}px WARN, under 9px FAIL (sup, sub, kbd exempt); em sizes skipped because the parent size is unknown; a class set on an SVG text or tspan element is measured in user units against the svg viewBox and any width the markup or CSS gives it (a percentage width is scaled at the 320px narrowest viewport), and is skipped when no width is declared because the scale is then unknown - an estimated size warns and never fails`,
+    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const v = px(decl(b.body, 'font-size')); return v !== null && v < LABEL_FLOOR && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${v}px (body 16px or more, labels ${LABEL_FLOOR}px or more)` }] : []; });
       for (const el of SVG_ELS(html)) {
         const w = el.w ?? svgWidth(blocks, el); if (!el.vbw || !w) continue;   // no declared width: the scale is unknown
         const scale = w / el.vbw;
@@ -69,7 +74,7 @@ export const RULES = [
           const own = blocks.filter((b) => new RegExp('\\.' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])').test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).filter((v) => v !== null);
           if (!own.length) continue;
           const units = Math.min(...own), rendered = units * scale;
-          if (rendered < 11) out.push({ detail: `".${c}": ${units} user units in a ${el.vbw}-wide viewBox drawn ${Math.round(w)}px wide renders at about ${rendered.toFixed(1)}px (labels 11px or more)` });
+          if (rendered < LABEL_FLOOR) out.push({ detail: `".${c}": ${units} user units in a ${el.vbw}-wide viewBox drawn ${Math.round(w)}px wide renders at about ${rendered.toFixed(1)}px (labels ${LABEL_FLOOR}px or more)` });
         }
       }
       return out; } },

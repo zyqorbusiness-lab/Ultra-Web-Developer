@@ -13,17 +13,23 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = join(ROOT, 'skills', 'responsive-phone-pc-parity', 'scripts', 'parity-check.mjs');
 const PW = [join(ROOT, 'node_modules', 'playwright'), join(ROOT, 'skills', 'qa-harness', 'node_modules', 'playwright')].find(existsSync);
 
-test('the two text-size floors this repo enforces are both named where a label size is discussed', () => {
+test('the label floor is one number, stated once and used by both checks (A142)', () => {
+  // There used to be two numbers here: slop-check warned under 11 while parity-check flagged under 12, so an 11 px
+  // label passed one and failed the other. The floor is 12, owned by the responsive skill, and the checker reads a
+  // constant. This asserts the agreement rather than pinning two separate numbers that can drift apart again.
   const rules = readFileSync(join(ROOT, 'skills/anti-ui-slop/scripts/slop-rules.mjs'), 'utf8');
-  const slop = rules.match(/id: 'tiny-text'.*?under (\d+)px WARN, under (\d+)px FAIL/s);
-  assert.ok(slop, 'tiny-text thresholds not found');
+  const floor = Number((rules.match(/export const LABEL_FLOOR = (\d+);/) || [])[1]);
+  assert.ok(floor, 'slop-rules.mjs must export LABEL_FLOOR');
+  assert.match(rules, /under \$\{LABEL_FLOOR\}px WARN/, 'the tiny-text threshold text must read the constant');
   const parity = readFileSync(CHECK, 'utf8').match(/text < (\d+)px/);
   assert.ok(parity, 'parity-check text floor not found');
+  assert.equal(Number(parity[1]), floor, 'parity-check must flag under the same floor');
   const skill = readFileSync(join(ROOT, 'skills/responsive-phone-pc-parity/SKILL.md'), 'utf8');
-  assert.ok(skill.includes(`under ${parity[1]} px`), `the skill must name parity-check's ${parity[1]} px flag`);
-  assert.ok(skill.includes(`is ${slop[1]} px, warning under ${slop[1]} and failing under ${slop[2]}`), 'the skill must name the slop-check label floor and its FAIL line');
+  assert.ok(skill.includes(`label floor is **${floor} px**`), 'the responsive skill owns and states the floor');
+  assert.ok(skill.includes('row 9 of the house list of banned patterns points at this paragraph'), 'the skill points at row 9 without a link out of the packed folder');
   const avoid = readFileSync(join(ROOT, 'docs/avoid-list.md'), 'utf8');
-  assert.ok(avoid.includes(`Text under ${slop[1]}px`), 'docs/avoid-list.md must quote the same label floor');
+  assert.ok(avoid.includes(`Text under ${floor}px`), 'docs/avoid-list.md must carry the same floor');
+  assert.ok(avoid.includes('responsive-phone-pc-parity (owns the number)'), 'row 9 must point at the owner');
 });
 const cache = join(homedir(), '.cache', 'ms-playwright');
 const hasChromium = (() => { try { return readdirSync(cache).some(d => d.startsWith('chromium')); } catch { return false; } })();

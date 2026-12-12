@@ -175,7 +175,7 @@
 .lg-tabbar{ --_r:999px; position:fixed; z-index:50; left:50%; bottom:calc(14px + env(safe-area-inset-bottom));
  transform:translateX(-50%); display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:5px; width:min(calc(100vw - 28px),420px) }
 .lg-tabbar>button{ position:relative; z-index:2; display:grid; justify-items:center; gap:2px; border:0; background:none; color:inherit;
- font:inherit; font-size:11px; font-weight:600; padding:7px 0 6px; border-radius:999px; opacity:.8; transition:opacity 300ms var(--lg-ease) }
+ font:inherit; font-size:12px; font-weight:600; padding:7px 0 6px; border-radius:999px; opacity:.8; transition:opacity 300ms var(--lg-ease) }
 .lg-tabbar>button svg{ width:23px; height:23px }
 .lg-tabbar>button[aria-selected="true"]{ opacity:1; color:var(--lg-active,inherit) }
 .lg-tabbar .lg-lens{ top:5px; bottom:5px }
