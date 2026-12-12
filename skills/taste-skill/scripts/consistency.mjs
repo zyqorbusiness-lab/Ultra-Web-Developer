@@ -4044,6 +4044,31 @@ let toggleDone = false;
 // ---------------------------------------------------------------- in the page: shared helpers, sent with every probe
 const LIB = String.raw`
   const DRAWN = '[data-ui], .ui[class*=ui-], [role="img"], [aria-hidden="true"], [inert], [data-diagram], .d-win, .d-chat, .ly-piece, .dw, .app-frame, .device, [data-ly-steps]';
+  // Does a paint above b? Walks both ancestor chains to the nearest common parent and compares the two sibling
+  // branches that diverge there: a positioned z-index wins over a lower one, and among equal z-index the later sibling
+  // paints on top. It reads the box model, not the hit test, so pointer-events, aria-hidden and opacity cannot hide a
+  // bar from it. It does not model full stacking-context semantics (a transform or filter creating a context), so a
+  // page relying on those is read by this approximation.
+  const paintsAbove = (a, b) => {
+    if (a === b) return false;
+    if (a.contains(b)) return true;
+    if (b.contains(a)) return false;
+    const chain = (el) => { const out = []; let n = el; while (n && n.parentElement) { const cs = getComputedStyle(n); out.push({ el: n, z: cs.position === 'static' ? 0 : (cs.zIndex === 'auto' ? 0 : (parseInt(cs.zIndex, 10) || 0)) }); n = n.parentElement; } return out; };
+    const ca = chain(a), cb = chain(b), inB = new Map(cb.map((x, i) => [x.el, i]));
+    let ia = -1, ib = -1;
+    for (let i = 0; i < ca.length; i++) if (inB.has(ca[i].el)) { ia = i; ib = inB.get(ca[i].el); break; }
+    if (ia < 0) return false;
+    const sa = ca[ia - 1], sb = cb[ib - 1];
+    if (!sa || !sb) return false;
+    if (sa.z !== sb.z) return sa.z > sb.z;
+    return !(sa.el.compareDocumentPosition(sb.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+  };
+  const paintsSomething = (e) => {
+    const cs = getComputedStyle(e), bg = cs.backgroundColor || '';
+    const m = bg.match(/rgba?\(([^)]+)\)/);
+    const alpha = m ? (m[1].split(',')[3] !== undefined ? parseFloat(m[1].split(',')[3]) : 1) : 0;
+    return alpha > 0.05 || (cs.boxShadow && cs.boxShadow !== 'none') || (parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none') || (cs.backgroundImage && cs.backgroundImage !== 'none');
+  };
   const PAUSE = '.loop-pause, .ui-pause, [data-pause]';
   const drawn = (el) => !!(el && el.closest && el.closest(DRAWN)) && !(el.matches && el.matches(PAUSE));
   const sel = (el) => {
@@ -4318,7 +4343,20 @@ function focusProbe(late) {
   const fixedOf = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return x; } return null; };
   const pts = [[0.5, 0.5], [0.12, 0.2], [0.88, 0.2], [0.12, 0.8], [0.88, 0.8]].map(([a, b]) => [r.left + r.width * a, r.top + r.height * b]).filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
   let covered = 0, coverBy = '';
-  for (const [x, y] of pts) { const hit = document.elementFromPoint(x, y); if (!hit || el.contains(hit) || hit.contains(el)) continue; const fx = fixedOf(hit); if (fx && !fx.contains(el)) { covered++; coverBy = sel(fx); } }
+  // a fixed or sticky part that paints over the control, found by geometry as well as by the hit test: a hit test
+  // cannot see a pointer-events:none overlay, so a bar laid over a tab stop used to read as clear (C288)
+  const overlays = [...document.querySelectorAll('body *')].filter((e) => {
+    if (el.contains(e) || e.contains(el)) return false;
+    const p = getComputedStyle(e).position; if (p !== 'fixed' && p !== 'sticky') return false;
+    const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && paintsSomething(e);
+  });
+  for (const [x, y] of pts) {
+    let by = null;
+    const hit = document.elementFromPoint(x, y);
+    if (hit && !el.contains(hit) && !hit.contains(el)) { const fx = fixedOf(hit); if (fx && !fx.contains(el)) by = fx; }
+    if (!by) for (const o of overlays) { const q = o.getBoundingClientRect(); if (x >= q.left && x <= q.right && y >= q.top && y <= q.bottom && paintsAbove(o, el)) { by = o; break; } }
+    if (by) { covered++; coverBy = sel(by); }
+  }
   info.covered = pts.length ? covered / pts.length : 0; info.coverBy = coverBy; info.inView = pts.length > 0;
   return info;
 }
