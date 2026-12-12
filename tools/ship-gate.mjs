@@ -4,9 +4,9 @@
 //   node tools/ship-gate.mjs <site-folder> --tier normal|advanced|premium [--type local-business] [--3d --video --configurator]
 //                           [--static-only] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
-// copy-lint, tier-check, web-security check, a11y-check (browser), qa-harness (browser).
+// copy-lint, tier-check, web-security check, a11y-check, qa-harness, parity-check (browser), label-floor.
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
-// Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the two browser checks and can therefore never PASS.
+// Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the browser checks and can therefore never PASS.
 // A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
 // git ignores it (.build/ in .gitignore), so running the gate never dirties the working tree. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
@@ -62,7 +62,8 @@ run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-che
 run('web-security', 'skills/web-security/check.mjs', [dir]);
 run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
 run('qa-harness', 'skills/qa-harness/qa.mjs', [dir, '--out', path.join(dir, '.build', 'qa-report')], true);
-// 7. the label floor: slop-check reports tiny-text as a WARN for its other callers, and a page we ship does not carry a
+run('parity-check', 'tools/parity-site.mjs', [dir], true);
+// The label floor: slop-check reports tiny-text as a WARN for its other callers, and a page we ship does not carry a
 // label under the floor quietly. Every tiny-text finding on a showcase is a FAIL here unless a recorded acceptance in
 // the folder's own SPEC.md (or its critique card) names that selector.
 {

@@ -52,7 +52,8 @@ test('with receipts and a clean site, static-only can never PASS: it is INCOMPLE
   const rep = read(d);
   for (const n of ['read-receipts', 'seo-check', 'copy-lint', 'tier-check', 'web-security']) assert.equal(status(rep, n), 'PASS', n + '\n' + r.stdout);
   assert.equal(status(rep, 'a11y-check'), 'NOTRUN'); assert.equal(status(rep, 'qa-harness'), 'NOTRUN');
-  assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 2/);
+  assert.equal(status(rep, 'parity-check'), 'NOTRUN');
+  assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 3/);
 });
 
 test('a receipt whose skill changed since it was read is rejected', () => {

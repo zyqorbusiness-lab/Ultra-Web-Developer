@@ -54,3 +54,31 @@ test('parity-check passes the responsive example on a plain static server (favic
   assert.equal(r.code, 0, r.s);
   assert.match(r.s, /PARITY OK/);
 });
+
+test('parity measures SVG label size in screen pixels and requires an exact accepted selector below the floor', { skip: !(PW && hasChromium) && 'needs playwright + chromium' }, async () => {
+  const { serveDir } = await import('../skills/qa-harness/lib/server.mjs');
+  const { spawn } = await import('node:child_process');
+  const { writeFileSync, rmSync } = await import('node:fs');
+  const dir = mkdtempSync(join(tmpdir(), 'parity-svg-'));
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><style>svg{display:block}</style>
+    <svg width="200" height="200" viewBox="0 0 100 100"><text id="rendered-large" x="7" y="20" font-size="8">Above the floor</text></svg>
+    <svg width="100" height="100" viewBox="0 0 200 200"><text id="rendered-small" x="7" y="20" font-size="16">Below the floor</text></svg>`);
+  const server = await serveDir(dir);
+  const run = (selectors) => new Promise((done, reject) => {
+    const child = spawn(process.execPath, [CHECK, server.url, '--out', dir, '--sizes', '390x844', '--accepted-selectors', JSON.stringify(selectors)], { env: { ...process.env, PLAYWRIGHT: pathToFileURL(join(PW, 'index.js')).href } });
+    let text = ''; child.stdout.on('data', d => text += d); child.stderr.on('data', d => text += d);
+    child.on('error', reject); child.on('close', code => done({ code, text }));
+  });
+  try {
+    const bad = await run(['#rendered-large']);
+    assert.equal(bad.code, 1, bad.text);
+    assert.match(bad.text, /text#rendered-small 8px/);
+    assert.doesNotMatch(bad.text, /text#rendered-large/);
+    const plain = await run([]);
+    assert.equal(plain.code, 1, plain.text);
+    assert.doesNotMatch(plain.text, /text#rendered-large/);
+    const accepted = await run(['#rendered-small']);
+    assert.equal(accepted.code, 0, accepted.text);
+    assert.match(accepted.text, /PARITY OK at 1 sizes/);
+  } finally { await server.close(); rmSync(dir, { recursive: true, force: true }); }
+});

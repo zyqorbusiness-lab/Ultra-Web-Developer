@@ -1,6 +1,6 @@
 # Craft floor
 
-A site may not ship below this. Every item is enforced by a checker that `node tools/ship-gate.mjs <site> --tier normal|advanced|premium` runs; the gate prints `GATE: PASS` only when every one holds. A `--static-only` run skips the two browser checks and can never print PASS (the verdict stays INCOMPLETE): the floor requires the browser checks to have actually run.
+A site may not ship below this. Every item is enforced by a checker that `node tools/ship-gate.mjs <site> --tier normal|advanced|premium` runs; the gate prints `GATE: PASS` only when every one holds. A `--static-only` run skips accessibility, QA and parity and can never print PASS (the verdict stays INCOMPLETE): the floor requires the browser checks to have actually run.
 
 Above the floor sit the person-read passes ([harden.md](harden.md), [polish.md](polish.md)) and the owner's judgement. The floor is necessary, never sufficient: a site that passes every line here can still be wrong.
 
@@ -12,5 +12,7 @@ Above the floor sit the person-read passes ([harden.md](harden.md), [polish.md](
 6. **Security.** Zero HIGH findings from web-security (`skills/web-security/check.mjs`): no `.git` in the deploy, no `.env`, no key or certificate files, no secret patterns in shipped code.
 7. **Accessibility.** a11y-check passes at both widths and under reduced motion (`skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs`, browser run).
 8. **QA.** qa-harness verdict PASS (`skills/qa-harness/qa.mjs`, browser run): no console errors, no failed requests, no overflow, no stuck states.
+
+9. **Responsive parity.** The default ten viewport sizes pass `parity-check`, including overflow, browser errors, label sizes and phone targets and inputs. The gate measures SVG label size in screen CSS pixels and honors recorded tiny-text acceptances from the site spec or critique card.
 
 WARN-severity findings from these checkers, and the finish-check review prompts ([../tools/finish-check.mjs](../tools/finish-check.mjs)), do not gate. Every WARN left standing is a decision: name it in the build report with its reason.
