@@ -305,9 +305,11 @@ test('guard: a change split across two commits, claimed by one bullet, passes wh
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- .gitignore and tools/x.mjs: one change, two commits\n');
   g(['add', '-A']); g(['commit', '-qm', 'c2']);
   assert.equal(range('HEAD~2..HEAD').status, 0, 'a split change with one honest bullet must pass over the range');
-  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- .gitignore and tools/x.mjs: one change, two commits, plus skills/never-touched/SKILL.md\n');
+  // A133: a path in the explanation is prose, not a claim, so the guarantee is tested through the declared list -
+  // the same path declared before the colon must still fail.
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- .gitignore, tools/x.mjs and skills/never-touched/SKILL.md: one change, two commits\n');
   g(['add', '-A']); g(['commit', '-q', '--amend', '--no-edit']);
-  assert.equal(range('HEAD~2..HEAD').status, 1, 'a path outside the range must still fail');
+  assert.equal(range('HEAD~2..HEAD').status, 1, 'a declared path outside the range must still fail');
 });
 
 test('guard: a root dotfile (.gitignore) is claimable by name; unnamed exits 1', () => {
@@ -335,7 +337,36 @@ test('guard: in a two-commit range each commit is judged on its own diff, so a l
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- tools/x.mjs: add x and the ignore file\n');
   g(['add', '-A']); g(['commit', '-q', '--amend', '--no-edit']);
   assert.equal(runTool(d).status, 0, 'the amended bullet names only its own path');
-  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- tools/x.mjs: add x, .gitignore untouched\n');
+  // A133: the parent path is declared, not mentioned in prose, which is what "claims" means now
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- .gitignore: ignore the install folder\n- tools/x.mjs and .gitignore: add x\n');
   g(['add', '-A']); g(['commit', '-q', '--amend', '--no-edit']);
-  assert.equal(runTool(d).status, 1, 'a commit that claims its parent path must fail here, as it does in CI');
+  assert.equal(runTool(d).status, 1, 'a commit that declares its parent path must fail here, as it does in CI');
+});
+
+test('a path named only in the explanation is prose, not a claim: the declared list is what must match (A133)', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md: the wording follows docs/other.md, which this change does not touch\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('a declared path outside the change set still fails: the explanation does not loosen the claim (A133)', () => {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'docs'), { recursive: true });
+  writeFileSync(join(d, 'docs/a.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md and docs/other.md: both are listed as changed\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /docs\/other\.md/);
+});
+
+test('a bullet with no colon is all declaration, so a path in it is still claimed (A133)', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes skills/foo-bar/SKILL.md typos\n');
+  g(['add', '-A']);
+  assert.equal(runTool(d).status, 1);
 });

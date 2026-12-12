@@ -5,6 +5,9 @@
 // CHANGELOG.md, the generated llms.txt and llms-full.txt, and package-lock.json when a bullet names
 // package.json. A commit never carries work its log entry does not mention.
 // A bullet that only records history carries "(record only)" and covers nothing.
+// A bullet declares its paths before its first colon and explains itself after it. The declared list is what must
+// match the change set; a path named in the explanation is prose and is not a claim, so mentioning a file the commit
+// did not touch is allowed there. A bullet with no colon is all declaration, which keeps the plain form working.
 // Root dotfiles (.gitignore and friends) are claimable by name: they have no extension the pattern above would catch, and a
 // commit that edits one is a real change that a bullet has to mention.
 // Change set: the staged diff when present (pre-commit), else origin/main..HEAD when it exists (multi-commit push),
@@ -53,6 +56,8 @@ const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidan
 // or bare file name) by a new bullet, except the allow list below
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);
 const namedIn = (b) => b.includes('(record only)') ? [] : [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''));
+// the declared list is the part before the first colon; the rest is the explanation
+const declaredPart = (b) => { const i = b.indexOf(':'); return i === -1 ? b : b.slice(0, i); };
 const named = [...new Set(spanBullets.flatMap(namedIn))];
 const covers = (p, f) => p.includes('/') ? (f === p || f.startsWith(p + '/')) : f === p; // a bare name covers only the root file of that name (C251)
 const pkgLockOk = named.some((p) => p === 'package.json' || p.endsWith('/package.json'));
@@ -67,8 +72,8 @@ const fails = uncovered.map((f) => `[${spanLabel}] change touches ${f} but no ne
   }
   for (const b of bullets) {
     if (b.includes('(record only)')) continue;
-    const paths = [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, ''));
-    if (!paths.length) { fails.push(`[${spanLabel}] bullet names no repo path (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
+    const paths = [...declaredPart(b).matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, ''));
+    if (!paths.length) { fails.push(`[${spanLabel}] bullet names no repo path before its colon (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
     for (const p of paths) {
       const base = p.replace(/\/$/, '');
       if (!changed.some((f) => covers(base, f))) fails.push(`[${spanLabel}] bullet names ${p} but the change set does not touch it`);
