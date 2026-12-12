@@ -244,6 +244,11 @@ legacy-scan on every push and pull request. The pre-push hook
 convenience; repo-gate and ship-gate warn when it is not enabled.
 Pushes: `bash tools/push.sh "<message>" <claimed paths...>` (aborts when a claimed path is not in the staged diff;
 repo-gate runs `tools/changelog-claim.mjs`: every new CHANGELOG bullet names its paths or says `(record only)`).
+The claim check is strict on one half and lenient on the other, and it is worth knowing which: a bullet declares its
+paths before the first colon, and each declared path must be in that push's change set; the reverse guard, that every
+touched path is named by some bullet, is satisfied by a mention anywhere in the bullet, the explanation included. So a
+file named in an explanation can cover a change, and nothing reads whether the explanation is accurate - write it as
+if a person will.
 
 ## Layout
 
