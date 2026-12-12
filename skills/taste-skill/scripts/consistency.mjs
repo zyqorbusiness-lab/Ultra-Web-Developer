@@ -6096,6 +6096,25 @@ function lib() {
       .filter((l) => l.width >= 6 && l.height >= 4 && l.top >= -1 && l.bottom <= vh + 1);
   }
   const outsideOwn = (t, l) => { if (!t.sec) return false; const q = t.sec.getBoundingClientRect(); return l.top >= q.bottom - 2 || l.bottom <= q.top + 2; };
+  // Does `a` paint above `b`? Walks both ancestor chains to the nearest common parent and compares the two sibling
+  // branches that diverge there: a positioned z-index wins over a lower one, and among equal z-index the later
+  // sibling paints on top. It reads the box model, not the hit-test, so pointer-events, aria-hidden and opacity do
+  // not hide a bar from it. It does not model full stacking-context semantics (a transform or filter creating a
+  // context), so a page that relies on those is read by this approximation.
+  function paintsAbove(a, b) {
+    if (a === b) return false;
+    if (a.contains(b)) return true;
+    if (b.contains(a)) return false;
+    const chain = (el) => { const out = []; let n = el; while (n && n.parentElement) { const cs = getComputedStyle(n); out.push({ el: n, z: cs.position === 'static' ? 0 : (cs.zIndex === 'auto' ? 0 : (parseInt(cs.zIndex, 10) || 0)) }); n = n.parentElement; } return out; };
+    const ca = chain(a), cb = chain(b), inB = new Map(cb.map((x, i) => [x.el, i]));
+    let ia = -1, ib = -1;
+    for (let i = 0; i < ca.length; i++) if (inB.has(ca[i].el)) { ia = i; ib = inB.get(ca[i].el); break; }
+    if (ia < 0) return false;
+    const sa = ca[ia - 1], sb = cb[ib - 1];
+    if (!sa || !sb) return false;
+    if (sa.z !== sb.z) return sa.z > sb.z;
+    return !(sa.el.compareDocumentPosition(sb.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }
   function checkCollide(view, out, vw, vh) {
     if (vw > 600) return;
     const T = [], B = [];
@@ -6170,7 +6189,10 @@ function lib() {
         for (const L of rects) {
           const [ix, iy] = meet(L, q); if (ix < 8 || iy < 4) continue;
           const x = (Math.max(L.left, q.left) + Math.min(L.right, q.right)) / 2, y = (Math.max(L.top, q.top) + Math.min(L.bottom, q.bottom)) / 2;
-          const top = x >= 0 && x < vw && y >= 0 && y < vh ? document.elementFromPoint(x, y) : null; if (!top || !rt.contains(top)) continue;
+          // Paint order, not hit testing. elementFromPoint cannot see a pointer-events:none overlay, so a scrim or a
+          // fading bar laid over the words read as clear; this asks the stacking question directly instead (C281).
+          if (!(x >= 0 && x < vw && y >= 0 && y < vh)) continue;
+          if (!paintsAbove(rt, el)) continue;
           toldRest.add(rt);
           add(out, 'collide', 'FAIL', rt, where === 'top'
             ? `at the top of the page the fixed bar covers ${ownText(el) ? q2(el) : 'the ' + (MEDIA.has(el.tagName) ? 'picture' : 'button') + ' ' + q2(el)}: nothing scrolls it out from under the bar`
