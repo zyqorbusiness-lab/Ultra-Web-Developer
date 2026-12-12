@@ -6744,8 +6744,10 @@ Lessons:
 1. **Overflow and CTA placement are solved by the layout rules above** (no fixed widths, `overflow-x:clip` on
    sections, svh heroes).
 2. **Small mono labels are a deliberate style that the checker still flags.** Uppercase mono eyebrows at 11-12 px are
-   common on award sites, but 12 px is this repo's floor for readable text (`typography-premium`). Either raise them
-   to 12 px or accept the flag knowingly in the notes; don't let the habit spread to body text.
+   common on award sites, and the repo has two numbers here rather than one: `parity-check.mjs` flags any text under
+   12 px, while the label floor that `slop-check`'s `tiny-text` rule enforces (and `docs/avoid-list.md` row 9 states)
+   is 11 px, warning under 11 and failing under 9. So an 11 px label passes slop-check and still flags here. Raise it
+   to 12 px or accept the flag knowingly in the notes; don't let the habit spread to body text, which is 16 px at 360.
 3. **Targets that look right but measure 38-42 px.** Keep the visual size and enlarge the hit area:
 
 ```css
