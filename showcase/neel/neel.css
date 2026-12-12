@@ -185,7 +185,7 @@ body[data-flood] .foot__meta{color:color-mix(in srgb,var(--paper) 78%,transparen
 @media (prefers-reduced-motion:reduce){.drop{display:none}}
 
 /* ---------- callouts (bottle chapter) ---------- */
-.callouts{position:absolute;inset:0;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:.78rem;
+.callouts{position:absolute;inset:0;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:.78rem;z-index:3;
   letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
   transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
 body[data-flood] .callouts{color:var(--paper)}
@@ -193,7 +193,7 @@ body[data-flood] .callouts{color:var(--paper)}
 .callouts li{position:absolute;display:flex;align-items:center;gap:.45rem;white-space:nowrap}
 .callouts li:nth-child(1){top:16%;right:8%}
 .callouts li:nth-child(2){top:34%;left:6%}
-.callouts li:nth-child(3){bottom:24%;left:8%}
+.callouts li:nth-child(3){bottom:5%;left:8%}
 @media (max-width:900px){
   /* Under 900 px the stage is no longer pinned beside the chapters, so labels pinned over the drawing collide with
      the bottle and shrink to a size nobody can read. They leave the drawing and become what they are: a numbered
