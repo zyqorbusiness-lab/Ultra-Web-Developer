@@ -111,7 +111,7 @@ body[data-flood] .fine{color:color-mix(in srgb,var(--paper) 80%,transparent)}
   border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:14px;overflow:hidden;margin:var(--s-5) 0 var(--s-2);max-width:640px}
 .specs>div{background:var(--paper);padding:var(--s-3) var(--s-3)}
 body[data-flood] .specs>div{background:transparent}
-.specs dt{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:.35rem}
+.specs dt{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:.35rem}
 body[data-flood] .specs dt{color:color-mix(in srgb,var(--paper) 75%,transparent)}
 .specs dd{margin:0;font-size:1rem;font-weight:520}
 @media (max-width:560px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -160,7 +160,7 @@ body[data-flood] .foot__meta{color:color-mix(in srgb,var(--paper) 78%,transparen
 .bottle__shadow{fill:rgba(19,28,36,.16)}
 .bottle__label rect{fill:var(--paper)}
 .bottle__word{font-family:var(--display);font-weight:400;font-size:18px;letter-spacing:.16em;fill:#131c24}
-.bottle__spec{font-family:"JetBrains Mono",monospace;font-size:7.4px;letter-spacing:.14em;fill:#4b5560}
+.bottle__spec{font-family:"JetBrains Mono",monospace;font-size:7.8px;letter-spacing:.14em;fill:#4b5560}
 .stage[data-chapter="pigment"] .bottle__ink{y:196px;height:92px}
 .stage[data-chapter="pigment"] .bottle__surface{cy:196px}
 .stage[data-chapter="bottle"] .bottle__ink{y:158px;height:130px}
@@ -183,7 +183,7 @@ body[data-flood] .foot__meta{color:color-mix(in srgb,var(--paper) 78%,transparen
 @media (prefers-reduced-motion:reduce){.drop{display:none}}
 
 /* ---------- callouts (bottle chapter) ---------- */
-.callouts{position:absolute;inset:0;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:.74rem;
+.callouts{position:absolute;inset:0;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:.78rem;
   letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
   transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
 body[data-flood] .callouts{color:var(--paper)}
@@ -197,14 +197,14 @@ body[data-flood] .callouts{color:var(--paper)}
      the bottle and shrink to a size nobody can read. They leave the drawing and become what they are: a numbered
      list under it, in normal flow, at full contrast. No motion is added; the reveal is the chapter change itself. */
   .stage{height:auto}
-  .bottle{max-height:min(52svh,400px)}
-  .callouts{position:static;inset:auto;display:grid;gap:0;margin:.7rem 0 0;padding:0;font-size:.74rem}
+  .bottle{width:min(100%,300px);height:auto;max-width:none;max-height:none}
+  .callouts{position:static;inset:auto;display:grid;gap:0;margin:.7rem 0 0;padding:0;font-size:.78rem}
   .callouts li{position:static;top:auto;right:auto;bottom:auto;left:auto;padding:.55rem 0;white-space:normal;
     border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
   .callouts li:last-child{border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
 }
 .callouts__n{display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;
-  border:1px solid currentColor;font-size:.7rem}
+  border:1px solid currentColor;font-size:.75rem}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
