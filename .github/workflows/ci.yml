@@ -38,3 +38,4 @@ jobs:
         run: |
           node tools/ship-gate.mjs showcase/tidepool --tier normal
           node tools/ship-gate.mjs showcase/humdinger --tier advanced
+          node tools/ship-gate.mjs showcase/neel --tier normal

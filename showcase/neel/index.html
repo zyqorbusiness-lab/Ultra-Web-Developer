@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neel: a blue-black fountain-pen ink</title>
+<meta name="description" content="Neel is a concept ink house: one blue-black ink for everyday pens, a straight glass bottle with a brass cap, and two more inks in the family.">
+<link rel="canonical" href="https://neel.example/">
+<meta name="theme-color" content="#f4f1e8">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://neel.example/">
+<meta property="og:title" content="Neel: a blue-black fountain-pen ink">
+<meta property="og:description" content="One blue-black for everyday pens. A straight glass bottle, a brass cap, and two more inks in the family.">
+<meta property="og:image" content="https://neel.example/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b3f8f'/%3E%3Cpath d='M16 6c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z' fill='%23f4f1e8'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/instrumentserif-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/intertight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="neel.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="mark" href="#main" aria-label="Neel, home">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="mark-drop"><path d="M12 3c3.4 4.4 5.2 7 5.2 9.6a5.2 5.2 0 0 1-10.4 0C6.8 10 8.6 7.4 12 3z"/></svg>
+    <span>Neel</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#pigment">The pigment</a>
+    <a href="#bottle">The bottle</a>
+    <a href="#paper">On paper</a>
+    <a class="pill pill--small" href="#buy">The bottle, 30&nbsp;ml</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero__copy">
+      <p class="kicker">No. 1 · Blue-black</p>
+      <h1>Ink that keeps the pen moving.</h1>
+      <p class="lede">A blue-black that dries to a soft slate, so a page of notes stays readable at arm's length and in a photograph of the page.</p>
+      <p class="hero__cta"><a class="pill" href="#buy">See the bottle</a><a class="textlink" href="#pigment">What is in it</a></p>
+    </div>
+
+    <div class="stage" id="stage" data-chapter="hero" aria-hidden="true">
+      <div class="stage__glow"></div>
+      <span class="drop" aria-hidden="true"></span>
+      <svg class="bottle" viewBox="0 0 200 320" role="presentation">
+        <defs>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".62"/>
+            <stop offset=".16" stop-color="#ffffff" stop-opacity=".1"/>
+            <stop offset=".62" stop-color="#000000" stop-opacity=".05"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity=".4"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8d6f42"/>
+            <stop offset=".35" stop-color="#c9a76b"/>
+            <stop offset=".62" stop-color="#a8854f"/>
+            <stop offset="1" stop-color="#7d6139"/>
+          </linearGradient>
+          <clipPath id="bottleClip"><path d="M30 138c0-12 6-16 14-19l18-6c6-2 9-6 9-12v-9h58v9c0 6 3 10 9 12l18 6c8 3 14 7 14 19v128c0 14-9 22-23 22H53c-14 0-23-8-23-22z"/></clipPath>
+        </defs>
+        <ellipse class="bottle__shadow" cx="100" cy="302" rx="58" ry="7"/>
+        <g clip-path="url(#bottleClip)">
+          <rect class="bottle__ink" x="30" y="176" width="140" height="112"/>
+          <ellipse class="bottle__surface" cx="100" cy="176" rx="70" ry="7"/>
+          <rect x="30" y="92" width="140" height="210" fill="url(#glass)"/>
+        </g>
+        <path class="bottle__body" d="M30 138c0-12 6-16 14-19l18-6c6-2 9-6 9-12v-9h58v9c0 6 3 10 9 12l18 6c8 3 14 7 14 19v128c0 14-9 22-23 22H53c-14 0-23-8-23-22z"/>
+        <rect class="bottle__neck" x="78" y="66" width="44" height="28" rx="4"/>
+        <rect class="bottle__cap" x="68" y="34" width="64" height="34" rx="6"/>
+        <rect class="bottle__capline" x="68" y="60" width="64" height="4" rx="2"/>
+        <g class="bottle__label">
+          <rect x="60" y="200" width="80" height="52" rx="2"/>
+          <text x="100" y="221" text-anchor="middle" class="bottle__word">NEEL</text>
+          <text x="100" y="235" text-anchor="middle" class="bottle__spec">No. 1 · 30 ml</text>
+          <line x1="72" y1="243" x2="128" y2="243" class="bottle__rule"/>
+        </g>
+        <rect class="bottle__gloss" x="46" y="152" width="8" height="146" rx="4"/>
+      </svg>
+      <ul class="callouts" id="callouts">
+        <li><span class="callouts__n">1</span> Brass cap</li>
+        <li><span class="callouts__n">2</span> Nitrile washer</li>
+        <li><span class="callouts__n">3</span> Straight glass, 30&nbsp;ml</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter" id="pigment" data-stage="pigment">
+    <h2>One pigment, ground fine enough to stay in suspension.</h2>
+    <p>The blue is a synthetic indigo ground to about 0.4&nbsp;µm and held in water with a little glycerin. The line starts crisp and keeps a wet edge for roughly four seconds before it sets.</p>
+    <p>No shellac and no iron-gall bite, so it will not eat a steel nib and a converter rinses clean in one flush.</p>
+    <dl class="specs">
+      <div><dt>Pigment</dt><dd>Synthetic indigo</dd></div>
+      <div><dt>Grind</dt><dd>0.4 µm</dd></div>
+      <div><dt>Base</dt><dd>Water, glycerin</dd></div>
+      <div><dt>Dry time</dt><dd>14 s on 90 gsm</dd></div>
+      <div><dt>pH</dt><dd>7.4</dd></div>
+      <div><dt>Wet edge</dt><dd>4 s</dd></div>
+    </dl>
+    <p class="fine">Figures on this page are design values chosen for the concept. No ink was measured for them.</p>
+  </section>
+
+  <section class="chapter" id="bottle" data-stage="bottle">
+    <h2>Glass that shows the level, brass that does not rust.</h2>
+    <p>A straight-walled apothecary bottle, so the ink line is readable from the side without lifting it to the light.</p>
+    <p>The cap is brass with a nitrile washer. It seats without force. It also does not seize after a month of sitting closed, which is the usual failure of a screw cap on a glass thread.</p>
+    <p>The label is a single letterpress pass on uncoated stock, set in the same face as this page.</p>
+  </section>
+
+  <section class="chapter" id="paper" data-stage="paper">
+    <h2>The other two inks.</h2>
+    <p>No.&nbsp;1 is the blue-black above. Geru is a red ochre that leans brick in a fine nib and clay in a broad one. Kesar is a yellow that stays legible on cream stock, which most yellows do not.</p>
+    <ul class="inks" id="inks">
+      <li><button class="ink" data-flood="neel" aria-pressed="true"><span class="ink__dot ink__dot--neel"></span><span class="ink__name">Neel No. 1</span><span class="ink__hex">#1B3F8F</span><span class="ink__note">Blue-black, the everyday</span></button></li>
+      <li><button class="ink" data-flood="geru" aria-pressed="false"><span class="ink__dot ink__dot--geru"></span><span class="ink__name">Geru</span><span class="ink__hex">#9C3B22</span><span class="ink__note">Red ochre, for margins</span></button></li>
+      <li><button class="ink" data-flood="kesar" aria-pressed="false"><span class="ink__dot ink__dot--kesar"></span><span class="ink__name">Kesar</span><span class="ink__hex">#8A5F14</span><span class="ink__note">Yellow ochre, for headings</span></button></li>
+    </ul>
+    <p class="fine">Choosing an ink floods the page with it. On a phone, tap a swatch.</p>
+  </section>
+
+  <section class="buy" id="buy" data-stage="buy">
+    <div>
+      <h2>30&nbsp;ml, refilled at the studio.</h2>
+      <p>One bottle, one refill, no cartridge. The glass is heavy enough to stay put while a pen is filled from it.</p>
+    </div>
+    <div class="buy__act">
+      <button class="pill pill--big" id="copySpec" type="button">Copy the spec sheet</button>
+      <p class="fine" id="copyNote">Neel is a fictional ink house. This page has no shop behind it; the button copies the spec to your clipboard so you can see the real state do something real.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot__line">Neel is a concept ink house, built as a Zyqor Studio showcase. What you see is the design, drawn in this folder.</p>
+  <p class="foot__meta"><a href="CREDITS.md">Credits</a> · <a href="#top">Back to the top</a> · MIT for the code</p>
+  <p class="foot__word" aria-hidden="true">NEEL</p>
+</footer>
+
+<script src="js/stage.js" defer></script>
+</body>
+</html>
