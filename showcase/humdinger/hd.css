@@ -5,7 +5,7 @@
 :root{
   --pop:#C6F03C;   /* lime: the page, the screen glow   (tomato option: #FF5533) */
   --ink:#1B2340;   /* all text, the device shell        (tomato option: #18213A) */
-  --cream:#FFF4E2; /* alternate sections, pads, buttons (tomato option: #FFF2DF) */
+  --cream:#FFF4E2; --dim:.68; /* alternate sections, pads, buttons (tomato option: #FFF2DF) */
   --f-d:"Bricolage Grotesque","DM Sans",system-ui,sans-serif; --f-b:"DM Sans",system-ui,sans-serif; --f-m:"JetBrains Mono",ui-monospace,monospace;
   --ease:cubic-bezier(.16,1,.3,1); --pad:clamp(20px,4vw,64px);
 }
@@ -89,7 +89,7 @@ html.nogl #still{display:block}html.nogl #gl{display:none}
 /* flip */
 #flip .h2,#inside .h2{position:absolute;left:var(--pad);top:clamp(96px,14vh,140px)}
 .flip-l{position:absolute!important;left:var(--pad);top:44vh;list-style:none;margin:0;padding:0;display:grid;gap:22px;width:min(36vw,430px)}
-.flip-l li{font:500 24px/1.2 var(--f-d);letter-spacing:-.02em;opacity:.28;transition:opacity .3s}
+.flip-l li{font:500 24px/1.2 var(--f-d);letter-spacing:-.02em;opacity:var(--dim);transition:opacity .3s}
 .flip-l li b{display:block;margin-bottom:6px}
 .flip-l li.on{opacity:1}
 /* inside: labels left/right with leader lines to the layers */
@@ -104,17 +104,17 @@ html.nogl #still{display:block}html.nogl #gl{display:none}
 /* play */
 .play-c{position:absolute!important;left:56%;top:50%;transform:translateY(-50%);width:min(38vw,520px)}
 .steps{list-style:none;margin:28px 0 8px;padding:0;display:grid;gap:4px}
-.steps li{font:700 clamp(30px,3vw,46px)/1.1 var(--f-d);letter-spacing:-.03em;opacity:.3;transition:opacity .3s;display:flex;align-items:baseline;gap:16px;min-width:0}
+.steps li{font:700 clamp(30px,3vw,46px)/1.1 var(--f-d);letter-spacing:-.03em;opacity:var(--dim);transition:opacity .3s;display:flex;align-items:baseline;gap:16px;min-width:0}
 .steps li b{font-size:13px;border:1.5px solid var(--ink);border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;flex:none;transform:translateY(-6px)}
 .steps li.on{opacity:1}.steps li.on b{background:var(--ink);color:var(--pop)}
-.song{font:500 20px/1.3 var(--f-b);margin:6px 0 22px;opacity:.35;transition:opacity .3s}.song.on{opacity:1}
+.song{font:500 20px/1.3 var(--f-b);margin:6px 0 22px;opacity:var(--dim);transition:opacity .3s}.song.on{opacity:1}
 .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .tempo{display:flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:99px;padding:4px;background:var(--cream)}
 .tempo output{min-width:9ch;text-align:center}
 .tb{appearance:none;border:0;background:var(--ink);color:var(--cream);width:40px;height:40px;border-radius:50%;font:500 20px/1 var(--f-b);cursor:pointer;transition:background .15s,color .15s}
 .tb:hover{background:var(--cream);color:var(--ink)}
 .tb:active{transform:translateY(2px)}
-.modes{display:flex;gap:8px;margin:16px 0 0}.modes span{border:1.5px solid var(--ink);border-radius:6px;padding:5px 8px;opacity:.35}.modes span.on{opacity:1;background:var(--ink);color:var(--pop)}
+.modes{display:flex;gap:8px;margin:16px 0 0}.modes span{border:1.5px solid var(--ink);border-radius:6px;padding:5px 8px;opacity:var(--dim)}.modes span.on{opacity:1;background:var(--ink);color:var(--pop)}
 .keys{margin:14px 0 0;text-transform:none;letter-spacing:.02em;font-size:13px;opacity:.75;max-width:44ch;line-height:1.5}
 /* the accessible pad grid: hidden off-screen until it gets keyboard focus (or WebGL is off) */
 .padgrid{position:absolute!important;left:var(--pad);bottom:24px;display:grid;grid-template-columns:repeat(4,70px);gap:6px;clip-path:inset(50%);height:1px;overflow:hidden}
@@ -133,7 +133,7 @@ html.nogl .padgrid{left:8%;top:50%;bottom:auto;transform:translateY(-50%);grid-t
 .spec-c{position:absolute!important;left:52%;top:50%;transform:translateY(-50%);width:min(42vw,580px)}
 .sheet{margin:28px 0 0;border-top:1.5px solid var(--ink)}
 .sheet div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1.5px solid var(--ink)}
-.sheet dt{opacity:.6}.sheet dd{margin:0;text-transform:none;letter-spacing:.01em;font-size:15px;line-height:1.4}
+.sheet dt{opacity:var(--dim)}.sheet dd{margin:0;text-transform:none;letter-spacing:.01em;font-size:15px;line-height:1.4}
 /* pocket */
 .pk-c{position:absolute!important;left:var(--pad);top:50%;transform:translateY(-50%);max-width:40vw}
 .pk-c .btn{margin-top:28px}
