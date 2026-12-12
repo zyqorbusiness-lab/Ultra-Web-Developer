@@ -54,3 +54,19 @@ test('every recorded read receipt still matches the skill text it was recorded a
     + `    node tools/read-receipt.mjs showcase/${s.site} --route --tier ${tiers[s.site] || 'normal'}   # then --ack ${s.skill}:<code>`).join('\n');
   assert.deepEqual(stale, [], `stale read receipts, re-read the text and re-ack:\n${hint}`);
 });
+
+// The stored receipt has two halves: the sha256 the test above recomputes, and the acked flag the ship gate fails on.
+// A145's rule was not to duplicate the gate's rule, which holds for recomputing codes; the flag is the same stored
+// field the gate reads, and leaving it out is why a82a749 looked green locally and failed four minutes into CI with
+// "no ACK code given back". This is not a second rule, it is the half of the receipt the local check was not reading.
+test('every recorded receipt is acked, not just hashed', () => {
+  const problems = [];
+  for (const name of sites) {
+    const rec = JSON.parse(fs.readFileSync(path.join(ROOT, 'showcase', name, '.build', 'receipts.json'), 'utf8'));
+    for (const [skill, r] of Object.entries(rec)) {
+      if (r && r.sha256 && r.acked !== true) problems.push(`${name}: ${skill}`);
+    }
+  }
+  assert.deepEqual(problems, [], 'unacked receipt(s): ' + problems.join(', ') +
+    ' - read the skill and record its ACK code: node tools/read-receipt.mjs showcase/<site> --route --tier <tier> --ack <skill>:<code>');
+});
