@@ -5,6 +5,11 @@
 # env: GH_TOKEN or GH_TOKEN_FILE (default /tmp/newtok), GIT_AUTHOR_NAME/EMAIL, GATE_LOG (default /tmp/gate.txt)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# A bare `git push` in this clone must be gated as well, and the pre-push hook only runs when core.hooksPath
+# points at .githooks. Some environments set it to /dev/null, so the one proper push repairs it for every push
+# that follows. This is the mechanical half of "push through this script": after one run, going around it is caught.
+git config core.hooksPath .githooks
+echo "hooks: core.hooksPath = $(git config core.hooksPath)"
 MSG="$1"; shift
 node tools/build-llms.mjs > /dev/null || { echo "ABORT: build-llms failed (stderr above)" >&2; exit 1; }
 echo "=== git status --short ==="; git status --short
@@ -19,6 +24,12 @@ GATE_LOG="${GATE_LOG:-/tmp/gate.txt}"
 if ! node tools/repo-gate.mjs > "$GATE_LOG" 2>&1; then tail -8 "$GATE_LOG"; echo GATE-FAIL; exit 1; fi
 tail -3 "$GATE_LOG"
 git -c user.email="${GIT_AUTHOR_EMAIL:-tab@z9.local}" -c user.name="${GIT_AUTHOR_NAME:-Tab}" commit -qm "$MSG"
+if ! node tools/changelog-claim.mjs; then
+  git reset --soft HEAD~1
+  echo "ABORT: the claim check failed on the commit itself (staged mode can pass where a pushed range fails)." >&2
+  echo "The commit is undone, your changes are still staged. Fix the bullet and run this script again." >&2
+  exit 1
+fi
 # The token never goes on a command line: argv is readable by every process on the box, and this is the owner's
 # GitHub account. git reads it from a throwaway credential helper that cats the token file itself, so only a path
 # travels in the environment. The helper and any temp copy are removed on exit, including on a failed push.

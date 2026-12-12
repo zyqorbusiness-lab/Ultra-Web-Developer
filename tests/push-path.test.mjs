@@ -43,3 +43,17 @@ test('the token never reaches a command line', () => {
   assert.match(push, /ls-remote origin main/, 'the read-back still runs');
   assert.ok(push.indexOf('-c credential.helper="$CRED" ls-remote') > 0, 'ls-remote authenticates through the helper too');
 });
+
+test('push.sh repairs the hook path so a later bare push is gated too', () => {
+  const i = push.indexOf('git config core.hooksPath .githooks');
+  assert.ok(i > 0, 'push.sh must set core.hooksPath to .githooks');
+  assert.ok(i < at('commit -qm'), 'and before the commit, so the hook is live for the push it makes');
+});
+
+test('push.sh judges the commit it will push, and undoes it when the check fails', () => {
+  const claim = push.lastIndexOf('node tools/changelog-claim.mjs');
+  assert.ok(claim > at('commit -qm'), 'the claim check runs again after the commit, on the range CI will judge');
+  assert.ok(claim < at('push -q origin main'), 'and before the push');
+  const block = push.slice(claim);
+  assert.match(block, /git reset --soft HEAD~1/, 'a failed post-commit check undoes the commit instead of shipping it');
+});

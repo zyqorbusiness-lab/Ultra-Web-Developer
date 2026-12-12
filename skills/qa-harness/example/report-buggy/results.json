@@ -3,10 +3,10 @@
  "version": "1.0.0",
  "target": "site-buggy",
  "base": "site-buggy (served locally)",
- "startedAt": "2026-10-28T02:56:57.360Z",
+ "startedAt": "2026-12-12T17:51:04.119Z",
  "browser": {
   "how": "Playwright Chromium",
-  "version": "153.0.8010.12",
+  "version": "159.0.8154.6",
   "webkit": null
  },
  "profiles": [
@@ -81,8 +81,8 @@
      "profile": "desktop",
      "label": "Desktop 1440",
      "viewport": "1440x900",
-     "url": "http://127.0.0.1:39313/",
-     "finalUrl": "http://127.0.0.1:39313/",
+     "url": "http://127.0.0.1:35919/",
+     "finalUrl": "http://127.0.0.1:35919/",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -115,35 +115,35 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
         "text": "About"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
@@ -154,11 +154,13 @@
       "title": "Copper, slowly · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 20,
-       "load": 23,
+       "domContentLoaded": 72,
+       "load": 93,
        "transferKB": 12
       },
-      "longtasks": [],
+      "longtasks": [
+       107
+      ],
       "cls": 0,
       "scrollHeight": 1582
      },
@@ -169,19 +171,20 @@
       "shots/home__desktop__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 25,
+     "walkMiss": [],
+     "loadMs": 101,
      "steps": 1,
      "fail": [],
      "warn": [],
      "verdict": "PASS",
-     "ms": 3470
+     "ms": 10403
     },
     "phone": {
      "profile": "phone",
      "label": "Phone 390",
      "viewport": "390x844",
-     "url": "http://127.0.0.1:39313/",
-     "finalUrl": "http://127.0.0.1:39313/",
+     "url": "http://127.0.0.1:35919/",
+     "finalUrl": "http://127.0.0.1:35919/",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -214,35 +217,35 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
         "text": "About"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
@@ -253,8 +256,8 @@
       "title": "Copper, slowly · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 16,
-       "load": 18,
+       "domContentLoaded": 49,
+       "load": 54,
        "transferKB": 12
       },
       "longtasks": [],
@@ -269,19 +272,20 @@
       "shots/home__phone__s02.jpg"
      ],
      "notes": [],
-     "loadMs": 19,
+     "walkMiss": [],
+     "loadMs": 57,
      "steps": 2,
      "fail": [],
      "warn": [],
      "verdict": "PASS",
-     "ms": 3991
+     "ms": 13066
     },
     "small": {
      "profile": "small",
      "label": "Small 360",
      "viewport": "360x740",
-     "url": "http://127.0.0.1:39313/",
-     "finalUrl": "http://127.0.0.1:39313/",
+     "url": "http://127.0.0.1:35919/",
+     "finalUrl": "http://127.0.0.1:35919/",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -314,35 +318,35 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
         "text": "About"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
@@ -353,8 +357,8 @@
       "title": "Copper, slowly · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 25,
-       "load": 25,
+       "domContentLoaded": 44,
+       "load": 47,
        "transferKB": 12
       },
       "longtasks": [],
@@ -369,19 +373,20 @@
       "shots/home__small__s02.jpg"
      ],
      "notes": [],
-     "loadMs": 27,
+     "walkMiss": [],
+     "loadMs": 49,
      "steps": 2,
      "fail": [],
      "warn": [],
      "verdict": "PASS",
-     "ms": 3947
+     "ms": 10884
     },
     "reduced": {
      "profile": "reduced",
      "label": "Reduced motion 1440",
      "viewport": "1440x900",
-     "url": "http://127.0.0.1:39313/",
-     "finalUrl": "http://127.0.0.1:39313/",
+     "url": "http://127.0.0.1:35919/",
+     "finalUrl": "http://127.0.0.1:35919/",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -414,35 +419,35 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
         "text": "About"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
@@ -453,11 +458,13 @@
       "title": "Copper, slowly · Halden · Concept",
       "reduced": true,
       "timing": {
-       "domContentLoaded": 37,
-       "load": 37,
+       "domContentLoaded": 150,
+       "load": 150,
        "transferKB": 12
       },
-      "longtasks": [],
+      "longtasks": [
+       58
+      ],
       "cls": 0,
       "scrollHeight": 1582
      },
@@ -468,13 +475,14 @@
       "shots/home__reduced__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 39,
+     "walkMiss": [],
+     "loadMs": 159,
      "idleBox": null,
      "steps": 1,
      "fail": [],
      "warn": [],
      "verdict": "PASS",
-     "ms": 4550
+     "ms": 4522
     }
    },
    "verdict": "PASS"
@@ -488,8 +496,8 @@
      "profile": "desktop",
      "label": "Desktop 1440",
      "viewport": "1440x900",
-     "url": "http://127.0.0.1:39313/about.html",
-     "finalUrl": "http://127.0.0.1:39313/about.html",
+     "url": "http://127.0.0.1:35919/about.html",
+     "finalUrl": "http://127.0.0.1:35919/about.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -520,28 +528,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -561,9 +569,9 @@
       "title": "About · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 19,
-       "load": 19,
-       "transferKB": 11
+       "domContentLoaded": 34,
+       "load": 37,
+       "transferKB": 12
       },
       "longtasks": [],
       "cls": 0,
@@ -576,21 +584,22 @@
       "shots/about__desktop__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 20,
+     "walkMiss": [],
+     "loadMs": 42,
      "steps": 1,
      "fail": [
       "uncaught error: Cannot read properties of null (reading 'addEventListener') (about.html:31)"
      ],
      "warn": [],
      "verdict": "FAIL",
-     "ms": 3340
+     "ms": 3280
     },
     "phone": {
      "profile": "phone",
      "label": "Phone 390",
      "viewport": "390x844",
-     "url": "http://127.0.0.1:39313/about.html",
-     "finalUrl": "http://127.0.0.1:39313/about.html",
+     "url": "http://127.0.0.1:35919/about.html",
+     "finalUrl": "http://127.0.0.1:35919/about.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -621,28 +630,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -662,9 +671,9 @@
       "title": "About · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 19,
-       "load": 19,
-       "transferKB": 11
+       "domContentLoaded": 43,
+       "load": 43,
+       "transferKB": 12
       },
       "longtasks": [],
       "cls": 0,
@@ -677,21 +686,22 @@
       "shots/about__phone__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 20,
+     "walkMiss": [],
+     "loadMs": 47,
      "steps": 1,
      "fail": [
       "uncaught error: Cannot read properties of null (reading 'addEventListener') (about.html:31)"
      ],
      "warn": [],
      "verdict": "FAIL",
-     "ms": 3239
+     "ms": 3020
     },
     "small": {
      "profile": "small",
      "label": "Small 360",
      "viewport": "360x740",
-     "url": "http://127.0.0.1:39313/about.html",
-     "finalUrl": "http://127.0.0.1:39313/about.html",
+     "url": "http://127.0.0.1:35919/about.html",
+     "finalUrl": "http://127.0.0.1:35919/about.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -722,28 +732,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -763,9 +773,9 @@
       "title": "About · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 22,
-       "load": 22,
-       "transferKB": 11
+       "domContentLoaded": 62,
+       "load": 62,
+       "transferKB": 12
       },
       "longtasks": [],
       "cls": 0,
@@ -778,21 +788,22 @@
       "shots/about__small__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 24,
+     "walkMiss": [],
+     "loadMs": 71,
      "steps": 1,
      "fail": [
       "uncaught error: Cannot read properties of null (reading 'addEventListener') (about.html:31)"
      ],
      "warn": [],
      "verdict": "FAIL",
-     "ms": 3218
+     "ms": 3093
     },
     "reduced": {
      "profile": "reduced",
      "label": "Reduced motion 1440",
      "viewport": "1440x900",
-     "url": "http://127.0.0.1:39313/about.html",
-     "finalUrl": "http://127.0.0.1:39313/about.html",
+     "url": "http://127.0.0.1:35919/about.html",
+     "finalUrl": "http://127.0.0.1:35919/about.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -823,28 +834,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -864,9 +875,9 @@
       "title": "About · Halden · Concept",
       "reduced": true,
       "timing": {
-       "domContentLoaded": 20,
-       "load": 20,
-       "transferKB": 11
+       "domContentLoaded": 53,
+       "load": 54,
+       "transferKB": 12
       },
       "longtasks": [],
       "cls": 0,
@@ -879,7 +890,8 @@
       "shots/about__reduced__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 22,
+     "walkMiss": [],
+     "loadMs": 61,
      "idleBox": null,
      "steps": 1,
      "fail": [
@@ -887,7 +899,7 @@
      ],
      "warn": [],
      "verdict": "FAIL",
-     "ms": 4526
+     "ms": 4337
     }
    },
    "verdict": "FAIL"
@@ -901,8 +913,8 @@
      "profile": "desktop",
      "label": "Desktop 1440",
      "viewport": "1440x900",
-     "url": "http://127.0.0.1:39313/gallery.html",
-     "finalUrl": "http://127.0.0.1:39313/gallery.html",
+     "url": "http://127.0.0.1:35919/gallery.html",
+     "finalUrl": "http://127.0.0.1:35919/gallery.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -931,28 +943,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -963,8 +975,8 @@
       "title": "Finishes · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 20,
-       "load": 20,
+       "domContentLoaded": 36,
+       "load": 38,
        "transferKB": 11
       },
       "longtasks": [],
@@ -978,19 +990,20 @@
       "shots/gallery__desktop__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 22,
+     "walkMiss": [],
+     "loadMs": 42,
      "steps": 1,
      "fail": [],
      "warn": [],
      "verdict": "PASS",
-     "ms": 3360
+     "ms": 3332
     },
     "phone": {
      "profile": "phone",
      "label": "Phone 390",
      "viewport": "390x844",
-     "url": "http://127.0.0.1:39313/gallery.html",
-     "finalUrl": "http://127.0.0.1:39313/gallery.html",
+     "url": "http://127.0.0.1:35919/gallery.html",
+     "finalUrl": "http://127.0.0.1:35919/gallery.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -1087,28 +1100,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -1119,8 +1132,8 @@
       "title": "Finishes · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 20,
-       "load": 20,
+       "domContentLoaded": 35,
+       "load": 36,
        "transferKB": 11
       },
       "longtasks": [],
@@ -1134,21 +1147,22 @@
       "shots/gallery__phone__overflow.jpg"
      ],
      "notes": [],
-     "loadMs": 21,
+     "walkMiss": [],
+     "loadMs": 40,
      "steps": 0,
      "fail": [
       "horizontal overflow: page is 1200px wide in a 390px viewport — div.strip > div.swatch.s3:nth-of-type(3) sticks out 810px; fix at section:nth-of-type(1) > div.strip"
      ],
      "warn": [],
      "verdict": "FAIL",
-     "ms": 2901
+     "ms": 3269
     },
     "small": {
      "profile": "small",
      "label": "Small 360",
      "viewport": "360x740",
-     "url": "http://127.0.0.1:39313/gallery.html",
-     "finalUrl": "http://127.0.0.1:39313/gallery.html",
+     "url": "http://127.0.0.1:35919/gallery.html",
+     "finalUrl": "http://127.0.0.1:35919/gallery.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -1245,28 +1259,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -1277,8 +1291,8 @@
       "title": "Finishes · Halden · Concept",
       "reduced": false,
       "timing": {
-       "domContentLoaded": 19,
-       "load": 19,
+       "domContentLoaded": 58,
+       "load": 58,
        "transferKB": 11
       },
       "longtasks": [],
@@ -1292,21 +1306,22 @@
       "shots/gallery__small__overflow.jpg"
      ],
      "notes": [],
-     "loadMs": 21,
+     "walkMiss": [],
+     "loadMs": 65,
      "steps": 0,
      "fail": [
       "horizontal overflow: page is 1200px wide in a 360px viewport — div.strip > div.swatch.s3:nth-of-type(3) sticks out 840px; fix at section:nth-of-type(1) > div.strip"
      ],
      "warn": [],
      "verdict": "FAIL",
-     "ms": 2883
+     "ms": 3281
     },
     "reduced": {
      "profile": "reduced",
      "label": "Reduced motion 1440",
      "viewport": "1440x900",
-     "url": "http://127.0.0.1:39313/gallery.html",
-     "finalUrl": "http://127.0.0.1:39313/gallery.html",
+     "url": "http://127.0.0.1:35919/gallery.html",
+     "finalUrl": "http://127.0.0.1:35919/gallery.html",
      "status": 200,
      "console": [],
      "warnings": [],
@@ -1335,28 +1350,28 @@
       "lorem": false,
       "links": [
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Halden"
        },
        {
-        "href": "http://127.0.0.1:39313/index.html",
+        "href": "http://127.0.0.1:35919/index.html",
         "raw": "index.html",
         "target": "",
         "rel": "",
         "text": "Kettle"
        },
        {
-        "href": "http://127.0.0.1:39313/gallery.html",
+        "href": "http://127.0.0.1:35919/gallery.html",
         "raw": "gallery.html",
         "target": "",
         "rel": "",
         "text": "Finishes"
        },
        {
-        "href": "http://127.0.0.1:39313/about.html",
+        "href": "http://127.0.0.1:35919/about.html",
         "raw": "about.html",
         "target": "",
         "rel": "",
@@ -1367,8 +1382,8 @@
       "title": "Finishes · Halden · Concept",
       "reduced": true,
       "timing": {
-       "domContentLoaded": 21,
-       "load": 21,
+       "domContentLoaded": 37,
+       "load": 39,
        "transferKB": 11
       },
       "longtasks": [],
@@ -1382,13 +1397,14 @@
       "shots/gallery__reduced__s01.jpg"
      ],
      "notes": [],
-     "loadMs": 22,
+     "walkMiss": [],
+     "loadMs": 43,
      "idleBox": null,
      "steps": 1,
      "fail": [],
      "warn": [],
      "verdict": "PASS",
-     "ms": 4623
+     "ms": 4589
     }
    },
    "verdict": "FAIL"
@@ -1397,16 +1413,16 @@
  "throttle": [
   {
    "path": "/",
-   "url": "http://127.0.0.1:39313/",
+   "url": "http://127.0.0.1:35919/",
    "rate": 4,
    "errors": 0,
-   "loadMs": 67,
+   "loadMs": 232,
    "frames": {
-    "frames": 239,
-    "fps": 60,
+    "frames": 42,
+    "fps": 11,
     "medianMs": 16.7,
-    "p95Ms": 16.8,
-    "over50ms": 0
+    "p95Ms": 283.4,
+    "over50ms": 16
    },
    "longTasks": {
     "count": 0,
@@ -1444,7 +1460,7 @@
   "webgl2": true,
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
  },
- "finishedAt": "2026-10-28T02:57:47.088Z",
+ "finishedAt": "2026-12-12T17:52:24.587Z",
  "summary": {
   "pages": 3,
   "runs": 12,
@@ -1461,7 +1477,7 @@
  "notVerified": [
   "A real phone. Phone runs are desktop Chromium pretending to be a phone (size, pixel ratio, touch, user agent). iOS Safari is a different engine (WebKit; try --webkit): open the live URL on a real iPhone and a real Android before calling it done.",
   "Real-device frame rate. 3D was drawn by \"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\" (software rendering on the CPU); the throttle numbers compare builds with each other, they are not a phone's fps.",
-  "Design quality. The harness proves the page loads clean and fits; whether it looks premium is a human call — read the contact sheet.",
+  "Design quality. The harness proves the page loads clean and fits; whether it looks premium is a human call, read the contact sheet.",
   "Lighthouse scores, keyboard-only use and screen readers (run Lighthouse in Chrome DevTools and record the real number).",
   "Slow or flaky networks (the pages were served locally or from your server as-is, not over 4G).",
   "External links were listed (1) but not fetched; run with --external to check them.",
