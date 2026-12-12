@@ -32,3 +32,14 @@ test('the pre-push hook fails the push instead of advising', () => {
   assert.match(hook, /repo-gate\.mjs/);
   assert.match(hook, /^exec /m, 'the hook must exec repo-gate so its exit code is the push decision');
 });
+
+test('the token never reaches a command line', () => {
+  assert.ok(!push.includes('http.extraheader'), 'the token must not travel in argv: http.extraheader is gone');
+  assert.match(push, /credential\.helper="\$CRED"/, 'git must read the token through the helper');
+  const helperBlock = push.slice(push.indexOf('echo \'#!/bin/sh\''), push.indexOf('chmod 700 "$CRED"'));
+  assert.match(helperBlock, /\$\(cat "\$GH_TOKEN_FILE"\)/, 'the helper cats the token file; the script never expands it');
+  assert.ok(!/\$TOKEN\)/.test(push), 'no TOKEN variable holding the secret');
+  assert.match(push, /trap 'rm -f \$CLEANUP' EXIT/, 'the helper is removed even when the push fails');
+  assert.match(push, /ls-remote origin main/, 'the read-back still runs');
+  assert.ok(push.indexOf('-c credential.helper="$CRED" ls-remote') > 0, 'ls-remote authenticates through the helper too');
+});

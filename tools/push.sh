@@ -19,9 +19,26 @@ GATE_LOG="${GATE_LOG:-/tmp/gate.txt}"
 if ! node tools/repo-gate.mjs > "$GATE_LOG" 2>&1; then tail -8 "$GATE_LOG"; echo GATE-FAIL; exit 1; fi
 tail -3 "$GATE_LOG"
 git -c user.email="${GIT_AUTHOR_EMAIL:-tab@z9.local}" -c user.name="${GIT_AUTHOR_NAME:-Tab}" commit -qm "$MSG"
-TOKEN="${GH_TOKEN:-$(cat "${GH_TOKEN_FILE:-/tmp/newtok}")}"
-B=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-git -c "http.extraheader=Authorization: Basic $B" push -q origin main
-git -c "http.extraheader=Authorization: Basic $B" fetch -q origin main
-echo "PUSHED $(git rev-parse --short HEAD) = origin $(git ls-remote origin main | cut -c1-7)"
+# The token never goes on a command line: argv is readable by every process on the box, and this is the owner's
+# GitHub account. git reads it from a throwaway credential helper that cats the token file itself, so only a path
+# travels in the environment. The helper and any temp copy are removed on exit, including on a failed push.
+TOKEN_FILE="${GH_TOKEN_FILE:-/tmp/newtok}"
+CLEANUP=""
+if [ ! -f "$TOKEN_FILE" ]; then
+  [ -n "${GH_TOKEN:-}" ] || { echo "ABORT: no token at $TOKEN_FILE and GH_TOKEN is unset" >&2; exit 1; }
+  TOKEN_FILE="$(mktemp)"; CLEANUP="$TOKEN_FILE"
+  ( umask 077; printf '%s' "$GH_TOKEN" > "$TOKEN_FILE" )
+fi
+CRED="$(mktemp)"; CLEANUP="$CRED $CLEANUP"
+trap 'rm -f $CLEANUP' EXIT
+{
+  echo '#!/bin/sh'
+  echo 'printf "username=x-access-token\n"'
+  echo 'printf "password=%s\n" "$(cat "$GH_TOKEN_FILE")"'
+} > "$CRED"
+chmod 700 "$CRED"
+export GH_TOKEN_FILE="$TOKEN_FILE" GIT_TERMINAL_PROMPT=0
+git -c credential.helper="$CRED" push -q origin main
+git -c credential.helper="$CRED" fetch -q origin main
+echo "PUSHED $(git rev-parse --short HEAD) = origin $(git -c credential.helper="$CRED" ls-remote origin main | cut -c1-7)"
 echo "=== origin/main~1..origin/main ==="; git diff --stat origin/main~1..origin/main | tail -12
