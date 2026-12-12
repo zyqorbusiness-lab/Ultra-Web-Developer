@@ -38,3 +38,13 @@ test('a route read keeps an existing ack, and a changed text clears it', () => {
   assert.equal(read(site, SKILL).status, 0);
   assert.equal(receipts(site)[SKILL].acked, false, 'a changed text clears the ack');
 });
+
+// A refusal that exits 0 is indistinguishable from success to whoever pipes it. The ack tool exits 1 on a bad code;
+// this pins that, and pins the refusal to name the form, since a colon-versus-equals cost a red CI run at a82a749.
+test('an ack refusal exits non-zero and names the expected form', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const repo = path.resolve(import.meta.dirname, '..');
+  const r = spawnSync(process.execPath, ['tools/read-receipt.mjs', 'showcase/humdinger', '--ack', 'no-such-skill=deadbeef'], { cwd: repo, encoding: 'utf8' });
+  assert.notEqual(r.status, 0, 'a refused ack must not exit 0');
+  assert.match(r.stderr, /--ack <skill>:<code>/, 'the refusal must name the form, colon included');
+});

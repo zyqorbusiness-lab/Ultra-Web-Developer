@@ -26,7 +26,7 @@ if (ackAt >= 0) {
   let rec = {}; try { rec = JSON.parse(fs.readFileSync(file0, 'utf8')); } catch {}
   let bad = 0;
   for (const t of a.slice(ackAt + 1).filter((x) => !x.startsWith('--'))) {
-    const [n, c] = t.split(':'); if (rec[n] && c === code(rec[n].sha256)) { rec[n].acked = true; console.log('acked ' + n); } else { bad++; console.error('wrong or missing receipt for ' + t); }
+    const [n, c] = t.split(':'); if (rec[n] && c === code(rec[n].sha256)) { rec[n].acked = true; console.log('acked ' + n); } else { bad++; console.error('wrong or missing receipt for ' + t + ' - the form is --ack <skill>:<code>, with a colon, and the code is the one printed on the skill\'s ACK line'); }
   }
   fs.writeFileSync(file0, JSON.stringify(rec, null, 1)); process.exit(bad ? 1 : 0);
 }
