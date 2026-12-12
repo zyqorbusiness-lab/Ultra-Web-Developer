@@ -93,7 +93,7 @@
   "sha256": "e9d23ff5e8cc1efa1d6938dd3a17c5226e36c7e986fe956dc9d1e6f6114a9db8",
   "bytes": 20895,
   "at": "2026-12-12T17:30:39.147Z",
-  "acked": false
+  "acked": true
  },
  "layout-grid-spacing": {
   "sha256": "6f04c238eb4fe57f8ea6ba79c7a29ee9fb6f056e592ab2fc596a13897b795a40",
