@@ -282,6 +282,9 @@ Lessons:
    `SPEC.md`, or in its critique card for a scored page. The ship gate fails any tiny-text finding on a showcase
    folder that no acceptance names, so the exception is a sentence someone wrote down and can be audited later,
    never a value that slipped through.
+   One consequence worth knowing: the same finding has two verdicts depending on who asks. `slop-check` reports
+   tiny-text as a WARN, because it is one rule among many and its other callers read the whole verdict; the ship gate
+   is the caller that fails, so a slop-check PASS on a showcase is not clearance for a label under the floor.
 3. **Targets that look right but measure 38-42 px.** Keep the visual size and enlarge the hit area:
 
 ```css

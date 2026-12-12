@@ -90,10 +90,10 @@
   "acked": true
  },
  "responsive-phone-pc-parity": {
-  "sha256": "84052ce8cac95b4c9bc2e37dd79b378de9f722b6b9c51e78728bf313f9e22653",
-  "bytes": 20555,
-  "at": "2026-12-12T17:25:48.392Z",
-  "acked": true
+  "sha256": "e9d23ff5e8cc1efa1d6938dd3a17c5226e36c7e986fe956dc9d1e6f6114a9db8",
+  "bytes": 20895,
+  "at": "2026-12-12T17:30:39.147Z",
+  "acked": false
  },
  "layout-grid-spacing": {
   "sha256": "6f04c238eb4fe57f8ea6ba79c7a29ee9fb6f056e592ab2fc596a13897b795a40",
