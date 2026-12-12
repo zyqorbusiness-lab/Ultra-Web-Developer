@@ -34,7 +34,7 @@ export const acceptedSelectors = (dir) => {
 
 // returns { findings, accepted, open } where open is what the gate must fail on
 export const labelFloor = (dir) => {
-  const r = spawnSync(process.execPath, [SLOP, dir, '--json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 180000 });
+  const r = spawnSync(process.execPath, [SLOP, dir, '--json'], { encoding: 'utf8', maxBuffer: 64e6, timeout: 180000 });
   let j = null;
   try { j = JSON.parse(r.stdout || 'null'); } catch { /* a checker that cannot answer is the caller's problem */ }
   if (!j) return { error: (r.stderr || r.stdout || 'slop-check gave no JSON').trim().split('\n').pop() };
