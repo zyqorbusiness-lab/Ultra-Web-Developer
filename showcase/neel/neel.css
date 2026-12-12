@@ -198,6 +198,9 @@ body[data-flood] .callouts{color:var(--paper)}
      list under it, in normal flow, at full contrast. No motion is added; the reveal is the chapter change itself. */
   .stage{height:auto}
   .bottle{width:min(100%,300px);height:auto;max-width:none;max-height:none}
+  /* The line printed on the glass repeats a figure the page states in the header and the ledger, and on a phone it
+     is the smallest type on the page. It comes off the drawing there instead of being enlarged. */
+  .bottle__spec{display:none}
   .callouts{position:static;inset:auto;display:grid;gap:0;margin:.7rem 0 0;padding:0;font-size:.78rem}
   .callouts li{position:static;top:auto;right:auto;bottom:auto;left:auto;padding:.55rem 0;white-space:normal;
     border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
