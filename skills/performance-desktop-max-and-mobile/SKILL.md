@@ -1,6 +1,6 @@
 ---
 name: performance-desktop-max-and-mobile
-description: Speed without lowering quality - tier weight budgets (NORMAL <= 1.5 MB, ADVANCED <= 3 MB, PREMIUM <= 8 MB own files), Core Web Vitals targets, the critical path (hero image, fonts, preload, fetchpriority), image/video/3D compression recipes that keep desktop at maximum quality, JavaScript and CSS diet, 60-120 fps animation rules, pausing off-screen, long-task chunking, caching headers on Vercel, low-end Android testing, honest Lighthouse reporting, and a budget script that measures any URL (bytes by type, LCP, CLS, long tasks, scroll fps) against the tier.
+description: Speed without lowering quality - tier weight budgets (NORMAL <= 1.5 MB, ADVANCED <= 3 MB, PREMIUM <= 8 MB own files), Core Web Vitals targets, the critical path (hero image, fonts, preload, fetchpriority), image/video/3D compression recipes that keep desktop at maximum quality, JavaScript and CSS diet, 60-120 fps animation rules, pausing off-screen, long-task chunking, caching headers on Vercel, low-end Android testing, honest Lighthouse reporting, and a budget script that measures any URL (bytes by type, LCP, time-to-content, CLS, long tasks, scroll fps) against the tier.
 when_to_use: "site is slow", "make it faster", "Lighthouse score", "too heavy", "jank on scroll", "phone gets hot", "LCP / CLS / INP", "optimise images / video / 3D", before shipping any page, when choosing what a tier can afford
 license: MIT (text and code). Sources in CREDITS.md.
 version: 1.0.0
@@ -19,7 +19,7 @@ set the tier budget (section 1) -> critical path first (2) -> compress every ass
 ```
 
 `scripts/budget-check.mjs` loads a URL in Chrome and reports transferred bytes by type (with own files and vendor
-files apart), LCP, CLS, total long-task time, and frames per second during a scripted scroll, then compares them with
+files apart), LCP, time-to-content, CLS, total long-task time, and frames per second during a scripted scroll, then compares them with
 the chosen tier. `examples/index.html` is a performance lab: `content-visibility`, an animation that
 pauses off-screen and in hidden tabs, chunked work with `scheduler.yield`, and a live FPS/long-task readout.
 
@@ -59,9 +59,15 @@ House budgets (weight, JavaScript, fonts, hero media) are the house's own, not G
 | Fonts | <= 2 files, <= 120 KB | <= 3 files, <= 200 KB | <= 4 files, <= 300 KB |
 | Hero media before first paint | image <= 250 KB | image or poster <= 300 KB | poster <= 300 KB, then video/3D streams |
 | LCP (mobile, Lighthouse) | <= 2.5 s | <= 2.5 s | <= 3.0 s (poster counts as LCP) |
+| Time-to-content (budget-check) | <= 2.5 s | <= 2.5 s | <= 3.0 s |
 | CLS | <= 0.1 | <= 0.1 | <= 0.1 |
 | INP | <= 200 ms | <= 200 ms | <= 200 ms |
 | Scroll fps (desktop) | 60 | 60 | 60, 120 where the screen allows |
+
+Time-to-content is a separate house lab budget. From navigation start, the checker samples for the first visible
+`h1` in the viewport with no painted fixed or absolute cover over 80% or more of the viewport. Pointer events do not
+matter. A transparent or hidden cover does not count. This is a box and paint-style estimate, not a pixel measurement
+of masks or a substitute for LCP; if content never becomes ready within the measurement window, the budget fails.
 
 The Core Web Vitals thresholds (LCP 2.5 s, INP 200 ms, CLS 0.1 at the 75th percentile) are Google's "good" limits
 (web.dev). The weight budgets are the house's own (set with the tier system). Lazy-loaded media below the fold
@@ -222,7 +228,7 @@ traffic is high (Vercel's Hobby plan is for personal or non-commercial use only,
 
 ## 10. Measuring and reporting
 
-1. `node scripts/budget-check.mjs <url> --tier advanced` (bytes by type, LCP, CLS, long tasks, scroll fps).
+1. `node scripts/budget-check.mjs <url> --tier advanced` (bytes by type, LCP, time-to-content, CLS, long tasks, scroll fps).
 2. Lighthouse in Chrome DevTools, **Mobile and Desktop**, in an incognito window. *"Record the real score. Aim 90+
    for Performance and Accessibility."* **Report the number you got, not a target**.
 3. Performance panel: record a scroll through the whole page at 1440 (no throttle) and at 390 with 4x CPU throttle;
@@ -301,7 +307,7 @@ Weight can fail a tier while LCP passes, so check both. Before calling a file un
 | File | What |
 |---|---|
 | `scripts/vendor-size.mjs` | gzip -6 size of listed files summed against a tier JS budget (`--tier`); exit 1 when over |
-| `scripts/budget-check.mjs` | measures a URL: bytes by type (own vs vendor), LCP, CLS, long tasks, scroll fps; compares with `--tier normal|advanced|premium`; exits 1 over budget |
+| `scripts/budget-check.mjs` | measures a URL: bytes by type (own vs vendor), LCP, time-to-content, CLS, long tasks, scroll fps; compares with `--tier normal|advanced|premium`; exits 1 over budget |
 | `examples/index.html` | performance lab: content-visibility, IO + visibility pause, chunked work with scheduler.yield, live FPS and long-task readout; self-tests confirm the pause works |
 
 ## Sources

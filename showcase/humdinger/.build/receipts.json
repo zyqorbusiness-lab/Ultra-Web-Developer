@@ -114,9 +114,9 @@
   "acked": true
  },
  "performance-desktop-max-and-mobile": {
-  "sha256": "d56f81667d1d44cbe38c8704aceeb20ab25527844f553bbcda89cc4af9d0fbab",
-  "bytes": 17402,
-  "at": "2026-12-12T17:09:05.452Z",
+  "sha256": "4c7b1bc7145065870a46f6f340f0ce196a518f5a2cab64b3bfd99e2d2ddcb613",
+  "bytes": 18001,
+  "at": "2026-12-12T19:47:29.619Z",
   "acked": true
  }
 }

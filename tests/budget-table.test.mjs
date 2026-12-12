@@ -43,3 +43,12 @@ test('the LCP and CLS rows match the budget-check.mjs limits', () => {
   assert.ok(script.includes("['CLS', +perf.cls.toFixed(3), 0.1]"), 'budget-check.mjs CLS limit changed; update the SKILL row and this test');
 });
 
+
+test('time-to-content is budgeted at all three tiers, in the table and script header', () => {
+  const content = row(skill, 'Time-to-content');
+  ['normal', 'advanced', 'premium'].forEach((tier, i) => {
+    const seconds = Number(content[i].match(/<= ([\d.]+) s/)[1]);
+    assert.equal(seconds * 1000, B[tier].content);
+    assert.ok(script.includes(`${tier.toUpperCase()} ${B[tier].content} ms`));
+  });
+});
