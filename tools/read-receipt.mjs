@@ -39,7 +39,13 @@ for (const s of skills) {
   if (!fs.existsSync(p)) { console.error('no such skill: ' + s); process.exit(2); }
   const text = fs.readFileSync(p, 'utf8');
   console.log(`\n===== skills/${s}/SKILL.md (${text.split('\n').length} lines) =====\n`); console.log(text); console.log(`\nACK ${s}: ${code(crypto.createHash('sha256').update(text).digest('hex'))}   (then run: node tools/read-receipt.mjs ${site} --ack ${s}:<code>)`);
-  rec[s] = { sha256: crypto.createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text), at: new Date().toISOString(), acked: false };
+  // Reading a route must not cost a site its acknowledgements: the receipt keeps acked (and its original timestamp)
+  // when the skill text is unchanged, and only a changed text resets it. Printing a route used to clear every ack it
+  // touched, which is how two pushes went red (C285).
+  const sha = crypto.createHash('sha256').update(text).digest('hex');
+  const prev = rec[s];
+  const same = prev && prev.sha256 === sha;
+  rec[s] = { sha256: sha, bytes: Buffer.byteLength(text), at: same && prev.at ? prev.at : new Date().toISOString(), acked: same ? !!prev.acked : false };
 }
 fs.writeFileSync(file, JSON.stringify(rec, null, 1));
 console.error(`\nreceipts written for ${skills.length} skill(s): ${path.relative(process.cwd(), file) || file}`);
