@@ -65,6 +65,9 @@ a:hover{color:var(--accent-deep)}
 .hand{transform-origin:160px 160px;animation:swell 9s var(--ease) infinite alternate}
 .hub{fill:var(--ink)}
 .dial-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;fill:var(--ink-soft)}
+/* C280: the dial shrinks to 330px on a phone, so 11 user units rendered 11.34px there. Under 860 the label is set
+   in user units that keep it at 12px or more at the smallest width; the desktop dial keeps its own size. */
+@media (max-width:860px){.dial-label{font-size:12.4px}}
 .dial-label.dim{opacity:.65}
 @keyframes swell{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 
