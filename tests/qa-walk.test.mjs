@@ -13,7 +13,11 @@ import { homedir } from 'node:os';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const QA = path.join(ROOT, 'skills', 'qa-harness', 'qa.mjs');
 const hasChromium = (() => { try { return fs.readdirSync(path.join(homedir(), '.cache', 'ms-playwright')).some((d) => d.startsWith('chromium')); } catch { return false; } })();
-const skip = hasChromium ? false : 'needs chromium (npx playwright install chromium)';
+// The harness imports playwright-core from its own node_modules. A fresh clone has neither until npm ci runs, and
+// the browser cache lives in the home folder, so the browser check alone passed in a clone and both tests then
+// failed on a missing module instead of skipping - which read as a regression in whatever the clone contained.
+const hasHarnessPlaywright = fs.existsSync(path.join(ROOT, 'skills', 'qa-harness', 'node_modules', 'playwright-core'));
+const skip = hasChromium && hasHarnessPlaywright ? false : 'needs playwright in skills/qa-harness (npm ci) and chromium (npx playwright install chromium)';
 
 function run(site) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-walk-'));
