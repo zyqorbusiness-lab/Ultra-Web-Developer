@@ -2,8 +2,7 @@
 // used to ask that with elementFromPoint, which cannot see a pointer-events:none overlay, so a scrim or a fading bar
 // laid over a link read as clear. The probe now finds a fixed or sticky part by geometry and asks whether it paints
 // above the control. This proves the direction that used to pass wrongly, the direction that always worked, and the
-// and the direction that always worked. A bar that paints under the link is NOT covered here: see the note in the
-// CHANGELOG under A163, the stacking comparison reads the bar against the control's unpositioned parent.
+// negative control: a bar below the link does not hide it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -18,7 +17,7 @@ const hasChromium = (() => { try { return fs.readdirSync(path.join(homedir(), '.
 const hasHarnessPlaywright = fs.existsSync(path.join(ROOT, 'skills', 'qa-harness', 'node_modules', 'playwright-core'));
 const skip = hasChromium && hasHarnessPlaywright ? false : 'needs playwright in skills/qa-harness (npm ci) and chromium (npx playwright install chromium)';
 
-// the link sits in the lower third of a 390-wide screen, and the bar covers it
+// The link and the bar overlap in the first viewport.
 const page = (barCss, linkCss = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Link under the bar</title><style>
 body{margin:0;background:#f4f1e8;color:#131c24;font:400 17px/1.5 system-ui,sans-serif}
@@ -45,8 +44,11 @@ test('a tab stop under a fixed bar is caught with and without pointer events', {
   const write = (name, html) => { const f = path.join(dir, name); fs.writeFileSync(f, html); return f; };
   const auto = write('auto.html', page('z-index:5;pointer-events:auto'));
   const none = write('none.html', page('z-index:5;pointer-events:none'));
-  const [a, n] = await Promise.all([run(auto, 5321), run(none, 5322)]);
+  const under = write('under.html', page('z-index:1;pointer-events:none', 'position:relative;z-index:9'));
+  const [a, n, u] = await Promise.all([run(auto, 5321), run(none, 5322), run(under, 5323)]);
   const hidden = /under .*: a keyboard user cannot see where they are/;
   assert.match(a, hidden, 'a bar over a tab stop with pointer events must be reported');
   assert.match(n, hidden, 'the same bar with pointer-events none must be reported too: a hit test cannot see it (C288)');
+  assert.match(u, /PASS focus-hidden/, 'the control must be measured and pass');
+  assert.doesNotMatch(u, hidden, 'a bar underneath the focused link does not cover it');
 });

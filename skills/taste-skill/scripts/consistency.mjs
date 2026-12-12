@@ -4044,30 +4044,43 @@ let toggleDone = false;
 // ---------------------------------------------------------------- in the page: shared helpers, sent with every probe
 const LIB = String.raw`
   const DRAWN = '[data-ui], .ui[class*=ui-], [role="img"], [aria-hidden="true"], [inert], [data-diagram], .d-win, .d-chat, .ly-piece, .dw, .app-frame, .device, [data-ly-steps]';
-  // Does a paint above b? Walks both ancestor chains to the nearest common parent and compares the two sibling
-  // branches that diverge there: a positioned z-index wins over a lower one, and among equal z-index the later sibling
-  // paints on top. It reads the box model, not the hit test, so pointer-events, aria-hidden and opacity cannot hide a
-  // bar from it. It does not model full stacking-context semantics (a transform or filter creating a context), so a
-  // page relying on those is read by this approximation.
+  // Compare the first different stacking context, not the first different DOM parent. A z-index on a
+  // child of an ordinary wrapper can outrank a fixed sibling; it cannot escape its own stacking context.
+  // This is a box-level estimate, not a pixel test for masks, SVG, or other complex shapes.
   const paintsAbove = (a, b) => {
-    if (a === b) return false;
-    if (a.contains(b)) return true;
-    if (b.contains(a)) return false;
-    const chain = (el) => { const out = []; let n = el; while (n && n.parentElement) { const cs = getComputedStyle(n); out.push({ el: n, z: cs.position === 'static' ? 0 : (cs.zIndex === 'auto' ? 0 : (parseInt(cs.zIndex, 10) || 0)) }); n = n.parentElement; } return out; };
-    const ca = chain(a), cb = chain(b), inB = new Map(cb.map((x, i) => [x.el, i]));
-    let ia = -1, ib = -1;
-    for (let i = 0; i < ca.length; i++) if (inB.has(ca[i].el)) { ia = i; ib = inB.get(ca[i].el); break; }
-    if (ia < 0) return false;
-    const sa = ca[ia - 1], sb = cb[ib - 1];
-    if (!sa || !sb) return false;
-    if (sa.z !== sb.z) return sa.z > sb.z;
-    return !(sa.el.compareDocumentPosition(sb.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (a === b || a.contains(b) || b.contains(a)) return false;
+    const chain = (el) => {
+      const out = [];
+      for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+        const c = getComputedStyle(n);
+        const item = n.parentElement && /(?:flex|grid)$/.test(getComputedStyle(n.parentElement).display);
+        const ranked = c.zIndex !== 'auto' && (c.position !== 'static' || item);
+        const effect = Number(c.opacity) < 1 || c.isolation === 'isolate' || c.mixBlendMode !== 'normal' ||
+          [c.transform, c.translate, c.rotate, c.scale, c.filter, c.backdropFilter, c.perspective, c.clipPath, c.maskImage].some((x) => x && x !== 'none') ||
+          /(?:layout|paint|strict|content)/.test(c.contain);
+        if (ranked || /^(fixed|sticky)$/.test(c.position) || effect || n === el) {
+          const z = ranked ? Number(c.zIndex) || 0 : 0;
+          const layer = z < 0 ? 0 : (ranked || effect || c.position !== 'static') ? (z > 0 ? 3 : 2) : 1;
+          out.unshift({ n, z, layer });
+        }
+      }
+      return out;
+    };
+    const A = chain(a), B = chain(b);
+    let i = 0; while (A[i] && B[i] && A[i].n === B[i].n) i++;
+    const x = A[i], y = B[i]; if (!x || !y) return false;
+    if (x.layer !== y.layer) return x.layer > y.layer;
+    if (x.z !== y.z) return x.z > y.z;
+    return !!(x.n.compareDocumentPosition(y.n) & Node.DOCUMENT_POSITION_PRECEDING);
   };
   const paintsSomething = (e) => {
-    const cs = getComputedStyle(e), bg = cs.backgroundColor || '';
-    const m = bg.match(/rgba?\(([^)]+)\)/);
-    const alpha = m ? (m[1].split(',')[3] !== undefined ? parseFloat(m[1].split(',')[3]) : 1) : 0;
-    return alpha > 0.05 || (cs.boxShadow && cs.boxShadow !== 'none') || (parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== 'none') || (cs.backgroundImage && cs.backgroundImage !== 'none');
+    const cs = getComputedStyle(e);
+    if (cs.visibility !== 'visible') return false;
+    let opacity = 1;
+    for (let n = e; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+    if (opacity <= 0.05) return false;
+    return rgba(cs.backgroundColor)[3] * opacity > 0.05 || cs.backgroundImage !== 'none' ||
+      /^(IMG|CANVAS|VIDEO)$/.test(e.tagName);
   };
   const PAUSE = '.loop-pause, .ui-pause, [data-pause]';
   const drawn = (el) => !!(el && el.closest && el.closest(DRAWN)) && !(el.matches && el.matches(PAUSE));
@@ -4339,23 +4352,21 @@ function focusProbe(late) {
   if (rest && now.deco !== rest.deco && /underline/.test(now.deco)) { changed = true; best = Math.max(best, vs(cs.textDecorationColor === 'currentcolor' ? cs.color : cs.textDecorationColor)); }
   if (rest && (now.pseudo !== rest.pseudo || now.color !== rest.color)) { changed = true; unmeasured = true; }
   info.changed = changed; info.best = Math.round(best * 100) / 100; info.unmeasured = unmeasured;
-  // covered: the sample points of its box that land on a fixed or sticky part it is not inside
-  const fixedOf = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return x; } return null; };
+  // Sample painted boxes inside fixed or sticky chrome. A pointer can pass through an opaque bar.
   const pts = [[0.5, 0.5], [0.12, 0.2], [0.88, 0.2], [0.12, 0.8], [0.88, 0.8]].map(([a, b]) => [r.left + r.width * a, r.top + r.height * b]).filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
   let covered = 0, coverBy = '';
-  // a fixed or sticky part that paints over the control, found by geometry as well as by the hit test: a hit test
-  // cannot see a pointer-events:none overlay, so a bar laid over a tab stop used to read as clear (C288)
-  const overlays = [...document.querySelectorAll('body *')].filter((e) => {
-    if (el.contains(e) || e.contains(el)) return false;
-    const p = getComputedStyle(e).position; if (p !== 'fixed' && p !== 'sticky') return false;
-    const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && paintsSomething(e);
-  });
+  const overlays = [];
+  if (pts.length) for (const e of document.querySelectorAll('body *')) {
+    if (el.contains(e) || e.contains(el)) continue;
+    const q = e.getBoundingClientRect();
+    if (!pts.some(([x, y]) => x >= q.left && x < q.right && y >= q.top && y < q.bottom)) continue;
+    let root = e;
+    while (root && !/^(fixed|sticky)$/.test(getComputedStyle(root).position)) root = root.parentElement;
+    if (root && !root.contains(el) && paintsSomething(e) && paintsAbove(e, el)) overlays.push({ q, root });
+  }
   for (const [x, y] of pts) {
-    let by = null;
-    const hit = document.elementFromPoint(x, y);
-    if (hit && !el.contains(hit) && !hit.contains(el)) { const fx = fixedOf(hit); if (fx && !fx.contains(el)) by = fx; }
-    if (!by) for (const o of overlays) { const q = o.getBoundingClientRect(); if (x >= q.left && x <= q.right && y >= q.top && y <= q.bottom && paintsAbove(o, el)) { by = o; break; } }
-    if (by) { covered++; coverBy = sel(by); }
+    const by = overlays.find(({ q }) => x >= q.left && x < q.right && y >= q.top && y < q.bottom);
+    if (by) { covered++; coverBy = sel(by.root); }
   }
   info.covered = pts.length ? covered / pts.length : 0; info.coverBy = coverBy; info.inView = pts.length > 0;
   return info;
