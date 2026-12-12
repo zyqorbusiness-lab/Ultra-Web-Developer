@@ -9,7 +9,14 @@ cd "$(dirname "$0")/.."
 # points at .githooks. Some environments set it to /dev/null, so the one proper push repairs it for every push
 # that follows. This is the mechanical half of "push through this script": after one run, going around it is caught.
 git config core.hooksPath .githooks
-echo "hooks: core.hooksPath = $(git config core.hooksPath)"
+HOOKS=$(git config --get core.hooksPath || true)
+if [ "$HOOKS" = ".githooks" ]; then
+  echo "hooks: core.hooksPath = .githooks, a bare push in this clone is gated too"
+else
+  echo "hooks: WARNING the effective core.hooksPath is '${HOOKS}' - the repo config was set to .githooks but something" >&2
+  echo "  outranks it (GIT_CONFIG_PARAMETERS or GIT_CONFIG_COUNT in this environment). No pre-push hook will run, so a" >&2
+  echo "  bare git push in this clone is NOT gated. Push through this script only." >&2
+fi
 MSG="$1"; shift
 node tools/build-llms.mjs > /dev/null || { echo "ABORT: build-llms failed (stderr above)" >&2; exit 1; }
 echo "=== git status --short ==="; git status --short

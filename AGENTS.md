@@ -35,10 +35,15 @@ Two things that cost the pair of red runs on 2026-12-12 (bc50f32 and e9b8cbb; th
 rather than a bare `git push`: the pre-push hook only runs when the clone's core.hooksPath is `.githooks`
 (`npm run hooks`), and a fresh clone is not configured that way - and some environments set it to `/dev/null` outright,
 which repo-gate reports as a WARN and cannot fix from inside - so a bare push ships straight past repo-gate.
+The gate is resumable: it records the steps that passed against the tree they ran on and skips them next time, so a
+run cut short by a time limit is continued by running it again, never bypassed.
 Never pipe a gate through `tail` or `grep` in a line that decides a push: the pipeline's exit code is the last
 command's, so a refusal that prints one line reads exactly like success. A bare `git push` is a
 failed run in its own right, whether or not CI happens to go green afterwards: the change was not gated when it
-shipped, and a green CI says the gate would have passed, not that it ran. That is how a stale receipt reached CI at
+shipped, and a green CI says the gate would have passed, not that it ran.
+The hook needs the environment to leave `core.hooksPath` alone: `GIT_CONFIG_PARAMETERS` outranks the repo config, so in
+an environment that forces it to `/dev/null` no hook runs however the clone is configured, and push.sh says so in as
+many words instead of reporting a value it could not change. That is how a stale receipt reached CI at
 a82a749, and it had happened once before under a different tool. And put the CHANGELOG bullet in the same push as
 the change it covers. The claim check judges one push range, so a change pushed alone fails for a missing bullet and
 the bullet pushed alone fails for naming paths its range does not touch; no later push can satisfy either.
