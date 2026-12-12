@@ -31,6 +31,12 @@ paths before the first colon, and each declared path must be in that push's chan
 touched path is named by some bullet, is satisfied by a mention anywhere in the bullet, the explanation included. So a
 file named in an explanation can cover a change, and nothing reads whether the explanation is accurate - write it as
 if a person will.
+Two things that cost this repo two red CI runs on 2026-12-12, both from skipping the path above. Use `tools/push.sh`
+rather than a bare `git push`: the pre-push hook only runs when the clone's core.hooksPath is `.githooks`
+(`npm run hooks`), and a fresh clone is not configured that way - and some environments set it to `/dev/null` outright,
+which repo-gate reports as a WARN and cannot fix from inside - so a bare push ships straight past repo-gate. And put the CHANGELOG bullet in the same push as
+the change it covers. The claim check judges one push range, so a change pushed alone fails for a missing bullet and
+the bullet pushed alone fails for naming paths its range does not touch; no later push can satisfy either.
 
 ## Layout
 
