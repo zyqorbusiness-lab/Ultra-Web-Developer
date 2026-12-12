@@ -1,0 +1,56 @@
+// The resume ledger is only safe if its key changes whenever the tree changes, and the tree includes files git has not
+// been told about yet. Two holes are closed here with a fixture rather than by argument: an untracked file must change
+// the key, or a recorded pass is reused on a tree that was never tested, and an untracked test file must reach a shard,
+// or it never runs at all. The fixture is a throwaway git repo with the gate's real source and stub steps, so the whole
+// file costs a couple of seconds and no network.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const GATE = fs.readFileSync(path.join(ROOT, 'tools', 'repo-gate.mjs'), 'utf8');
+// node:test refuses to run a test file from inside a test file, and it says so through NODE_TEST_CONTEXT. The gate
+// is being tested, so its child runs in a clean environment rather than as a nested test run.
+const baseEnv = { ...process.env };
+delete baseEnv.NODE_TEST_CONTEXT; delete baseEnv.NODE_OPTIONS;
+const sh = (cwd, cmd, args, env) => spawnSync(cmd, args, { cwd, encoding: 'utf8', env: env ? { ...baseEnv, ...env } : baseEnv });
+
+const fixture = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-ledger-'));
+  fs.mkdirSync(path.join(dir, 'tools'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'tests'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'tools', 'repo-gate.mjs'), GATE);
+  fs.writeFileSync(path.join(dir, 'tools', 'build-llms.mjs'), "console.log('llms built');\n");
+  fs.writeFileSync(path.join(dir, 'tools', 'changelog-claim.mjs'), "console.log('changelog-claim: PASS (0 bullets)');\n");
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"' } }, null, 1));
+  fs.writeFileSync(path.join(dir, 'tests', 'a.test.mjs'), "import test from 'node:test';\ntest('a passes', () => {});\n");
+  for (const a of [['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'fixture'], ['add', '-A'], ['commit', '-qm', 'fixture']]) sh(dir, 'git', a);
+  // the ledger lives outside the fixture: a ledger file inside the tree is itself an untracked file, so it would
+  // change the key on every run and no pass would ever be reused
+  return { dir, ledger: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gate-ledger-out-')), 'ledger.json') };
+};
+const gate = ({ dir, ledger }) => sh(dir, process.execPath, ['tools/repo-gate.mjs'], { GATE_LEDGER: ledger });
+
+test('a pass is recorded, then reused only while the tree is unchanged', () => {
+  const f = fixture();
+  const first = gate(f);
+  assert.equal(first.status, 0, `first run should pass:\n${first.stdout}\n${first.stderr}`);
+  assert.match(first.stderr, /\[1\/4\] build-llms: PASS/);
+  const again = gate(f);
+  assert.equal(again.status, 0);
+  assert.match(again.stderr, /already passed for this tree, skipping/, 'a second run on the same tree skips what passed');
+});
+
+test('an untracked file changes the key, so the shards run again', () => {
+  const f = fixture();
+  assert.equal(gate(f).status, 0);
+  // a test that has never been staged and that fails: if the key ignored untracked files, and if the shard list came
+  // from git ls-files alone, this file would be invisible and the gate would pass on a tree it never tested
+  fs.writeFileSync(path.join(f.dir, 'tests', 'b.test.mjs'), "import test from 'node:test';\ntest('b fails', () => { throw new Error('deliberate'); });\n");
+  const after = gate(f);
+  assert.notEqual(after.status, 0, 'the gate must fail on an untracked failing test, not skip the step that would run it');
+  assert.match(after.stderr + after.stdout, /b fails/, 'and the failure must name the untracked test');
+});

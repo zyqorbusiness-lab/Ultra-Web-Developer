@@ -25,10 +25,17 @@ const value = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i +
 
 // the tree the gate is judging: HEAD plus whatever is staged and unstaged. Two runs on the same content share a key,
 // so a resume cannot skip a step that a later edit invalidated.
+// Untracked files count too: `git diff` and `git diff --cached` show neither, so a run that recorded a pass would
+// skip its steps after someone added a new test file that has never been staged - a green gate on a tree it did not
+// test. Each untracked path is hashed by content, so an edit to one also changes the key.
 const treeKey = (() => {
   const parts = [run('git', ['rev-parse', 'HEAD']).stdout || '', run('git', ['diff', '--cached']).stdout || '', run('git', ['diff']).stdout || ''];
+  const untracked = (run('git', ['ls-files', '--others', '--exclude-standard']).stdout || '').split('\n').filter(Boolean).sort();
+  for (const f of untracked) parts.push(f + '\0' + (run('git', ['hash-object', '--', f]).stdout || '').trim());
   return createHash('sha256').update(parts.join('\0')).digest('hex').slice(0, 16);
 })();
+// The ledger must not live inside the repo: it would be an untracked file, so it would change the tree key on every
+// run and no pass would ever be reused.
 const LEDGER = process.env.GATE_LEDGER || '/tmp/repo-gate-ledger.json';
 const ledger = (() => { try { const j = JSON.parse(readFileSync(LEDGER, 'utf8')); return j && j.tree === treeKey && Array.isArray(j.passed) ? j : { tree: treeKey, passed: [] }; } catch { return { tree: treeKey, passed: [] }; } })();
 const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id); writeFileSync(LEDGER, JSON.stringify({ tree: treeKey, passed: ledger.passed, at: new Date().toISOString() }, null, 1)); };
@@ -47,7 +54,8 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 const SHARDS = 4;
 const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
 const shards = (() => {
-  const files = (run('git', ['ls-files', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')).sort();
+  // untracked test files are listed too, or a test that has never been staged would not run at all
+  const files = (run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')).sort();
   const g = Array.from({ length: SHARDS }, () => []);
   files.forEach((f, i) => g[i % SHARDS].push(f));
   return g.filter((x) => x.length);
@@ -71,6 +79,7 @@ const steps = [
       const [tests, pass, fail, skipped] = ['tests', 'pass', 'fail', 'skipped'].map(n);
       totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
       say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
+      if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
       if (fail !== 0 || skipped !== 0 || Number.isNaN(tests)) {
         const skips = [...out.matchAll(/^ok \d+ - (.*?) # SKIP (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`);
         if (skips.length) say(skips.join('\n'));
@@ -98,11 +107,12 @@ const chosen = only ? steps.filter((s) => s.id === only) : steps;
 if (only && !chosen.length) { say(`repo-gate: no step called '${only}'; steps are ${steps.map((s) => s.id).join(', ')}`); process.exit(2); }
 
 const t0 = Date.now();
+const ranIds = [];
 say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' : ''}`);
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
   if (!only && !flag('--force') && ledger.passed.includes(step.id)) { say(`${at}: already passed for this tree, skipping`); continue; }
-  say(`${at}: start`);
+  say(`${at}: start`); ranIds.push(step.id);
   const s = Date.now();
   const r = step.run() || { status: 0 };
   const took = ((Date.now() - s) / 1000).toFixed(1);
@@ -113,5 +123,4 @@ for (const [i, step] of chosen.entries()) {
 // The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
 // Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
 // what it covered.
-const ran = chosen.filter((s) => !(!only && !flag('--force') && ledger.passed.includes(s.id) && false));
-say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - this run covered ${chosen.length} of ${steps.length} step(s): ${chosen.map((s) => s.id).join(', ')}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped}). The steps already recorded for this tree were checked in an earlier invocation.`);
+say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped}). The steps already recorded for this tree were checked in an earlier invocation.`);
