@@ -104,7 +104,7 @@ async function runOne(browser, base, page, profName, prof, opts, outDir) {
   const slug = slugOf(page.path);
   const R = { profile: profName, label: prof.label, viewport: `${prof.w}x${prof.h}`, url, finalUrl: null, status: null,
     console: [], warnings: [], pageErrors: [], failedRequests: [], httpErrors: [], overflow: null, webgl: null,
-    content: null, stuck: [], idleMotion: null, shots: [], notes: [] };
+    content: null, stuck: [], idleMotion: null, shots: [], notes: [], walkMiss: [] };
   const { ctx, pg, done } = await openPage(browser, prof, opts);
   try {
     await pg.addInitScript(initProbe);
@@ -190,20 +190,50 @@ async function runOne(browser, base, page, profName, prof, opts, outDir) {
       }
     };
     await checkWidth();
+    // Wait for the page to stop moving instead of sleeping a fixed time: a page that settles in 150 ms should not
+    // cost stepWait at every one of up to 40 stops, and a page that eases for longer than stepWait was being probed
+    // while it was still moving. Capped at stepWait, which stays the ceiling.
+    const settle = async () => {
+      const t0 = Date.now();
+      let last = await pg.evaluate(() => scrollY).catch(() => 0), still = 0;
+      while (Date.now() - t0 < opts.stepWait) {
+        await sleep(60);
+        const at = await pg.evaluate(() => scrollY).catch(() => last);
+        if (Math.abs(at - last) < 1) { if (++still >= 2) break; } else still = 0;
+        last = at;
+      }
+    };
+    // Walk to an offset and read back where we actually landed. The loop this replaces subtracted its own intended
+    // delta without re-reading scrollY, so a smooth-scroll page could stop short of a stop and then have overflow
+    // probed at the wrong offset while the report still said the walk was complete.
+    const walkTo = async (y) => {
+      if (prof.mobile || prof.reduced) {
+        await pg.evaluate(y => window.scrollTo(0, y), y).catch(() => {});
+      } else {
+        // One wheel event per round carrying the whole remaining distance, then wait for the page to stop. Biting
+        // 240 px at a time meant a dozen events per stop on a smooth-scroll page, because each event starts an
+        // easing the next one interrupts; a single event per round reaches the stop in one or two rounds.
+        for (let round = 0; round < 4; round++) {
+          const at = await pg.evaluate(() => scrollY).catch(() => y);
+          const left = y - at;
+          if (Math.abs(left) <= 4) break;
+          await pg.mouse.wheel(0, left);
+          await settle();
+        }
+      }
+      await settle();
+      return pg.evaluate(() => Math.round(scrollY)).catch(() => null);
+    };
     for (let i = 1; i <= steps; i++) {
       H = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight).catch(() => H);
       const y = Math.round(H * i / steps);
-      if (!prof.mobile && !prof.reduced) {
-        let cur = await pg.evaluate(() => scrollY).catch(() => y), d = y - cur, guard = 0;
-        while (Math.abs(d) > 4 && guard++ < 60) { const s = Math.sign(d) * Math.min(Math.abs(d), 240); await pg.mouse.wheel(0, s); d -= s; await sleep(28); }
-      } else {
-        await pg.evaluate(y => window.scrollTo(0, y), y).catch(() => {});
-      }
-      await sleep(opts.stepWait);
+      const reached = await walkTo(y);
+      if (reached !== null && Math.abs(reached - y) > 8) R.walkMiss.push({ step: i, target: y, reached });
       await checkWidth();
       if (shotAt.has(i)) await shot('s' + String(i).padStart(2, '0'), 55);
     }
     R.steps = steps;
+    if (R.walkMiss.length) R.warnings.push(`scroll walk stopped short at ${R.walkMiss.length} of ${steps} stops (worst ${Math.max(...R.walkMiss.map(m => Math.abs(m.reached - m.target)))} px); overflow was probed from where it actually landed`);
     await sleep(400);
     R.stuck = await pg.evaluate(stuckRevealProbe).catch(() => []);
     await mergeOverlaps();

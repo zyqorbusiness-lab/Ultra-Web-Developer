@@ -6156,6 +6156,7 @@ Separate phone builds are understood: if a folder holds `index.html` **and** `m.
 - Treat walled external sites (Unsplash, Pexels, Instagram answer bots with 401/403/429) as "open by hand", not as broken.
 - A link to `#something` with no matching id is only OK when a script handles it (smooth scroll to a pinned section); the harness warns, you decide.
 - Measure layout shift **before** scrolling: pinned ScrollTrigger sections cause big shifts during scroll that users never feel as jumps.
+- Each scroll stop reads back where the page actually landed: a stop it could not reach (a pinned section that holds the wheel) is recorded in `walkMiss` and warned about, because overflow probed at the wrong offset is worse than no probe. `--step-wait` is the ceiling on that wait, not a fixed sleep, so a page that settles quickly costs less and one that eases longer is not measured while still moving.
 - Software WebGL (SwiftShader) is used by default so results match on every machine. Its frame rate is not a phone's, and it is CPU-heavy: on a shared machine run one harness at a time (`flock /tmp/chrome.lock node qa.mjs ...`).
 - Run `--profiles ...,nowebgl` on every 3D page at least once: pages whose renderer setup has no fallback throw "Error creating WebGL context" with WebGL off, a bug no normal QA pass sees.
 
