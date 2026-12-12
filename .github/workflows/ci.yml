@@ -31,3 +31,10 @@ jobs:
           DISABLE_TELEMETRY: "1"
       - name: Legacy-scan the component library
         run: node tools/guidance.mjs legacy-scan components
+      - name: Ship gate on the showcases
+        # The gate's browser checks walk four profiles of a 3D page, about four and a half minutes for humdinger:
+        # longer than any local command window, so CI is where the verdict is produced and enforced. The receipts
+        # are tracked (see .gitignore) because the gate's first check reads them.
+        run: |
+          node tools/ship-gate.mjs showcase/tidepool --tier normal
+          node tools/ship-gate.mjs showcase/humdinger --tier advanced

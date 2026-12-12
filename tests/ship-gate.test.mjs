@@ -92,7 +92,8 @@ test('a failing checker shows up to two red-flag lines in the gate detail, not j
 
 test('the gate writes into .build, and git ignores that folder so a run leaves the tree clean', () => {
   const ig = readFileSync(join(ROOT, '.gitignore'), 'utf8').split('\n').map((l) => l.trim());
-  assert.ok(ig.includes('.build/'), '.build/ is missing from .gitignore, so running the gate would leave a site folder dirty');
+  assert.ok(ig.includes('**/.build/*'), '.build/ contents are missing from .gitignore, so running the gate would leave a site folder dirty');
+  assert.ok(ig.includes('!**/.build/receipts.json'), 'the receipts must be tracked again, or the gate can never pass in CI');
   const gate = readFileSync(join(ROOT, 'tools', 'ship-gate.mjs'), 'utf8');
   assert.match(gate, /\.build\/gate-report\.json/, 'the gate header should say where its report goes');
 });

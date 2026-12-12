@@ -5,5 +5,8 @@ npm-debug.log*
 __pycache__/
 *.pyc
 qa-report/
-.build/
+# The gate's build folder stays out of git, except the read receipts: they are the evidence that the skills on a
+# site's route were read, and the gate's first check reads them, so CI can only enforce the gate if they are tracked.
+**/.build/*
+!**/.build/receipts.json
 .taste-skill/

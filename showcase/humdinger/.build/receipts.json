@@ -1,0 +1,122 @@
+{
+ "premium-tiers-normal-advanced-premium": {
+  "sha256": "bba354b4d07f5e9af674b89415ec40ba0be43bd20003f0164afb92166dfb534b",
+  "bytes": 25023,
+  "at": "2026-12-11T20:51:24.464Z",
+  "acked": true
+ },
+ "taste-skill": {
+  "sha256": "a744e9a56e3f3b6e915fadb729274ae603c4d9698eb382323ae8632af44513a7",
+  "bytes": 31437,
+  "at": "2026-12-11T20:51:24.465Z",
+  "acked": true
+ },
+ "accessibility-and-reduced-motion": {
+  "sha256": "a25f74390dd2618fa4832e1219f0ad8573a2048b2248ad5ca491b8b41b1bd2f5",
+  "bytes": 12020,
+  "at": "2026-12-11T20:51:24.466Z",
+  "acked": true
+ },
+ "seo-and-meta": {
+  "sha256": "78fcd669ca49d339b5322fe930628ab6317216640ee4515280d1fa35522e0bd1",
+  "bytes": 24245,
+  "at": "2026-12-11T20:51:24.467Z",
+  "acked": true
+ },
+ "web-security": {
+  "sha256": "7b0b2e23c37500f255a9c2efe55bc1b8389578caca262b5e59dbd663b5de7e6a",
+  "bytes": 9598,
+  "at": "2026-12-11T20:51:24.467Z",
+  "acked": true
+ },
+ "qa-harness": {
+  "sha256": "0bc082b4d087bbe89e3911bf805893b9678849135d501c786450971712f7bd9e",
+  "bytes": 11456,
+  "at": "2026-12-12T08:58:51.664Z",
+  "acked": true
+ },
+ "landing-page-structure": {
+  "sha256": "a81bfb1c7de9e0cf2d3eab8e5dd323e127cb3c54f736f29cbd1f36f773411407",
+  "bytes": 5575,
+  "at": "2026-12-11T22:51:12.956Z",
+  "acked": true
+ },
+ "award-winning-reference-research": {
+  "sha256": "4ab9fd8e204f29abac468f87d47fba8cbbca3a2fb15c22273b9bb1c06b236ffd",
+  "bytes": 9813,
+  "at": "2026-12-11T22:51:12.961Z",
+  "acked": true
+ },
+ "build-spec-and-storyboard": {
+  "sha256": "f2d088e62112f88c64eae8760b0696ccf7e231285b12c5b1d0ddf66e8865d2ad",
+  "bytes": 10441,
+  "at": "2026-12-11T22:51:12.962Z",
+  "acked": true
+ },
+ "award-site-teardown-method": {
+  "sha256": "4bcda42c88b7290dc382fb78a09e3822e9c47f50d0c2011a851cc9bfdbc6b6b7",
+  "bytes": 10889,
+  "at": "2026-12-11T22:51:12.962Z",
+  "acked": true
+ },
+ "client-site-delivery-workflow": {
+  "sha256": "1f0b29ec146a0051dc1b2b59ed53334636adb687a014f00f05e560631a10b3a9",
+  "bytes": 22880,
+  "at": "2026-12-11T22:51:12.962Z",
+  "acked": true
+ },
+ "imagery-assets-licensing": {
+  "sha256": "4248577c33e64a3a312c0d877e48e79b5b1ed57b340edfcd1610dd1d93f7d33a",
+  "bytes": 15044,
+  "at": "2026-12-11T22:51:12.962Z",
+  "acked": true
+ },
+ "unique-idea-and-concept": {
+  "sha256": "616bc1df29fe2386de12bcb0f82ae845d20c3b65b735f492f961a7cab7c29416",
+  "bytes": 15848,
+  "at": "2026-12-12T00:51:17.006Z",
+  "acked": true
+ },
+ "colour-systems": {
+  "sha256": "410d9f037188153bef7626e0eeb45114651897b512dfe71caafe06ef26e989f3",
+  "bytes": 24006,
+  "at": "2026-12-12T00:51:17.010Z",
+  "acked": true
+ },
+ "typography-premium": {
+  "sha256": "a7b000cd8bd8aeaaab9d2bd8fc485743723406d9f01c1bb2f202fb421811fb68",
+  "bytes": 24225,
+  "at": "2026-12-12T02:51:38.768Z",
+  "acked": true
+ },
+ "responsive-phone-pc-parity": {
+  "sha256": "e8bc8e427634f643c37ed7deb10d7fd72e57a1a6623d4580408e62d4acc544cd",
+  "bytes": 19873,
+  "at": "2026-12-12T03:04:02.770Z",
+  "acked": true
+ },
+ "layout-grid-spacing": {
+  "sha256": "6f04c238eb4fe57f8ea6ba79c7a29ee9fb6f056e592ab2fc596a13897b795a40",
+  "bytes": 21816,
+  "at": "2026-12-12T03:01:54.316Z",
+  "acked": true
+ },
+ "micro-interactions-and-cursor": {
+  "sha256": "4fe4715919d09f88ace0ddb5e6015a71db0c2925b3db96a52f6113abb1730ef5",
+  "bytes": 24790,
+  "at": "2026-12-12T03:01:56.697Z",
+  "acked": true
+ },
+ "motion-and-scroll-storytelling": {
+  "sha256": "04f30f53ac8beb484b3d479b874cc84b822a5c20c8be492c997ff4e714404dcc",
+  "bytes": 22363,
+  "at": "2026-12-12T03:01:59.636Z",
+  "acked": true
+ },
+ "performance-desktop-max-and-mobile": {
+  "sha256": "d56f81667d1d44cbe38c8704aceeb20ab25527844f553bbcda89cc4af9d0fbab",
+  "bytes": 17402,
+  "at": "2026-12-12T03:02:02.289Z",
+  "acked": true
+ }
+}
