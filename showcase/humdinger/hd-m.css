@@ -31,7 +31,7 @@ body{font-size:17px}
 .play-c{left:20px;right:20px;top:auto;bottom:max(18px,env(safe-area-inset-bottom));transform:none;width:auto}
 .play-c .h2{font-size:36px}
 .steps{grid-template-columns:1fr 1fr;margin:10px 0 2px;gap:0 12px}
-.steps li{font-size:21px;gap:8px}.steps li b{width:24px;height:24px;font-size:11px;transform:translateY(-3px)}
+.steps li{font-size:21px;gap:8px}.steps li b{width:24px;height:24px;font-size:12px;transform:translateY(-3px)} /* C279: the readouts were a fourth class under the floor */
 .song{font-size:15px;margin:2px 0 10px}
 .ctl{gap:8px}.btn{font-size:15px;padding:12px 18px}.tb{width:44px;height:44px}
 .modes{margin:10px 0 0}.keys{display:none}
