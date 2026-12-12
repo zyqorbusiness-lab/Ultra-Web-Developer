@@ -25,11 +25,13 @@ Project: ________  Page(s): ________  Commit: ________  Checked by: ________  Da
 
 ## 4. Speed and stability
 - [ ] **CLS < 0.1** on a cold load (desktop and phone). Fonts, images and canvases have reserved sizes.
-- [ ] **LCP < 2.5 s**; the LCP element is a real image or text, not a 3D canvas that has not drawn yet.
+- [ ] **LCP inside the tier allowance**: <= 2.5 s NORMAL and ADVANCED, <= 3.0 s PREMIUM for a poster-first page; the LCP element is a real image or text, not a 3D canvas that has not drawn yet.
       [performance-desktop-max-and-mobile: `budget-check.mjs <url>`]
-- [ ] **Initial weight: desktop < 6 MB, phone < 3 MB** (transferred, before scrolling). Below-the-fold models, video
-      and images load lazily.
-- [ ] No long task over 200 ms during scroll; scroll stays smooth with the 3D running.
+- [ ] **Initial weight inside the tier budget**, own files on the first load: <= 1.5 MB NORMAL, <= 3 MB ADVANCED,
+      <= 8 MB PREMIUM, with the phone shipping the same assets compressed. Measure it with the script, never by hand.
+      Below-the-fold models, video and images load lazily.
+      [performance-desktop-max-and-mobile: `budget-check.mjs <url> --tier normal|advanced|premium`]
+- [ ] No long task over 50 ms during interaction, and INP at or under 200 ms; scroll stays smooth with the 3D running.
 
 ## 5. Palette rule
 - [ ] No black (`#000000`), no purple or violet, no decorative gradients anywhere in the UI. Tinted dark inks are fine;
