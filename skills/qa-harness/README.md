@@ -16,6 +16,8 @@ node qa.mjs ../your-site                                                        
 
 Already have Google Chrome? Skip `npx playwright install` — the harness finds Chrome on its own, or pass `--chrome /path/to/chrome`. Node 18 or newer.
 
+For a skill's `example/` or `examples/` folder next to `SKILL.md`, pass the example folder itself. The harness tests only its pages and keeps its URL depth inside the skill so `../` references to the skill's own CSS and JavaScript still load. Keep the parent skill files when copying the example out of the repository.
+
 ## What you get
 
 ```

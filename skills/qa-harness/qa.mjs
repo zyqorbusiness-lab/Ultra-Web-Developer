@@ -451,8 +451,12 @@ export async function main(argv = process.argv.slice(2)) {
       for (let d = path.dirname(siteDir); d !== path.dirname(d); d = path.dirname(d)) {
         if (fs.existsSync(path.join(d, '.git'))) { repoRoot = d; break; }
       }
-      server = await serveDir(siteDir, { fallbackRoot: repoRoot });
-      base = server.url;
+      // A standalone skill example keeps its original URL depth inside the skill. Mount the skill on
+      // loopback, but enumerate only example pages. This also works when the skill was copied without .git.
+      const skillDir = path.dirname(siteDir);
+      const skillExample = /^examples?$/.test(path.basename(siteDir)) && fs.existsSync(path.join(skillDir, 'SKILL.md'));
+      server = await serveDir(skillExample ? skillDir : siteDir, { fallbackRoot: repoRoot });
+      base = skillExample ? new URL(encodeURIComponent(path.basename(siteDir)) + '/', server.url).href : server.url;
       const files = walkHtml(siteDir, { includeUnderscore: !!o['include-underscore'] });
       let all = toPages(files, opts.phoneFile);
       const want = o.pages || cfg.pages;

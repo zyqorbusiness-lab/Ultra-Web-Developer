@@ -2,6 +2,8 @@
 
 **VERDICT: PASS, 3 page(s), 18 runs, 0 console errors, 0 overflow, 0 broken links**
 
+**Scope:** This example passes QA harness under the Zyqor preset, but fails the separate responsive parity check for small text and phone targets; it is not a ship-gate pass.
+
 - Target: site-fixed (served locally)
 - Browser: Playwright Chromium (159.0.8154.6), WebGL2 yes (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver))
 - Ran: 2026-12-12 17:54:01 UTC → 17:55:43 UTC

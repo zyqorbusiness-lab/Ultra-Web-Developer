@@ -11,7 +11,7 @@
 
    Usage: node tools/repo-gate.mjs            (also wired as .githooks/pre-push; enable with `npm run hooks`)
           node tools/repo-gate.mjs --list     steps and their ids, then exit
-          node tools/repo-gate.mjs --only test  one step, no ledger, for measuring a step on its own
+          node tools/repo-gate.mjs --only test-1  one step, no ledger, for measuring a step on its own
           node tools/repo-gate.mjs --force    ignore the ledger and run everything */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -51,14 +51,16 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 // The suite is one step only if it fits in the time a push is given; here it does not, and a step that cannot finish
 // cannot be a gate. Sharded round-robin by file, each shard recorded separately, so a run that is cut short resumes
 // with the shards it has not done. The shard count is fixed so the ledger's ids are stable between runs.
-const SHARDS = 4;
+const SHARDS = 8;
 const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
 const shards = (() => {
   // untracked test files are listed too, or a test that has never been staged would not run at all
   const files = (run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')).sort();
   const g = Array.from({ length: SHARDS }, () => []);
-  files.forEach((f, i) => g[i % SHARDS].push(f));
-  return g.filter((x) => x.length);
+  // Keep the two full-browser CLI runs in their own windows; a file-count split can stack both on one CPU.
+  const long = new Set(['tests/consistency-focus-cover.test.mjs', 'tests/taste-smoke.test.mjs']);
+  files.filter((f) => !long.has(f)).forEach((f, i) => g[i % SHARDS].push(f));
+  return [...g.filter((x) => x.length), ...files.filter((f) => long.has(f)).map((f) => [f])];
 })();
 const steps = [
   { id: 'build-llms', run: () => run('node', ['tools/build-llms.mjs']) },
