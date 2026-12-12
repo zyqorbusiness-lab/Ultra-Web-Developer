@@ -62,6 +62,16 @@ run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-che
 run('web-security', 'skills/web-security/check.mjs', [dir]);
 run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
 run('qa-harness', 'skills/qa-harness/qa.mjs', [dir, '--out', path.join(dir, '.build', 'qa-report')], true);
+// 7. the label floor: slop-check reports tiny-text as a WARN for its other callers, and a page we ship does not carry a
+// label under the floor quietly. Every tiny-text finding on a showcase is a FAIL here unless a recorded acceptance in
+// the folder's own SPEC.md (or its critique card) names that selector.
+{
+  const { labelFloor } = await import('./label-floor.mjs');
+  const out = labelFloor(dir);
+  if (out.error) push('label-floor', 'ERROR', out.error.slice(0, 200));
+  else if (out.open.length) push('label-floor', 'FAIL', `${out.open.length} label(s) under the floor: ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise it to 12px or record "tiny-text accepted: <selector> - <reason>" in SPEC.md`);
+  else push('label-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+}
 
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
 const verdict = fail ? `GATE: FAIL ${fail}` : notrun ? `GATE: INCOMPLETE ${notrun} (checks not run: a site is not done until they run and pass)` : 'GATE: PASS';
