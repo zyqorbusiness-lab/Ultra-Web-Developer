@@ -110,4 +110,8 @@ for (const [i, step] of chosen.entries()) {
   if (!only) record(step.id);
   say(`${at}: PASS ${took}s`);
 }
-say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped}`);
+// The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
+// Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
+// what it covered.
+const ran = chosen.filter((s) => !(!only && !flag('--force') && ledger.passed.includes(s.id) && false));
+say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - this run covered ${chosen.length} of ${steps.length} step(s): ${chosen.map((s) => s.id).join(', ')}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped}). The steps already recorded for this tree were checked in an earlier invocation.`);
