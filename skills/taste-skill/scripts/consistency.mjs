@@ -4044,35 +4044,7 @@ let toggleDone = false;
 // ---------------------------------------------------------------- in the page: shared helpers, sent with every probe
 const LIB = String.raw`
   const DRAWN = '[data-ui], .ui[class*=ui-], [role="img"], [aria-hidden="true"], [inert], [data-diagram], .d-win, .d-chat, .ly-piece, .dw, .app-frame, .device, [data-ly-steps]';
-  // Compare the first different stacking context, not the first different DOM parent. A z-index on a
-  // child of an ordinary wrapper can outrank a fixed sibling; it cannot escape its own stacking context.
-  // This is a box-level estimate, not a pixel test for masks, SVG, or other complex shapes.
-  const paintsAbove = (a, b) => {
-    if (a === b || a.contains(b) || b.contains(a)) return false;
-    const chain = (el) => {
-      const out = [];
-      for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
-        const c = getComputedStyle(n);
-        const item = n.parentElement && /(?:flex|grid)$/.test(getComputedStyle(n.parentElement).display);
-        const ranked = c.zIndex !== 'auto' && (c.position !== 'static' || item);
-        const effect = Number(c.opacity) < 1 || c.isolation === 'isolate' || c.mixBlendMode !== 'normal' ||
-          [c.transform, c.translate, c.rotate, c.scale, c.filter, c.backdropFilter, c.perspective, c.clipPath, c.maskImage].some((x) => x && x !== 'none') ||
-          /(?:layout|paint|strict|content)/.test(c.contain);
-        if (ranked || /^(fixed|sticky)$/.test(c.position) || effect || n === el) {
-          const z = ranked ? Number(c.zIndex) || 0 : 0;
-          const layer = z < 0 ? 0 : (ranked || effect || c.position !== 'static') ? (z > 0 ? 3 : 2) : 1;
-          out.unshift({ n, z, layer });
-        }
-      }
-      return out;
-    };
-    const A = chain(a), B = chain(b);
-    let i = 0; while (A[i] && B[i] && A[i].n === B[i].n) i++;
-    const x = A[i], y = B[i]; if (!x || !y) return false;
-    if (x.layer !== y.layer) return x.layer > y.layer;
-    if (x.z !== y.z) return x.z > y.z;
-    return !!(x.n.compareDocumentPosition(y.n) & Node.DOCUMENT_POSITION_PRECEDING);
-  };
+  ${paintsAbove.toString()}
   const paintsSomething = (e) => {
     const cs = getComputedStyle(e);
     if (cs.visibility !== 'visible') return false;
@@ -4911,7 +4883,37 @@ class Tab {
 }
 
 // ---------------------------------------------------------------- the in-page probe (serialised into the page)
-function lib() {
+// Compare the first different stacking context, not the first different DOM parent. A z-index on a
+// child of an ordinary wrapper can outrank a fixed sibling; it cannot escape its own stacking context.
+// This is a box-level estimate, not a pixel test for masks, SVG, or other complex shapes.
+function paintsAbove(a, b, style = getComputedStyle) {
+  if (a === b || a.contains(b) || b.contains(a)) return false;
+  const chain = (el) => {
+    const out = [];
+    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+      const c = style(n);
+      const item = n.parentElement && /(?:flex|grid)$/.test(style(n.parentElement).display);
+      const ranked = c.zIndex !== 'auto' && (c.position !== 'static' || item);
+      const effect = Number(c.opacity) < 1 || c.isolation === 'isolate' || c.mixBlendMode !== 'normal' ||
+        [c.transform, c.translate, c.rotate, c.scale, c.filter, c.backdropFilter, c.perspective, c.clipPath, c.maskImage].some((x) => x && x !== 'none') ||
+        /(?:layout|paint|strict|content)/.test(c.contain);
+      if (ranked || /^(fixed|sticky)$/.test(c.position) || effect || n === el) {
+        const z = ranked ? Number(c.zIndex) || 0 : 0;
+        const layer = z < 0 ? 0 : (ranked || effect || c.position !== 'static') ? (z > 0 ? 3 : 2) : 1;
+        out.unshift({ n, z, layer });
+      }
+    }
+    return out;
+  };
+  const A = chain(a), B = chain(b);
+  let i = 0; while (A[i] && B[i] && A[i].n === B[i].n) i++;
+  const x = A[i], y = B[i]; if (!x || !y) return false;
+  if (x.layer !== y.layer) return x.layer > y.layer;
+  if (x.z !== y.z) return x.z > y.z;
+  return !!(x.n.compareDocumentPosition(y.n) & Node.DOCUMENT_POSITION_PRECEDING);
+}
+
+function lib(paintOrder) {
   if (window.__cc) return true;
   const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME', 'OBJECT', 'EMBED']);
   const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'TEMPLATE', 'BR', 'WBR', 'SOURCE', 'TRACK', 'HEAD', 'TITLE', 'PARAM', 'AREA', 'MAP', 'DATALIST', 'OPTION', 'OPTGROUP']);
@@ -6038,17 +6040,23 @@ function lib() {
     }
     return false;
   }
-  // what paints at (x, y) between the element hit there and the text's own block: a picture, a fill, an svg or other
-  // words; null when what lies over the text is transparent (a stretched link, an empty wrapper)
-  function painter(top, el, x, y) {
-    for (let a = top; a && a !== document.body && a !== document.documentElement && !a.contains(el); a = a.parentElement) {
-      if (MEDIA.has(a.tagName) || a.tagName.toLowerCase() === 'svg') return a;
-      const c = CS(a);
-      if (c.backgroundImage && c.backgroundImage !== 'none') return a;
-      if (rgba(c.backgroundColor).a >= 0.5) return a;
-      if (ownText(a) && lines(a).some((l) => x >= l.left && x <= l.right && y >= l.top && y <= l.bottom)) return a;
+  // Box-level paint estimate for an already visible candidate. A transparent wrapper does not cover text.
+  function paintedBoxes(view) {
+    const boxes = [];
+    for (const [el, r] of view) {
+      const c = CS(el), opacity = effOpacity(el);
+      const filled = MEDIA.has(el.tagName) || el.tagName.toLowerCase() === 'svg' ||
+        (c.backgroundImage !== 'none' && opacity >= 0.5) || rgba(c.backgroundColor).a * opacity >= 0.5;
+      const words = !filled && ownText(el) && opacity >= 0.5 ? lines(el).map((l) => clipRect(el, l)) : [];
+      if (filled || words.length) boxes.push({ el, q: clipRect(el, r), filled, words });
     }
-    return null;
+    return boxes;
+  }
+  const hasPoint = (q, x, y) => x >= q.left && x < q.right && y >= q.top && y < q.bottom;
+  const paintAt = (b, x, y) => hasPoint(b.q, x, y) && (b.filled || b.words.some((l) => hasPoint(l, x, y)));
+  function overlapsPaint(boxes, el, r) {
+    return boxes.filter((b) => b.el !== el && !b.el.contains(el) && !el.contains(b.el) &&
+      b.q.left < r.right && b.q.right > r.left && b.q.top < r.bottom && b.q.bottom > r.top && paintOrder(b.el, el, CS));
   }
   // the outermost fixed (or small sticky) box an element sits in
   function barRoot(el) { let root = null; for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) { const c = CS(a); if (c.position === 'fixed' || (c.position === 'sticky' && a.getBoundingClientRect().height < innerHeight * 0.35)) root = a; } return root; }
@@ -6105,17 +6113,18 @@ function lib() {
   }
 
   // overlap-text: a box (not the fixed nav) lying over part of a line of text
-  function checkOverlap(view, first, out, vw, vh) {
+  function checkOverlap(view, first, out, vw, vh, painted) {
+    const nonFixed = painted.filter((b) => !inFixed(b.el));
     for (const [el, r] of view) {
       if (!ownText(el) || !first(seen.overlap, el, r) || inDrawn(el) || inFixed(el) || inMarquee(el)) continue;
       const ls = lines(el).filter((l) => l.top >= 0 && l.bottom <= vh && l.left >= 0 && l.right <= vw && l.width >= 8 && l.height >= 6).slice(0, 6);
       let hit = null;
+      if (!ls.length) continue;
+      const covers = overlapsPaint(nonFixed, el, { left: Math.min(...ls.map((l) => l.left)), right: Math.max(...ls.map((l) => l.right)), top: ls[0].top, bottom: ls.at(-1).bottom });
       for (const L of ls) {
         const y = (L.top + L.bottom) / 2;
         for (const x of [L.left + 3, L.left + L.width / 4, (L.left + L.right) / 2, L.right - L.width / 4, L.right - 3]) {
-          const top = document.elementFromPoint(x, y);
-          if (!top || top === el || el.contains(top) || top.contains(el) || inFixed(top)) continue;
-          const p = painter(top, el, x, y); if (!p || inFixed(p)) continue;
+          const p = covers.find((b) => paintAt(b, x, y))?.el; if (!p) continue;
           let box = p; for (let a = p.parentElement; a && a !== document.body && !a.contains(el); a = a.parentElement) { const k = quickKind(a); if (k && k !== 'shadow') box = a; }
           const q = box.getBoundingClientRect();
           if (Math.min(q.right, L.right) - Math.max(q.left, L.left) < 4 || Math.min(q.bottom, L.bottom) - Math.max(q.top, L.top) < 4) continue;
@@ -6145,25 +6154,6 @@ function lib() {
       .filter((l) => l.width >= 6 && l.height >= 4 && l.top >= -1 && l.bottom <= vh + 1);
   }
   const outsideOwn = (t, l) => { if (!t.sec) return false; const q = t.sec.getBoundingClientRect(); return l.top >= q.bottom - 2 || l.bottom <= q.top + 2; };
-  // Does `a` paint above `b`? Walks both ancestor chains to the nearest common parent and compares the two sibling
-  // branches that diverge there: a positioned z-index wins over a lower one, and among equal z-index the later
-  // sibling paints on top. It reads the box model, not the hit-test, so pointer-events, aria-hidden and opacity do
-  // not hide a bar from it. It does not model full stacking-context semantics (a transform or filter creating a
-  // context), so a page that relies on those is read by this approximation.
-  function paintsAbove(a, b) {
-    if (a === b) return false;
-    if (a.contains(b)) return true;
-    if (b.contains(a)) return false;
-    const chain = (el) => { const out = []; let n = el; while (n && n.parentElement) { const cs = getComputedStyle(n); out.push({ el: n, z: cs.position === 'static' ? 0 : (cs.zIndex === 'auto' ? 0 : (parseInt(cs.zIndex, 10) || 0)) }); n = n.parentElement; } return out; };
-    const ca = chain(a), cb = chain(b), inB = new Map(cb.map((x, i) => [x.el, i]));
-    let ia = -1, ib = -1;
-    for (let i = 0; i < ca.length; i++) if (inB.has(ca[i].el)) { ia = i; ib = inB.get(ca[i].el); break; }
-    if (ia < 0) return false;
-    const sa = ca[ia - 1], sb = cb[ib - 1];
-    if (!sa || !sb) return false;
-    if (sa.z !== sb.z) return sa.z > sb.z;
-    return !(sa.el.compareDocumentPosition(sb.el) & Node.DOCUMENT_POSITION_FOLLOWING);
-  }
   function checkCollide(view, out, vw, vh) {
     if (vw > 600) return;
     const T = [], B = [];
@@ -6241,7 +6231,7 @@ function lib() {
           // Paint order, not hit testing. elementFromPoint cannot see a pointer-events:none overlay, so a scrim or a
           // fading bar laid over the words read as clear; this asks the stacking question directly instead (C281).
           if (!(x >= 0 && x < vw && y >= 0 && y < vh)) continue;
-          if (!paintsAbove(rt, el)) continue;
+          if (!paintOrder(rt, el, CS)) continue;
           toldRest.add(rt);
           add(out, 'collide', 'FAIL', rt, where === 'top'
             ? `at the top of the page the fixed bar covers ${ownText(el) ? q2(el) : 'the ' + (MEDIA.has(el.tagName) ? 'picture' : 'button') + ' ' + q2(el)}: nothing scrolls it out from under the bar`
@@ -6301,11 +6291,15 @@ function lib() {
 
   // nav-covers: a fixed piece (a tab, pill, chip, dock or a bar narrower than the screen) on top of part of a line
   // while the rest of the line shows beside it; one opaque band across the whole screen is not told
-  function checkUnderChrome(view, out, vw, vh) {
+  function checkUnderChrome(view, out, vw, vh, painted) {
     const roots = new Set();
     for (const [el] of view) if (inFixed(el)) { const rt = barRoot(el); if (rt) roots.add(rt); }
-    const pieces = [];
-    for (const rt of roots) { if (told.piece.has(rt)) continue; const q = rt.getBoundingClientRect(); if (q.width >= 1 && q.height >= 1) pieces.push({ rt, q }); }
+    const byRoot = new Map([...roots].map((rt) => [rt, { rt, q: rt.getBoundingClientRect(), boxes: [] }]));
+    for (const b of painted) {
+      const entry = byRoot.get(barRoot(b.el));
+      if (entry && !inBand(b.el, entry.rt, vw)) entry.boxes.push(b);
+    }
+    const pieces = [...byRoot.values()].filter((p) => p.boxes.length);
     if (!pieces.length) return;
     for (const [el, r] of view) {
       if (!ownText(el) || inFixed(el) || inDrawn(el)) continue;
@@ -6315,14 +6309,13 @@ function lib() {
         if (L.bottom <= 0 || L.top >= vh || L.width < 8) continue;
         const piece = near.find((p) => !told.piece.has(p.rt) && L.left < p.q.right && L.right > p.q.left && L.top < p.q.bottom && L.bottom > p.q.top);
         if (!piece) continue;
+        const covers = overlapsPaint(piece.boxes, el, L);
         const y = (L.top + L.bottom) / 2; let under = 0, free = 0, pq = null;
         for (let i = 0; i <= 8; i++) {
           const x = L.left + 2 + (L.width - 4) * i / 8; if (x < 0 || x >= vw) continue;
-          const top = document.elementFromPoint(x, y); if (!top) continue;
-          if (top === el || el.contains(top)) { free++; continue; }
-          if (!piece.rt.contains(top)) continue;
-          const p = painter(top, el, x, y);
-          if (p && !inBand(p, piece.rt, vw)) { under++; pq = pq || p.getBoundingClientRect(); }
+          const p = covers.find((b) => paintAt(b, x, y));
+          if (p) { under++; pq = pq || p.q; }
+          else free++;
         }
         if (under && free) {
           told.piece.add(piece.rt);
@@ -6700,8 +6693,10 @@ function lib() {
     if (stop <= 1) run('nav', () => { out.nav = navInfo(vw, vh); });
     run('nav-sig', () => { out.navSig = navSig(vw, vh, stop); });
     run('fold', () => { if (stop === 0) checkFold(view, out, vw, vh); });
-    run('overlap', () => checkOverlap(view, first, out, vw, vh));
-    run('under-chrome', () => checkUnderChrome(view, out, vw, vh));
+    let painted = [];
+    run('painted-boxes', () => { painted = paintedBoxes(view); });
+    run('overlap', () => checkOverlap(view, first, out, vw, vh, painted));
+    run('under-chrome', () => checkUnderChrome(view, out, vw, vh, painted));
     run('collide', () => checkCollide(view, out, vw, vh));
     run('tap-size', () => checkTaps(view, out, vw, vh));
     run('top-stagger', () => checkTopStagger(view, first, out));
@@ -6713,7 +6708,7 @@ function lib() {
     run('centre', () => checkCentre(view, first, out, vw));
     run('ink', () => inkCands(view, out, vw, vh));
     run('visuals', () => { out.visuals = visualCands(view, vw, vh); });
-    run('fades', () => { out.fades = fadeCands(view, vw, vh); });
+    run('fades', () => { out.fades = fadeCands(view, vw, vh, painted); });
     return out;
   }
 
@@ -7866,7 +7861,7 @@ function lib() {
   // line drawn far fainter than that (a mask or a gradient laid over the mock's edge erases it). A line under another
   // box of the mock (a note card over the page's text) is named here: cover
   const seenFade = new WeakSet();
-  function fadeCands(view, vw, vh) {
+  function fadeCands(view, vw, vh, painted) {
     const out = [];
     for (const [el, r] of view) {
       if (out.length >= 160) break;
@@ -7889,12 +7884,16 @@ function lib() {
       seenFade.add(el);
       // what is on top of the line's middle and its two quarters: another box of the mock with its own fill or words
       let cover = null;
+      const inside = painted.filter((b) => {
+        const box = b.el;
+        return host.contains(box) && !inFixed(box) && b.q.width >= 40 && b.q.height >= 16 && full(box) && effOpacity(box) >= 0.6 &&
+          (rgba(CS(box).backgroundColor).a >= 0.85 || ownText(box));
+      });
+      const covers = overlapsPaint(inside, el, r);
       for (const L of ls) for (const fx of [0.25, 0.5, 0.75]) {
-        const x = L.left + (L.right - L.left) * fx, y = (L.top + L.bottom) / 2, t = document.elementFromPoint(x, y);
-        if (!t || t === el || el.contains(t) || t.contains(el) || inFixed(t)) continue;
-        let box = null; for (let a = t; a && !a.contains(el); a = a.parentElement) { const ac = CS(a); if (rgba(ac.backgroundColor).a >= 0.85 || ownText(a)) { box = a; break; } }
-        if (!box || cover || !host.contains(box)) continue;
-        const bq = box.getBoundingClientRect(); if (bq.width < 40 || bq.height < 16 || !full(box) || !shown(box, bq) || effOpacity(box) < 0.6) continue; // a cursor, a dot, a note faded out in its loop
+        if (cover) break;
+        const x = L.left + (L.right - L.left) * fx, y = (L.top + L.bottom) / 2;
+        const box = covers.find((b) => paintAt(b, x, y))?.el; if (!box) continue;
         let runs = false; for (let a = box; a && a !== host; a = a.parentElement) if (endless(a)) { runs = true; break; } if (runs) continue;
         cover = { id: idOf(box), sel: sel(box), text: label(box) };
       }
@@ -9836,7 +9835,7 @@ async function glFallbackPass(cdp, helper, { w: width, h }) {
     await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
     await waitReady(tab);
     await sleep(1200);
-    await tab.eval(`(${lib.toString()})()`);
+    await tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`);
     let s = 0;
     for (let k = 0; k < 60; k++) {
       const y = await tab.eval(`window.__cc.scrollTo(${Math.round(s)})`); await sleep(1100);
@@ -9978,7 +9977,7 @@ async function reducedPass(cdp, helper, { w: width, h }) {
     await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
     await waitReady(tab);
     await sleep(1500);
-    await tab.eval(`(${lib.toString()})()`);
+    await tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`);
     let y = 0;
     for (let k = 0; k < 14; k++) {
       const sy = await tab.eval(`window.__cc.scrollTo(${Math.round(y)})`);
@@ -10313,7 +10312,7 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
     await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
     await waitReady(tab);
     await sleep(1800);
-    await tab.eval(`(${lib.toString()})()`);
+    await tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`);
     // the whole page once (lazy parts load); without --quick, what animates in when scrolled to is noted on the way
     TM('load');
     await tab.eval(`window.__cc.prescroll(${!quick})`, 600000);
@@ -11295,7 +11294,7 @@ async function sweepWidth(cdp, w) {
     await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
     await waitReady(tab);
     await sleep(1500);
-    await tab.eval(`(${lib.toString()})()`);
+    await tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`);
     const m = await tab.eval('window.__cc.measure(0)', 120000);
     vw = m.vw; vh = m.vh; shot = await tab.shot();
     takePage(errors, m.errors);
@@ -11305,7 +11304,7 @@ async function sweepWidth(cdp, w) {
     // a part caught mid-move (a card travelling between columns in a loop) is no spill: measured again 0.9 s later,
     // only what stays where it was is told
     await sleep(900);
-    await tab.eval(`(${lib.toString()})()`); // a fresh probe: each part is judged once per probe
+    await tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`); // a fresh probe: each part is judged once per probe
     const m2 = await tab.eval('window.__cc.measure(0)', 120000).catch(() => null);
     const still = (f) => !m2 || m2.findings.some((g) => g.check === f.check && g.sel === f.sel && (!f.rects || !f.rects[0] || !g.rects || !g.rects[0] || (Math.abs(f.rects[0].left - g.rects[0].left) <= 4 && Math.abs(f.rects[0].top - g.rects[0].top) <= 4)));
     for (const f of m.findings) if (/^(spill|off-viewport|cut-text)$/.test(f.check) && still(f)) F.push(f);
@@ -11360,7 +11359,7 @@ async function narrowPass(cdp, helper, w) {
     for (let y = 0, k = 0; y < H && k < 40; y += height, k++) { await tab.eval(`scrollTo(0, ${y})`); await sleep(220); }
     await tab.eval('scrollTo(0, 0)'); await sleep(500);
     // collide and tap-size on every screen, the fold on the first (a WARN here: 320x640 is the smallest phone in use)
-    await tab.eval(`(${lib.toString()})()`);
+    await tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`);
     const H2 = await tab.eval('document.scrollingElement.scrollHeight'), seen = new Set();
     for (let y = 0, k = 0; y < H2 && k < 40; y += height, k++) {
       await tab.eval(`window.__cc.scrollTo(${y})`); await sleep(350);
@@ -11478,7 +11477,7 @@ try {
       const ph = w.h || HEIGHTS[w.w] || (w.w < 700 ? 844 : 900), mob = w.w < 700;
       const pctx = { cdp, helper, url, width: w.w, height: ph, mobile: mob, first: i === 0, quick, type: TYPE, typeFlag: TYPE_FLAG, kind: KIND, flags: MOD_FLAGS.get(M.id), outDir, sleep, errors: r.errors, safe: (name, fn) => safe2(r.errors, name, fn), waitReady,
         notChecked: (ids, why) => { report.notChecked = [...(report.notChecked || []), ...ids.map((c) => `${c} (${why})`)]; },
-        openTab: (o = {}) => Tab.open(cdp, { width: w.w, height: ph, mobile: mob, ...o }), loadLib: (tab) => tab.eval(`(${lib.toString()})()`), crop: (shot, f, name) => cropTo(helper, shot, f, w.w, ph, name), log: (...a) => { if (process.env.CC_TIMING) console.error(`  [${w.w}] ${M.id}:`, ...a); } };
+        openTab: (o = {}) => Tab.open(cdp, { width: w.w, height: ph, mobile: mob, ...o }), loadLib: (tab) => tab.eval(`(${lib.toString()})(${paintsAbove.toString()})`), crop: (shot, f, name) => cropTo(helper, shot, f, w.w, ph, name), log: (...a) => { if (process.env.CC_TIMING) console.error(`  [${w.w}] ${M.id}:`, ...a); } };
       if (M.when ? !M.when(pctx) : i !== 0) continue;
       let got = (await pctx.safe(M.id, () => M.run(pctx))) || [];
       // a hero taller or shorter than the screen (SR-1 T1) is the fault: its rows past the content line (T4) follow from it
