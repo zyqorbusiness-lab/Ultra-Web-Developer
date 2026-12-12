@@ -414,7 +414,14 @@ export async function main(argv = process.argv.slice(2)) {
       const want = o.pages || cfg.pages;
       pages = want ? (Array.isArray(want) ? want : String(want).split(',')).map(p => p.trim()).map(p => ({ path: p || '/', desktop: p, phone: p })) : await crawl(target, Number(o['max-pages'] || cfg.maxPages || 30));
     } else {
-      server = await serveDir(siteDir);
+      // Serve the enclosing repository as a fallback root when the folder sits inside one: a page that points
+      // above its own folder (a showcase using the repo's vendored three.js) otherwise 404s here while it works
+      // in the tree, which is how a dead 3D scene passed every check but the browser one. URLs are unchanged.
+      let repoRoot = null;
+      for (let d = path.dirname(siteDir); d !== path.dirname(d); d = path.dirname(d)) {
+        if (fs.existsSync(path.join(d, '.git'))) { repoRoot = d; break; }
+      }
+      server = await serveDir(siteDir, { fallbackRoot: repoRoot });
       base = server.url;
       const files = walkHtml(siteDir, { includeUnderscore: !!o['include-underscore'] });
       let all = toPages(files, opts.phoneFile);

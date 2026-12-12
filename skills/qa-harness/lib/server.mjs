@@ -18,8 +18,9 @@ const MIME = {
   '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf', '.vtt': 'text/vtt',
 };
 
-export function serveDir(root, { port = 0, host = '127.0.0.1' } = {}) {
+export function serveDir(root, { port = 0, host = '127.0.0.1', fallbackRoot = null } = {}) {
   root = path.resolve(root);
+  fallbackRoot = fallbackRoot ? path.resolve(fallbackRoot) : null;
   const server = http.createServer((req, res) => {
     let rel;
     try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
@@ -31,6 +32,17 @@ export function serveDir(root, { port = 0, host = '127.0.0.1' } = {}) {
       if (!rel.endsWith('/')) { res.writeHead(301, { Location: rel + '/' + (new URL(req.url, 'http://x').search) }).end(); return; }
       file = path.join(file, 'index.html');
       try { st = fs.statSync(file); } catch { st = null; }
+    }
+    // A page inside a repo may point above its own folder (an example using the repo's vendored three.js at
+    // vendor/three). Served alone, that request arrives here as a path relative to the site root; try the
+    // fallback root before answering 404, so the browser sees the same file it sees in the repo tree.
+    if ((!st || !st.isFile()) && fallbackRoot) {
+      const alt = path.join(fallbackRoot, rel);
+      if (alt.startsWith(fallbackRoot)) {
+        let ast = null;
+        try { ast = fs.statSync(alt); } catch {}
+        if (ast && ast.isFile()) { file = alt; st = ast; }
+      }
     }
     if (!st || !st.isFile()) {
       const nf = path.join(root, '404.html');

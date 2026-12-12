@@ -38,7 +38,7 @@ Separate phone builds are understood: if a folder holds `index.html` **and** `m.
 
 1. **Install once** (Node 22+): `npm install` in this folder, then `npx playwright install chromium`. Already have Chrome? Skip the second step and pass `--chrome /path/to/chrome` (or nothing: the harness also finds Google Chrome on its own).
 2. **Run it on the folder you deploy**, not on a dev server with hot reload:
-   `node qa.mjs ./site` — it serves the folder on a local port itself, finds every `.html`, and tests each one. Live site instead: `node qa.mjs https://your-preview.example` (crawls same-origin links; `--pages` to pick).
+   `node qa.mjs ./site` — it serves the folder on a local port itself, finds every `.html`, and tests each one. When that folder sits inside a git repository, a request that points above it (an example using the repo's own `vendor/three`) is answered from the repository root, so a page that works in the tree is not failed for a path the tree resolves; served outside a repository, nothing above the folder exists. Live site instead: `node qa.mjs https://your-preview.example` (crawls same-origin links; `--pages` to pick).
 3. **Read the verdict line**, then open `qa-report/report.html` (contact sheet, red border = failed run) and `qa-report/report.md` (every problem with its evidence).
 4. **Fix the first FAIL, re-run, repeat.** Overflow comes with a "Fix at" line and an evidence screenshot taken wider than the screen with the screen edge drawn as a dashed line, so you see exactly what sticks out.
 5. **Read the warnings.** They are not noise: a stuck reveal on the phone is invisible content for real users; idle motion under reduced motion is a broken promise to people who get motion-sick.
