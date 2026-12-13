@@ -54,6 +54,9 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
 - [ ] Palette passes WCAG contrast checks (`palette.mjs` verdict pasted).
 - [ ] No banned defaults: no purple gradients, no neon-on-black, no pure
       black/white canvas, no banned hexes (tier-check red flags = 0).
+- [ ] Text is ink, not accent: headings, body copy and links in the ink
+      colour (near-black on light, the light tint of the canvas on dark),
+      no coloured or gradient text (`slop-check` gradient-text = 0).
 - [ ] Colourway/variant switches flood background, headline and buttons
       together (colourway morph) where variants exist.
 - [ ] Photo/render colour and UI colour agree (UI takes its accent from

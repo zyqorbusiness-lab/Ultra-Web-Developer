@@ -116,3 +116,13 @@ project is React (see `examples/react-framer-motion/`); the `motion`
 package as the vanilla build of the same library for static sites;
 three.js/GSAP/Lenis where 3D, timelines or smooth scroll win. Every
 component README states why its tech was chosen for that element.
+
+## 15. Text is ink, not accent
+
+Body copy, headings, labels and links stay in the ink colour: near-black on a
+light canvas, the light tint of the canvas hue on a dark one (never black on a
+dark ground). No coloured headings, no accent-coloured paragraphs, no gradient
+text anywhere. Coloured text is the fastest AI-feel tell on a page, and the
+accent belongs to what the visitor presses, not to what they read. House rule
+since 13 Dec 2026; the numbers are in
+[colour-systems](../skills/colour-systems/SKILL.md) R14.

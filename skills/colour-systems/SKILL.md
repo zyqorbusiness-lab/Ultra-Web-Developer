@@ -58,6 +58,9 @@ Open `examples/index.html` through any static server to try hues live and see ea
 | R11 | **No colour-only meaning.** Every state shown by colour also has text, an icon or a shape. | WCAG 1.4.1. As many as 8% of men with Northern European ancestry have red-green colour blindness (National Eye Institute, archived page https://web.archive.org/web/20160728003639/https:/nei.nih.gov/health/color_blindness/facts_about ; current page https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness/causes-color-vision-deficiency). |
 | R12 | **Contrast is measured, not eyeballed.** Body text 4.5:1 minimum; large text (24px, or 18.66px bold) and UI shapes 3:1 minimum. `palette.mjs` prints its own goal beside each floor (7:1 for body): a target where the design allows, never the pass line. | WCAG 2.2 SC 1.4.3, 1.4.11. |
 | R13 | **A client's own brand colour wins.** If the logo is purple, keep purple to the logo and build the three colours around it. | The rules serve the brief. |
+| R14 | **Text is ink, not accent.** Body copy, headings, labels and links use the ink colour: near-black on a light canvas, the light tint of the canvas hue on a dark one. No coloured headings or paragraphs, no accent-coloured body text, no gradient text. The accent marks what to press, not what to read. | House rule since 13 Dec 2026: coloured text is the fastest AI-feel tell on a page, it spends the accent's rarity (R3) on words instead of actions, and a hue on small type costs contrast (R12). |
+
+R14 is cited as `C-R14` in the [house avoid list](../../docs/avoid-list.md): ids are skill-prefixed there so they stay unique across skills.
 
 ### Measured, first viewport only: what nine 2026 Awwwards Sites of the Day use
 
@@ -324,6 +327,7 @@ missing the colours switch instantly, which is an acceptable fallback.
 - [ ] Grain overlay present, static, `pointer-events:none`.
 - [ ] Accent covers a small share of every screenshot (1440 and 390) and appears where the eye should go first.
 - [ ] Every state shown by colour also has text or a shape.
+- [ ] Text is ink, not accent: no heading, paragraph or link in the accent or a gradient (R14).
 - [ ] Desktop: P3 accent (if used) checked; phone: same tokens, read once in daylight.
 
 ---

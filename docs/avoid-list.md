@@ -1,4 +1,4 @@
-# The house avoid list (44 items)
+# The house avoid list (45 items)
 
 Every item below is a rule already written in this repo and checkable: the five tier-check flags, the 26 slop-check rules, the nine copy-lint bans (its FAIL level), and two skill rules no machine fully checks (marked judgement only). Each row names its source and its enforcing checker with the rule id; `tests/avoid-list.test.mjs` verifies the count in the title, that every named id exists in its checker, and that every "avoid list" mention in the repo links here. To add an item, write the rule in a checker or a skill first, then add its row. Never quote a count from memory; the title count is what the test computes.
 
@@ -65,3 +65,4 @@ Every item below is a rule already written in this repo and checkable: the five 
 | 42 | No card grids of three; no bento by default | layout-grid-spacing L-R6 | judgement only (partly: slop-check three-equal-cards) |
 | 43 | Confetti, and giant persistent success noise | micro-interactions-and-cursor MI-R3 | judgement only |
 | 44 | No animated decorative or bouncing arrows and no arrow glyphs in labels; an arrow only means "opens in a new tab", static | micro-interactions-and-cursor MI-R11 | judgement only |
+| 45 | Coloured headings or body copy instead of ink, and gradient text | colour-systems C-R14 | judgement only (partly: slop-check gradient-text) |

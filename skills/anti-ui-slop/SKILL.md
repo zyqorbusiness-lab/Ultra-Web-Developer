@@ -28,7 +28,7 @@ Targets are for a page with no documented brand exception. An exception (section
 
 | # | Tell | How to count it | Target |
 |---|---|---|---|
-| S1 | **Colour tells**: purple/indigo or mesh gradients, gradient text, black or slate canvas, neon accents, pure-white canvas, glow orbs | run `node skills/colour-systems/scripts/palette.mjs --check "<canvas>,<ink>,<accent>"` and the checks in colour-systems section 12; inspect every hit (a `#fff` on an accent button or a focus ring is not a tell) | palette PASS; every gradient has a one-hue light or scrim reason |
+| S1 | **Colour tells**: purple/indigo or mesh gradients, gradient text, headings or body copy in the accent or any hue, black or slate canvas, neon accents, pure-white canvas, glow orbs | run `node skills/colour-systems/scripts/palette.mjs --check "<canvas>,<ink>,<accent>"` and the checks in colour-systems section 12; inspect every hit (a `#fff` on an accent button or a focus ring is not a tell) | palette PASS; every gradient has a one-hue light or scrim reason |
 | S2 | Several accent hues competing | distinct accent hues on primary actions | 1 |
 | S3 | Warm and cool greys mixed | grey families in the tokens | 1 |
 | S4 | Frosted glass on flat content cards | surfaces with `backdrop-filter` or decorative translucency | default 0; allowed on a card floating over a real subject |
@@ -36,7 +36,7 @@ Targets are for a page with no documented brand exception. An exception (section
 | S6 | Random corner radii | distinct `border-radius` values outside the stated scale | 0 (state the scale in tokens) |
 | S7 | Emoji or sparkle/star icons as decoration | emoji in nav, buttons, headings; sparkles with no product meaning | 0; one real icon set |
 | S8 | One headline word suddenly serif or italic | mixed-type headline with no stated system | 0 unless it is the documented display system |
-| S9 | **Gradient-text headlines** and glowing buttons | `background-clip:text`, `text-shadow` glows | 0 |
+| S9 | **Gradient-text headlines**, coloured headings and body copy, and glowing buttons | `background-clip:text`, `text-shadow` glows, a heading or paragraph set in the accent or any non-ink colour | 0 |
 | S10 | **Same skeleton in every section**: eyebrow, claim heading, two-line lede, three cards (taste-skill's `copy-voice.md` calls it "the skeleton") | sections sharing that shape; any one card layout more than twice a page (`references/sections.md`) | 0 repeated skeletons; each section has its own layout |
 | S11 | Duplicate labels for one action ("Get started" / "Start now") | distinct labels per action | 1 |
 | S12 | **Identical fade-up on every section**; linear or default easing; bounce on card frames | motion audit: easing and trigger named per animation | every animation has a job, a trigger and a custom easing |

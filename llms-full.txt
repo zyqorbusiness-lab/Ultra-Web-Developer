@@ -20,7 +20,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 - **Process:** strategy, references, structure, colour, type, layout, motion, build, quality gate, delivery (Steps 1-10 below). Structure before style.
 - **Quality:** structure, colour theory, UI/UX and animation come first; iterate until the gate in [docs/quality-gate.md](docs/quality-gate.md) passes; the owner judges from screenshots or video. Never call a build "premium" yourself.
 - **Type:** body 16px minimum on phone, reading text 16-20px with line-height 1.55-1.7, pairing and scale as numbers in [typography-premium](skills/typography-premium/SKILL.md).
-- **Colour:** one saturated colour set by the product, everything else neutral; check WCAG contrast with `palette.mjs` ([colour-systems](skills/colour-systems/SKILL.md)).
+- **Colour:** one saturated colour set by the product, everything else neutral; check WCAG contrast with `palette.mjs` ([colour-systems](skills/colour-systems/SKILL.md)). Text is ink, not accent: no coloured headings, body copy or gradient text, and on a dark canvas the text is the light tint of the canvas hue, never black. House rule since 13 Dec 2026 (R14).
 - **Motion:** every animation has a job and a reduced-motion path; animate transform and opacity; use the motion tokens in [motion-and-scroll-storytelling](skills/motion-and-scroll-storytelling/SKILL.md). The award sites' timings and easings are NOT verified, so no rule takes them from there.
 - **No AI slop:** minimal text, no template heroes or filler copy ([anti-ui-slop](skills/anti-ui-slop/SKILL.md)).
 - **AI mentions:** AI is never mentioned anywhere: not on the sites, not in client-facing text, no "AI-made" labels and no "hand-made" claims. Only if a client directly asks whether AI was used, answer truthfully (the owner's standing honesty rule). House rule since 8 Dec 2026. The owner uses AI daily for drafts and assets, not for creative decisions; so never claim "no AI" if asked.
@@ -104,7 +104,7 @@ Structure comes before style (designer rule 1). Output of this step: the section
 
 ## Step 4. Colour theory
 
-Colour comes after the structure is fixed, and it is numbers, not guesses. Output: the palette sentence and tokens - one saturated colour set by the product, everything else neutral.
+Colour comes after the structure is fixed, and it is numbers, not guesses. Output: the palette sentence and tokens - one saturated colour set by the product, everything else neutral. Text stays ink, never the accent (R14).
 
 - [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md): colour theory as numbers - harmony formulas, the one-saturated-colour rule, WCAG contrast checks (`palette.mjs`).
 
@@ -555,6 +555,7 @@ Clean, product-focused, animated hero, clear hierarchy, minimal clutter. Not hea
 ## Colour
 - One saturated colour per screen, set by the product. Everything else neutral. No second loud colour.
 - Never: purple gradients, neon on black, pure-white canvas. [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md)
+- Text is ink, not accent: no coloured headings, body copy or gradient text. On a dark ground the text is the light tint of that ground, never black. [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md)
 
 ## Type
 - Very heavy, condensed headlines. A giant word behind the subject is allowed. Refined spacing rhythm.
@@ -699,6 +700,16 @@ project is React (see `examples/react-framer-motion/`); the `motion`
 package as the vanilla build of the same library for static sites;
 three.js/GSAP/Lenis where 3D, timelines or smooth scroll win. Every
 component README states why its tech was chosen for that element.
+
+## 15. Text is ink, not accent
+
+Body copy, headings, labels and links stay in the ink colour: near-black on a
+light canvas, the light tint of the canvas hue on a dark one (never black on a
+dark ground). No coloured headings, no accent-coloured paragraphs, no gradient
+text anywhere. Coloured text is the fastest AI-feel tell on a page, and the
+accent belongs to what the visitor presses, not to what they read. House rule
+since 13 Dec 2026; the numbers are in
+[colour-systems](../skills/colour-systems/SKILL.md) R14.
 
 
 ======== docs/ENFORCEMENT.md ========
@@ -1033,7 +1044,7 @@ Targets are for a page with no documented brand exception. An exception (section
 
 | # | Tell | How to count it | Target |
 |---|---|---|---|
-| S1 | **Colour tells**: purple/indigo or mesh gradients, gradient text, black or slate canvas, neon accents, pure-white canvas, glow orbs | run `node skills/colour-systems/scripts/palette.mjs --check "<canvas>,<ink>,<accent>"` and the checks in colour-systems section 12; inspect every hit (a `#fff` on an accent button or a focus ring is not a tell) | palette PASS; every gradient has a one-hue light or scrim reason |
+| S1 | **Colour tells**: purple/indigo or mesh gradients, gradient text, headings or body copy in the accent or any hue, black or slate canvas, neon accents, pure-white canvas, glow orbs | run `node skills/colour-systems/scripts/palette.mjs --check "<canvas>,<ink>,<accent>"` and the checks in colour-systems section 12; inspect every hit (a `#fff` on an accent button or a focus ring is not a tell) | palette PASS; every gradient has a one-hue light or scrim reason |
 | S2 | Several accent hues competing | distinct accent hues on primary actions | 1 |
 | S3 | Warm and cool greys mixed | grey families in the tokens | 1 |
 | S4 | Frosted glass on flat content cards | surfaces with `backdrop-filter` or decorative translucency | default 0; allowed on a card floating over a real subject |
@@ -1041,7 +1052,7 @@ Targets are for a page with no documented brand exception. An exception (section
 | S6 | Random corner radii | distinct `border-radius` values outside the stated scale | 0 (state the scale in tokens) |
 | S7 | Emoji or sparkle/star icons as decoration | emoji in nav, buttons, headings; sparkles with no product meaning | 0; one real icon set |
 | S8 | One headline word suddenly serif or italic | mixed-type headline with no stated system | 0 unless it is the documented display system |
-| S9 | **Gradient-text headlines** and glowing buttons | `background-clip:text`, `text-shadow` glows | 0 |
+| S9 | **Gradient-text headlines**, coloured headings and body copy, and glowing buttons | `background-clip:text`, `text-shadow` glows, a heading or paragraph set in the accent or any non-ink colour | 0 |
 | S10 | **Same skeleton in every section**: eyebrow, claim heading, two-line lede, three cards (taste-skill's `copy-voice.md` calls it "the skeleton") | sections sharing that shape; any one card layout more than twice a page (`references/sections.md`) | 0 repeated skeletons; each section has its own layout |
 | S11 | Duplicate labels for one action ("Get started" / "Start now") | distinct labels per action | 1 |
 | S12 | **Identical fade-up on every section**; linear or default easing; bounce on card frames | motion audit: easing and trigger named per animation | every animation has a job, a trigger and a custom easing |
@@ -2079,6 +2090,9 @@ Open `examples/index.html` through any static server to try hues live and see ea
 | R11 | **No colour-only meaning.** Every state shown by colour also has text, an icon or a shape. | WCAG 1.4.1. As many as 8% of men with Northern European ancestry have red-green colour blindness (National Eye Institute, archived page https://web.archive.org/web/20160728003639/https:/nei.nih.gov/health/color_blindness/facts_about ; current page https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness/causes-color-vision-deficiency). |
 | R12 | **Contrast is measured, not eyeballed.** Body text 4.5:1 minimum; large text (24px, or 18.66px bold) and UI shapes 3:1 minimum. `palette.mjs` prints its own goal beside each floor (7:1 for body): a target where the design allows, never the pass line. | WCAG 2.2 SC 1.4.3, 1.4.11. |
 | R13 | **A client's own brand colour wins.** If the logo is purple, keep purple to the logo and build the three colours around it. | The rules serve the brief. |
+| R14 | **Text is ink, not accent.** Body copy, headings, labels and links use the ink colour: near-black on a light canvas, the light tint of the canvas hue on a dark one. No coloured headings or paragraphs, no accent-coloured body text, no gradient text. The accent marks what to press, not what to read. | House rule since 13 Dec 2026: coloured text is the fastest AI-feel tell on a page, it spends the accent's rarity (R3) on words instead of actions, and a hue on small type costs contrast (R12). |
+
+R14 is cited as `C-R14` in the [house avoid list](../../docs/avoid-list.md): ids are skill-prefixed there so they stay unique across skills.
 
 ### Measured, first viewport only: what nine 2026 Awwwards Sites of the Day use
 
@@ -2345,6 +2359,7 @@ missing the colours switch instantly, which is an acceptable fallback.
 - [ ] Grain overlay present, static, `pointer-events:none`.
 - [ ] Accent covers a small share of every screenshot (1440 and 390) and appears where the eye should go first.
 - [ ] Every state shown by colour also has text or a shape.
+- [ ] Text is ink, not accent: no heading, paragraph or link in the accent or a gradient (R14).
 - [ ] Desktop: P3 accent (if used) checked; phone: same tokens, read once in daylight.
 
 ---

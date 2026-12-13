@@ -13,7 +13,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 - **Process:** strategy, references, structure, colour, type, layout, motion, build, quality gate, delivery (Steps 1-10 below). Structure before style.
 - **Quality:** structure, colour theory, UI/UX and animation come first; iterate until the gate in [docs/quality-gate.md](docs/quality-gate.md) passes; the owner judges from screenshots or video. Never call a build "premium" yourself.
 - **Type:** body 16px minimum on phone, reading text 16-20px with line-height 1.55-1.7, pairing and scale as numbers in [typography-premium](skills/typography-premium/SKILL.md).
-- **Colour:** one saturated colour set by the product, everything else neutral; check WCAG contrast with `palette.mjs` ([colour-systems](skills/colour-systems/SKILL.md)).
+- **Colour:** one saturated colour set by the product, everything else neutral; check WCAG contrast with `palette.mjs` ([colour-systems](skills/colour-systems/SKILL.md)). Text is ink, not accent: no coloured headings, body copy or gradient text, and on a dark canvas the text is the light tint of the canvas hue, never black. House rule since 13 Dec 2026 (R14).
 - **Motion:** every animation has a job and a reduced-motion path; animate transform and opacity; use the motion tokens in [motion-and-scroll-storytelling](skills/motion-and-scroll-storytelling/SKILL.md). The award sites' timings and easings are NOT verified, so no rule takes them from there.
 - **No AI slop:** minimal text, no template heroes or filler copy ([anti-ui-slop](skills/anti-ui-slop/SKILL.md)).
 - **AI mentions:** AI is never mentioned anywhere: not on the sites, not in client-facing text, no "AI-made" labels and no "hand-made" claims. Only if a client directly asks whether AI was used, answer truthfully (the owner's standing honesty rule). House rule since 8 Dec 2026. The owner uses AI daily for drafts and assets, not for creative decisions; so never claim "no AI" if asked.
@@ -97,7 +97,7 @@ Structure comes before style (designer rule 1). Output of this step: the section
 
 ## Step 4. Colour theory
 
-Colour comes after the structure is fixed, and it is numbers, not guesses. Output: the palette sentence and tokens - one saturated colour set by the product, everything else neutral.
+Colour comes after the structure is fixed, and it is numbers, not guesses. Output: the palette sentence and tokens - one saturated colour set by the product, everything else neutral. Text stays ink, never the accent (R14).
 
 - [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md): colour theory as numbers - harmony formulas, the one-saturated-colour rule, WCAG contrast checks (`palette.mjs`).
 

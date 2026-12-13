@@ -14,6 +14,7 @@ Clean, product-focused, animated hero, clear hierarchy, minimal clutter. Not hea
 ## Colour
 - One saturated colour per screen, set by the product. Everything else neutral. No second loud colour.
 - Never: purple gradients, neon on black, pure-white canvas. [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md)
+- Text is ink, not accent: no coloured headings, body copy or gradient text. On a dark ground the text is the light tint of that ground, never black. [skills/colour-systems/SKILL.md](skills/colour-systems/SKILL.md)
 
 ## Type
 - Very heavy, condensed headlines. A giant word behind the subject is allowed. Refined spacing rhythm.
