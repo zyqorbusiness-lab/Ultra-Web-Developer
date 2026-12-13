@@ -60,7 +60,7 @@ Open `examples/index.html` through any static server to try hues live and see ea
 | R13 | **A client's own brand colour wins.** If the logo is purple, keep purple to the logo and build the three colours around it. | The rules serve the brief. |
 | R14 | **Text is ink, not accent.** Body copy, headings, labels and links use the ink colour: near-black on a light canvas, the light tint of the canvas hue on a dark one. No coloured headings or paragraphs, no accent-coloured body text, no gradient text. The accent marks what to press, not what to read. | House rule since 13 Dec 2026: coloured text is the fastest AI-feel tell on a page, it spends the accent's rarity (R3) on words instead of actions, and a hue on small type costs contrast (R12). |
 
-R14 is cited as `C-R14` in the [house avoid list](../../docs/avoid-list.md): ids are skill-prefixed there so they stay unique across skills.
+R14 is cited as `C-R14` in the house avoid list at `docs/avoid-list.md` (repo root): ids are skill-prefixed there so they stay unique across skills.
 
 ### Measured, first viewport only: what nine 2026 Awwwards Sites of the Day use
 
