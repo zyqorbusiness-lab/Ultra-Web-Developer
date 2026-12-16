@@ -36,11 +36,17 @@ test('three-equal-cards reads three equal tracks however they are written, and l
   assert.match(page('.cards{display:grid;grid-template-columns:repeat(3,1fr)}'), /three-equal-cards/, 'the repeat() spelling still counts');
   assert.match(page('.cards{display:grid;grid-template-columns:200px 200px 200px}'), /three-equal-cards/, 'three equal fixed columns are the same tell');
   assert.match(page('.cards{display:grid;grid-template-columns:12rem 12rem 12rem}'), /three-equal-cards/, 'three equal rem columns are the same tell');
+  assert.match(page('.cards{display:grid;grid-template-columns:10em 10em 10em}'), /three-equal-cards/, 'three equal em columns are the same tell');
+  assert.match(page('.cards{display:grid;grid-template-columns:24ch 24ch 24ch}'), /three-equal-cards/, 'any length unit counts, not a list of known ones');
   assert.match(page('.cards{display:grid;grid-template-columns:33% 33% 33%}'), /three-equal-cards/, 'three equal percent columns are the same tell');
+  assert.match(page('.cards{display:grid;grid-template-columns:repeat(3,var(--col))}'), /three-equal-cards/, 'repeat(3, var()) is three identical tracks by construction');
+  assert.match(page('.cards{display:grid;grid-template-columns:repeat(3,200px)}'), /three-equal-cards/, 'repeat(3, 200px) is three identical tracks');
   assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:1fr 2fr 1fr}'), /three-equal-cards/, 'a mixed row is not three equal columns');
   assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:1fr 1fr}'), /three-equal-cards/, 'two tracks are not three');
   assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:200px 400px 200px}'), /three-equal-cards/, 'three fixed columns of different widths are not equal');
+  assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:10em 20em 10em}'), /three-equal-cards/, 'a mixed em row is not three equal columns');
   assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:auto auto auto}'), /three-equal-cards/, 'auto tracks size to content, so they are not equal columns');
+  assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:repeat(3,auto)}'), /three-equal-cards/, 'repeat(3, auto) is the one repeat() spelling that is not three equal columns');
 });
 
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
