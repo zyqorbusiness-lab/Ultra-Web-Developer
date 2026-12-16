@@ -43,6 +43,32 @@ Why it is not run by itself: the gate and the receipts are commands in this repo
 - The court process itself (critic rounds are done by people and agents, not by a test).
 - Guidance guides: vendored and pattern-scanned, not read in full; overrides are in `docs/INTEGRATION.md`.
 
+## What the checkers were fed, and what came back clean (16 Dec 2026)
+
+A false positive costs more than a miss: a miss costs a defect, a false positive costs the checker's credibility, and
+people start writing exceptions instead of fixing pages. So each static checker was attacked with valid but unusual
+markup and CSS a real page could contain, fixture first, and the ones that held up are recorded here so the next person
+does not re-run the same probes.
+
+Fixed, with the commit that closed it: a `content:"..."` string read as a declaration (A205); a title tag carrying
+attributes read as no title (A203); a head attribute value in a bare, single-quoted or double-quoted form (A204); a
+colour written in one spelling only, in `slop-check` (A200) and in `tier-check` (A198); comments read as declarations
+(A206); a translucent scrim read as a pure background (A206); the first block read instead of the pair the selector
+renders (A207); the image's own class not read when it sizes the image (A208).
+
+Fed and clean, no change needed: `@layer`, `@supports`, `:is()`, selectors split across lines, uppercase properties,
+a media query wrapping a fine rule, a template literal holding HTML inside a module script, escaped quotes in an
+attribute, an empty style block, an unclosed brace, nested media queries, `content` holding a brace, `@font-face` with
+a data URI, a 400-part selector, escaped `<style>` markup inside `pre` and `textarea`, a data-URI stylesheet, LF, CRLF
+and BOM line endings, uppercase `<TITLE>`/`<META>` tags, HTML entities in a title (decoded before the length is
+measured), a cache-busting query and an uppercase extension on `og:image`, `slop-check` on a folder with only CSS, and
+`copy-lint` on an icon-only link with `aria-label`, a decorative empty `alt`, and an em dash inside `pre`, `code`,
+comments, scripts and `noscript`.
+
+Two probes that are not defects: `<details><summary>More</summary>` is flagged as generic button text (a copy
+judgement, left alone), and a `<style>` inside an inert `<template>` is measured (defensible, because the style applies
+once the template is instantiated).
+
 ## CI
 
 The workflow is `.github/workflows/ci.yml` (validate, npm test, legacy-scan). Its real results are in the repo's Actions tab. Until a run is seen there, every result in this repo is a local result.
