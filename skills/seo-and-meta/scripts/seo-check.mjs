@@ -166,7 +166,11 @@ else {
     const f = localFileForUrl(l, 'index.html');
     if (f && !fs.existsSync(f)) add('error', 'sitemap.xml', `<loc> has no file: ${l}`);
   }
-  for (const [r, canon] of canonicals) if (BASE && canon.startsWith(BASE) && !locs.includes(canon)) add('warn', r, `canonical URL not in sitemap.xml: ${canon}`);
+  // An origin with no path and the same origin with "/" are the same URL (RFC 3986: an empty path is "/"), and generators
+  // write them both ways, so the comparison normalises that one case. A different path is still a different page.
+  const bare = (u) => String(u).replace(/^(https?:\/\/[^/?#]+)$/i, '$1/');
+  const inSitemap = new Set(locs.map(bare));
+  for (const [r, canon] of canonicals) if (BASE && canon.startsWith(BASE) && !inSitemap.has(bare(canon))) add('warn', r, `canonical URL not in sitemap.xml: ${canon}`);
 }
 
 const errors = issues.filter((i) => i.level === 'error'), warns = issues.filter((i) => i.level === 'warn');
