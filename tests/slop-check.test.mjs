@@ -97,6 +97,18 @@ test('uniform-radius reads one radius however many corners it is written with', 
   assert.doesNotMatch(six(['0 0 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0']), /uniform-radius/, 'a zero radius written four times is still zero');
 });
 
+// The px() helper matched only lowercase units, so a declaration written 10PX or 0.5REM was not measured at all and an
+// 8PX body size read as clean. CSS units are case-insensitive, so the helper reads either case now.
+test('tiny-text measures a size written with an uppercase unit', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-unit-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p class="body">Text here.</p>`); return run(d).stdout; };
+  assert.match(page('.body{font-size:10PX}'), /tiny-text/, '10PX is 10px');
+  assert.match(page('.body{font-size:8PX}'), /FAIL tiny-text/, '8PX is 8px and fails');
+  assert.match(page('.body{font-size:0.5REM}'), /FAIL tiny-text/, '0.5REM is 8px and fails');
+  assert.match(page('.body{font-size:10px}'), /tiny-text/, 'the lowercase form is unchanged');
+  assert.doesNotMatch(page('.body{font-size:1EM}'), /tiny-text/, 'em is still skipped because the parent size is unknown');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
