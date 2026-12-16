@@ -34,7 +34,11 @@ test('parity names HTTP asset failures and transport failures without logging UR
     assert.doesNotMatch(out, /fixture=value/);
     const [row] = JSON.parse(readFileSync(report, 'utf8'));
     assert.ok(row.fails.includes('resources'));
-    assert.deepEqual(row.resourceErrors.map(({ kind, url }) => [kind, new URL(url).pathname]).sort(), [['http', '/missing.css'], ['network', '/dropped.png']]);
+    // The mapping keeps kind and pathname only, so a failure here says which pair was wrong and nothing about why.
+    // A tablet parity run once reported this assertion red; it did not reproduce in eight consecutive local runs, so
+    // the message carries the whole payload and the next red run shows the exact kind, reason and url instead of a rerun.
+    const seen = row.resourceErrors.map(({ kind, url }) => [kind, new URL(url).pathname]).sort();
+    assert.deepEqual(seen, [['http', '/missing.css'], ['network', '/dropped.png']], `resourceErrors was ${JSON.stringify(row.resourceErrors)}`);
     assert.ok(row.resourceErrors.every(({ url }) => !new URL(url).search));
     assert.ok(row.warns.some(w => w.includes('favicon.ico 404')));
   } finally { await new Promise(done => server.close(done)); rmSync(dir, { recursive: true, force: true }); }
@@ -71,7 +75,7 @@ test('a redirect that cancels its own document request warns, a dropped document
     assert.deepEqual(row.fails, [], redirect.text);
     assert.equal(row.finalUrl.endsWith('/landed'), true, redirect.text);
     assert.ok(row.warns.some(w => w.includes('document request canceled by a redirect') && w.includes('/redirect')), redirect.text);
-    assert.deepEqual(row.resourceErrors, []);
+    assert.deepEqual(row.resourceErrors, [], `resourceErrors was ${JSON.stringify(row.resourceErrors)}`);
     const bad = join(dir, 'dropped.json');
     const dropped = await run('/dropped', bad);
     assert.equal(dropped.code, 1, dropped.text);
