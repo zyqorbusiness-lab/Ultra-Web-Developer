@@ -49,6 +49,19 @@ test('three-equal-cards reads three equal tracks however they are written, and l
   assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:repeat(3,auto)}'), /three-equal-cards/, 'repeat(3, auto) is the one repeat() spelling that is not three equal columns');
 });
 
+// uniform-shadow compared the raw declaration text, so the same shadow typed with different spacing, a `0px`, or a
+// trailing zero in its alpha counted as five different shadows and passed. It is counted by value now, and genuinely
+// different layers still pass, so the rule did not become "any five shadows".
+test('uniform-shadow counts the same shadow however it is typed, and leaves varied layers alone', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-shadow-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p>Text here.</p>`); return run(d).stdout; };
+  const tight = '0 4px 12px rgba(0,0,0,.2)';
+  const mixed = [tight, tight, tight, '0 4px 12px rgba(0, 0, 0, 0.2)', '0px 4px 12px rgba(0,0,0,0.20)'];
+  assert.match(page(mixed.map((v, i) => `.s${i}{box-shadow:${v}}`).join('')), /uniform-shadow/, 'one shadow typed five ways is one shadow');
+  const varied = ['0 4px 12px rgba(0,0,0,.2)', '0 2px 6px rgba(0,0,0,.12)', '0 8px 24px rgba(0,0,0,.16)', '0 1px 3px rgba(0,0,0,.1)', '0 12px 32px rgba(0,0,0,.18)'];
+  assert.doesNotMatch(page(varied.map((v, i) => `.s${i}{box-shadow:${v}}`).join('')), /uniform-shadow/, 'different layers are not one shadow');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
