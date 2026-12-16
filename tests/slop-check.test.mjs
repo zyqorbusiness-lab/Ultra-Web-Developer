@@ -125,6 +125,23 @@ test('tiny-text reads the font shorthand and absolute units', () => {
   assert.doesNotMatch(page('.body{font:16px serif}'), /tiny-text/, 'a shorthand at 16px is fine');
 });
 
+// C291: the value parser accepted only a bare number+unit and the block reader took the first declaration, so an 8px
+// label written `font-size:8px !important` was skipped entirely and the ship gate's label-floor check read it as clean,
+// while `font-size:8px;font:inherit` failed a page that renders at 16px.
+test('tiny-text reads !important, calc() around a length, and the last declaration in a block', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-important-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p class="body">Text here.</p>`); return run(d).stdout; };
+  assert.match(page('.body{font-size:8px !important}'), /FAIL tiny-text/, 'a spaced !important does not hide the size');
+  assert.match(page('.body{font-size:8px!important}'), /FAIL tiny-text/, 'an unspaced !important does not hide the size');
+  assert.match(page('.body{font-size:6pt !important}'), /FAIL tiny-text/, 'a converted size with !important still fails');
+  assert.match(page('.body{font-size:calc(8px)}'), /FAIL tiny-text/, 'calc() around a single length resolves');
+  assert.doesNotMatch(page('.body{font-size:8px;font:inherit}'), /tiny-text/, 'a later font:inherit overrides the size, as it does in the browser');
+  assert.doesNotMatch(page('.body{font-size:8px;font-size:16px}'), /tiny-text/, 'the last declaration wins');
+  assert.match(page('.body{font-size:16px;font-size:8px}'), /FAIL tiny-text/, 'a later smaller size wins');
+  assert.doesNotMatch(page('.body{font-size:var(--fs)}'), /tiny-text/, 'var() is still skipped');
+  assert.doesNotMatch(page('.body{font-size:calc(4px + 4px)}'), /tiny-text/, 'calc() with an operator is still skipped');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);

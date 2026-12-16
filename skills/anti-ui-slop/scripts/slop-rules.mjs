@@ -4,8 +4,21 @@
 // 1pc = 16px, 1in = 96px, 1cm = 96/2.54 px, 1mm = 1cm/10, 1q = 1mm/4. rem uses the caller's base. em, percentages
 // and the keyword sizes are relative to the parent, so they return null and the rules skip them.
 const ABS_PX = { px: 1, pt: 96 / 72, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6 };
-const px = (v, base = 16) => { const m = String(v ?? '').trim().match(/^(-?[\d.]+)(px|pt|pc|in|cm|mm|q|rem)$/i); if (!m) return null; const u = m[2].toLowerCase(); return parseFloat(m[1]) * (u === 'rem' ? base : ABS_PX[u]); }; // em is parent-relative: its px size is unknown here, so null (rules skip what they cannot resolve)
-const decl = (body, prop) => { const m = body.match(new RegExp('(?:^|[;\\s])' + prop + '\\s*:\\s*([^;]+)', 'i')); return m ? m[1].trim() : null; };
+const px = (v, base = 16) => {
+  // A trailing !important is not part of the value, and calc() around a single length is resolvable, so both are
+  // unwrapped before the unit match. calc(8px + 2px), clamp(), min(), max() and var() stay unresolved (null).
+  let s = String(v ?? "").trim().replace(/\s*!\s*important$/i, "").trim();
+  const calc = s.match(/^calc\(\s*([^()]+?)\s*\)$/i);
+  if (calc) s = calc[1].trim();
+  const m = s.match(/^(-?[\d.]+)(px|pt|pc|in|cm|mm|q|rem)$/i);
+  if (!m) return null;
+  const u = m[2].toLowerCase();
+  return parseFloat(m[1]) * (u === "rem" ? base : ABS_PX[u]);
+};
+// The last declaration in a block wins, as it does in CSS. Reading the first one let `font-size:8px;font:inherit` fail
+// a page that renders at 16px, and hid a later override.
+const lastDecl = (body, prop) => { const re = new RegExp("(?:^|[;\\s])" + prop + "\\s*:\\s*([^;]+)", "gi"); let out = null; for (const m of body.matchAll(re)) out = { value: m[1].trim(), index: m.index }; return out; };
+const decl = (body, prop) => { const d = lastDecl(body, prop); return d ? d.value : null; };
 const hex = (s) => { const m = String(s).match(/#([0-9a-f]{3}|[0-9a-f]{6})\b/i); if (m) { let h = m[1]; if (h.length === 3) h = [...h].map((c) => c + c).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); } const r = String(s).match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i); return r ? [+r[1], +r[2], +r[3]] : null; };
 const solid = (s) => { s = String(s ?? ''); if (/var\(|color-mix\(|gradient\(|url\(/i.test(s)) return null; const r = s.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i); if (r) { const a = r[4]; if (a !== undefined && (String(a).endsWith('%') ? parseFloat(a) < 100 : parseFloat(a) < 1)) return null; return [+r[1], +r[2], +r[3]]; } return hex(s); };
 const hue = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
@@ -92,6 +105,12 @@ const threeEqualTracks = (body) => {
 // The `font` shorthand carries the size too: `font:600 11px/1 Inter` and `font:italic 8pt serif` are normal CSS and put a
 // sub-floor label past a rule that only reads a font-size declaration. The size is the first length or keyword size after
 // any style, variant, weight or stretch, and the line-height follows a slash, so the part before the slash is enough.
+// A font size can come from `font-size` or from the `font` shorthand, and whichever is written last wins.
+const fontSizeOf = (body) => {
+  const fs = lastDecl(body, "font-size"), f = lastDecl(body, "font");
+  if (f && (!fs || f.index > fs.index)) return fontShorthandSize(f.value);
+  return fs ? fs.value : null;
+};
 const SIZE_WORD = /^(?:xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i;
 const SIZE_TOKEN = /^[+-]?[\d.]+(?:px|pt|pc|in|cm|mm|q|rem|em|%)$/i;
 const fontShorthandSize = (v) => {
@@ -156,7 +175,7 @@ export const RULES = [
   { id: 'blinking', sev: 'FAIL', threshold: '<blink>, or a *blink* keyframes that really flashes (steps or an opacity drop to 0) at 1s or faster; a slow pulse named blink is not blinking; caret/cursor animations are exempt; WARN for an infinite step animation that is not a caret',
     check: ({ html, css, blocks }) => { const o = []; if (/<blink\b/i.test(html)) o.push({ detail: 'a <blink> element' }); for (const m of css.matchAll(/@keyframes\s+([\w-]*blink[\w-]*)/gi)) { const name = m[1]; let depth = 0, end = -1; const start = css.indexOf('{', m.index); for (let k = start; k >= 0 && k < css.length; k++) { if (css[k] === '{') depth++; else if (css[k] === '}' && --depth === 0) { end = k; break; } } const body = end > start ? css.slice(start + 1, end) : ''; const flips = /opacity\s*:\s*0(?:\.0+)?(?![\d.])/.test(body); let dur = null, stepped = /steps\s*\(|step-(?:start|end)/.test(body), caret = /caret|cursor|typing/i.test(name); for (const b of blocks) { const a = decl(b.body, 'animation'), an = decl(b.body, 'animation-name'), ad = decl(b.body, 'animation-duration'); if (a && new RegExp('\\b' + name + '\\b').test(a)) { const t = a.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); if (/steps\s*\(|step-(?:start|end)/.test(a)) stepped = true; if (/caret|cursor|typing/i.test(b.sel)) caret = true; } if (an && ad && new RegExp('\\b' + name + '\\b').test(an)) { const t = ad.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); } } if (dur !== null && dur <= 1 && (flips || stepped) && !caret) o.push({ detail: `@keyframes ${name}: hard on/off flashing every ${dur}s (1s or faster)` }); } for (const b of blocks) { const a = decl(b.body, 'animation'); if (a && /\bstep-(end|start)\b|steps\(\s*1/i.test(a) && /\binfinite\b/i.test(a) && !/caret|cursor|typing/i.test(b.sel + a)) o.push({ sev: 'WARN', detail: `"${b.sel}": infinite step animation; above 3 flashes a second it fails WCAG 2.3.1` }); } return o; } },
   { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: `font-size under ${LABEL_FLOOR}px WARN, under 9px FAIL (sup, sub, kbd exempt); the size in the font shorthand is read too, and absolute units (px, pt, pc, in, cm, mm, q, rem) are converted, so 6pt is 8px and fails; em, percentages and the keyword sizes (smaller, x-small and the rest) are skipped because the parent size is unknown; a class set on an SVG text or tspan element is measured in user units against the svg viewBox and any width the markup or CSS gives it (a percentage width is scaled at the 320px narrowest viewport), and is skipped when no width is declared because the scale is then unknown - an estimated size warns and never fails`,
-    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const raw = decl(b.body, 'font-size') ?? fontShorthandSize(decl(b.body, 'font')); const v = px(raw); return v !== null && v < LABEL_FLOOR && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${Math.round(v * 10) / 10}px (body 16px or more, labels ${LABEL_FLOOR}px or more)` }] : []; });
+    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const raw = fontSizeOf(b.body); const v = px(raw); return v !== null && v < LABEL_FLOOR && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${Math.round(v * 10) / 10}px (body 16px or more, labels ${LABEL_FLOOR}px or more)` }] : []; });
       for (const el of SVG_ELS(html)) {
         const w = el.w ?? svgWidth(blocks, el); if (!el.vbw || !w) continue;   // no declared width: the scale is unknown
         const scale = w / el.vbw;
