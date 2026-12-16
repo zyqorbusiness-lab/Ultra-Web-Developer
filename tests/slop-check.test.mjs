@@ -230,6 +230,36 @@ test('tiny-text judges the last font-size a selector declares, not every block t
   assert.match(page('p{font-size:16px}@media (max-width:640px){p{font-size:8px}}'), /tiny-text/, 'a tiny conditional size is still judged');
 });
 
+// A220: every rule that judges one declaration now reads the last block that declares it, so an override in the same
+// block or in a later one is clean. Each pair below is the control that must still fire and the same page with the
+// declaration overridden, which must not: the shape is the A207/A218 false positive, closed rule by rule.
+const OVERRIDES = [
+  ['tiny-text', 'p{font-size:8px}', 'p{font-size:8px}p{font-size:16px}'],
+  ['all-caps-body', 'p{text-transform:uppercase}', 'p{text-transform:uppercase}p{text-transform:none}'],
+  ['long-lines', 'p{max-width:120ch}', 'p{max-width:120ch}p{max-width:60ch}'],
+  ['justified-text', 'p{text-align:justify}', 'p{text-align:justify}p{text-align:left}'],
+  ['tight-line-height', 'p{line-height:1.1}', 'p{line-height:1.1}p{line-height:1.6}'],
+  ['gradient-text', 'h1{background:linear-gradient(90deg,#f00,#fa0);-webkit-background-clip:text;color:transparent}', 'h1{background:linear-gradient(90deg,#f00,#fa0);-webkit-background-clip:text;color:transparent}h1{-webkit-background-clip:border-box}'],
+  ['three-equal-cards', '.cards{grid-template-columns:repeat(3,1fr)}', '.cards{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,1fr)}'],
+  ['organic-clip-path', 'p{clip-path:polygon(0 0,10% 0,20% 5%,30% 0,40% 5%,50% 0,60% 5%,70% 0,80% 5%,90% 0,100% 5%,100% 100%,0 100%)}', 'p{clip-path:polygon(0 0,10% 0,20% 5%,30% 0,40% 5%,50% 0,60% 5%,70% 0,80% 5%,90% 0,100% 5%,100% 100%,0 100%)}p{clip-path:none}'],
+  ['hard-offset-shadow', 'p{box-shadow:4px 4px 0 #111}', 'p{box-shadow:4px 4px 0 #111}p{box-shadow:none}'],
+  ['transition-all', 'p{transition:all .3s}', 'p{transition:all .3s}p{transition:color .3s}'],
+  ['buried-raster', '.hero-image{opacity:.1}', '.hero-image{opacity:.1}.hero-image{opacity:1}'],
+  ['placeholder-colors', '.placeholder{background:#ccc}', '.placeholder{background:#ccc}.placeholder{background:#1d4ed8}'],
+  ['cursor-none', 'html{cursor:none}', 'html{cursor:none}html{cursor:auto}'],
+  ['gray-on-color', 'p{color:#888;background:#c00}', 'p{color:#888;background:#c00}p{background:#fff}'],
+  ['grid-background', 'body{background:linear-gradient(#eee 1px,transparent 1px);background-size:24px 24px}', 'body{background:linear-gradient(#eee 1px,transparent 1px);background-size:24px 24px}body{background-size:auto}'],
+];
+const SHELL = '<div class="cards"><h1>Heading</h1><p>Body copy that is long enough to be read as a paragraph of text here.</p><img class="hero-image" src="data:," alt=""><div class="placeholder"></div></div>';
+test('a declaration that a later block overrides is judged at its last value, rule by rule', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-override-all-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style>${SHELL}`); return run(d).stdout; };
+  for (const [rule, control, fixed] of OVERRIDES) {
+    assert.match(page(control), new RegExp(`(FAIL|WARN) ${rule}:`), `${rule} must still fire on the control`);
+    assert.doesNotMatch(page(fixed), new RegExp(`(FAIL|WARN) ${rule}:`), `${rule} must be clean once the declaration is overridden`);
+  }
+});
+
 // A216: an rgb() channel is a number or a percentage. CSS Color 4 allows both and design tools emit both, so
 // `rgb(60% 60% 60%)` is the same colour as `rgb(153,153,153)`; the reader took digits only, so a low-contrast pair
 // written with percentages was skipped instead of measured and passed the gate.
