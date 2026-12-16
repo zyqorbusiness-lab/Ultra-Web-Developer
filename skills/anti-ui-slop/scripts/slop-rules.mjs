@@ -11,8 +11,10 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 const READING = /(^|[\s,>+~])(p|li|article|blockquote|\.lead|\.copy|\.text|\.body)(?![\w-])/i;
 const isLabel = (body) => { const fs = decl(body, 'font-size'), f = px(fs), em = String(fs || '').trim().match(/^([\d.]+)em$/), ls = decl(body, 'letter-spacing'); return (f !== null && f <= 14) || (em && parseFloat(em[1]) <= 0.9) || (ls && parseFloat(ls) >= 0.04 && /em$/.test(ls.trim())); };
 // The same three identical columns get written two ways in real CSS: repeat(3, 1fr) and a plain list of three equal
-// tracks. They render the same row, so both count. A mixed row (1fr 2fr 1fr) and a two-track row are not this tell.
-const TRACK = /^(?:[\d.]+fr|minmax\([^)]*\)|[\d.]+%|auto)$/;
+// tracks. They render the same row, so both count, in whatever unit the tracks are written: fr, px, rem or percent.
+// A mixed row (1fr 2fr 1fr) and a two-track row are not this tell, and neither is `auto auto auto`, because auto
+// tracks size to their content and are not equal columns.
+const TRACK = /^(?:[\d.]+fr|[\d.]+(?:px|rem)|[\d.]+%|minmax\([^)]*\))$/;
 const threeEqualTracks = (body) => {
   const m = body.match(/grid-template-columns\s*:\s*([^;}]+)/i);
   if (!m) return false;
@@ -101,7 +103,7 @@ export const RULES = [
     check: ({ blocks }) => { const n = blocks.filter((b) => /(?:^|[;\s])-?(?:webkit-)?backdrop-filter\s*:\s*(?!none)/i.test(b.body)).length; return n > 3 ? [{ detail: `${n} rules with a backdrop-filter: glass on everything stops meaning anything; keep it to nav and one sheet` }] : []; } },
   { id: 'emoji-icons', sev: 'WARN', threshold: '3 or more emoji characters in the page text',
     check: ({ visible }) => { const n = (visible.match(/\p{Extended_Pictographic}/gu) || []).filter((c) => !/[\u00a9\u00ae\u2122\u2190-\u21ff\u2600-\u2612\u2713\u2714]/.test(c)).length; return n >= 3 ? [{ detail: `${n} emoji in the text: emoji used as icons look unfinished; draw or pick a real icon set` }] : []; } },
-  { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns of three equal tracks, written as repeat(3, 1fr|minmax) or as three identical track values, on a selector containing card, feature or tile',
+  { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns of three equal tracks, written as repeat(3, 1fr|minmax) or as three identical track values in fr, px, rem or percent, on a selector containing card, feature or tile; auto tracks are not equal columns',
     check: ({ blocks }) => blocks.filter((b) => /card|feature|tile/i.test(b.sel) && threeEqualTracks(b.body)).map((b) => ({ detail: `"${b.sel}": three identical columns of cards, the default feature row; vary size or rhythm` })) },
   { id: 'default-font', sev: 'WARN', threshold: 'every declared first font family is a default (Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, Segoe UI, Poppins, Lato, Montserrat) and there is no @font-face',
     check: ({ css }) => { const f = FAMILIES(css); return f.length && f.every((x) => GENERIC.has(x)) && !/@font-face/i.test(css) ? [{ detail: `only default fonts (${[...new Set(f)].join(', ')}): the page has no typographic voice of its own` }] : []; } },
