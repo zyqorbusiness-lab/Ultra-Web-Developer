@@ -18,6 +18,12 @@ const files = fs.statSync(target).isDirectory() ? walk(target) : [target];
 const read = (f) => fs.readFileSync(f, 'utf8');
 const htmlFiles = files.filter((f) => /\.html?$/i.test(f));
 const html = htmlFiles.map(read).join('\n');
+// Every <style> block counts, including one inside an inert <template>. Template contents are cloned into the document
+// when the template is instantiated and the style applies then, so the small label or the low-contrast pair it declares is
+// what a real page renders the moment that template is used. Staying silent because the code path is lazy would be the
+// same class of hole as a bound that cannot render above its first argument. A template that is never instantiated would
+// be a false positive, and the source cannot tell us that, so the default is to measure it and let the
+// `slop-check: allow <rule-id> - <reason>` line cover the rare template that genuinely never ships.
 let css = files.map((f) => (/\.css$/i.test(f) ? read(f) : [...read(f).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n'))).join('\n');
 const seenCss = new Set(files.map((f) => path.resolve(f)));
 for (const f of htmlFiles) for (const m of read(f).matchAll(/<link\b[^>]*>/gi)) {   // stylesheets linked from the pages count, even outside the folder; each resolved file counts once, at the first page that links it

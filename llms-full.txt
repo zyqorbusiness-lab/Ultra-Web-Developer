@@ -781,9 +781,14 @@ measured), a cache-busting query and an uppercase extension on `og:image`, `slop
 `copy-lint` on an icon-only link with `aria-label`, a decorative empty `alt`, and an em dash inside `pre`, `code`,
 comments, scripts and `noscript`.
 
-Two probes that are not defects: `<details><summary>More</summary>` is flagged as generic button text (a copy
-judgement, left alone), and a `<style>` inside an inert `<template>` is measured (defensible, because the style applies
-once the template is instantiated).
+Two probes that are judgements rather than defects. `<details><summary>More</summary>` is flagged as generic button
+text, and that stays: it is a copy call for the reviewer, not something a machine should decide. A `<style>` inside an
+inert `<template>` is measured, and that also stays, by design: the contents of a template are cloned into the document
+when it is instantiated and the style applies then, so a small label or a low-contrast pair it declares is what a real
+page renders the moment that template is used. Staying silent because the code path is lazy would be the same class of
+hole as a bound that cannot render above its first argument - the rule would be quiet about a real size. The only case
+where measuring is wrong is a template that is never instantiated, and the source cannot tell us that, so the default is
+to measure and the `slop-check: allow <rule-id> - <reason>` line covers the rare template that genuinely never ships.
 
 ## CI
 
