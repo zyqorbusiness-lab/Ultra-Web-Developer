@@ -10,6 +10,17 @@ const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const READING = /(^|[\s,>+~])(p|li|article|blockquote|\.lead|\.copy|\.text|\.body)(?![\w-])/i;
 const isLabel = (body) => { const fs = decl(body, 'font-size'), f = px(fs), em = String(fs || '').trim().match(/^([\d.]+)em$/), ls = decl(body, 'letter-spacing'); return (f !== null && f <= 14) || (em && parseFloat(em[1]) <= 0.9) || (ls && parseFloat(ls) >= 0.04 && /em$/.test(ls.trim())); };
+// The same three identical columns get written two ways in real CSS: repeat(3, 1fr) and a plain list of three equal
+// tracks. They render the same row, so both count. A mixed row (1fr 2fr 1fr) and a two-track row are not this tell.
+const TRACK = /^(?:[\d.]+fr|minmax\([^)]*\)|[\d.]+%|auto)$/;
+const threeEqualTracks = (body) => {
+  const m = body.match(/grid-template-columns\s*:\s*([^;}]+)/i);
+  if (!m) return false;
+  const v = m[1].trim().toLowerCase();
+  if (/^repeat\(\s*3\s*,\s*(?:1fr|minmax\([^)]*\))\s*\)$/.test(v)) return true;
+  const tracks = v.replace(/\([^)]*\)/g, (x) => x.replace(/\s+/g, '')).split(/\s+/).filter(Boolean);
+  return tracks.length === 3 && tracks.every((t) => TRACK.test(t)) && tracks[0] === tracks[1] && tracks[1] === tracks[2];
+};
 const all = (css, re) => [...css.matchAll(re)];
 const gradients = (css) => all(css, /(?:linear|radial|conic)-gradient\(([^;]*)/gi).map((m) => m[1]);
 const FAMILIES = (css) => all(css, /font-family\s*:\s*([^;}]+)/gi).map((m) => m[1].split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase());
@@ -90,8 +101,8 @@ export const RULES = [
     check: ({ blocks }) => { const n = blocks.filter((b) => /(?:^|[;\s])-?(?:webkit-)?backdrop-filter\s*:\s*(?!none)/i.test(b.body)).length; return n > 3 ? [{ detail: `${n} rules with a backdrop-filter: glass on everything stops meaning anything; keep it to nav and one sheet` }] : []; } },
   { id: 'emoji-icons', sev: 'WARN', threshold: '3 or more emoji characters in the page text',
     check: ({ visible }) => { const n = (visible.match(/\p{Extended_Pictographic}/gu) || []).filter((c) => !/[\u00a9\u00ae\u2122\u2190-\u21ff\u2600-\u2612\u2713\u2714]/.test(c)).length; return n >= 3 ? [{ detail: `${n} emoji in the text: emoji used as icons look unfinished; draw or pick a real icon set` }] : []; } },
-  { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns repeat(3, 1fr|minmax) on a selector containing card, feature or tile',
-    check: ({ blocks }) => blocks.filter((b) => /card|feature|tile/i.test(b.sel) && /grid-template-columns\s*:\s*repeat\(\s*3\s*,\s*(1fr|minmax\([^)]*\))\s*\)/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": three identical columns of cards, the default feature row; vary size or rhythm` })) },
+  { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns of three equal tracks, written as repeat(3, 1fr|minmax) or as three identical track values, on a selector containing card, feature or tile',
+    check: ({ blocks }) => blocks.filter((b) => /card|feature|tile/i.test(b.sel) && threeEqualTracks(b.body)).map((b) => ({ detail: `"${b.sel}": three identical columns of cards, the default feature row; vary size or rhythm` })) },
   { id: 'default-font', sev: 'WARN', threshold: 'every declared first font family is a default (Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, Segoe UI, Poppins, Lato, Montserrat) and there is no @font-face',
     check: ({ css }) => { const f = FAMILIES(css); return f.length && f.every((x) => GENERIC.has(x)) && !/@font-face/i.test(css) ? [{ detail: `only default fonts (${[...new Set(f)].join(', ')}): the page has no typographic voice of its own` }] : []; } },
   { id: 'too-many-fonts', sev: 'WARN', threshold: 'more than 3 distinct first font families (monospace and generic keywords excluded)',

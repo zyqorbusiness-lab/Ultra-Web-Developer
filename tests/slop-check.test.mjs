@@ -25,6 +25,19 @@ test('numbered-section-labels: a numbered section hiding inside a list row is st
   assert.doesNotMatch(page('<ul>' + [1, 2, 3].map((n) => row(n, 'First project')).join('') + '</ul>'), /numbered-section-labels/, 'short rows are list numbering');
 });
 
+// The rule used to read only `repeat(3, 1fr)`, so a hand-written `1fr 1fr 1fr` row, the same three identical card
+// columns, passed silently. Both spellings render the same row and both count now; a mixed row and a two-track row
+// still do not, so the rule did not become "any grid on a card selector".
+test('three-equal-cards reads three equal tracks however they are written, and leaves a mixed row alone', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-grid-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><div class="cards"><p>a</p><p>b</p><p>c</p></div>`); return run(d).stdout; };
+  assert.match(page('.cards{display:grid;grid-template-columns:1fr 1fr 1fr}'), /three-equal-cards/, 'three identical fr tracks');
+  assert.match(page('.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}'), /three-equal-cards/, 'three identical minmax tracks');
+  assert.match(page('.cards{display:grid;grid-template-columns:repeat(3,1fr)}'), /three-equal-cards/, 'the repeat() spelling still counts');
+  assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:1fr 2fr 1fr}'), /three-equal-cards/, 'a mixed row is not three equal columns');
+  assert.doesNotMatch(page('.cards{display:grid;grid-template-columns:1fr 1fr}'), /three-equal-cards/, 'two tracks are not three');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
