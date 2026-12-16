@@ -73,7 +73,21 @@ const sizeNote = (raw, v) => (minUnresolved(raw) ? 'min() with an argument that 
 // a page that renders at 16px, and hid a later override.
 const lastDecl = (body, prop) => { const re = new RegExp("(?:^|[;\\s])" + prop + "\\s*:\\s*([^;]+)", "gi"); let out = null; for (const m of body.matchAll(re)) out = { value: m[1].trim(), index: m.index }; return out; };
 const decl = (body, prop) => { const d = lastDecl(body, prop); return d ? d.value : null; };
-const hex = (s) => { const m = String(s).match(/#([0-9a-f]{3}|[0-9a-f]{6})\b/i); if (m) { let h = m[1]; if (h.length === 3) h = [...h].map((c) => c + c).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); } const r = String(s).match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i); return r ? [+r[1], +r[2], +r[3]] : null; };
+// A colour is read in every spelling that names the same RGB triple: hex with 3, 4, 6 or 8 digits (4 and 8 carry an alpha
+// byte), rgb()/rgba() and hsl()/hsla(), comma or space separated, with percentages and a slash alpha. A translucent colour
+// returns null, because contrast against it depends on what shows through, which is the same skip rgba() always had.
+const hue2rgb = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+const hslRgb = (body) => {
+  const parts = String(body).replace(/\//g, ' ').split(/[\s,]+/).filter(Boolean);
+  if (parts.length < 3) return null;
+  const a = parts[3];
+  if (a !== undefined && (String(a).endsWith('%') ? parseFloat(a) < 100 : parseFloat(a) < 1)) return null;
+  const h = parseFloat(parts[0]) / 360, sat = parseFloat(parts[1]) / 100, l = parseFloat(parts[2]) / 100;
+  if ([h, sat, l].some((x) => Number.isNaN(x))) return null;
+  const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
+  return [hue2rgb(p, q, h + 1 / 3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1 / 3)].map((x) => Math.max(0, Math.min(255, Math.round(x * 255))));
+};
+const hex = (s) => { const str = String(s); const m = str.match(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b/i); if (m) { const h = m[1]; if (h.length === 4 || h.length === 8) { if (parseInt(h.length === 4 ? h[3] + h[3] : h.slice(6), 16) < 255) return null; } if (h.length === 3 || h.length === 4) { const b = h.slice(0, 3); return [0, 1, 2].map((i) => parseInt(b[i] + b[i], 16)); } return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); } const hsl = str.match(/hsla?\(([^)]*)\)/i); if (hsl) return hslRgb(hsl[1]); const r = str.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i); return r ? [+r[1], +r[2], +r[3]] : null; };
 const solid = (s) => { s = String(s ?? ''); if (/var\(|color-mix\(|gradient\(|url\(/i.test(s)) return null; const r = s.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i); if (r) { const a = r[4]; if (a !== undefined && (String(a).endsWith('%') ? parseFloat(a) < 100 : parseFloat(a) < 1)) return null; return [+r[1], +r[2], +r[3]]; } return hex(s); };
 const hue = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
 const sat = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
@@ -246,7 +260,7 @@ export const RULES = [
   { id: 'long-lines', sev: 'WARN', threshold: 'max-width over 75ch on reading text',
     check: ({ blocks }) => blocks.flatMap((b) => { const m = (decl(b.body, 'max-width') || '').match(/^([\d.]+)ch$/); return m && +m[1] > 75 && READING.test(b.sel) ? [{ detail: `"${b.sel}": max-width ${m[1]}ch; lines above about 75 characters tire the eye` }] : []; }) },
   { id: 'purple-blue-gradient', sev: 'WARN', threshold: 'a gradient with two or more stops of hue 230-300 and saturation over 0.35 (the violet-to-blue default)',
-    check: ({ css }) => gradients(css).flatMap((g) => { const hs = [...g.matchAll(/#[0-9a-f]{3,6}\b|rgba?\([^)]*\)/gi)].map((m) => hex(m[0])).filter(Boolean).filter((c) => sat(c) > 0.35).map(hue).filter((h) => h >= 230 && h <= 300); return hs.length >= 2 ? [{ detail: `gradient with ${hs.length} violet/blue stops: the default AI-template gradient` }] : []; }) },
+    check: ({ css }) => gradients(css).flatMap((g) => { const hs = [...g.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)].map((m) => hex(m[0])).filter(Boolean).filter((c) => sat(c) > 0.35).map(hue).filter((h) => h >= 230 && h <= 300); return hs.length >= 2 ? [{ detail: `gradient with ${hs.length} violet/blue stops: the default AI-template gradient` }] : []; }) },
   { id: 'gradient-text', sev: 'WARN', threshold: 'background-clip:text (or -webkit-) together with a gradient',
     check: ({ blocks }) => blocks.filter((b) => /(-webkit-)?background-clip\s*:\s*text/i.test(b.body) && /gradient\(/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": gradient-filled text` })) },
   { id: 'glass-overuse', sev: 'WARN', threshold: 'more than 3 backdrop-filter rules, one rule being one glass surface (a rule with its -webkit- prefix is still one surface)',
@@ -297,7 +311,7 @@ export const RULES = [
   { id: 'grid-background', sev: 'WARN', threshold: 'a block tiling a linear-gradient at a small square background-size (both sides equal, 160px or less); radial dot grids and percentage sizes are not read',
     check: ({ blocks }) => blocks.filter((b) => /background(-image)?\s*:[^;}]*linear-gradient/i.test(b.body)).flatMap((b) => { const m = b.body.match(/background-size\s*:\s*([\d.]+)px\s+([\d.]+)px/i); return m && m[1] === m[2] && +m[1] <= 160 ? [{ detail: `"${b.sel}": a tiled linear-gradient at ${m[1]}px squares: the graph-paper backdrop; texture should come from the world, not a default grid` }] : []; }) },
   { id: 'radial-halo', sev: 'WARN', threshold: 'a radial-gradient that fades a saturated blue, violet or cyan stop (hue 170-300, saturation over 0.4) to transparent; hard-stop dot patterns and unresolvable var() colours are skipped',
-    check: ({ css }) => all(css, /radial-gradient\(([^;]*)/gi).flatMap((m) => { const g = m[1]; if (!/transparent|rgba?\([^)]*[,/]\s*0(?:\.0+)?\s*\)/i.test(g)) return []; const hit = [...g.matchAll(/#[0-9a-f]{3,6}\b|rgba?\([^)]*\)/gi)].map((x) => hex(x[0])).filter(Boolean).find((c) => sat(c) > 0.4 && hue(c) >= 170 && hue(c) <= 300); return hit ? [{ detail: `radial-gradient fading a saturated cool colour to transparent: the stock glow blob behind a hero; light the scene or leave it flat` }] : []; }) },
+    check: ({ css }) => all(css, /radial-gradient\(([^;]*)/gi).flatMap((m) => { const g = m[1]; if (!/transparent|rgba?\([^)]*[,/]\s*0(?:\.0+)?\s*\)/i.test(g)) return []; const hit = [...g.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)].map((x) => hex(x[0])).filter(Boolean).find((c) => sat(c) > 0.4 && hue(c) >= 170 && hue(c) <= 300); return hit ? [{ detail: `radial-gradient fading a saturated cool colour to transparent: the stock glow blob behind a hero; light the scene or leave it flat` }] : []; }) },
   { id: 'numbered-section-labels', sev: 'WARN', threshold: '3 or more elements whose whole text is a zero-padded numeral 01-09 (span, div, p, small, em, strong); table cells, options and inputs are not read, and neither is a numeral inside a short list item with no heading in it',
     // the tell is a run of 01/02/03 labels dressing up ordinary sections; a true index or catalog earns it, which is why this is WARN
     check: ({ html }) => {

@@ -200,6 +200,21 @@ test('tiny-text reads min() and max() as bounds: vw resolved at 320px, an unreso
   assert.match(rules, /320px/, 'the threshold text states the viewport a vw argument resolves at');
 });
 
+// C295: the colour reader accepted only a 3- or 6-digit #hex or an rgb()/rgba() triple, so a low-contrast pair written
+// in hsl() was skipped entirely and passed the gate. A colour is the same RGB triple however it is spelled; a
+// translucent one still returns null, because contrast against it depends on what shows through.
+test('low-contrast reads hsl() in both syntaxes and still skips a translucent colour', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-hsl-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>p{${css}}</style><p>Readable body copy here that is long enough to count as a paragraph.</p>`); return run(d).stdout; };
+  assert.match(page('color:#ccc;background:#fff'), /low-contrast/, 'the hex pair is the baseline');
+  assert.match(page('color:hsl(0,0%,80%);background:hsl(0,0%,100%)'), /low-contrast/, 'an hsl pair names the same grey on white');
+  assert.match(page('color:hsl(0 0% 80%);background:hsl(0 0% 100%)'), /low-contrast/, 'the space-separated hsl syntax is read too');
+  assert.doesNotMatch(page('color:hsl(0,0%,10%);background:hsl(0,0%,100%)'), /low-contrast/, 'a readable hsl pair is clean');
+  assert.doesNotMatch(page('color:#cccccc80;background:#fff'), /low-contrast/, 'an 8-digit hex with alpha is translucent and stays skipped');
+  assert.doesNotMatch(page('color:hsla(0,0%,80%,.5);background:#fff'), /low-contrast/, 'hsla with alpha stays skipped');
+  assert.doesNotMatch(page('color:rgba(204,204,204,.5);background:#fff'), /low-contrast/, 'rgba with alpha stays skipped, as before');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
