@@ -29,3 +29,28 @@ test('folder parity tests m.html on phone and catches a phone-only label failure
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('folder parity cannot pass when only a secondary page has small text', { skip }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'parity-secondary-'));
+  const page = (size) => `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><p style="font-size:${size}px">Harbour information</p>`;
+  try {
+    writeFileSync(join(dir, 'index.html'), page(16));
+    writeFileSync(join(dir, 'hours.html'), page(11));
+    const r = spawnSync(process.execPath, [join(root, 'tools/parity-site.mjs'), dir], {
+      encoding: 'utf8', timeout: 90000, env: { ...process.env, PLAYWRIGHT: pathToFileURL(pkg).href },
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /PARITY FAIL \/hours\.html/);
+    const base = join(dir, '.build/parity');
+    const index = JSON.parse(readFileSync(join(base, 'pages.json'), 'utf8'));
+    assert.deepEqual(index.map(({ page, status }) => [page, status]), [['/', 'PASS'], ['/hours.html', 'FAIL']]);
+    for (const { page: name, report: file } of index) {
+      const rows = JSON.parse(readFileSync(join(base, file), 'utf8'));
+      assert.equal(rows.length, 10);
+      for (const row of rows) {
+        assert.equal(new URL(row.requestedUrl).pathname, name);
+        assert.deepEqual(row.fails, name === '/' ? [] : ['small-text'], row.size);
+      }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
