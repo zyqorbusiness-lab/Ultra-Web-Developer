@@ -10,6 +10,19 @@ const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const READING = /(^|[\s,>+~])(p|li|article|blockquote|\.lead|\.copy|\.text|\.body)(?![\w-])/i;
 const isLabel = (body) => { const fs = decl(body, 'font-size'), f = px(fs), em = String(fs || '').trim().match(/^([\d.]+)em$/), ls = decl(body, 'letter-spacing'); return (f !== null && f <= 14) || (em && parseFloat(em[1]) <= 0.9) || (ls && parseFloat(ls) >= 0.04 && /em$/.test(ls.trim())); };
+// A radius is read as the four corners it paints, so the one-value and four-value spellings of the same radius are
+// one value. A two-value form sets top-left/bottom-right and top-right/bottom-left; a three-value form sets the
+// bottom-left from the top-right. Anything longer, or an elliptical `h / v` pair, is left as written.
+const corners = (v) => {
+  const s = v.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (s.includes('/')) return s;
+  const parts = s.split(' ').filter(Boolean);
+  if (!parts.length || parts.length > 4) return s;
+  const four = parts.length === 1 ? [parts[0], parts[0], parts[0], parts[0]]
+    : parts.length === 2 ? [parts[0], parts[1], parts[0], parts[1]]
+    : parts.length === 3 ? [parts[0], parts[1], parts[2], parts[1]] : parts;
+  return four.join(' ');
+};
 // A shadow is counted by its value, not by how it was typed: spacing, a zero unit, a leading or trailing zero, and
 // the colour notation itself (`#00000033`, `rgba(0,0,0,.2)`, `rgb(0 0 0 / 20%)`, `black`) all describe the same
 // shadow, and a raw-string comparison told them apart.
@@ -161,8 +174,8 @@ export const RULES = [
     check: ({ blocks }) => blocks.filter((b) => { const c = solid(decl(b.body, 'color')), g = solid(decl(b.body, 'background(?:-color)?')); return c && g && ((!c[0] && !c[1] && !c[2] && g.every((v) => v === 255)) || (c.every((v) => v === 255) && !g[0] && !g[1] && !g[2])); }).map((b) => ({ detail: `"${b.sel}": pure black on pure white; tint both a little` })) },
   { id: 'low-contrast', sev: 'WARN', failAt: '<3:1', threshold: 'a rule that declares both a resolvable color and background (hex or fully opaque rgb): ratio under 4.5 WARN, under 3 FAIL; var(), color-mix(), gradients and translucent rgba are skipped, not failed',
     check: ({ blocks }) => blocks.flatMap((b) => { const c = solid(decl(b.body, 'color')), g = solid(decl(b.body, 'background(?:-color)?')); if (!c || !g) return []; const r = ratio(c, g); return r < 4.5 ? [{ sev: r < 3 ? 'FAIL' : 'WARN', detail: `"${b.sel}": contrast ${r.toFixed(2)}:1 (needs 4.5:1)` }] : []; }) },
-  { id: 'uniform-radius', sev: 'WARN', threshold: '6 or more border-radius declarations all with the same value (pills and circles excluded)',
-    check: ({ css }) => { const v = all(css, /border-radius\s*:\s*([^;}]+)/gi).map((m) => m[1].trim()).filter((x) => !/^0\b|50%|999|9999|inherit|var\(/.test(x)); return v.length >= 6 && new Set(v).size === 1 ? [{ detail: `${v.length} uses of border-radius ${v[0]} and no other: one radius for everything hides hierarchy` }] : []; } },
+  { id: 'uniform-radius', sev: 'WARN', threshold: '6 or more border-radius declarations all with the same value, read as four corners so 12px and 12px 12px 12px 12px are one radius (pills and circles excluded)',
+    check: ({ css }) => { const v = all(css, /border-radius\s*:\s*([^;}]+)/gi).map((m) => m[1].trim()).filter((x) => !/^0\b|50%|999|9999|inherit|var\(/.test(x)); const keys = v.map(corners); return v.length >= 6 && new Set(keys).size === 1 ? [{ detail: `${v.length} uses of border-radius ${v[0]} and no other: one radius for everything hides hierarchy` }] : []; } },
   { id: 'uniform-shadow', sev: 'WARN', threshold: '5 or more identical box-shadow declarations, compared by value so spacing, number format and colour notation do not split them; inset hairline rings and 1px inset top highlights (blur 0, spread 1px or less, inset written before or after the lengths) are depth marks, exempt',
     check: ({ css }) => { const hairline = (x) => { if (!/(^|\s)inset(\s|$)/i.test(x)) return false; const t = x.replace(/^\s*inset\s+/i, '').replace(/\s+inset\s*$/i, '').trim(); const m2 = t.match(/^(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?(?:\s+([\d.]+)(?:px)?)?/i); return !!m2 && +m2[3] === 0 && +(m2[4] || 0) <= 1; }; const m = new Map(); for (const x of all(css, /box-shadow\s*:\s*([^;}]+)/gi).map((y) => y[1].trim())) if (x !== 'none' && !/^var\(/.test(x) && !hairline(x)) m.set(sameShadow(x), (m.get(sameShadow(x)) || 0) + 1); return [...m].filter(([, n]) => n >= 5).map(([x, n]) => ({ detail: `the same shadow "${x.slice(0, 40)}" used ${n} times: depth should differ by layer` })); } },
   { id: 'glow-shadow', sev: 'WARN', threshold: 'box-shadow with no offset, blur 40px or more and a saturated violet/blue/cyan colour',

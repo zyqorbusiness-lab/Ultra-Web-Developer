@@ -71,6 +71,19 @@ test('uniform-shadow counts the same shadow however it is typed, and leaves vari
   assert.match(five('0 0 0 1px rgba(0,0,0,.06)'), /uniform-shadow/, 'a non-inset ring is a repeated shadow, not an inset depth mark');
 });
 
+// uniform-radius compared the declaration text, so three cards at 12px and three written 12px 12px 12px 12px were two
+// values and the rule stayed silent. It reads the four corners now; genuinely different radii and pills still pass.
+test('uniform-radius reads one radius however many corners it is written with', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-radius-'));
+  const six = (vals) => { writeFileSync(join(d, 'index.html'), `<style>${vals.map((v, i) => `.s${i}{border-radius:${v}}`).join('')}</style><p>Text here.</p>`); return run(d).stdout; };
+  assert.match(six(['12px', '12px', '12px', '12px 12px 12px 12px', '12px 12px 12px 12px', '12px 12px 12px 12px']), /uniform-radius/, 'the shorthand and the four-value form are one radius');
+  assert.match(six(['12px 12px', '12px 12px', '12px 12px', '12px', '12px', '12px']), /uniform-radius/, 'the two-value form is the same radius');
+  assert.match(six(['12px 12px 12px', '12px 12px 12px', '12px 12px 12px', '12px', '12px', '12px']), /uniform-radius/, 'the three-value form is the same radius');
+  assert.match(six(['12px 0 12px 0', '12px 0', '12px 0', '12px 0', '12px 0', '12px 0']), /uniform-radius/, 'an asymmetric radius written short and long is one radius');
+  assert.doesNotMatch(six(['8px', '12px', '16px', '4px', '24px', '6px']), /uniform-radius/, 'different radii are not one radius');
+  assert.doesNotMatch(six(['999px', '999px', '999px', '999px', '999px', '999px']), /uniform-radius/, 'a pill stays exempt');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
