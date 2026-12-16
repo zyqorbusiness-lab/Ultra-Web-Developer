@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 // consistency.mjs: the faults a reviewer marks by eye, found in a real browser.
 //
+// A browser checker: it launches Chromium and sweeps widths, so it takes one page at a time - a URL, or a file - and
+// about a minute per page with --quick. Passing it a folder is not an input it accepts and leaves it waiting with no
+// output, which looks like a hang; it was a wrong call, not a fault. It is not part of the ship gate, so nothing in the
+// delivery path depends on it.
+//
 // Usage (serve the page, or pass the file; use your own Chrome profile folder):
 //   node consistency.mjs <url or file> [--widths 1440,1024,820,768,390] --profile <dir>
 //     [--category "kettle"] [--audience "small offices"] [--place "Porto,Ribeira"]
