@@ -72,33 +72,38 @@ const COLOUR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g;
 const sameRgb = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 const BANNED_RGB = [[99, 102, 241], [168, 85, 247], [112, 0, 255], [15, 23, 42], [226, 255, 50], [204, 255, 0], [212, 255, 0], [0, 240, 255]];
 flag([...String(cssText).matchAll(COLOUR_TOKEN)].some((t) => BANNED_RGB.some((b) => sameRgb(colourOf(t[0]), b))), 'banned AI/neon hex colour (#6366F1, #A855F7, #0F172A, acid lime, cyber cyan...): this colour appears somewhere in the stylesheet, including in rules nothing uses - it is an occurrence rule, not a statement about what the page renders');
-// The background value has to start with the colour, as it did before: a gradient's stops are not the page background.
-// A background is judged at the last value its selector declares, not at every block that mentions one: a reset
-// `body{background:#fff}` followed by the real canvas `body{background:#f5f2eb}` renders warm paper, and flagging the
-// reset is the A218 false positive in this checker (A221). A later declaration inside an at-rule only applies at that
-// condition, so it is judged on its own rather than replacing the earlier one; an `@` in the gap marks it conditional.
-// An inline style attribute has no selector to share, so its own last declaration is what the element ships.
-const BG_DECL = /(?:^|[;\s])(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/gi;
-const lastBgIn = (body) => { const all = [...String(body).matchAll(BG_DECL)]; return all.length ? all[all.length - 1][1] : null; };
-const bgLast = new Map(), bgExtra = [];
-for (const m of String(cssText).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-  const sel = m[1].trim().replace(/\s+/g, ' '), value = lastBgIn(m[2]); if (value === null) continue;
-  const end = m.index + m[0].length, prev = bgLast.get(sel);
-  if (prev !== undefined && /@/.test(String(cssText).slice(prev.end, m.index))) bgExtra.push(value); else bgLast.set(sel, { value, end });
-}
-const bgInline = [...text.filter(([f]) => ext(f) === '.html').map(([, t]) => t).join('\n').matchAll(/style="([^"]*)"/g)].map((m) => lastBgIn(m[1])).filter((v) => v !== null);
-flag([...[...bgLast.values()].map((x) => x.value), ...bgExtra, ...bgInline].some((v) => opaqueColour(v) && (sameRgb(colourOf(v), [0, 0, 0]) || sameRgb(colourOf(v), [255, 255, 255]))), 'pure black or pure white background');
+// A declaration is judged at the last value its selector declares, not at every block that mentions one: a reset
+// `body{background:#fff}` followed by the real canvas `body{background:#f5f2eb}` renders warm paper, and a shadow or an
+// animation cancelled in a later block is not on the page at all (A218 for slop-check, A221 here). A later declaration
+// inside an at-rule only applies at that condition, so it is judged on its own rather than replacing the earlier one; an
+// `@` in the gap marks it conditional, which errs towards reporting. An inline style attribute has no selector to share,
+// so its own last declaration is what the element ships. The value has to start with the declaration, as before: a
+// gradient's stops are not the page background.
+const effectiveValues = (pattern) => {
+  const last = new Map(), extra = [];
+  for (const m of String(cssText).matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim().replace(/\s+/g, ' '), all = [...String(m[2]).matchAll(pattern)];
+    if (!all.length) continue;
+    const value = all[all.length - 1][1], end = m.index + m[0].length, prev = last.get(sel);
+    if (prev !== undefined && /@/.test(String(cssText).slice(prev.end, m.index))) extra.push(value); else last.set(sel, { value, end });
+  }
+  const inline = [...text.filter(([f]) => ext(f) === '.html').map(([, t]) => t).join('\n').matchAll(/style="([^"]*)"/g)]
+    .map((m) => { const all = [...String(m[1]).matchAll(pattern)]; return all.length ? all[all.length - 1][1] : null; }).filter((v) => v !== null);
+  return [...[...last.values()].map((x) => x.value), ...extra, ...inline];
+};
+const BG_DECL = /(?:^|[;\s])(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/g;
+flag(effectiveValues(BG_DECL).some((v) => opaqueColour(v) && (sameRgb(colourOf(v), [0, 0, 0]) || sameRgb(colourOf(v), [255, 255, 255]))), 'pure black or pure white background');
 flag(/lucide/i.test(all), 'Lucide icons (avoid list: docs/avoid-list.md)');
 // The font shorthand sets the family too: `font: 400 16px/1.4 Inter, sans-serif` is the same page font as
 // `font-family: Inter`, and reading only the longhand let it through.
-flag(/(?:font-family|font)\s*:[^;}]*\b(?:Inter|Geist|Space Grotesk)\b(?! Tight)/i.test(all), 'Inter / Geist / Space Grotesk (avoid list: docs/avoid-list.md)');
+flag(/(?:font-family|font)\s*:[^;}]*\b(?:Inter|Geist|Space Grotesk)\b(?! Tight)/i.test(all), 'Inter / Geist / Space Grotesk (avoid list: docs/avoid-list.md): this font is named somewhere in the stylesheet, including in rules nothing uses - an occurrence rule, not a statement about what the page renders');
 flag(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(visible), 'emoji in visible text (avoid list: docs/avoid-list.md; use SVG icons)');
 flag(/\u2014/.test(visible), 'em dash in visible copy (avoid list: docs/avoid-list.md)');
 flag(/lorem ipsum/i.test(visible), 'lorem ipsum');
 flag(/trusted by|\b\d(?:\.\d)?\s*\/\s*5\b|★|\+\d{2,}%/i.test(visible), 'proof claim (trusted by / star rating / +NN%): only real, permitted proof');
 flag(/hover:scale-105|:hover[^{]*\{[^}]*scale\(1\.0[5-9]\)/i.test(all), 'card bounce on hover (scale 1.05+): keep the frame still, move the image');
-flag(/box-shadow:[^;]*?\b0\s+\d+px\s+\d{2,}px(?!\s+-\d)/i.test(cssText), 'large drop shadow (avoid list: docs/avoid-list.md): use hairlines and a top highlight');
-flag(/animation:[^;]*infinite/i.test(all) && !/prefers-reduced-motion/.test(all), 'infinite animation without a reduced-motion stop');
+flag(effectiveValues(/(?:^|[;\s])box-shadow\s*:\s*([^;}]+)/g).some((v) => /\b0\s+\d+px\s+\d{2,}px(?!\s+-\d)/i.test(v)), 'large drop shadow (avoid list: docs/avoid-list.md): use hairlines and a top highlight');
+flag(effectiveValues(/(?:^|[;\s])animation(?:-name)?\s*:\s*([^;}]+)/g).some((v) => /infinite/i.test(v)) && !/prefers-reduced-motion/.test(all), 'infinite animation without a reduced-motion stop');
 flag(/cdn\.tailwindcss\.com|unpkg\.com\/[^"']*@latest/i.test(all), 'development CDN or @latest in production (pin and self-host)');
 // tier gates
 const MB = 1e6;                  // decimal megabyte: the house convention, set in performance-desktop-max-and-mobile §1 (1 KB = 1000 bytes, 1 MB = 1e6 bytes).

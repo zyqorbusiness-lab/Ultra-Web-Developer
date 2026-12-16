@@ -27,6 +27,17 @@ const runHtml = (html) => {
   return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
 };
 const page = (css) => runHtml(`<!doctype html><html><head><style>${css}</style></head><body><p>Text</p></body></html>`);
+// A222: the same reading for the shadow and animation rules, which read a declaration out of the text scan rather than
+// from the blocks: a shadow or an animation cancelled in a later block is not on the page, so reporting it is the A218
+// false positive again. The font rule stays an occurrence rule by decision, and says so in the flag.
+test('a shadow or an animation cancelled in a later block is not reported', () => {
+  assert.match(page('p{box-shadow:0 8px 40px rgba(0,0,0,.2)}'), /large drop shadow/, 'a large shadow is still reported');
+  assert.doesNotMatch(page('p{box-shadow:0 8px 40px rgba(0,0,0,.2)}p{box-shadow:none}'), /large drop shadow/, 'a shadow cancelled in a later block is clean');
+  assert.match(page('p{animation:pulse 2s infinite}'), /infinite animation/, 'an infinite animation is still reported');
+  assert.doesNotMatch(page('p{animation:pulse 2s infinite}p{animation:none}'), /infinite animation/, 'an animation cancelled in a later block is clean');
+  assert.match(page('p{font-family:Inter,sans-serif}'), /occurrence rule/, 'the font flag says it is an occurrence rule');
+});
+
 test('the background rule judges the last declaration a selector makes', () => {
   assert.match(page('body{background:#fff}'), new RegExp(PURE), 'a pure white canvas is still reported');
   assert.doesNotMatch(page('body{background:#fff}body{background:#f5f2eb}'), new RegExp(PURE), 'a reset followed by the real canvas is clean');
