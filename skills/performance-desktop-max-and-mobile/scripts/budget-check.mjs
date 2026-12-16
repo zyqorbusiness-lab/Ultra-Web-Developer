@@ -2,7 +2,7 @@
 // budget-check.mjs: measure a page against a Zyqor tier budget.
 // Usage: node budget-check.mjs <url> [--tier normal|advanced|premium] [--size 1440x900] [--throttle 4] [--vendor "vendor/,/three"] [--json out.json]
 // Reports transferred bytes by type (own files vs vendor paths), LCP, time-to-content, CLS, long-task total, and fps during a scripted scroll.
-// Time-to-content: from navigation start to the first visible h1 without a painted fixed/absolute cover over >=80%
+// Time-to-content: from navigation start to the first visible h1 without a painted fixed/absolute cover above it over >=80%
 // of the viewport. Limits: NORMAL 2500 ms, ADVANCED 2500 ms, PREMIUM 3000 ms. Not measured within the window = FAIL.
 // Needs Playwright (`npm i -D playwright`, or PLAYWRIGHT=/path/to/playwright-core/index.mjs, CHROME=/path/to/chrome). MIT, Zyqor Studio.
 import fs from 'node:fs'; import zlib from 'node:zlib';
@@ -48,15 +48,44 @@ await page.addInitScript(({ contentLimit }) => {
         return p.content !== 'none' && p.content !== 'normal' && (fill(p.backgroundColor) || p.backgroundImage !== 'none' || p.backdropFilter !== 'none');
       });
   };
+  // Compare the first different stacking context. A child cannot escape the z-order of its own context.
+  // Box-level approximation: it does not model pixel transparency, 3D depth or the browser top layer.
+  const stack = (el) => {
+    const chain = [];
+    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+      const c = getComputedStyle(n);
+      const item = n.parentElement && /(?:flex|grid)$/.test(getComputedStyle(n.parentElement).display);
+      const ranked = c.zIndex !== 'auto' && (c.position !== 'static' || item);
+      const effect = Number(c.opacity) < 1 || c.isolation === 'isolate' || c.mixBlendMode !== 'normal' ||
+        [c.transform, c.translate, c.rotate, c.scale, c.filter, c.backdropFilter, c.perspective, c.clipPath, c.maskImage].some(v => v && v !== 'none') ||
+        /(?:layout|paint|strict|content)/.test(c.contain);
+      if (!(ranked || /^(fixed|sticky)$/.test(c.position) || effect || n === el)) continue;
+      const z = ranked ? Number(c.zIndex) || 0 : 0;
+      const layer = z < 0 ? 0 : ranked || effect || c.position !== 'static' ? (z > 0 ? 3 : 2) : 1;
+      chain.unshift({ n, z, layer });
+    }
+    return chain;
+  };
+  const above = (box, headingStack) => {
+    const coverStack = stack(box);
+    let i = 0;
+    while (coverStack[i] && headingStack[i] && coverStack[i].n === headingStack[i].n) i++;
+    const a = coverStack[i], b = headingStack[i];
+    if (!a || !b) return false;
+    if (a.layer !== b.layer) return a.layer > b.layer;
+    if (a.z !== b.z) return a.z > b.z;
+    return !!(a.n.compareDocumentPosition(b.n) & Node.DOCUMENT_POSITION_PRECEDING);
+  };
   // Start once the initial markup has been parsed, so an h1 earlier in the markup cannot beat a later scrim.
   window.__contentReady = new Promise((done) => {
     const sample = () => {
       const heading = document.querySelector('h1');
       if (heading && viewportFraction(heading.getBoundingClientRect()) > 0 && visible(heading)) {
+        const headingStack = stack(heading);
         const covered = [...document.body.getElementsByTagName('*')].some((el) => {
           if (el === heading || el.contains(heading)) return false;
           const style = getComputedStyle(el);
-          return /^(fixed|absolute)$/.test(style.position) && viewportFraction(el.getBoundingClientRect()) >= 0.8 && visible(el) && paint(el, style);
+          return /^(fixed|absolute)$/.test(style.position) && viewportFraction(el.getBoundingClientRect()) >= 0.8 && visible(el) && paint(el, style) && above(el, headingStack);
         });
         if (!covered) { window.__perf.contentMs = performance.now(); done(); return; }
       }
