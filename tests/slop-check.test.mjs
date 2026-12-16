@@ -229,6 +229,19 @@ test('a content string that looks like a declaration is not measured as one', ()
   assert.doesNotMatch(page('.body{color:#222;background:#fff}.body::after{content:"—"}'), /low-contrast/, 'a content string beside a fine rule changes nothing');
 });
 
+// C301: a selector can be declared more than once and the last declaration wins. The contrast rules read each block on
+// its own, so `.body{color:#ccc;background:#fff}` followed by `.body{color:#222}` FAILed a page that renders at 222 on
+// white, whether the override sat in the same block or in a later style block.
+test('a colour overridden later is not the colour the page renders', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-override-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `${css}<p class="body">Readable body copy here that is long enough to count as a paragraph.</p>`); return run(d).stdout; };
+  assert.doesNotMatch(page('<style>.body{color:#ccc;background:#fff}.body{color:#222}</style>'), /low-contrast/, 'an override later in the same block wins');
+  assert.doesNotMatch(page('<style>.body{color:#ccc;background:#fff}</style><style>.body{color:#222}</style>'), /low-contrast/, 'an override in a later style block wins');
+  assert.doesNotMatch(page('<style>.body{color:#ccc;background:#fff}.body{background:#111}</style>'), /low-contrast/, 'an overridden background wins too');
+  assert.match(page('<style>.body{color:#ccc;background:#fff}</style>'), /low-contrast/, 'an un-overridden pair still fails');
+  assert.doesNotMatch(page('<style>.body{color:#000;background:#fff}.body{color:#222}</style>'), /pure-black-on-white/, 'the black-on-white rule reads the same last pair');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);

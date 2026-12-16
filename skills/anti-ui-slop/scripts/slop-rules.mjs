@@ -93,6 +93,20 @@ const hue = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r
 const sat = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// A selector can be declared more than once, in one block or across several style blocks, and the last declaration wins
+// in the browser. Reading the first block's pair flagged a page whose colour is overridden later: `.body{color:#ccc;
+// background:#fff}` followed by `.body{color:#222}` renders at 222 on white and was reported at 1.61:1.
+const lastPairBySel = (blocks) => {
+  const by = new Map();
+  for (const b of blocks) {
+    const e = by.get(b.sel) || {};
+    const c = decl(b.body, 'color'), g = decl(b.body, 'background(?:-color)?');
+    if (c) e.color = c;
+    if (g) e.bg = g;
+    by.set(b.sel, e);
+  }
+  return by;
+};
 const READING = /(^|[\s,>+~])(p|li|article|blockquote|\.lead|\.copy|\.text|\.body)(?![\w-])/i;
 const isLabel = (body) => { const fs = decl(body, 'font-size'), f = px(fs), em = String(fs || '').trim().match(/^([\d.]+)em$/), ls = decl(body, 'letter-spacing'); return (f !== null && f <= 14) || (em && parseFloat(em[1]) <= 0.9) || (ls && parseFloat(ls) >= 0.04 && /em$/.test(ls.trim())); };
 // The exclusion is a value test, not a prefix test: `0`, `0px` and `0 0 0 0` are a radius of zero and are dropped, but
@@ -285,9 +299,9 @@ export const RULES = [
   { id: 'centered-everything', sev: 'WARN', threshold: '6 or more text-align:center declarations and none left, start or right',
     check: ({ css }) => { const c = all(css, /text-align\s*:\s*center/gi).length; return c >= 6 && !/text-align\s*:\s*(left|start|right|end)/i.test(css) ? [{ detail: `${c} centred blocks and no left-aligned text: a whole page centred has no edge to read along` }] : []; } },
   { id: 'pure-black-on-white', sev: 'WARN', threshold: 'one rule with a resolvable color #000 and background #fff (or the reverse)',
-    check: ({ blocks }) => blocks.filter((b) => { const c = solid(decl(b.body, 'color')), g = solid(decl(b.body, 'background(?:-color)?')); return c && g && ((!c[0] && !c[1] && !c[2] && g.every((v) => v === 255)) || (c.every((v) => v === 255) && !g[0] && !g[1] && !g[2])); }).map((b) => ({ detail: `"${b.sel}": pure black on pure white; tint both a little` })) },
+    check: ({ blocks }) => [...lastPairBySel(blocks)].filter(([, e]) => { const c = solid(e.color), g = solid(e.bg); return c && g && ((!c[0] && !c[1] && !c[2] && g.every((v) => v === 255)) || (c.every((v) => v === 255) && !g[0] && !g[1] && !g[2])); }).map(([sel]) => ({ detail: `"${sel}": pure black on pure white; tint both a little` })) },
   { id: 'low-contrast', sev: 'WARN', failAt: '<3:1', threshold: 'a rule that declares both a resolvable color and background (hex or fully opaque rgb): ratio under 4.5 WARN, under 3 FAIL; var(), color-mix(), gradients and translucent rgba are skipped, not failed',
-    check: ({ blocks }) => blocks.flatMap((b) => { const c = solid(decl(b.body, 'color')), g = solid(decl(b.body, 'background(?:-color)?')); if (!c || !g) return []; const r = ratio(c, g); return r < 4.5 ? [{ sev: r < 3 ? 'FAIL' : 'WARN', detail: `"${b.sel}": contrast ${r.toFixed(2)}:1 (needs 4.5:1)` }] : []; }) },
+    check: ({ blocks }) => [...lastPairBySel(blocks)].flatMap(([sel, e]) => { const c = solid(e.color), g = solid(e.bg); if (!c || !g) return []; const r = ratio(c, g); return r < 4.5 ? [{ sev: r < 3 ? 'FAIL' : 'WARN', detail: `"${sel}": contrast ${r.toFixed(2)}:1 (needs 4.5:1)` }] : []; }) },
   { id: 'uniform-radius', sev: 'WARN', threshold: '6 or more border-radius declarations all with the same value, read as four corners and, for an elliptical radius, as the horizontal and vertical lists too, so 12px and 12px 12px 12px 12px and 12px / 8px and 12px 12px 12px 12px / 8px 8px 8px 8px are one radius each (pills and circles excluded)',
     check: ({ css }) => { const v = all(css, /border-radius\s*:\s*([^;}]+)/gi).map((m) => m[1].trim()).filter((x) => !/inherit|var\(/i.test(x) && !zeroOrPill(x)); const keys = v.map(corners); return v.length >= 6 && new Set(keys).size === 1 ? [{ detail: `${v.length} uses of border-radius ${v[0]} and no other: one radius for everything hides hierarchy` }] : []; } },
   { id: 'uniform-shadow', sev: 'WARN', threshold: '5 or more identical box-shadow declarations, compared by value so spacing, number format and colour notation do not split them; inset hairline rings and 1px inset top highlights (blur 0, spread 1px or less, inset written before or after the lengths) are depth marks, exempt',
