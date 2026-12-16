@@ -117,3 +117,20 @@ test('seo-check treats a bare origin and the same origin with a slash as the sam
   assert.match(run('https://example.com/about', 'https://example.com/'), /canonical URL not in sitemap/, 'a different path is still a different page');
   assert.match(run('https://example.com/about/', 'https://example.com/about'), /canonical URL not in sitemap/, 'a path with a trailing slash is not normalised away');
 });
+
+// C305: A204 built the attribute matcher by interpolating the value into a regular expression without escaping it, so
+// `application/ld+json` became `application/ld` + `d` + `json` and matched nothing: JSON-LD was not checked at all, and a
+// page with broken JSON-LD passed in silence.
+test('seo-check still validates JSON-LD, whose type carries a regex metacharacter', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const { join: j } = await import('node:path');
+  const page = (ld) => {
+    const d = mkdtempSync(j(tmpdir(), 'seo-ld-'));
+    writeFileSync(j(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harbour tides and the sailing club of the north coast</title><meta name="description" content="Harbour tides, sailing club notes and the north coast weather for the weekend ahead."><link rel="canonical" href="https://example.com/"><script type="application/ld+json">${ld}</script></head><body><h1>Harbour</h1></body></html>`);
+    return spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', d, '--base', 'https://example.com'], { encoding: 'utf8' }).stdout;
+  };
+  assert.match(page('{"@context":"https://schema.org",,}'), /JSON-LD does not parse/, 'broken JSON-LD is reported');
+  assert.doesNotMatch(page('{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Harbour Club"}]}'), /JSON-LD/, 'a valid @graph is clean');
+  assert.match(page('{"@type":"Organization"}'), /JSON-LD without @context/, 'a missing @context is reported');
+  assert.match(page('{"@context":"https://schema.org","@graph":[{"name":"no type"}]}'), /JSON-LD item without @type/, 'a node without @type is reported');
+});

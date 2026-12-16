@@ -27,7 +27,11 @@ const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')); return m ? (m[2] ?? m[3] ?? m[4]) : null; };
 // An attribute value may be double-quoted, single-quoted or bare, and all three are valid HTML that names the same tag.
 // Matching only the quoted forms reported `no viewport meta` and a missing canonical on pages that declare both.
-const attrEq = (name, val) => `\\b${name}\\s*=\\s*(?:"${val}"|'${val}'|${val}(?=[\\s>]))`;
+// The value goes into a regular expression, so its metacharacters have to be escaped: `application/ld+json` carries a
+// `+`, which was read as a quantifier, so the JSON-LD check matched nothing and a page with broken JSON-LD passed in
+// silence from A204 until this fix.
+const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const attrEq = (name, val) => `\\b${name}\\s*=\\s*(?:"${reEsc(val)}"|'${reEsc(val)}'|${reEsc(val)}(?=[\\s>]))`;
 const metas = (html) => [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]);
 const metaContent = (html, key) => { for (const t of metas(html)) { const n = (attr(t, 'name') || attr(t, 'property') || '').toLowerCase(); if (n === key) return attr(t, 'content'); } return null; };
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').replace(/\s+/g, ' ').trim();
