@@ -82,6 +82,10 @@ test('uniform-radius reads one radius however many corners it is written with', 
   assert.match(six(['12px 0 12px 0', '12px 0', '12px 0', '12px 0', '12px 0', '12px 0']), /uniform-radius/, 'an asymmetric radius written short and long is one radius');
   assert.doesNotMatch(six(['8px', '12px', '16px', '4px', '24px', '6px']), /uniform-radius/, 'different radii are not one radius');
   assert.doesNotMatch(six(['999px', '999px', '999px', '999px', '999px', '999px']), /uniform-radius/, 'a pill stays exempt');
+  // An elliptical radius expands into a horizontal list and a vertical list; the two spellings of the same one are one radius.
+  assert.match(six(['12px / 8px', '12px / 8px', '12px / 8px', '12px 12px 12px 12px / 8px 8px 8px 8px', '12px 12px 12px 12px / 8px 8px 8px 8px', '12px 12px 12px 12px / 8px 8px 8px 8px']), /uniform-radius/, 'the elliptical shorthand and its expanded form are one radius');
+  assert.doesNotMatch(six(['12px / 8px', '12px / 8px', '12px / 8px', '12px', '12px', '12px']), /uniform-radius/, 'an elliptical radius is not the plain radius with the same horizontal value');
+  assert.doesNotMatch(six(['50% / 20%', '50% / 20%', '50% / 20%', '50% / 20%', '50% / 20%', '50% / 20%']), /uniform-radius/, 'an elliptical pill stays exempt');
 });
 
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
