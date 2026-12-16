@@ -28,7 +28,7 @@ for (const [w, h] of SIZES) {
   const phone = w < 768 || (h < 500 && w < 1000);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone });
   const page = await ctx.newPage(); const errors = []; const warns = [];
-  const resources = new Map();
+  const resources = new Map(); const documentAborts = [];
   const note = (kind, reason, raw, type) => {
     const u = new URL(raw);
     if (!/^https?:$/.test(u.protocol)) return;
@@ -39,6 +39,9 @@ for (const [w, h] of SIZES) {
     if (kind === 'network' && reason === 'net::ERR_ABORTED' && type !== 'document') {
       warns.push(`request canceled: ${url}`); return;
     }
+    // A client-side redirect cancels the document request it replaces, and Chromium reports that cancel on the document
+    // itself. Decide once the navigation settles: landed elsewhere means the cancel was the redirect working.
+    if (kind === 'network' && reason === 'net::ERR_ABORTED' && type === 'document') { documentAborts.push({ kind, reason, url }); return; }
     resources.set(`${kind} ${reason} ${url}`, { kind, reason, url });
   };
   page.on('response', r => { if (r.status() >= 400) note('http', String(r.status()), r.url(), r.request().resourceType()); });
@@ -55,6 +58,11 @@ for (const [w, h] of SIZES) {
   const requestedUrl = phone && knownPhone ? knownPhone.href : url;
   await page.goto(requestedUrl, { waitUntil: 'networkidle' }).catch(e => errors.push('goto: ' + e.message));
   await page.waitForTimeout(800);
+  const landedUrl = page.url();
+  for (const d of documentAborts) {
+    if (/^https?:/.test(landedUrl) && landedUrl !== requestedUrl) warns.push(`document request canceled by a redirect: ${d.url}`);
+    else resources.set(`network ${d.reason} ${d.url}`, d);
+  }
   const r = await page.evaluate(({ cta, accepted }) => {
     const vw = document.documentElement.clientWidth, vh = innerHeight; const vis = (el) => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && b.width > 0 && b.height > 0 && !el.closest('[aria-hidden="true"]'); };
     const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.classList.length ? '.' + el.classList[0] : '');
