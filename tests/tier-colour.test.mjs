@@ -20,7 +20,7 @@ const run = (decl) => {
 const NEON = 'banned AI/neon hex colour', PURE = 'pure black or pure white background';
 
 test('a banned colour is caught in every spelling that names the same triple', () => {
-  for (const decl of ['color:#6366f1', 'color:#6366f180', 'color:#6366f1ff', 'color:rgb(99,102,241)', 'color:rgba(99,102,241,0.5)', 'color:rgb(99 102 241 / 50%)', 'color:hsl(238.7,83.5%,66.7%)']) {
+  for (const decl of ['color:#6366f1', 'color:#6366f180', 'color:#6366f1ff', 'color:rgb(99,102,241)', 'color:rgba(99,102,241,0.5)', 'color:rgb(99 102 241 / 50%)', 'color:hsl(238.7,83.5%,66.7%)', 'color:rgb(38.8% 40% 94.5%)']) {
     assert.match(run(decl), new RegExp(NEON), decl);
   }
   for (const decl of ['color:#a855f7', 'color:rgb(168,85,247)', 'color:#7000ff', 'color:#0f172a', 'color:#e2ff32', 'color:#ccff00', 'color:#d4ff00', 'color:#00f0ff']) {
@@ -29,14 +29,14 @@ test('a banned colour is caught in every spelling that names the same triple', (
 });
 
 test('a permitted colour stays clean in every spelling', () => {
-  for (const decl of ['color:#4f46e5', 'color:rgb(79,70,229)', 'color:hsl(243.2,75.6%,58.6%)', 'color:#1b1b1f', 'background:#1b1b1f', 'background:rgb(27,27,31)', 'background:linear-gradient(#fff,#000)']) {
+  for (const decl of ['color:#4f46e5', 'color:rgb(79,70,229)', 'color:hsl(243.2,75.6%,58.6%)', 'color:rgb(31% 27.5% 89.8%)', 'color:#1b1b1f', 'background:#1b1b1f', 'background:rgb(27,27,31)', 'background:linear-gradient(#fff,#000)']) {
     assert.doesNotMatch(run(decl), new RegExp(NEON), decl);
     assert.doesNotMatch(run(decl), new RegExp(PURE), decl);
   }
 });
 
 test('a pure black or white background is caught in every opaque spelling', () => {
-  for (const decl of ['background:#000', 'background:#000000', 'background:rgb(0,0,0)', 'background:hsl(0,0%,0%)', 'background:#fff', 'background:#ffffff', 'background:rgb(255 255 255)', 'background:rgb(255,255,255)', '--card-bg:#000']) {
+  for (const decl of ['background:#000', 'background:#000000', 'background:rgb(0,0,0)', 'background:hsl(0,0%,0%)', 'background:#fff', 'background:#ffffff', 'background:rgb(255 255 255)', 'background:rgb(255,255,255)', 'background:rgb(100% 100% 100%)', 'background:rgb(0% 0% 0%)', '--card-bg:#000']) {
     assert.match(run(decl), new RegExp(PURE), decl);
   }
 });
@@ -85,7 +85,7 @@ test('a translucent colour is a scrim, not the page background', () => {
     writeFileSync(join(d, 'index.html'), `<style>.a{${decl}}</style><p>Text</p>`);
     return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
   };
-  for (const decl of ['background:rgba(255,255,255,.28)', 'background:rgba(0,0,0,.5)', 'background:#ffffff80', 'background:#000a', 'background:rgb(255 255 255 / 28%)']) {
+  for (const decl of ['background:rgba(255,255,255,.28)', 'background:rgba(0,0,0,.5)', 'background:#ffffff80', 'background:#000a', 'background:rgb(255 255 255 / 28%)', 'background:rgb(100% 100% 100% / 28%)']) {
     assert.doesNotMatch(page(decl), /pure black or pure white/, decl);
   }
   for (const decl of ['background:#fff', 'background:#ffffff', 'background:rgb(0 0 0)', 'background:hsl(0,0%,0%)', 'background:rgba(0,0,0,1)']) {
