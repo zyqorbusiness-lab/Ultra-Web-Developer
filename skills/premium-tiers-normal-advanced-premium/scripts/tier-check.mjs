@@ -14,11 +14,15 @@ const files = walk(dir); const ext = (f) => path.extname(f).toLowerCase();
 const bytes = (fs_) => fs_.reduce((s, f) => s + fs.statSync(f).size, 0);
 const text = files.filter((f) => ['.html', '.css', '.js', '.mjs'].includes(ext(f))).map((f) => [f, fs.readFileSync(f, 'utf8')]);
 const shared = withDirs.flatMap((d) => walk(d)).filter((f) => ['.html', '.css', '.js', '.mjs'].includes(ext(f))).map((f) => fs.readFileSync(f, 'utf8'));
-const all = text.map(([, t]) => t).join('\n') + '\n' + shared.join('\n');   // shared kit folders count for features, not for the budget
+// A comment is not a declaration and not a feature. `<!-- old build used font-family: Inter -->` and `/* not lucide */`
+// used to trip the banned-font and Lucide rules on a page that has neither, so comments are stripped before anything is
+// scanned. File sizes for the budget still come from the files themselves, so stripping cannot change the byte count.
+const stripComments = (t) => String(t).replace(/<!--[\s\S]*?-->/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ');
+const all = text.map(([, t]) => stripComments(t)).join('\n') + '\n' + shared.map(stripComments).join('\n');   // shared kit folders count for features, not for the budget
 // colour checks look at CSS only (stylesheets, <style> blocks, style="" attributes), so a script that NAMES a banned colour is not flagged
-const cssText = text.filter(([f]) => ext(f) === '.css').map(([, t]) => t).join('\n') + [...text.filter(([f]) => ext(f) === '.html').map(([, t]) => t).join('\n').matchAll(/<style[^>]*>([\s\S]*?)<\/style>|style="([^"]*)"/g)].map((m) => m[1] || m[2]).join('\n');
+const cssText = text.filter(([f]) => ext(f) === '.css').map(([, t]) => stripComments(t)).join('\n') + [...text.filter(([f]) => ext(f) === '.html').map(([, t]) => stripComments(t)).join('\n').matchAll(/<style[^>]*>([\s\S]*?)<\/style>|style="([^"]*)"/g)].map((m) => m[1] || m[2]).join('\n');
 const html = text.filter(([f]) => ext(f) === '.html').map(([, t]) => t).join('\n');
-const visible = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ');
+const visible = stripComments(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ');
 const kinds = { model: ['.glb', '.gltf', '.bin', '.ktx2'], hdri: ['.hdr', '.exr'], video: ['.mp4', '.webm'], image: ['.webp', '.avif', '.jpg', '.jpeg', '.png'], font: ['.woff2', '.woff', '.ttf', '.otf'], audio: ['.mp3', '.ogg', '.m4a', '.wav'] };
 const inv = Object.fromEntries(Object.entries(kinds).map(([k, xs]) => [k, files.filter((f) => xs.includes(ext(f)))]));
 const total = bytes(files);
@@ -53,12 +57,23 @@ const colourOf = (v) => {
   if (m) { const parts = m[1].replace(/\//g, ' ').split(/[\s,]+/).filter(Boolean); if (parts.length < 3) return null; const h = parseFloat(parts[0]) / 360, sat = pctOrNum(parts[1], 1), l = pctOrNum(parts[2], 1); if ([h, sat, l].some((x) => x === null || Number.isNaN(x))) return null; const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q; return [hue2rgb(p, q, h + 1 / 3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1 / 3)].map((x) => clamp255(x * 255)); }
   return null;
 };
+// A translucent colour is a scrim, not the page background: `rgba(255,255,255,.28)` over a photograph is glass, and
+// calling it a pure white background is a false positive on a very common device. The background rule asks for an
+// opaque colour; the neon rule still ignores alpha, because a translucent neon is still a neon.
+const opaqueColour = (v) => {
+  const str = String(v).trim().toLowerCase();
+  const h = str.match(/^#([0-9a-f]{4}|[0-9a-f]{8})$/);
+  if (h) return parseInt(h[1].length === 4 ? h[1][3] + h[1][3] : h[1].slice(6), 16) === 255;
+  const f = str.match(/^(?:rgba?|hsla?)\(([^)]*)\)$/);
+  if (f) { const parts = f[1].replace(/\//g, ' ').split(/[\s,]+/).filter(Boolean); const a = parts[3]; return a === undefined || (String(a).endsWith('%') ? parseFloat(a) >= 100 : parseFloat(a) >= 1); }
+  return true;
+};
 const COLOUR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g;
 const sameRgb = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 const BANNED_RGB = [[99, 102, 241], [168, 85, 247], [112, 0, 255], [15, 23, 42], [226, 255, 50], [204, 255, 0], [212, 255, 0], [0, 240, 255]];
 flag([...String(cssText).matchAll(COLOUR_TOKEN)].some((t) => BANNED_RGB.some((b) => sameRgb(colourOf(t[0]), b))), 'banned AI/neon hex colour (#6366F1, #A855F7, #0F172A, acid lime, cyber cyan...)');
 // The background value has to start with the colour, as it did before: a gradient's stops are not the page background.
-flag([...String(cssText).matchAll(/(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/gi)].some((m) => sameRgb(colourOf(m[1]), [0, 0, 0]) || sameRgb(colourOf(m[1]), [255, 255, 255])), 'pure black or pure white background');
+flag([...String(cssText).matchAll(/(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/gi)].some((m) => opaqueColour(m[1]) && (sameRgb(colourOf(m[1]), [0, 0, 0]) || sameRgb(colourOf(m[1]), [255, 255, 255]))), 'pure black or pure white background');
 flag(/lucide/i.test(all), 'Lucide icons (avoid list: docs/avoid-list.md)');
 // The font shorthand sets the family too: `font: 400 16px/1.4 Inter, sans-serif` is the same page font as
 // `font-family: Inter`, and reading only the longhand let it through.

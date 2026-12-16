@@ -35,8 +35,8 @@ test('a permitted colour stays clean in every spelling', () => {
   }
 });
 
-test('a pure black or white background is caught in every spelling, alpha included', () => {
-  for (const decl of ['background:#000', 'background:#000000', 'background:#00000080', 'background:#000a', 'background:rgb(0,0,0)', 'background:rgba(0,0,0,.6)', 'background:hsl(0,0%,0%)', 'background:#fff', 'background:#ffffff', 'background:#ffff', 'background:rgb(255 255 255)', 'background:rgb(255,255,255)', '--card-bg:#000']) {
+test('a pure black or white background is caught in every opaque spelling', () => {
+  for (const decl of ['background:#000', 'background:#000000', 'background:rgb(0,0,0)', 'background:hsl(0,0%,0%)', 'background:#fff', 'background:#ffffff', 'background:rgb(255 255 255)', 'background:rgb(255,255,255)', '--card-bg:#000']) {
     assert.match(run(decl), new RegExp(PURE), decl);
   }
 });
@@ -60,4 +60,36 @@ test('the banned-font rule reads the font shorthand as well as the longhand', ()
   assert.match(font('font:400 16px/1.4 Geist,sans-serif'), /Inter \/ Geist/, 'Geist in the shorthand is read');
   assert.doesNotMatch(font('font:400 16px/1.4 Interstate,sans-serif'), /Inter \/ Geist/, 'a family that merely starts with Inter is not Inter');
   assert.doesNotMatch(font('font:400 16px/1.4 "Space Grotesk Tight",sans-serif'), /Inter \/ Geist/, 'Space Grotesk Tight is the exemption the longhand rule already had');
+});
+
+// C299: comments are not declarations and not features. `<!-- old build used font-family: Inter -->` and
+// `/* not lucide */` tripped the banned-font and Lucide rules on a page that has neither.
+test('a comment is not a declaration and not a feature', () => {
+  const page = (src) => {
+    const d = mkdtempSync(join(tmpdir(), 'tier-comment-'));
+    writeFileSync(join(d, 'index.html'), `<style>.a{font-family:"Host Grotesk",sans-serif;color:#333}</style><p>Text</p>${src}`);
+    return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
+  };
+  assert.doesNotMatch(page('<!-- old build used font-family: Inter -->'), /Inter \/ Geist/, 'an HTML comment naming the font is not the font');
+  assert.doesNotMatch(page('<style>/* we dropped font-family: Inter */</style>'), /Inter \/ Geist/, 'a CSS comment naming the font is not the font');
+  assert.doesNotMatch(page('<style>/* not lucide */</style>'), /Lucide/, 'a CSS comment naming Lucide is not Lucide');
+  assert.doesNotMatch(page('<style>/* was #6366f1 */</style>'), /banned AI\/neon/, 'a CSS comment naming a banned colour is not that colour');
+  assert.match(page('<style>.b{font-family:Inter,sans-serif}</style>'), /Inter \/ Geist/, 'a real declaration still flags');
+});
+
+// C300: A198 ignored alpha for colour identity, which made `rgba(255,255,255,.28)` - a glass scrim over a photo - a
+// "pure white background". The background rule asks for an opaque colour; the neon rule still ignores alpha.
+test('a translucent colour is a scrim, not the page background', () => {
+  const page = (decl) => {
+    const d = mkdtempSync(join(tmpdir(), 'tier-alpha-'));
+    writeFileSync(join(d, 'index.html'), `<style>.a{${decl}}</style><p>Text</p>`);
+    return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
+  };
+  for (const decl of ['background:rgba(255,255,255,.28)', 'background:rgba(0,0,0,.5)', 'background:#ffffff80', 'background:#000a', 'background:rgb(255 255 255 / 28%)']) {
+    assert.doesNotMatch(page(decl), /pure black or pure white/, decl);
+  }
+  for (const decl of ['background:#fff', 'background:#ffffff', 'background:rgb(0 0 0)', 'background:hsl(0,0%,0%)', 'background:rgba(0,0,0,1)']) {
+    assert.match(page(decl), /pure black or pure white/, decl);
+  }
+  assert.match(page('color:rgba(99,102,241,.5)'), /banned AI\/neon/, 'a translucent banned colour is still that colour');
 });
