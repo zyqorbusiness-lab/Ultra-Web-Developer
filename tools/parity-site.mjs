@@ -48,7 +48,9 @@ try {
     const rows = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : [];
     const status = rows.length === 0 || (code !== 0 && code !== 1) ? 'ERROR' : code === 1 ? 'FAIL' : 'PASS';
     const firstFailure = rows.find((row) => row.fails.length);
-    const detail = firstFailure ? `: ${firstFailure.size} ${firstFailure.fails.join(', ')}` : '';
+    const resource = firstFailure?.resourceErrors?.[0];
+    const resourceDetail = resource ? `; ${resource.kind === 'http' ? 'HTTP ' : ''}${resource.reason} ${new URL(resource.url).pathname}` : '';
+    const detail = firstFailure ? `: ${firstFailure.size} ${firstFailure.fails.join(', ')}${resourceDetail}` : '';
     results.push({ page: name, status, sizes: rows.length, report: rows.length ? path.relative(out, report).split(path.sep).join('/') : null });
     console.log(`PARITY ${status} ${name}${detail}`);
   }

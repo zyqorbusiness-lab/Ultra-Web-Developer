@@ -2,7 +2,7 @@
 // parity-check.mjs: load a URL at the desktop + phone viewport matrix and report what breaks parity.
 // Usage: node parity-check.mjs <url> [--phone-url url] [--out dir] [--sizes 1440x900,390x844,...] [--cta "selector"] [--json report.json]
 // Needs Playwright: `npm i -D playwright` (or set PLAYWRIGHT=/path/to/playwright-core/index.mjs and CHROME=/path/to/chrome).
-// Exit code 1 when any size has: horizontal overflow, console errors, text < 12px, tap targets < 44px, inputs < 16px,
+// Exit code 1 when any size has: horizontal overflow, console or resource errors, text < 12px, tap targets < 44px, inputs < 16px,
 // or (with --cta) the CTA outside the first screen. MIT, Zyqor Studio.
 import fs from 'node:fs';
 const args = process.argv.slice(2); const url = args.find((a) => !a.startsWith('--') && !args[args.indexOf(a) - 1]?.startsWith('--'));
@@ -28,10 +28,32 @@ for (const [w, h] of SIZES) {
   const phone = w < 768 || (h < 500 && w < 1000);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone });
   const page = await ctx.newPage(); const errors = []; const warns = [];
-  page.on('console', (m) => { if (m.type() !== 'error') return; const loc = m.location().url || ''; if (/favicon\.ico/.test(loc) && /404/.test(m.text())) { warns.push('favicon.ico 404 (add <link rel="icon" href="data:,">)'); return; } errors.push(m.text()); }); page.on('pageerror', (e) => errors.push(String(e)));
+  const resources = new Map();
+  const note = (kind, reason, raw, type) => {
+    const u = new URL(raw);
+    if (!/^https?:$/.test(u.protocol)) return;
+    const url = u.origin + u.pathname;
+    if (kind === 'http' && reason === '404' && type !== 'document' && u.pathname === '/favicon.ico') {
+      warns.push('favicon.ico 404 (add <link rel="icon" href="data:,">)'); return;
+    }
+    if (kind === 'network' && reason === 'net::ERR_ABORTED' && type !== 'document') {
+      warns.push(`request canceled: ${url}`); return;
+    }
+    resources.set(`${kind} ${reason} ${url}`, { kind, reason, url });
+  };
+  page.on('response', r => { if (r.status() >= 400) note('http', String(r.status()), r.url(), r.request().resourceType()); });
+  page.on('requestfailed', r => note('network', r.failure()?.errorText || 'request failed', r.url(), r.resourceType()));
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    const loc = m.location().url || '';
+    if (/\/favicon\.ico(?:[?#]|$)/.test(loc) && /404/.test(m.text())) {
+      warns.push('favicon.ico 404 (add <link rel="icon" href="data:,">)'); return;
+    }
+    errors.push(m.text());
+  });
+  page.on('pageerror', e => errors.push(String(e)));
   const requestedUrl = phone && knownPhone ? knownPhone.href : url;
-  const response = await page.goto(requestedUrl, { waitUntil: 'networkidle' }).catch((e) => { errors.push('goto: ' + e.message); });
-  if (response && !response.ok()) errors.push(`page HTTP ${response.status()}: ${response.url()}`);
+  await page.goto(requestedUrl, { waitUntil: 'networkidle' }).catch(e => errors.push('goto: ' + e.message));
   await page.waitForTimeout(800);
   const r = await page.evaluate(({ cta, accepted }) => {
     const vw = document.documentElement.clientWidth, vh = innerHeight; const vis = (el) => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && b.width > 0 && b.height > 0 && !el.closest('[aria-hidden="true"]'); };
@@ -62,12 +84,13 @@ for (const [w, h] of SIZES) {
   await page.screenshot({ path: `${out}/${w}x${h}.jpg`, type: 'jpeg', quality: 70 });
   const finalUrl = page.url();
   const phoneChecks = phone || landedOnPhone(finalUrl);
-  const fails = []; if (r.overflow) fails.push('overflow'); if (errors.length) fails.push('console'); if (r.small.length) fails.push('small-text');
+  const resourceErrors = [...resources.values()];
+  const fails = []; if (resourceErrors.length) fails.push('resources'); if (r.overflow) fails.push('overflow'); if (errors.length) fails.push('console'); if (r.small.length) fails.push('small-text');
   if (phoneChecks && r.targets.length) fails.push('small-targets'); if (phoneChecks && r.inputs.length) fails.push('input<16px'); if (r.ctaOk === false) fails.push('cta-below-fold');
   if (fails.length) bad++;
-  report.push({ size: `${w}x${h}`, phone, phoneChecks, requestedUrl, finalUrl, fails, ...r, errors, warns });
+  report.push({ size: `${w}x${h}`, phone, phoneChecks, requestedUrl, finalUrl, fails, ...r, errors, resourceErrors, warns });
   if (warns.length) console.log('  warning: ' + [...new Set(warns)].join('; '));
-  console.log(`${String(w + 'x' + h).padEnd(10)} ${fails.length ? 'FAIL ' + fails.join(',') : 'ok'}${r.culprits.length ? '  overflow: ' + r.culprits.join('; ') : ''}${r.small.length ? '  small text: ' + r.small.slice(0, 3).join('; ') : ''}${phoneChecks && r.targets.length ? '  targets: ' + r.targets.slice(0, 3).join('; ') : ''}${errors.length ? '  errors: ' + errors.slice(0, 2).join(' | ') : ''}`);
+  console.log(`${String(w + 'x' + h).padEnd(10)} ${fails.length ? 'FAIL ' + fails.join(',') : 'ok'}${r.culprits.length ? '  overflow: ' + r.culprits.join('; ') : ''}${r.small.length ? '  small text: ' + r.small.slice(0, 3).join('; ') : ''}${phoneChecks && r.targets.length ? '  targets: ' + r.targets.slice(0, 3).join('; ') : ''}${resourceErrors.length ? '  resources: ' + resourceErrors.slice(0, 3).map(({ kind, reason, url }) => `${kind === 'http' ? 'HTTP ' : ''}${reason} ${url}`).join(' | ') : ''}${errors.length ? '  errors: ' + errors.slice(0, 2).join(' | ') : ''}`);
   await ctx.close();
 }
 await browser.close();
