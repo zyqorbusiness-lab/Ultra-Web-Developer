@@ -109,6 +109,22 @@ test('tiny-text measures a size written with an uppercase unit', () => {
   assert.doesNotMatch(page('.body{font-size:1EM}'), /tiny-text/, 'em is still skipped because the parent size is unknown');
 });
 
+// The rule read only a font-size declaration, so the same sub-floor label written as the font shorthand, or in points,
+// passed with a clean line. Both are normal CSS, and both are what the ship gate's label-floor check depends on.
+test('tiny-text reads the font shorthand and absolute units', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-font-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p class="body">Text here.</p>`); return run(d).stdout; };
+  assert.match(page('.body{font:11px/1.4 sans-serif}'), /tiny-text/, 'the size after font: is read');
+  assert.match(page('.body{font:600 11px/1 Inter,sans-serif}'), /tiny-text/, 'a weight before the size does not hide it');
+  assert.match(page('.body{font:italic 6pt serif}'), /FAIL tiny-text/, '6pt is 8px and fails');
+  assert.match(page('.body{font-size:8pt}'), /WARN tiny-text/, '8pt is 10.7px');
+  assert.match(page('.body{font-size:6pt}'), /FAIL tiny-text/, '6pt is 8px and fails');
+  assert.match(page('.body{font-size:8pt}'), /font-size 10\.7px/, 'a converted size is reported to one decimal');
+  assert.doesNotMatch(page('.body{font-size:50%}'), /tiny-text/, 'a percentage depends on the parent and is skipped');
+  assert.doesNotMatch(page('.body{font-size:smaller}'), /tiny-text/, 'a keyword size depends on the parent and is skipped');
+  assert.doesNotMatch(page('.body{font:16px serif}'), /tiny-text/, 'a shorthand at 16px is fine');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
