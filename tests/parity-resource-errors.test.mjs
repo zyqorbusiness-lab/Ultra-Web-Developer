@@ -58,7 +58,7 @@ test('a redirect that cancels its own document request warns, a dropped document
   });
   await new Promise((ready, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', ready); });
   const run = (path, out) => new Promise((done, reject) => {
-    const args = [join(root, 'skills/responsive-phone-pc-parity/scripts/parity-check.mjs'), `http://127.0.0.1:${server.address().port}${path}`, '--sizes', '768x1024', '--json', out];
+    const args = [join(root, 'skills/responsive-phone-pc-parity/scripts/parity-check.mjs'), `http://127.0.0.1:${server.address().port}${path}`, '--sizes', '768x1024', '--json', out, '--out', join(dir, 'shots')];
     const child = spawn(process.execPath, args, { env: { ...process.env, PLAYWRIGHT: pathToFileURL(pkg).href } });
     let text = ''; child.stdout.on('data', d => text += d); child.stderr.on('data', d => text += d);
     child.once('error', reject); child.once('close', code => done({ code, text }));
@@ -76,5 +76,9 @@ test('a redirect that cancels its own document request warns, a dropped document
     const dropped = await run('/dropped', bad);
     assert.equal(dropped.code, 1, dropped.text);
     assert.ok(JSON.parse(readFileSync(bad, 'utf8'))[0].fails.length > 0, dropped.text);
+    // parity-check defaults its screenshot folder to ./parity-shots, and this test used to leave one in the repo root,
+    // where the next `git add -A` swept a 5KB JPEG into a commit. The run above is given a temp folder; this is the
+    // check that it stays there.
+    assert.equal(existsSync(join(root, 'parity-shots')), false, 'the run must not leave a parity-shots folder in the repo root');
   } finally { await new Promise(done => server.close(done)); rmSync(dir, { recursive: true, force: true }); }
 });
