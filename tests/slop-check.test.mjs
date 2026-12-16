@@ -152,11 +152,39 @@ test('tiny-text judges the lower bound of clamp() and min(), and calc() of liter
   assert.match(page('.body{font-size:clamp(9px,2vw,14px)}'), /tiny-text/, 'a clamp lower bound under the floor warns');
   assert.match(page('.body{font-size:min(8px,1vw)}'), /FAIL tiny-text/, 'a min() that can only be 8px fails');
   assert.doesNotMatch(page('.body{font-size:clamp(13px,2vw,20px)}'), /tiny-text/, 'a clamp whose floor is above 12px is clean');
-  assert.doesNotMatch(page('.body{font-size:min(14px,1vw)}'), /tiny-text/, 'a min() whose resolvable argument is above the floor is clean');
-  assert.doesNotMatch(page('.body{font-size:max(8px,2vw)}'), /tiny-text/, 'max() can only grow and is skipped');
+  assert.doesNotMatch(page('.body{font-size:min(14px,20px)}'), /tiny-text/, 'a min() of two resolvable arguments above the floor is clean');
   assert.doesNotMatch(page('.body{font-size:clamp(var(--a),2vw,14px)}'), /tiny-text/, 'a var() bound is still skipped');
   assert.match(page('.body{font-size:calc(4px * 2)}'), /FAIL tiny-text/, 'calc() of a length times a number resolves');
   assert.match(page('.body{font-size:calc(10px / 2)}'), /FAIL tiny-text/, 'calc() of a length divided by a number resolves');
+});
+
+// C293: A195 read a min()'s smallest resolvable argument as its floor, which is an upper bound, and returned null for
+// max(). A min() renders at or below its smallest argument, so min(14px,1vw) was clean while Chromium renders 3.2px at
+// 320px, and a max() renders at or above every argument, so max(9px,2vw) sat on the 9px FAIL line unnoticed. A vw
+// argument now resolves at the 320px narrowest viewport the SVG branch already uses, an argument min() cannot resolve
+// counts as 0 because the result cannot exceed it, and max() is judged by its largest resolvable argument.
+test('tiny-text reads min() and max() as bounds: vw resolved at 320px, an unresolvable min() argument as 0', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-minmax-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p class="body">Text here.</p>`); return run(d).stdout; };
+  assert.match(page('.body{font-size:min(14px,1vw)}'), /FAIL tiny-text/, 'min(14px,1vw) renders 3.2px at 320px, not 14px');
+  assert.match(page('.body{font-size:min(12px,1vw)}'), /FAIL tiny-text/, 'min(12px,1vw) renders 3.2px at 320px');
+  assert.match(page('.body{font-size:min(1.2rem,3vw)}'), /WARN tiny-text/, 'min(1.2rem,3vw) renders 9.6px at 320px: under the floor, not under 9px');
+  assert.doesNotMatch(page('.body{font-size:min(1.2rem,3vw)}'), /FAIL tiny-text/, '9.6px warns rather than fails');
+  assert.match(page('.body{font-size:max(9px,2vw)}'), /WARN tiny-text/, 'max(9px,2vw) never renders below 9px, so it sits on the FAIL line');
+  assert.doesNotMatch(page('.body{font-size:max(9px,2vw)}'), /FAIL tiny-text/, '9px is the FAIL line itself, so max(9px,2vw) warns');
+  assert.match(page('.body{font-size:max(8px,2vw)}'), /FAIL tiny-text/, 'max(8px,2vw) never renders below 8px, so it fails');
+  assert.doesNotMatch(page('.body{font-size:max(14px,2vw)}'), /tiny-text/, 'a max() whose largest argument clears the floor is clean');
+  assert.doesNotMatch(page('.body{font-size:max(1rem,var(--x))'), /tiny-text/, 'an unresolved max() argument cannot lower the floor it already has');
+  assert.doesNotMatch(page('.body{font-size:min(14px,50vw)}'), /tiny-text/, 'min(14px,50vw) renders 14px at 320px and is clean');
+  assert.doesNotMatch(page('.body{font-size:min(14px,20px)}'), /tiny-text/, 'two resolvable arguments above the floor are clean');
+  const unresolvable = page('.body{font-size:min(50%,1.2rem)}');
+  assert.match(unresolvable, /tiny-text/, 'a percentage argument can take min() to 0');
+  assert.match(unresolvable, /cannot be resolved/, 'the detail says the argument could not be resolved');
+  assert.doesNotMatch(unresolvable, /0px/, 'the detail does not claim a 0px declaration the page never wrote');
+  const rules = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }).stdout.split('\n').find((l) => l.includes('tiny-text'));
+  assert.match(rules, /min\(\)/, 'the threshold text names min()');
+  assert.match(rules, /max\(\)/, 'the threshold text names max()');
+  assert.match(rules, /320px/, 'the threshold text states the viewport a vw argument resolves at');
 });
 
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {

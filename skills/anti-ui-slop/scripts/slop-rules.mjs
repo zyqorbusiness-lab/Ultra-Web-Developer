@@ -16,9 +16,12 @@ const px = (v, base = 16) => {
   return parseFloat(m[1]) * (u === "rem" ? base : ABS_PX[u]);
 };
 // A size can be a bound rather than a literal, and the question the floor asks is whether it can render under 12px.
-// clamp(a, b, c) can never render below its first argument; min(a, b) can never exceed its smallest argument, so a
-// resolvable argument under the floor bounds it there. max() can only grow, and a vw, percentage or var() argument
-// cannot be resolved without a layout engine, so both stay unknown. calc() of two literal terms is arithmetic.
+// clamp(a, b, c) never renders below its first argument, so that argument is judged. min(a, b) renders at its smallest
+// argument, so the smallest argument is the size to judge: a vw argument resolves against the 320px narrowest viewport
+// the SVG branch already uses, and an argument that cannot be resolved at all (a percentage, an em, a var()) counts as
+// 0, because the result cannot exceed it and a small parent takes the label under the floor. max(a, b) never renders
+// below any of its arguments, so its largest resolvable argument is a real floor and an unresolved argument cannot
+// lower it. calc() of two literal terms is arithmetic.
 const calcPx = (expr, base) => {
   const t = expr.match(/^(-?[\d.]+(?:px|pt|pc|in|cm|mm|q|rem))\s*([+*/-])\s*(-?[\d.]+(?:px|pt|pc|in|cm|mm|q|rem)|-?[\d.]+)$/i);
   if (!t) return null;
@@ -26,20 +29,35 @@ const calcPx = (expr, base) => {
   if (a === null || b === null) return null;
   return t[2] === '+' ? a + b : t[2] === '-' ? a - b : t[2] === '*' ? a * b : b === 0 ? null : a / b;
 };
+// A vw argument resolves against the same narrowest viewport the SVG branch uses for a percentage width, so the
+// estimate errs low: a bound that is only under the floor on the narrowest phone the repo supports is still caught.
+const vwPx = (v) => { const m = String(v ?? '').trim().match(/^(-?[\d.]+)vw$/i); return m ? parseFloat(m[1]) * (NARROWEST / 100) : null; };
 const lowerBoundPx = (v, base = 16) => {
   const s = String(v ?? '').trim().replace(/\s*!\s*important$/i, '').trim();
   const fn = s.match(/^(clamp|min|max)\(([\s\S]*)\)$/i);
   if (fn) {
     const name = fn[1].toLowerCase(), args = fn[2].split(',').map((x) => x.trim());
-    if (name === 'max') return null;
     if (name === 'clamp') return lowerBoundPx(args[0], base);
-    const known = args.map((x) => lowerBoundPx(x, base)).filter((x) => x !== null);
-    return known.length ? Math.min(...known) : null;
+    const vals = args.map((x) => { const r = lowerBoundPx(x, base); return r === null ? vwPx(x) : r; });
+    // min() renders at its smallest argument, so an argument the rule cannot resolve can take the result to 0.
+    if (name === 'min') return vals.some((x) => x === null) ? 0 : Math.min(...vals);
+    // max() renders at or above every argument, so the largest resolvable argument is a floor that holds.
+    const known = vals.filter((x) => x !== null);
+    return known.length ? Math.max(...known) : null;
   }
   const calc = s.match(/^calc\(\s*([\s\S]+?)\s*\)$/i);
   if (calc) return calcPx(calc[1], base) ?? px(calc[1].trim(), base);
   return px(s, base);
 };
+// The detail says what was measured. A min() with an argument the rule cannot resolve is judged 0 because the result
+// cannot exceed it, and saying so is more honest than reporting a 0px declaration the page never wrote.
+const minUnresolved = (v, base = 16) => {
+  const s = String(v ?? '').trim().replace(/\s*!\s*important$/i, '').trim();
+  const fn = s.match(/^min\(([\s\S]*)\)$/i);
+  if (!fn) return false;
+  return fn[1].split(',').map((x) => x.trim()).some((x) => lowerBoundPx(x, base) === null && vwPx(x) === null);
+};
+const sizeNote = (raw, v) => (minUnresolved(raw) ? 'min() with an argument that cannot be resolved, so it can render at any size' : `${Math.round(v * 10) / 10}px`);
 // The last declaration in a block wins, as it does in CSS. Reading the first one let `font-size:8px;font:inherit` fail
 // a page that renders at 16px, and hid a later override.
 const lastDecl = (body, prop) => { const re = new RegExp("(?:^|[;\\s])" + prop + "\\s*:\\s*([^;]+)", "gi"); let out = null; for (const m of body.matchAll(re)) out = { value: m[1].trim(), index: m.index }; return out; };
@@ -199,8 +217,8 @@ export const RULES = [
     check: ({ blocks }) => blocks.filter((b) => /text-transform\s*:\s*uppercase/i.test(b.body) && !isLabel(b.body) && /(^|[\s,>+~])(p|li|article|blockquote|body|\.lead|\.body|\.copy|\.text)(?![\w-])/i.test(b.sel)).map((b) => ({ detail: `"${b.sel}": uppercase on reading text (capitals only for short labels)` })) },
   { id: 'blinking', sev: 'FAIL', threshold: '<blink>, or a *blink* keyframes that really flashes (steps or an opacity drop to 0) at 1s or faster; a slow pulse named blink is not blinking; caret/cursor animations are exempt; WARN for an infinite step animation that is not a caret',
     check: ({ html, css, blocks }) => { const o = []; if (/<blink\b/i.test(html)) o.push({ detail: 'a <blink> element' }); for (const m of css.matchAll(/@keyframes\s+([\w-]*blink[\w-]*)/gi)) { const name = m[1]; let depth = 0, end = -1; const start = css.indexOf('{', m.index); for (let k = start; k >= 0 && k < css.length; k++) { if (css[k] === '{') depth++; else if (css[k] === '}' && --depth === 0) { end = k; break; } } const body = end > start ? css.slice(start + 1, end) : ''; const flips = /opacity\s*:\s*0(?:\.0+)?(?![\d.])/.test(body); let dur = null, stepped = /steps\s*\(|step-(?:start|end)/.test(body), caret = /caret|cursor|typing/i.test(name); for (const b of blocks) { const a = decl(b.body, 'animation'), an = decl(b.body, 'animation-name'), ad = decl(b.body, 'animation-duration'); if (a && new RegExp('\\b' + name + '\\b').test(a)) { const t = a.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); if (/steps\s*\(|step-(?:start|end)/.test(a)) stepped = true; if (/caret|cursor|typing/i.test(b.sel)) caret = true; } if (an && ad && new RegExp('\\b' + name + '\\b').test(an)) { const t = ad.match(/([\d.]+)\s*(m?s)\b/); if (t) dur = parseFloat(t[1]) * (t[2] === 'ms' ? 0.001 : 1); } } if (dur !== null && dur <= 1 && (flips || stepped) && !caret) o.push({ detail: `@keyframes ${name}: hard on/off flashing every ${dur}s (1s or faster)` }); } for (const b of blocks) { const a = decl(b.body, 'animation'); if (a && /\bstep-(end|start)\b|steps\(\s*1/i.test(a) && /\binfinite\b/i.test(a) && !/caret|cursor|typing/i.test(b.sel + a)) o.push({ sev: 'WARN', detail: `"${b.sel}": infinite step animation; above 3 flashes a second it fails WCAG 2.3.1` }); } return o; } },
-  { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: `font-size under ${LABEL_FLOOR}px WARN, under 9px FAIL (sup, sub, kbd exempt); the size in the font shorthand is read too, and absolute units (px, pt, pc, in, cm, mm, q, rem) are converted, so 6pt is 8px and fails; calc() of literal terms is arithmetic; a clamp() is judged by its first argument and a min() by its smallest resolvable argument, because neither can render above it; max() can only grow; em, percentages, the keyword sizes (smaller, x-small and the rest), and any vw or var() bound are skipped because they cannot be resolved without a layout engine; a class set on an SVG text or tspan element is measured in user units against the svg viewBox and any width the markup or CSS gives it (a percentage width is scaled at the 320px narrowest viewport), and is skipped when no width is declared because the scale is then unknown - an estimated size warns and never fails`,
-    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const raw = fontSizeOf(b.body); const v = lowerBoundPx(raw); return v !== null && v < LABEL_FLOOR && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${Math.round(v * 10) / 10}px (body 16px or more, labels ${LABEL_FLOOR}px or more)` }] : []; });
+  { id: 'tiny-text', sev: 'WARN', failAt: '<9px', threshold: `font-size under ${LABEL_FLOOR}px WARN, under 9px FAIL (sup, sub, kbd exempt); the size in the font shorthand is read too, and absolute units (px, pt, pc, in, cm, mm, q, rem) are converted, so 6pt is 8px and fails; calc() of literal terms is arithmetic; a clamp() is judged by its first argument, a min() by its smallest argument (a vw argument is resolved at the 320px narrowest viewport, and an argument that cannot be resolved at all counts as 0, since the result cannot exceed it), and a max() by its largest resolvable argument, since it cannot render below that; a bare em, percentage, keyword size (smaller, x-small and the rest) or var() is skipped because it cannot be resolved without a layout engine; a class set on an SVG text or tspan element is measured in user units against the svg viewBox and any width the markup or CSS gives it (a percentage width is scaled at the 320px narrowest viewport), and is skipped when no width is declared because the scale is then unknown - an estimated size warns and never fails`,
+    check: ({ blocks, html }) => { const svg = SVG_TEXT(html); const inSvg = (sel) => [...sel.matchAll(/\.([\w-]+)/g)].some((m) => svg.has(m[1])); const out = blocks.flatMap((b) => { const raw = fontSizeOf(b.body); const v = lowerBoundPx(raw); return v !== null && v < LABEL_FLOOR && !/(^|[\s,.#])(sup|sub|kbd)\b/.test(b.sel) && !inSvg(b.sel) ? [{ sev: v < 9 ? 'FAIL' : 'WARN', detail: `"${b.sel}": font-size ${sizeNote(raw, v)} (body 16px or more, labels ${LABEL_FLOOR}px or more)` }] : []; });
       for (const el of SVG_ELS(html)) {
         const w = el.w ?? svgWidth(blocks, el); if (!el.vbw || !w) continue;   // no declared width: the scale is unknown
         const scale = w / el.vbw;
