@@ -215,6 +215,21 @@ test('low-contrast reads hsl() in both syntaxes and still skips a translucent co
   assert.doesNotMatch(page('color:rgba(204,204,204,.5);background:#fff'), /low-contrast/, 'rgba with alpha stays skipped, as before');
 });
 
+// A218: a selector can be declared more than once and the last declaration wins, so `p{font-size:8px}p{font-size:16px}`
+// renders at 16px and used to FAIL tiny-text anyway. A block that declares no font-size does not reset one, and a later
+// declaration inside an at-rule only applies at that condition, so it is judged on its own instead of cancelling.
+test('tiny-text judges the last font-size a selector declares, not every block that mentions one', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-override-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p>Readable body copy here that is long enough to count as a paragraph.</p>`); return run(d).stdout; };
+  assert.match(page('p{font-size:8px}'), /tiny-text/, 'the baseline still fires');
+  assert.doesNotMatch(page('p{font-size:8px}p{font-size:16px}'), /tiny-text/, 'an overridden size is clean');
+  assert.doesNotMatch(page('p{font-size:8px}</style><style>p{font-size:16px}'), /tiny-text/, 'an override in a later style block is clean');
+  assert.match(page('p{font-size:16px}p{font-size:8px}'), /tiny-text/, 'the last declaration is the one that counts');
+  assert.match(page('p{font-size:11px}p{color:#333}'), /tiny-text/, 'a later block that sets no size does not reset one');
+  assert.match(page('p{font-size:8px}@media (max-width:640px){p{font-size:16px}}'), /tiny-text/, 'a conditional size does not cancel the one before it');
+  assert.match(page('p{font-size:16px}@media (max-width:640px){p{font-size:8px}}'), /tiny-text/, 'a tiny conditional size is still judged');
+});
+
 // A216: an rgb() channel is a number or a percentage. CSS Color 4 allows both and design tools emit both, so
 // `rgb(60% 60% 60%)` is the same colour as `rgb(153,153,153)`; the reader took digits only, so a low-contrast pair
 // written with percentages was skipped instead of measured and passed the gate.

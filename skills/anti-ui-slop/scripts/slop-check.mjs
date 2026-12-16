@@ -37,7 +37,7 @@ css = css.replace(/\/\*[\s\S]*?\*\//g, '');
 // "font-size:8px;color:#ccc;background:#fff"}` made the contrast rule measure a colour written inside a string. No rule
 // measures the words inside a generated-content string, so the string is emptied before any rule reads the sheet.
 css = css.replace(/(^|[;{\s])content\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gi, '$1content:""');
-const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2] }));
+const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], index: m.index, end: m.index + m[0].length }));
 const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
 const ctx = { css, blocks, html, visible, files };
 const res = [];
