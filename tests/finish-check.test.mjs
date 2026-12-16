@@ -69,12 +69,14 @@ test('finish-img-dimensions skips script-filled, placeholder and staged imgs; a 
   writeFileSync(join(ok, 'index.html'), `<!doctype html><html><head><style>
 .stage{aspect-ratio:16/9;overflow:hidden}
 .holder{height:400px}
+.pic{width:100%;aspect-ratio:4/3;height:auto}
 </style></head><body>
 <img alt="" data-k="a">
 <img src="[photo or screen]">
 <img src="\${url}" alt="">
 <div class="stage"><img src="slate.jpg"></div>
 <div class="holder"><img src="card.jpg"></div>
+<img class="pic" src="hero.jpg" alt="Harbour at dusk">
 </body></html>`);
   const r1 = run(ok);
   assert.equal(r1.status, 0, r1.stderr);
@@ -158,4 +160,21 @@ test('finish-vh-fallback reads the unit case-insensitively', () => {
   assert.ok(rules(dir('.hero{min-height:100VH}')).includes('finish-vh-fallback'), 'uppercase is the same unit and fires');
   assert.ok(!rules(dir('.hero{min-height:100VH}.x{height:100SVH}')).includes('finish-vh-fallback'), 'an uppercase fallback counts as the fallback');
   assert.ok(!rules(dir('.hero{height:100VH;position:fixed;inset:0}')).includes('finish-vh-fallback'), 'a fixed inset:0 layer is honoured in either case');
+});
+
+// C302: an image sized by its own class reserves its box, so it does not jump. Only the ancestors' classes were read, so
+// `<img class="pic">` with `.pic{aspect-ratio:16/9}` was reported as having no dimensions.
+test('finish-img-dimensions reads the class on the image itself, not only its ancestors', () => {
+  const d = mkdtempSync(join(tmpdir(), 'finish-imgown-'));
+  writeFileSync(join(d, 'index.html'), `<!doctype html><html><head><style>
+.pic{width:100%;aspect-ratio:16/9;height:auto}
+.tall{height:240px;object-fit:cover}
+</style></head><body>
+<img class="pic" src="hero.jpg" alt="Harbour at dusk">
+<img class="tall" src="card.jpg" alt="Card">
+<img src="loose.jpg" alt="No sizing anywhere">
+</body></html>`);
+  const found = JSON.parse(run(d).stdout).results.filter((x) => x.rule === 'finish-img-dimensions');
+  assert.equal(found.length, 1, JSON.stringify(found));
+  assert.match(found[0].detail, /loose\.jpg/, 'only the unsized image is reported');
 });

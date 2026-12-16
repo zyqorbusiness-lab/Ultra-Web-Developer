@@ -96,7 +96,10 @@ function scanHtml(f) {
         const staged = stack.some((s) => {
           const st = s.attrs('style'); if (st && SIZED.test(st)) return true;
           return (s.attrs('class') || '').split(/\s+/).some((c) => (classRules.get('.' + c) || []).some((b) => SIZED.test(b)));
-        }) || (attrs('style') && SIZED.test(attrs('style')));
+        }) || (attrs('style') && SIZED.test(attrs('style')))
+          // the image's own class can size it: `.pic{width:100%;aspect-ratio:16/9}` reserves the box before the file
+          // loads, so it does not jump, and only the ancestors' classes were being read.
+          || (attrs('class') || '').split(/\s+/).filter(Boolean).some((c) => (classRules.get('.' + c) || []).some((b) => SIZED.test(b)));
         if (!staged) add('finish-img-dimensions', `${rel}:${lineOf(t, m.index)} ${m[0].slice(0, 60)} has no width/height; the layout jumps when it loads`);
       }
     }
