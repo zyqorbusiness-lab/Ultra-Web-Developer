@@ -86,6 +86,15 @@ test('uniform-radius reads one radius however many corners it is written with', 
   assert.match(six(['12px / 8px', '12px / 8px', '12px / 8px', '12px 12px 12px 12px / 8px 8px 8px 8px', '12px 12px 12px 12px / 8px 8px 8px 8px', '12px 12px 12px 12px / 8px 8px 8px 8px']), /uniform-radius/, 'the elliptical shorthand and its expanded form are one radius');
   assert.doesNotMatch(six(['12px / 8px', '12px / 8px', '12px / 8px', '12px', '12px', '12px']), /uniform-radius/, 'an elliptical radius is not the plain radius with the same horizontal value');
   assert.doesNotMatch(six(['50% / 20%', '50% / 20%', '50% / 20%', '50% / 20%', '50% / 20%', '50% / 20%']), /uniform-radius/, 'an elliptical pill stays exempt');
+  // The zero-radius exclusion is a value test now. It used to be a `^0\b` prefix test, which also matched between the 0
+  // and the dot, so every 0.x radius was dropped as if it were zero, and 0.25rem, 0.5rem and 0.75rem are the common ones.
+  assert.match(six(['0.5rem', '0.5rem', '0.5rem', '0.5rem', '0.5rem', '0.5rem']), /uniform-radius/, '0.5rem is a radius, not a zero');
+  assert.match(six(['0.75rem', '0.75rem', '0.75rem', '0.75rem', '0.75rem', '0.75rem']), /uniform-radius/, '0.75rem is a radius, not a zero');
+  assert.match(six(['0.25rem', '0.25rem', '0.25rem', '0.25rem', '0.25rem', '0.25rem']), /uniform-radius/, '0.25rem is a radius, not a zero');
+  assert.match(six(['0.999rem', '0.999rem', '0.999rem', '0.999rem', '0.999rem', '0.999rem']), /uniform-radius/, '0.999rem is a radius, not the 999px pill');
+  assert.doesNotMatch(six(['0', '0', '0', '0', '0', '0']), /uniform-radius/, 'a radius of zero is not a shape');
+  assert.doesNotMatch(six(['0px', '0px', '0px', '0px', '0px', '0px']), /uniform-radius/, 'a radius of 0px is not a shape');
+  assert.doesNotMatch(six(['0 0 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0', '0 0 0 0']), /uniform-radius/, 'a zero radius written four times is still zero');
 });
 
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
