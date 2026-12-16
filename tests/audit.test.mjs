@@ -30,7 +30,7 @@ test('audit ranks every FAIL before any WARN and exits 1 on a dirty site', () =>
   const r = audit(badDir(), '--tier', 'normal');
   assert.equal(r.status, 1, r.stdout + r.stderr);
   const lines = r.stdout.trim().split('\n');
-  assert.match(lines[0], /^AUDIT .*: \d+ fail, \d+ warn \(6 of 6 checkers ran\)$/);
+  assert.match(lines[0], /^AUDIT .*: \d+ fail, \d+ warn \(6 of 6 checkers ran\) - browser checks \(a11y, QA\) are not included, run node tools\/ship-gate\.mjs$/);
   const sevs = lines.slice(1).map((l) => l.slice(0, 4).trim());
   assert.deepEqual([...sevs].sort(), sevs.length ? sevs.slice().sort((x, y) => x === y ? 0 : x === 'FAIL' ? -1 : 1) : [], 'not sorted');
   const firstWarn = sevs.indexOf('WARN');
@@ -38,6 +38,19 @@ test('audit ranks every FAIL before any WARN and exits 1 on a dirty site', () =>
   assert.ok(r.stdout.includes('copy-slop-word'), 'copy-lint finding missing');
   assert.ok(r.stdout.includes('uniform-shadow'), 'slop-check finding missing');
   assert.ok(r.stdout.includes('seo-check'), 'seo-check finding missing');
+});
+
+// The summary line used to read "(6 of 6 checkers ran)" with nothing saying which checks were not in that count, so a
+// clean AUDIT read as a full review while the a11y and QA browser checks had never run. The line and the JSON field
+// both name them now, and this test fails if that disclosure is dropped.
+test('audit says the browser checks are separate from its own count', () => {
+  const dir = cleanDir();
+  const r = audit(dir);
+  assert.match(r.stdout, /browser checks \(a11y, QA\) are not included, run node tools\/ship-gate\.mjs/);
+  const j = audit(dir, '--json');
+  const parsed = JSON.parse(j.stdout);
+  assert.match(parsed.browserChecks, /ship-gate\.mjs/);
+  assert.equal(parsed.checkers.length, 6);
 });
 
 test('audit --json parses, and its findings carry the same ranking', () => {

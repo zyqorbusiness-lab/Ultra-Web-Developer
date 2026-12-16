@@ -5,7 +5,7 @@
 // Checkers merged: copy-lint (copy), slop-check (ui), seo-check (seo), tier-check (tier), web-security (security), finish-check (finish).
 // Ranking: every FAIL first, then WARN; inside one severity, by area, then rule. A checker that is missing,
 // crashes or prints unreadable output is itself a FAIL finding, never silently skipped. Exit 1 when any FAIL
-// is present, else 0. --json prints {dir, fails, warns, checkers, findings}. The two browser checks
+// is present, else 0. --json prints {dir, fails, warns, infos, fragment, browserChecks, checkers, findings}. The two browser checks
 // (a11y-check, qa-harness) stay in tools/ship-gate.mjs. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -63,9 +63,9 @@ const merged = findings
   .filter((f) => { const k = [f.sev, f.area, f.rule, f.detail].join('|'); return seen.has(k) ? false : seen.add(k); })
   .sort((x, y) => rank[x.sev] - rank[y.sev] || x.area.localeCompare(y.area) || x.rule.localeCompare(y.rule) || x.detail.localeCompare(y.detail));
 const fails = merged.filter((f) => f.sev === 'FAIL').length, infos = merged.filter((f) => f.sev === 'INFO').length, warns = merged.length - fails - infos;
-if (asJson) console.log(JSON.stringify({ dir, fails, warns, infos, fragment, checkers, findings: merged }, null, 1));
+if (asJson) console.log(JSON.stringify({ dir, fails, warns, infos, fragment, browserChecks: 'separate: node tools/ship-gate.mjs runs a11y-check and the QA harness', checkers, findings: merged }, null, 1));
 else {
-  console.log(`AUDIT ${site}: ${fails} fail, ${warns} warn${infos ? `, ${infos} info` : ''} (${checkers.filter((c) => c.status === 'ok').length} of ${checkers.length} checkers ran)${fragment ? ' - fragment: robots.txt and sitemap.xml not required' : ''}`);
+  console.log(`AUDIT ${site}: ${fails} fail, ${warns} warn${infos ? `, ${infos} info` : ''} (${checkers.filter((c) => c.status === 'ok').length} of ${checkers.length} checkers ran) - browser checks (a11y, QA) are not included, run node tools/ship-gate.mjs${fragment ? ' - fragment: robots.txt and sitemap.xml not required' : ''}`);
   for (const f of merged) console.log(`${f.sev.padEnd(4)}  ${f.area.padEnd(8)}  ${f.rule.padEnd(22)}  ${f.detail}`);
 }
 process.exit(fails ? 1 : 0);
