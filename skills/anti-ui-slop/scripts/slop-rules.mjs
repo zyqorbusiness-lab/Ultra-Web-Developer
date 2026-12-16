@@ -10,9 +10,34 @@ const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? 
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const READING = /(^|[\s,>+~])(p|li|article|blockquote|\.lead|\.copy|\.text|\.body)(?![\w-])/i;
 const isLabel = (body) => { const fs = decl(body, 'font-size'), f = px(fs), em = String(fs || '').trim().match(/^([\d.]+)em$/), ls = decl(body, 'letter-spacing'); return (f !== null && f <= 14) || (em && parseFloat(em[1]) <= 0.9) || (ls && parseFloat(ls) >= 0.04 && /em$/.test(ls.trim())); };
-// A shadow is counted by its value, not by how it was typed: `0 4px 12px rgba(0,0,0,.2)` and
-// `0px 4px 12px rgba(0, 0, 0, 0.20)` are the same shadow, and a raw-string comparison told them apart.
-const sameShadow = (x) => x.toLowerCase().replace(/\s+/g, ' ').replace(/\s*([(),])\s*/g, '$1')
+// A shadow is counted by its value, not by how it was typed: spacing, a zero unit, a leading or trailing zero, and
+// the colour notation itself (`#00000033`, `rgba(0,0,0,.2)`, `rgb(0 0 0 / 20%)`, `black`) all describe the same
+// shadow, and a raw-string comparison told them apart.
+const COLOUR_NAME = { black: '#000000', white: '#ffffff', red: '#ff0000', lime: '#00ff00', blue: '#0000ff', yellow: '#ffff00', aqua: '#00ffff', cyan: '#00ffff', fuchsia: '#ff00ff', magenta: '#ff00ff', silver: '#c0c0c0', gray: '#808080', grey: '#808080', maroon: '#800000', olive: '#808000', green: '#008000', purple: '#800080', teal: '#008080', navy: '#000080', orange: '#ffa500' };
+const round3 = (n) => String(Math.round(n * 1000) / 1000);
+const colourKey = (token) => {
+  let s = token.trim().toLowerCase();
+  if (COLOUR_NAME[s]) s = COLOUR_NAME[s];
+  const hx = s.match(/^#([0-9a-f]{3,8})$/);
+  if (hx) {
+    let h = hx[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
+    if (h.length === 6) h += 'ff';
+    if (h.length !== 8) return null;
+    const n = [0, 2, 4, 6].map((i) => parseInt(h.slice(i, i + 2), 16));
+    return `rgba(${n[0]},${n[1]},${n[2]},${round3(n[3] / 255)})`;
+  }
+  const fn = s.match(/^rgba?\(([^)]*)\)$/);
+  if (!fn) return null;
+  const parts = fn[1].replace(/[,/]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 3 || parts.length > 4) return null;
+  if ([...parts.slice(0, 3), parts[3] ?? '1'].some((v) => Number.isNaN(parseFloat(v)))) return null;
+  const ch = (v) => (v.endsWith('%') ? Math.round(parseFloat(v) * 2.55) : Math.round(parseFloat(v)));
+  const al = (v) => (v === undefined ? 1 : v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v));
+  return `rgba(${ch(parts[0])},${ch(parts[1])},${ch(parts[2])},${round3(al(parts[3]))})`;
+};
+const sameShadow = (x) => x.toLowerCase().replace(/\s+/g, ' ').replace(/\s*([(),/])\s*/g, '$1')
+  .replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b[a-z]+\b/g, (t) => colourKey(t) ?? t)
   .replace(/(^|[\s,])0[a-z%]+/g, '$10')
   .replace(/(^|[\s,(])\.(\d)/g, '$10.$2')
   .replace(/(\.\d*?)0+(?=[^\d]|$)/g, '$1')
@@ -138,8 +163,8 @@ export const RULES = [
     check: ({ blocks }) => blocks.flatMap((b) => { const c = solid(decl(b.body, 'color')), g = solid(decl(b.body, 'background(?:-color)?')); if (!c || !g) return []; const r = ratio(c, g); return r < 4.5 ? [{ sev: r < 3 ? 'FAIL' : 'WARN', detail: `"${b.sel}": contrast ${r.toFixed(2)}:1 (needs 4.5:1)` }] : []; }) },
   { id: 'uniform-radius', sev: 'WARN', threshold: '6 or more border-radius declarations all with the same value (pills and circles excluded)',
     check: ({ css }) => { const v = all(css, /border-radius\s*:\s*([^;}]+)/gi).map((m) => m[1].trim()).filter((x) => !/^0\b|50%|999|9999|inherit|var\(/.test(x)); return v.length >= 6 && new Set(v).size === 1 ? [{ detail: `${v.length} uses of border-radius ${v[0]} and no other: one radius for everything hides hierarchy` }] : []; } },
-  { id: 'uniform-shadow', sev: 'WARN', threshold: '5 or more identical box-shadow declarations; inset hairline rings and 1px inset top highlights (blur 0, spread 1px or less) are depth marks, exempt',
-    check: ({ css }) => { const hairline = (x) => { const m2 = x.match(/^inset\s+(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?(?:\s+([\d.]+)(?:px)?)?/i); return !!m2 && +m2[3] === 0 && +(m2[4] || 0) <= 1; }; const m = new Map(); for (const x of all(css, /box-shadow\s*:\s*([^;}]+)/gi).map((y) => y[1].trim())) if (x !== 'none' && !/^var\(/.test(x) && !hairline(x)) m.set(sameShadow(x), (m.get(sameShadow(x)) || 0) + 1); return [...m].filter(([, n]) => n >= 5).map(([x, n]) => ({ detail: `the same shadow "${x.slice(0, 40)}" used ${n} times: depth should differ by layer` })); } },
+  { id: 'uniform-shadow', sev: 'WARN', threshold: '5 or more identical box-shadow declarations, compared by value so spacing, number format and colour notation do not split them; inset hairline rings and 1px inset top highlights (blur 0, spread 1px or less, inset written before or after the lengths) are depth marks, exempt',
+    check: ({ css }) => { const hairline = (x) => { if (!/(^|\s)inset(\s|$)/i.test(x)) return false; const t = x.replace(/^\s*inset\s+/i, '').replace(/\s+inset\s*$/i, '').trim(); const m2 = t.match(/^(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?(?:\s+([\d.]+)(?:px)?)?/i); return !!m2 && +m2[3] === 0 && +(m2[4] || 0) <= 1; }; const m = new Map(); for (const x of all(css, /box-shadow\s*:\s*([^;}]+)/gi).map((y) => y[1].trim())) if (x !== 'none' && !/^var\(/.test(x) && !hairline(x)) m.set(sameShadow(x), (m.get(sameShadow(x)) || 0) + 1); return [...m].filter(([, n]) => n >= 5).map(([x, n]) => ({ detail: `the same shadow "${x.slice(0, 40)}" used ${n} times: depth should differ by layer` })); } },
   { id: 'glow-shadow', sev: 'WARN', threshold: 'box-shadow with no offset, blur 40px or more and a saturated violet/blue/cyan colour',
     check: ({ css }) => all(css, /box-shadow\s*:\s*([^;}]+)/gi).filter((m) => { const s = m[1]; const g = s.match(/(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)px/); const c = hex(s); return g && +g[1] === 0 && +g[2] === 0 && +g[3] >= 40 && c && sat(c) > 0.4 && hue(c) >= 170 && hue(c) <= 300; }).map((m) => ({ detail: `box-shadow "${m[1].trim().slice(0, 40)}": a neon glow; use it once, on purpose, or not at all` })) },
   { id: 'marquee', sev: 'WARN', failAt: 'the marquee element', threshold: 'a <marquee> element (FAIL), or keyframes translating to plus or minus 50 or 100 percent on x used in an infinite linear animation (WARN); spinners and one-shot slides are exempt',

@@ -60,6 +60,15 @@ test('uniform-shadow counts the same shadow however it is typed, and leaves vari
   assert.match(page(mixed.map((v, i) => `.s${i}{box-shadow:${v}}`).join('')), /uniform-shadow/, 'one shadow typed five ways is one shadow');
   const varied = ['0 4px 12px rgba(0,0,0,.2)', '0 2px 6px rgba(0,0,0,.12)', '0 8px 24px rgba(0,0,0,.16)', '0 1px 3px rgba(0,0,0,.1)', '0 12px 32px rgba(0,0,0,.18)'];
   assert.doesNotMatch(page(varied.map((v, i) => `.s${i}{box-shadow:${v}}`).join('')), /uniform-shadow/, 'different layers are not one shadow');
+  const five = (v) => page(Array.from({ length: 5 }, (_, i) => `.s${i}{box-shadow:${v}}`).join(''));
+  // Colour notation is the same tell: the alpha in a hex pair, a percentage alpha and a named colour all describe the
+  // shadow the rule is counting.
+  assert.match(page(['0 4px 12px #00000033', '0 4px 12px rgba(0,0,0,.2)', '0 4px 12px rgb(0 0 0 / 20%)', '0 4px 12px rgb(0 0 0 / .2)', '0 4px 12px rgba(0,0,0,0.2)'].map((v, i) => `.s${i}{box-shadow:${v}}`).join('')), /uniform-shadow/, 'one shadow in five colour notations');
+  assert.match(page(['0 0 0 2px black', '0 0 0 2px #000', '0 0 0 2px rgb(0,0,0)', '0 0 0 2px #000000', '0 0 0 2px rgba(0,0,0,1)'].map((v, i) => `.s${i}{box-shadow:${v}}`).join('')), /uniform-shadow/, 'a named colour and its hex and rgb forms are one shadow');
+  // The inset hairline exemption reads the keyword in either position, and it stays inset-only: a plain ring is a shadow.
+  assert.doesNotMatch(five('0 1px 0 0 rgba(255,255,255,.1) inset'), /uniform-shadow/, 'inset after the lengths is still an inset hairline');
+  assert.doesNotMatch(five('inset 0 1px 0 rgba(255,255,255,.1)'), /uniform-shadow/, 'inset before the lengths is still an inset hairline');
+  assert.match(five('0 0 0 1px rgba(0,0,0,.06)'), /uniform-shadow/, 'a non-inset ring is a repeated shadow, not an inset depth mark');
 });
 
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
