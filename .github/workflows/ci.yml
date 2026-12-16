@@ -36,6 +36,9 @@ jobs:
         # longer than any local command window, so CI is where the verdict is produced and enforced. The receipts
         # are tracked (see .gitignore) because the gate's first check reads them.
         run: |
-          node tools/ship-gate.mjs showcase/tidepool --tier normal
-          node tools/ship-gate.mjs showcase/humdinger --tier advanced
-          node tools/ship-gate.mjs showcase/neel --tier normal
+          # Keep every site's verdict even when an earlier gate fails. Any nonzero gate still fails CI.
+          failed=0
+          node tools/ship-gate.mjs showcase/tidepool --tier normal || failed=1
+          node tools/ship-gate.mjs showcase/humdinger --tier advanced || failed=1
+          node tools/ship-gate.mjs showcase/neel --tier normal || failed=1
+          exit "$failed"
