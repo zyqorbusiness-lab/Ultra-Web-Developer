@@ -60,7 +60,9 @@ flag([...String(cssText).matchAll(COLOUR_TOKEN)].some((t) => BANNED_RGB.some((b)
 // The background value has to start with the colour, as it did before: a gradient's stops are not the page background.
 flag([...String(cssText).matchAll(/(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/gi)].some((m) => sameRgb(colourOf(m[1]), [0, 0, 0]) || sameRgb(colourOf(m[1]), [255, 255, 255])), 'pure black or pure white background');
 flag(/lucide/i.test(all), 'Lucide icons (avoid list: docs/avoid-list.md)');
-flag(/font-family:[^;]*\b(?:Inter|Geist|Space Grotesk)\b(?! Tight)/i.test(all), 'Inter / Geist / Space Grotesk (avoid list: docs/avoid-list.md)');
+// The font shorthand sets the family too: `font: 400 16px/1.4 Inter, sans-serif` is the same page font as
+// `font-family: Inter`, and reading only the longhand let it through.
+flag(/(?:font-family|font)\s*:[^;}]*\b(?:Inter|Geist|Space Grotesk)\b(?! Tight)/i.test(all), 'Inter / Geist / Space Grotesk (avoid list: docs/avoid-list.md)');
 flag(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(visible), 'emoji in visible text (avoid list: docs/avoid-list.md; use SVG icons)');
 flag(/\u2014/.test(visible), 'em dash in visible copy (avoid list: docs/avoid-list.md)');
 flag(/lorem ipsum/i.test(visible), 'lorem ipsum');

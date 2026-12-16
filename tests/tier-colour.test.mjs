@@ -45,3 +45,19 @@ test('the background rule still reads only a value that starts with the colour',
   assert.doesNotMatch(run('background:linear-gradient(180deg,#fff,#000)'), new RegExp(PURE), 'a gradient stop is not the page background');
   assert.doesNotMatch(run('color:#000'), new RegExp(PURE), 'a text colour is not a background');
 });
+
+// The banned-font rule read only `font-family`, so the same font set through the `font` shorthand passed.
+test('the banned-font rule reads the font shorthand as well as the longhand', () => {
+  const font = (decl) => {
+    const d = mkdtempSync(join(tmpdir(), 'tier-font-'));
+    writeFileSync(join(d, 'index.html'), `<style>.a{${decl}}</style><p>Text</p>`);
+    return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
+  };
+  assert.match(font('font-family:Inter,sans-serif'), /Inter \/ Geist/, 'the longhand is the baseline');
+  assert.match(font("font-family:'Inter',sans-serif"), /Inter \/ Geist/, 'a quoted longhand is read');
+  assert.match(font('font:400 16px/1.4 Inter,sans-serif'), /Inter \/ Geist/, 'the shorthand sets the same family');
+  assert.match(font('font:italic 600 1rem "Space Grotesk",sans-serif'), /Inter \/ Geist/, 'a quoted family in the shorthand is read');
+  assert.match(font('font:400 16px/1.4 Geist,sans-serif'), /Inter \/ Geist/, 'Geist in the shorthand is read');
+  assert.doesNotMatch(font('font:400 16px/1.4 Interstate,sans-serif'), /Inter \/ Geist/, 'a family that merely starts with Inter is not Inter');
+  assert.doesNotMatch(font('font:400 16px/1.4 "Space Grotesk Tight",sans-serif'), /Inter \/ Geist/, 'Space Grotesk Tight is the exemption the longhand rule already had');
+});
