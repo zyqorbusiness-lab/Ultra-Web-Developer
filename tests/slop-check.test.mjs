@@ -215,6 +215,19 @@ test('low-contrast reads hsl() in both syntaxes and still skips a translucent co
   assert.doesNotMatch(page('color:rgba(204,204,204,.5);background:#fff'), /low-contrast/, 'rgba with alpha stays skipped, as before');
 });
 
+// A216: an rgb() channel is a number or a percentage. CSS Color 4 allows both and design tools emit both, so
+// `rgb(60% 60% 60%)` is the same colour as `rgb(153,153,153)`; the reader took digits only, so a low-contrast pair
+// written with percentages was skipped instead of measured and passed the gate.
+test('low-contrast reads percentage rgb() channels as the colour they name', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-pct-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>p{${css}}</style><p>Readable body copy here that is long enough to count as a paragraph.</p>`); return run(d).stdout; };
+  assert.match(page('color:rgb(153,153,153);background:#fff'), /low-contrast/, 'the numeric triple is the baseline');
+  assert.match(page('color:rgb(60% 60% 60%);background:#fff'), /low-contrast/, 'a percentage triple names the same grey and is measured');
+  assert.match(page('color:rgb(60%,60%,60%);background:rgb(100%,100%,100%)'), /low-contrast/, 'the comma form with percentages is read too');
+  assert.doesNotMatch(page('color:rgb(10% 10% 10%);background:#fff'), /low-contrast/, 'a readable percentage pair is clean');
+  assert.doesNotMatch(page('color:rgba(60%,60%,60%,.5);background:#fff'), /low-contrast/, 'a translucent percentage colour stays skipped');
+});
+
 // C298: a generated-content string can hold any text, including text that reads like a declaration. The block reader
 // handed `.body::after{content:"font-size:8px;color:#ccc;background:#fff"}` to every rule, so the contrast rule measured
 // a colour written inside a string and FAILed a page that has no such declaration. No rule measures the words inside a
