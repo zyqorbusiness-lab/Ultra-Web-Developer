@@ -78,7 +78,9 @@ for (const file of pages) {
   if (!/<html\b[^>]*\blang=/i.test(html)) add('error', r, '<html> has no lang attribute');
   if (!/<meta\b[^>]*charset/i.test(head)) add('warn', r, 'no <meta charset>');
   if (!/name=["']viewport/i.test(head)) add('error', r, 'no viewport meta');
-  const t = head.match(/<title>([\s\S]*?)<\/title>/i); const title = t ? strip(t[1]) : '';
+  // <title> can carry attributes: `<title id="page-title">` is the same title element, and matching the bare tag
+  // reported a page that has a perfectly good title as missing one.
+  const t = head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i); const title = t ? strip(t[1]) : '';
   if (!title) add(err, r, 'missing <title>');
   else { if (title.length < 30 || title.length > 60) add('warn', r, `title is ${title.length} chars (aim 30-60): "${title.slice(0, 70)}"`); if (!isPhoneVariant(r)) seenTitle.set(title, [...(seenTitle.get(title) || []), r]); }
   const desc = metaContent(head, 'description');

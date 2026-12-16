@@ -53,7 +53,7 @@ if (isCli) {
       const res = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(10000) });
       if (res.ok) {
         const html = await res.text();
-        const og = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i) || html.match(/<title>([^<]+)<\/title>/i);
+        const og = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i) || html.match(/<title\b[^>]*>([^<]+)<\/title>/i);
         if (og) { fetchedTitle = og[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim(); fetched = true; }
       }
     } catch { /* pinterest often blocks scripts; the log records fetched:false */ }

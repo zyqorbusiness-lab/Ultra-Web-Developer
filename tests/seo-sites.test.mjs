@@ -28,3 +28,32 @@ test('seo-check: a corrupt og image warns instead of crashing (png, jpeg, webp r
     assert.match(r.stdout, /og:image unreadable/, `${name}: missing the unreadable warn`);
   }
 });
+
+// C296: the title reader matched the bare `<title>` tag, so a page whose title carries any attribute was reported as
+// missing one. The tag is the same element with attributes, and the error is a false positive on a correct page.
+test('seo-check reads a title that carries attributes', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const { join: j } = await import('node:path');
+  const page = (head) => {
+    const d = mkdtempSync(j(tmpdir(), 'seo-title-'));
+    writeFileSync(j(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}<meta name="description" content="A page about harbours and tides for the local sailing club, long enough to count."></head><body><h1>Harbour</h1></body></html>`);
+    return spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', d], { encoding: 'utf8' }).stdout;
+  };
+  const T = 'Harbour tides and the sailing club of the north coast';
+  assert.doesNotMatch(page(`<title>${T}</title>`), /missing <title>/, 'the bare tag is the baseline');
+  assert.doesNotMatch(page(`<title id="page-title">${T}</title>`), /missing <title>/, 'an id on the title does not hide it');
+  assert.doesNotMatch(page(`<title data-i18n="title">${T}</title>`), /missing <title>/, 'a data attribute does not hide it');
+  assert.match(page(''), /missing <title>/, 'a page with no title still errors');
+  assert.match(page('<title lang="en">Harbour</title>'), /title is 7 chars/, 'an attributed title is still measured');
+});
+
+// The same bare-tag read lived in the reference research tools, where a fetched page with `<title id="...">` would lose
+// its title. Pinned at the source, because those paths fetch from the network rather than a fixture.
+test('every place the repo reads a page title accepts attributes on the tag', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['skills/seo-and-meta/scripts/seo-check.mjs', 'skills/award-winning-reference-research/scripts/award-refs.mjs', 'skills/award-winning-reference-research/scripts/pin-log.mjs']) {
+    const src = readFileSync(f, 'utf8');
+    assert.doesNotMatch(src, /<title>\(\[/, `${f} still matches the bare title tag`);
+    assert.match(src, /<title\\b\[\^>\]\*>/, `${f} does not read a title with attributes`);
+  }
+});

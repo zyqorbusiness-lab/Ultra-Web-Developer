@@ -172,7 +172,7 @@ const JURY_AXES = ['Design', 'Usability', 'Creativity', 'Content', 'Overall'];
 //   * jury axes: the grid-score--titles row inside the id="jury_votes"
 //     section, counted only when the labels are the recognised jury axes.
 export function parseAwwwardsSite(html, url) {
-  const titleTag = html.match(/<title>([^<]+)<\/title>/i);
+  const titleTag = html.match(/<title\b[^>]*>([^<]+)<\/title>/i);
   const rawTitle = titleTag ? unescapeHtml(titleTag[1]).trim() : null;
   const awardMarks = [];
   const suffix = rawTitle ? rawTitle.match(TITLE_SUFFIX) : null;
