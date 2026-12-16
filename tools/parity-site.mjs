@@ -55,7 +55,7 @@ try {
   fs.writeFileSync(path.join(out, 'pages.json'), JSON.stringify(results, null, 2));
   const bad = results.filter((p) => p.status !== 'PASS');
   if (bad.length) console.error(`PARITY ${bad.some((p) => p.status === 'ERROR') ? 'ERROR' : 'FAIL'}: ${bad.map((p) => p.page).join(', ')}; see .build/parity/pages.json`);
-  else console.log(`PARITY OK at ${results[0].sizes} sizes on each of ${results.length} page(s); see .build/parity/pages.json`);
+  else console.log(`PARITY OK at ${results[0].sizes} sizes on each of ${results.length} page(s); UA variants and undisclosed phone URLs not verified`);
   process.exitCode = bad.some((p) => p.status === 'ERROR') ? 2 : bad.length ? 1 : 0;
 } catch (error) {
   console.error(`parity-check: ERROR ${error.message}`);

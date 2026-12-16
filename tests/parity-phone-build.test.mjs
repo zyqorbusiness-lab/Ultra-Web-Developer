@@ -54,3 +54,24 @@ test('folder parity cannot pass when only a secondary page has small text', { sk
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a tablet redirected to the known phone build runs phone checks', { skip }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'parity-tablet-build-'));
+  const head = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">';
+  try {
+    writeFileSync(join(dir, 'index.html'), head + '<script>if (innerWidth <= 860) location.replace("m.html?from=tablet")</script><p>Harbour information</p>');
+    writeFileSync(join(dir, 'm.html'), head + '<button style="width:80px;height:24px;font-size:16px">Open</button>');
+    const r = spawnSync(process.execPath, [join(root, 'tools/parity-site.mjs'), dir], {
+      encoding: 'utf8', timeout: 60000, env: { ...process.env, PLAYWRIGHT: pathToFileURL(pkg).href },
+    });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    const report = JSON.parse(readFileSync(join(dir, '.build/parity/report.json'), 'utf8'));
+    const tablet = report.find(row => row.size === '768x1024');
+    assert.equal(tablet.phone, false, 'tablet viewport is not emulated as a phone');
+    assert.equal(new URL(tablet.requestedUrl).pathname, '/');
+    assert.equal(new URL(tablet.finalUrl).pathname, '/m.html');
+    assert.equal(tablet.phoneChecks, true);
+    assert.deepEqual(tablet.fails, ['small-targets']);
+    assert.match(r.stdout, /not verified: server-selected UA variants and undisclosed phone URLs/i);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
