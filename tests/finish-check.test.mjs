@@ -149,3 +149,13 @@ test('docs/harden.md and docs/polish.md state their real [lint] versus person-re
       `${doc}: stated counts do not match the computed ${items} items / ${lint} lint`);
   }
 });
+
+// CSS units are case-insensitive, so `100VH` is the same sizing as `100vh` and used to pass the rule untouched.
+test('finish-vh-fallback reads the unit case-insensitively', () => {
+  const dir = (css) => { const d = mkdtempSync(join(tmpdir(), 'finish-vh-')); writeFileSync(join(d, 'index.html'), `<!doctype html><html><head><style>${css}</style></head><body><main><h1>Harbour</h1></main></body></html>`); return d; };
+  const rules = (d) => JSON.parse(run(d).stdout).results.map((r) => r.rule);
+  assert.ok(rules(dir('.hero{min-height:100vh}')).includes('finish-vh-fallback'), 'lowercase still fires');
+  assert.ok(rules(dir('.hero{min-height:100VH}')).includes('finish-vh-fallback'), 'uppercase is the same unit and fires');
+  assert.ok(!rules(dir('.hero{min-height:100VH}.x{height:100SVH}')).includes('finish-vh-fallback'), 'an uppercase fallback counts as the fallback');
+  assert.ok(!rules(dir('.hero{height:100VH;position:fixed;inset:0}')).includes('finish-vh-fallback'), 'a fixed inset:0 layer is honoured in either case');
+});

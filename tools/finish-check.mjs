@@ -22,7 +22,7 @@ const RULES = [
   { id: 'finish-img-dimensions', sev: 'WARN', threshold: 'every <img src> carries width and height; skips imgs with no src, [placeholder] and ${template} srcs, and imgs inside aspect-ratio or fixed-height stages' },
   { id: 'finish-clipped-text', sev: 'WARN', threshold: 'fixed height + overflow hidden + font metrics in one block' },
   { id: 'finish-truncated-text', sev: 'WARN', threshold: 'any text-overflow: ellipsis' },
-  { id: 'finish-vh-fallback', sev: 'WARN', threshold: '100vh present, no svh/dvh/lvh in the page; position:fixed + inset:0 layers and m.html twins are honoured' },
+  { id: 'finish-vh-fallback', sev: 'WARN', threshold: '100vh present, no svh/dvh/lvh in the page; CSS units and keywords are read case-insensitively, so 100VH counts; position:fixed + inset:0 layers and m.html twins are honoured' },
 ];
 if (args.includes('--rules')) { for (const r of RULES) console.log(`${r.sev.padEnd(4)} ${r.id.padEnd(24)} ${r.threshold}`); process.exit(0); }
 const target = args.find((x) => !x.startsWith('--'));
@@ -115,12 +115,12 @@ function scanCss(ctx, rel, extraForVh = []) {
       if (/text-overflow\s*:\s*ellipsis/.test(b.body)) {
         add('finish-truncated-text', `${where} ${b.sel}: text-overflow ellipsis; keep the full text reachable (title or aria-label)`);
       }
-      if (/(?<![\w-])100vh\b/.test(b.body) && !(/position\s*:\s*fixed/.test(b.body) && /inset\s*:\s*0/.test(b.body))) vhCandidates.push(`${where} ${b.sel}`);
+      if (/(?<![\w-])100vh\b/i.test(b.body) && !(/position\s*:\s*fixed/i.test(b.body) && /inset\s*:\s*0/i.test(b.body))) vhCandidates.push(`${where} ${b.sel}`);
     }
   }
   if (vhCandidates.length) {
     const all = [...ctx, ...extraForVh].map((s) => s.text).join('\n');
-    if (!/\d(svh|dvh|lvh)\b/.test(all)) add('finish-vh-fallback', `${vhCandidates[0]}: 100vh with no svh/dvh/lvh fallback; the mobile URL bar resizes it`);
+    if (!/\d(svh|dvh|lvh)\b/i.test(all)) add('finish-vh-fallback', `${vhCandidates[0]}: 100vh with no svh/dvh/lvh fallback; the mobile URL bar resizes it`);
   }
 }
 // html pages first: they claim their linked css, so a stylesheet is judged with its page's context
