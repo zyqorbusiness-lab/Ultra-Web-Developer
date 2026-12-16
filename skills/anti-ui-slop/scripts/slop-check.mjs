@@ -27,6 +27,10 @@ for (const f of htmlFiles) for (const m of read(f).matchAll(/<link\b[^>]*>/gi)) 
 // Documented exception: a CSS comment `/* slop-check: allow <rule-id> - <reason> */` silences that rule for the run. The reason is required (a bare allow is ignored).
 const allowed = new Set([...css.matchAll(/\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g)].map((m) => m[1]));
 css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+// A `content:"..."` string can hold any text, including text that reads like a declaration: `.body::after{content:
+// "font-size:8px;color:#ccc;background:#fff"}` made the contrast rule measure a colour written inside a string. No rule
+// measures the words inside a generated-content string, so the string is emptied before any rule reads the sheet.
+css = css.replace(/(^|[;{\s])content\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gi, '$1content:""');
 const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2] }));
 const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
 const ctx = { css, blocks, html, visible, files };

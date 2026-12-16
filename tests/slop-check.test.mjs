@@ -215,6 +215,20 @@ test('low-contrast reads hsl() in both syntaxes and still skips a translucent co
   assert.doesNotMatch(page('color:rgba(204,204,204,.5);background:#fff'), /low-contrast/, 'rgba with alpha stays skipped, as before');
 });
 
+// C298: a generated-content string can hold any text, including text that reads like a declaration. The block reader
+// handed `.body::after{content:"font-size:8px;color:#ccc;background:#fff"}` to every rule, so the contrast rule measured
+// a colour written inside a string and FAILed a page that has no such declaration. No rule measures the words inside a
+// content string, so the string is emptied before any rule reads the sheet.
+test('a content string that looks like a declaration is not measured as one', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-content-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p class="body">Readable body copy here that is long enough to count as a paragraph.</p>`); return run(d).stdout; };
+  assert.doesNotMatch(page('.body::after{content:"font-size:8px;color:#ccc;background:#fff"}'), /low-contrast|tiny-text/, 'a colour inside a content string is not a declaration');
+  assert.doesNotMatch(page('.body::after{content:"a \\" color:#ccc"}'), /low-contrast/, 'an escaped quote inside the string does not leak the rest');
+  assert.doesNotMatch(page('.body::after{content:\'font-size:8px\'}'), /tiny-text/, 'a single-quoted content string is blanked too');
+  assert.match(page('.body{color:#ccc;background:#fff}'), /low-contrast/, 'a real low-contrast pair still fails');
+  assert.doesNotMatch(page('.body{color:#222;background:#fff}.body::after{content:"—"}'), /low-contrast/, 'a content string beside a fine rule changes nothing');
+});
+
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'all-caps-body-bad.html')).status, 1);
   assert.equal(run(join(FX, 'blinking-bad.html')).status, 1);
