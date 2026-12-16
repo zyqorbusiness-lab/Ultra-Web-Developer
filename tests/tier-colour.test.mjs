@@ -1,0 +1,47 @@
+// C294: the two colour rules in tier-check read only a literal six-digit #hex with a trailing word boundary, so the
+// banned indigo written as #6366f180, rgb(99,102,241), rgb(99 102 241 / 50%) or hsl() passed clean, and so did a pure
+// black background written as #00000080, #000a, rgb(0,0,0) or rgba(0,0,0,.6). A colour is the same RGB triple however
+// it is spelled, so the rules now normalise every spelling to a triple and compare that. Exact identity only: a near
+// miss such as hsl(239,84%,67%), which lands on rgb(100,103,242), is a taste decision and is not caught.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TC = join(ROOT, 'skills', 'premium-tiers-normal-advanced-premium', 'scripts', 'tier-check.mjs');
+const run = (decl) => {
+  const d = mkdtempSync(join(tmpdir(), 'tier-colour-'));
+  writeFileSync(join(d, 'index.html'), `<style>.a{${decl}}</style><p>Text</p>`);
+  return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
+};
+const NEON = 'banned AI/neon hex colour', PURE = 'pure black or pure white background';
+
+test('a banned colour is caught in every spelling that names the same triple', () => {
+  for (const decl of ['color:#6366f1', 'color:#6366f180', 'color:#6366f1ff', 'color:rgb(99,102,241)', 'color:rgba(99,102,241,0.5)', 'color:rgb(99 102 241 / 50%)', 'color:hsl(238.7,83.5%,66.7%)']) {
+    assert.match(run(decl), new RegExp(NEON), decl);
+  }
+  for (const decl of ['color:#a855f7', 'color:rgb(168,85,247)', 'color:#7000ff', 'color:#0f172a', 'color:#e2ff32', 'color:#ccff00', 'color:#d4ff00', 'color:#00f0ff']) {
+    assert.match(run(decl), new RegExp(NEON), decl);
+  }
+});
+
+test('a permitted colour stays clean in every spelling', () => {
+  for (const decl of ['color:#4f46e5', 'color:rgb(79,70,229)', 'color:hsl(243.2,75.6%,58.6%)', 'color:#1b1b1f', 'background:#1b1b1f', 'background:rgb(27,27,31)', 'background:linear-gradient(#fff,#000)']) {
+    assert.doesNotMatch(run(decl), new RegExp(NEON), decl);
+    assert.doesNotMatch(run(decl), new RegExp(PURE), decl);
+  }
+});
+
+test('a pure black or white background is caught in every spelling, alpha included', () => {
+  for (const decl of ['background:#000', 'background:#000000', 'background:#00000080', 'background:#000a', 'background:rgb(0,0,0)', 'background:rgba(0,0,0,.6)', 'background:hsl(0,0%,0%)', 'background:#fff', 'background:#ffffff', 'background:#ffff', 'background:rgb(255 255 255)', 'background:rgb(255,255,255)', '--card-bg:#000']) {
+    assert.match(run(decl), new RegExp(PURE), decl);
+  }
+});
+
+test('the background rule still reads only a value that starts with the colour', () => {
+  assert.doesNotMatch(run('background:linear-gradient(180deg,#fff,#000)'), new RegExp(PURE), 'a gradient stop is not the page background');
+  assert.doesNotMatch(run('color:#000'), new RegExp(PURE), 'a text colour is not a background');
+});

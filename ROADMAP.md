@@ -13,6 +13,7 @@ What is done, what is next, and what is waiting on the owner. No dates are promi
 - Impeccable comparison (Apache-2.0): critique rubric, harden check, 11 slop-detector rules adopted with fixtures (rules 27-37) and the finish-checklist items (truth on the page, evidence discipline, reference fidelity classification), all in our own wording with credit entries. Three candidate rules skipped with evidence recorded (italic-serif, shape-assembled-illustration, hero-eyebrow).
 
 ## Next
+- Split `CHANGELOG.md` per release. It is 278KB today and still growing, which already puts it past the 262145-byte whole-file limit of the GitHub web editor's fill path, so a one-line entry cannot be landed through the browser route at all; one file per release (with an index) keeps every release editable and keeps a diff readable.
 - Local skills packaging is done as `tools/skills-add.mjs` (nothing published); a real `npx` install would need an npm publish, which waits for the owner.
 - Monthly Sites of the Month report: report only, nothing added automatically.
 

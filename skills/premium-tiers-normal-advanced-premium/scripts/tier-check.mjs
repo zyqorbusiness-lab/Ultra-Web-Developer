@@ -36,8 +36,29 @@ const fontFamilies = new Set([...all.matchAll(/font-family:\s*["']?([^;"',}]+)/g
 // red flags: the house avoid list (docs/avoid-list.md), the parts a machine can see
 const flags = [];
 const flag = (cond, msg) => { if (cond) flags.push(msg); };
-flag(/#(?:6366f1|a855f7|7000ff|0f172a|e2ff32|ccff00|d4ff00|00f0ff)\b/i.test(cssText), 'banned AI/neon hex colour (#6366F1, #A855F7, #0F172A, acid lime, cyber cyan...)');
-flag(/(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*#(?:000|000000|fff|ffffff)\b/i.test(cssText), 'pure black or pure white background');
+// A colour names the same RGB triple however it is written: hex with 3, 4, 6 or 8 digits (the last four carry an alpha
+// byte), rgb()/rgba() and hsl()/hsla() in either the comma or the space-separated syntax, percentages, and a slash alpha.
+// A rule that only reads one spelling is a spelling rule rather than a colour rule: color:rgb(99,102,241) is the banned
+// indigo and background:rgba(0,0,0,.6) is pure black, and both used to pass.
+const pctOrNum = (x, scale) => { const m = String(x).trim().match(/^(-?[\d.]+)(%?)$/); if (!m) return null; const v = parseFloat(m[1]); return m[2] === '%' ? (v / 100) * scale : v; };
+const clamp255 = (n) => Math.max(0, Math.min(255, Math.round(n)));
+const hue2rgb = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+const colourOf = (v) => {
+  const s = String(v ?? '').trim().toLowerCase();
+  let m = s.match(/^#([0-9a-f]{3,8})$/);
+  if (m) { const h = m[1]; if (h.length === 3 || h.length === 4) return [0, 1, 2].map((i) => parseInt(h[i] + h[i], 16)); if (h.length === 6 || h.length === 8) return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return null; }
+  m = s.match(/^rgba?\(([^)]*)\)$/);
+  if (m) { const parts = m[1].replace(/\//g, ' ').split(/[\s,]+/).filter(Boolean); if (parts.length < 3) return null; const rgb = parts.slice(0, 3).map((x) => pctOrNum(x, 255)); return rgb.some((x) => x === null) ? null : rgb.map(clamp255); }
+  m = s.match(/^hsla?\(([^)]*)\)$/);
+  if (m) { const parts = m[1].replace(/\//g, ' ').split(/[\s,]+/).filter(Boolean); if (parts.length < 3) return null; const h = parseFloat(parts[0]) / 360, sat = pctOrNum(parts[1], 1), l = pctOrNum(parts[2], 1); if ([h, sat, l].some((x) => x === null || Number.isNaN(x))) return null; const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q; return [hue2rgb(p, q, h + 1 / 3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1 / 3)].map((x) => clamp255(x * 255)); }
+  return null;
+};
+const COLOUR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g;
+const sameRgb = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+const BANNED_RGB = [[99, 102, 241], [168, 85, 247], [112, 0, 255], [15, 23, 42], [226, 255, 50], [204, 255, 0], [212, 255, 0], [0, 240, 255]];
+flag([...String(cssText).matchAll(COLOUR_TOKEN)].some((t) => BANNED_RGB.some((b) => sameRgb(colourOf(t[0]), b))), 'banned AI/neon hex colour (#6366F1, #A855F7, #0F172A, acid lime, cyber cyan...)');
+// The background value has to start with the colour, as it did before: a gradient's stops are not the page background.
+flag([...String(cssText).matchAll(/(?:background(?:-color)?|--[\w-]*bg[\w-]*)\s*:\s*(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\))/gi)].some((m) => sameRgb(colourOf(m[1]), [0, 0, 0]) || sameRgb(colourOf(m[1]), [255, 255, 255])), 'pure black or pure white background');
 flag(/lucide/i.test(all), 'Lucide icons (avoid list: docs/avoid-list.md)');
 flag(/font-family:[^;]*\b(?:Inter|Geist|Space Grotesk)\b(?! Tight)/i.test(all), 'Inter / Geist / Space Grotesk (avoid list: docs/avoid-list.md)');
 flag(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(visible), 'emoji in visible text (avoid list: docs/avoid-list.md; use SVG icons)');
