@@ -140,8 +140,24 @@ else {
 if (!fs.existsSync(smF)) add('error', 'sitemap.xml', 'missing sitemap.xml');
 else {
   const x = fs.readFileSync(smF, 'utf8');
-  if (!/^<\?xml/.test(x.trim()) || !/<urlset\b[^>]*sitemaps\.org\/schemas\/sitemap\/0\.9/.test(x)) add('error', 'sitemap.xml', 'not a sitemaps.org 0.9 urlset');
-  const locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  // A sitemap index is the sitemaps.org 0.9 form for a site whose URLs are split across several sitemaps, and the protocol
+  // recommends it once a site grows. It lists sitemaps, not pages, so it used to be reported as "not a urlset" and every
+  // canonical page then looked absent from the sitemap; the referenced sitemaps in this folder are read instead.
+  const isIndex = /<sitemapindex\b[^>]*sitemaps\.org\/schemas\/sitemap\/0\.9/.test(x);
+  if (!/^<\?xml/.test(x.trim()) || !(isIndex || /<urlset\b[^>]*sitemaps\.org\/schemas\/sitemap\/0\.9/.test(x))) add('error', 'sitemap.xml', 'not a sitemaps.org 0.9 urlset');
+  let locs = [...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  if (isIndex) {
+    const nested = [];
+    for (const l of locs) {
+      const f = localFileForUrl(l, 'index.html');
+      if (!f) continue;
+      if (!fs.existsSync(f)) { add('error', 'sitemap.xml', `<sitemap> has no file: ${l}`); continue; }
+      const y = fs.readFileSync(f, 'utf8');
+      if (!/<urlset\b[^>]*sitemaps\.org\/schemas\/sitemap\/0\.9/.test(y)) add('error', path.basename(f), 'not a sitemaps.org 0.9 urlset');
+      nested.push(...[...y.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()));
+    }
+    locs = nested;
+  }
   if (!locs.length) add('error', 'sitemap.xml', 'no <loc> entries');
   if (locs.length > 50000) add('error', 'sitemap.xml', 'more than 50,000 URLs in one file');
   if (/&(?!amp;|lt;|gt;|quot;|apos;)/.test(x)) add('error', 'sitemap.xml', 'unescaped & in sitemap');

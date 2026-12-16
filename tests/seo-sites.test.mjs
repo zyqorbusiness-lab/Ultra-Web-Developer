@@ -75,3 +75,27 @@ test('seo-check reads a head attribute value whether it is quoted or bare', asyn
   assert.match(page(''), /no viewport meta/, 'a page with no viewport still errors');
   assert.doesNotMatch(page(`<meta name=viewport ${V}><link rel=canonical href="https://example.com/">`), /canonical/, 'a bare rel still names the canonical');
 });
+
+// C303: a sitemap index is the sitemaps.org 0.9 form for a site whose URLs are split across several sitemaps, and the
+// protocol recommends it as a site grows. It lists sitemaps rather than pages, so it was reported as "not a urlset" and
+// every canonical page then looked absent from the sitemap.
+test('seo-check accepts a sitemap index and reads the sitemaps it lists', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const { join: j } = await import('node:path');
+  const site = (sitemap, pages) => {
+    const d = mkdtempSync(j(tmpdir(), 'seo-sitemap-'));
+    writeFileSync(j(d, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harbour tides and the sailing club of the north coast</title><meta name="description" content="Harbour tides, sailing club notes and the north coast weather for the weekend ahead."><link rel="canonical" href="https://example.com/"></head><body><h1>Harbour</h1></body></html>');
+    writeFileSync(j(d, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml\n');
+    writeFileSync(j(d, 'sitemap.xml'), sitemap);
+    for (const [name, body] of Object.entries(pages)) writeFileSync(j(d, name), body);
+    return spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', d, '--base', 'https://example.com'], { encoding: 'utf8' }).stdout;
+  };
+  const urlset = (u) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${u}</loc></url></urlset>`;
+  const index = (u) => `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${u}</loc></sitemap></sitemapindex>`;
+  const idx = site(index('https://example.com/sitemap-pages.xml'), { 'sitemap-pages.xml': urlset('https://example.com/') });
+  assert.doesNotMatch(idx, /not a sitemaps\.org/, 'a sitemap index is a valid sitemaps.org document');
+  assert.doesNotMatch(idx, /canonical URL not in sitemap/, 'the canonical is in the sitemap the index lists');
+  const missing = site(index('https://example.com/sitemap-gone.xml'), {});
+  assert.match(missing, /<sitemap> has no file/, 'a referenced sitemap that is not there is an error');
+  assert.doesNotMatch(site(urlset('https://example.com/'), {}), /sitemap/, 'a plain urlset is unchanged');
+});
