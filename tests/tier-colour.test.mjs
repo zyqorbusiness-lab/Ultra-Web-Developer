@@ -18,6 +18,23 @@ const run = (decl) => {
   return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
 };
 const NEON = 'banned AI/neon hex colour', PURE = 'pure black or pure white background';
+// A221: the background rule read every block that mentioned a background, so a reset `body{background:#fff}` followed by
+// the real canvas was reported as a pure white background on a page that ships warm paper. It reads the last declaration
+// its selector makes now; an inline style attribute has no selector to share, so its own last declaration still counts.
+const runHtml = (html) => {
+  const d = mkdtempSync(join(tmpdir(), 'tier-bg-'));
+  writeFileSync(join(d, 'index.html'), html);
+  return spawnSync(process.execPath, [TC, d, '--tier', 'premium'], { encoding: 'utf8' }).stdout;
+};
+const page = (css) => runHtml(`<!doctype html><html><head><style>${css}</style></head><body><p>Text</p></body></html>`);
+test('the background rule judges the last declaration a selector makes', () => {
+  assert.match(page('body{background:#fff}'), new RegExp(PURE), 'a pure white canvas is still reported');
+  assert.doesNotMatch(page('body{background:#fff}body{background:#f5f2eb}'), new RegExp(PURE), 'a reset followed by the real canvas is clean');
+  assert.match(page('body{background:#f5f2eb}body{background:#fff}'), new RegExp(PURE), 'the last declaration is the one that counts');
+  assert.match(page('body{background:#fff}@media (max-width:640px){body{background:#f5f2eb}}'), new RegExp(PURE), 'a conditional background does not cancel the one before it');
+  assert.match(runHtml('<!doctype html><html><head><style>body{background:#f5f2eb}</style></head><body><p style="background:#fff">x</p></body></html>'), new RegExp(PURE), 'an inline style attribute still counts: it has no selector to override it');
+  assert.match(runHtml('<!doctype html><html><head><style>a{color:#6366f1}</style></head><body><p>Text</p></body></html>'), /occurrence rule/, 'the banned-colour flag says it is an occurrence rule');
+});
 
 test('a banned colour is caught in every spelling that names the same triple', () => {
   for (const decl of ['color:#6366f1', 'color:#6366f180', 'color:#6366f1ff', 'color:rgb(99,102,241)', 'color:rgba(99,102,241,0.5)', 'color:rgb(99 102 241 / 50%)', 'color:hsl(238.7,83.5%,66.7%)', 'color:rgb(38.8% 40% 94.5%)']) {
