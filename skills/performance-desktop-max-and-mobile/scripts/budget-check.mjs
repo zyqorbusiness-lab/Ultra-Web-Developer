@@ -39,18 +39,12 @@ await page.addInitScript(({ contentLimit }) => {
   };
   const viewportFraction = (r) => Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left)) *
     Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / Math.max(1, innerWidth * innerHeight);
-  const paint = (el, style) => {
-    // Box-level gate: fills, filters and replaced media paint; an empty transparent wrapper does not.
-    const fill = (v) => !/^(?:transparent|rgba\([^)]*(?:,|\/)\s*0(?:\.0+)?\s*\))$/i.test(v);
-    return fill(style.backgroundColor) || style.backgroundImage !== 'none' || style.backdropFilter !== 'none' ||
-      /^(IMG|VIDEO|CANVAS|IFRAME|SVG)$/i.test(el.tagName) || ['::before', '::after'].some((pseudo) => {
-        const p = getComputedStyle(el, pseudo);
-        return p.content !== 'none' && p.content !== 'normal' && (fill(p.backgroundColor) || p.backgroundImage !== 'none' || p.backdropFilter !== 'none');
-      });
-  };
+  const filled = (c) => !/^(?:transparent|rgba\([^)]*(?:,|\/)\s*0(?:\.0+)?\s*\))$/i.test(c.backgroundColor) ||
+    c.backgroundImage !== 'none' || c.backdropFilter !== 'none';
+  const media = (el) => /^(IMG|VIDEO|CANVAS|IFRAME|SVG)$/i.test(el.tagName);
   // Compare the first different stacking context. A child cannot escape the z-order of its own context.
   // Box-level approximation: it does not model pixel transparency, 3D depth or the browser top layer.
-  const stack = (el) => {
+  const stack = (el, leaf = true) => {
     const chain = [];
     for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
       const c = getComputedStyle(n);
@@ -59,33 +53,71 @@ await page.addInitScript(({ contentLimit }) => {
       const effect = Number(c.opacity) < 1 || c.isolation === 'isolate' || c.mixBlendMode !== 'normal' ||
         [c.transform, c.translate, c.rotate, c.scale, c.filter, c.backdropFilter, c.perspective, c.clipPath, c.maskImage].some(v => v && v !== 'none') ||
         /(?:layout|paint|strict|content)/.test(c.contain);
-      if (!(ranked || /^(fixed|sticky)$/.test(c.position) || effect || n === el)) continue;
+      if (!(ranked || /^(fixed|sticky)$/.test(c.position) || effect || (n === el && leaf))) continue;
       const z = ranked ? Number(c.zIndex) || 0 : 0;
       const layer = z < 0 ? 0 : ranked || effect || c.position !== 'static' ? (z > 0 ? 3 : 2) : 1;
       chain.unshift({ n, z, layer });
     }
     return chain;
   };
-  const above = (box, headingStack) => {
-    const coverStack = stack(box);
+  const above = (coverStack, headingStack) => {
     let i = 0;
     while (coverStack[i] && headingStack[i] && coverStack[i].n === headingStack[i].n) i++;
     const a = coverStack[i], b = headingStack[i];
     if (!a || !b) return false;
     if (a.layer !== b.layer) return a.layer > b.layer;
     if (a.z !== b.z) return a.z > b.z;
+    if (a.pseudo && a.n.contains(b.n)) return a.pseudo === '::after';
     return !!(a.n.compareDocumentPosition(b.n) & Node.DOCUMENT_POSITION_PRECEDING);
   };
+  // CSS exposes a generated box's resolved insets, but not getBoundingClientRect(). Estimate
+  // its axis-aligned border box from the containing block. Unresolved static positions do not count.
+  const cssLength = (v, span) => v.endsWith('px') ? parseFloat(v) : v.endsWith('%') ? parseFloat(v) * span / 100 : null;
+  const pseudoRect = (host, c) => {
+    const establishesBlock = (s) => [s.transform, s.translate, s.rotate, s.scale, s.filter, s.backdropFilter, s.perspective].some(v => v && v !== 'none') || /(?:layout|paint|strict|content)/.test(s.contain);
+    let left = 0, top = 0, width = innerWidth, height = innerHeight;
+    if (c.position === 'absolute') { left = -scrollX; top = -scrollY; }
+    for (let n = host; n; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (!establishesBlock(s) && !(c.position === 'absolute' && s.position !== 'static')) continue;
+      const r = n.getBoundingClientRect();
+      left = r.left + n.clientLeft; top = r.top + n.clientTop; width = n.clientWidth; height = n.clientHeight;
+      break;
+    }
+    const axis = (start, end, size, margins, edges, origin, span) => {
+      const a = cssLength(start, span), b = cssLength(end, span), z = cssLength(size, span);
+      const [m1, m2] = margins.map(v => cssLength(v, width) ?? 0);
+      const extra = c.boxSizing === 'border-box' ? 0 : edges.reduce((sum, v) => sum + (cssLength(v, width) ?? 0), 0);
+      const length = z !== null ? z + extra : a !== null && b !== null ? span - a - b - m1 - m2 : 0;
+      const startAt = a !== null ? origin + a + m1 : b !== null ? origin + span - b - m2 - length : null;
+      return startAt !== null && length > 0 ? [startAt, startAt + length] : null;
+    };
+    const x = axis(c.left, c.right, c.width, [c.marginLeft, c.marginRight], [c.paddingLeft, c.paddingRight, c.borderLeftWidth, c.borderRightWidth], left, width);
+    const y = axis(c.top, c.bottom, c.height, [c.marginTop, c.marginBottom], [c.paddingTop, c.paddingBottom, c.borderTopWidth, c.borderBottomWidth], top, height);
+    return x && y ? { left: x[0], right: x[1], top: y[0], bottom: y[1] } : null;
+  };
+  const pseudoCovers = (el, headingStack) => ['::before', '::after'].some((pseudo) => {
+    const c = getComputedStyle(el, pseudo);
+    if (c.content === 'none' || c.content === 'normal' || c.display === 'none' || c.visibility !== 'visible' || Number(c.opacity) <= 0.05 ||
+        !/^(fixed|absolute)$/.test(c.position) || !filled(c) || !visible(el)) return false;
+    const r = pseudoRect(el, c);
+    if (!r || viewportFraction(r) < 0.8) return false;
+    const z = Number(c.zIndex) || 0;
+    const order = [...stack(el, false), { n: el, pseudo, z, layer: z < 0 ? 0 : z > 0 ? 3 : 2 }];
+    return above(order, headingStack);
+  });
   // Start once the initial markup has been parsed, so an h1 earlier in the markup cannot beat a later scrim.
   window.__contentReady = new Promise((done) => {
     const sample = () => {
       const heading = document.querySelector('h1');
       if (heading && viewportFraction(heading.getBoundingClientRect()) > 0 && visible(heading)) {
         const headingStack = stack(heading);
-        const covered = [...document.body.getElementsByTagName('*')].some((el) => {
+        const covered = [document.documentElement, document.body, ...document.body.getElementsByTagName('*')].some((el) => {
+          if (pseudoCovers(el, headingStack)) return true;
           if (el === heading || el.contains(heading)) return false;
           const style = getComputedStyle(el);
-          return /^(fixed|absolute)$/.test(style.position) && viewportFraction(el.getBoundingClientRect()) >= 0.8 && visible(el) && paint(el, style) && above(el, headingStack);
+          return /^(fixed|absolute)$/.test(style.position) && viewportFraction(el.getBoundingClientRect()) >= 0.8 &&
+            visible(el) && (filled(style) || media(el)) && above(stack(el), headingStack);
         });
         if (!covered) { window.__perf.contentMs = performance.now(); done(); return; }
       }

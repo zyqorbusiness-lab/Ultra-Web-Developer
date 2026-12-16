@@ -65,9 +65,18 @@ House budgets (weight, JavaScript, fonts, hero media) are the house's own, not G
 | Scroll fps (desktop) | 60 | 60 | 60, 120 where the screen allows |
 
 Time-to-content is a separate house lab budget. From navigation start, the checker samples for the first visible
-`h1` in the viewport with no painted fixed or absolute cover over 80% or more of the viewport. Pointer events do not
-matter. A transparent or hidden cover does not count. This is a box and paint-style estimate, not a pixel measurement
-of masks or a substitute for LCP; if content never becomes ready within the measurement window, the budget fails.
+`h1` in the viewport with no painted cover over 80% or more of the viewport. A cover is a fixed or absolute box, or a
+generated `::before` or `::after` box, on any element including `body` and `html`. Pointer events do not matter. A
+transparent or hidden cover does not count, and neither does one that paints below the heading. Element boxes are
+measured directly; a generated box has no DOM rectangle, so its box is estimated from its resolved insets against its
+containing block, which makes a transformed or otherwise unusual containing block a rougher estimate. This is a box and
+paint-style estimate, not a pixel measurement of masks, 3D depth or the browser top layer, and not a substitute for LCP;
+if content never becomes ready within the measurement window, the budget fails.
+
+Correction, 16 Dec 2026: until this change the check walked element boxes only, so a preloader or scrim built with
+`::before` or `::after` was invisible to it and content was reported ready at about 30 ms. Every earlier time-to-content
+verdict stands for element covers only. The pseudo-element cases now fail as they should, and the claim is corrected
+rather than quietly widened.
 
 The Core Web Vitals thresholds (LCP 2.5 s, INP 200 ms, CLS 0.1 at the 75th percentile) are Google's "good" limits
 (web.dev). The weight budgets are the house's own (set with the tier system). Lazy-loaded media below the fold
