@@ -26,6 +26,10 @@ try {
   process.exitCode = await new Promise((resolve, reject) => {
     const args = [checker, server.url, '--out', out, '--json', path.join(out, 'report.json'),
       '--accepted-selectors', JSON.stringify([...acceptedSelectors(dir)])];
+    // The same conventional sibling phone build recognized by the QA harness.
+    if (fs.statSync(path.join(dir, 'm.html'), { throwIfNoEntry: false })?.isFile()) {
+      args.push('--phone-url', new URL('m.html', server.url).href);
+    }
     const child = spawn(process.execPath, args, { env, stdio: 'inherit' });
     child.once('error', reject);
     child.once('close', (code) => resolve(code ?? 2));

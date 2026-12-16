@@ -21,7 +21,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 3. A failing checker shows up to two of its red-flag lines in the gate detail, not only its last line.
 4. A checker that crashes, is missing or does not run counts as FAIL or INCOMPLETE, never as a pass. `--static-only` marks accessibility, QA and parity as `NOTRUN`, so a clean static run ends in `GATE: INCOMPLETE` (exit 3).
 
-Tested in `tests/ship-gate.test.mjs`: no receipts fails, a stale receipt fails, a broken SEO file fails, a clean site with receipts is INCOMPLETE under `--static-only`. The full showcase gates run in CI. The parity fixture in `npm test` checks the rendered label floor; the gate serves each site folder locally and saves the viewport report and screenshots in `.build/parity/`.
+Tested in `tests/ship-gate.test.mjs`: no receipts fails, a stale receipt fails, a broken SEO file fails, a clean site with receipts is INCOMPLETE under `--static-only`. The full showcase gates run in CI. The parity fixture in `npm test` checks the rendered label floor; the gate serves each site folder locally and saves the viewport report and screenshots in `.build/parity/`. Phone profiles request the sibling `m.html` when present; the report records both the requested and final URLs so redirects are visible.
 
 For one ranked findings list instead of five checker outputs, run `npm run audit -- <site-folder> [--tier <t>]` (`tools/audit.mjs`): it merges copy-lint, slop-check, seo-check, tier-check, web-security and finish-check into a single report, every FAIL before any WARN, exits 1 on any FAIL, and a checker that cannot run is itself a FAIL finding. Tested in `tests/audit.test.mjs`.
 

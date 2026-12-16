@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // parity-check.mjs: load a URL at the desktop + phone viewport matrix and report what breaks parity.
-// Usage: node parity-check.mjs <url> [--out dir] [--sizes 1440x900,390x844,...] [--cta "selector"] [--json report.json]
+// Usage: node parity-check.mjs <url> [--phone-url url] [--out dir] [--sizes 1440x900,390x844,...] [--cta "selector"] [--json report.json]
 // Needs Playwright: `npm i -D playwright` (or set PLAYWRIGHT=/path/to/playwright-core/index.mjs and CHROME=/path/to/chrome).
 // Exit code 1 when any size has: horizontal overflow, console errors, text < 12px, tap targets < 44px, inputs < 16px,
 // or (with --cta) the CTA outside the first screen. MIT, Zyqor Studio.
 import fs from 'node:fs';
 const args = process.argv.slice(2); const url = args.find((a) => !a.startsWith('--') && !args[args.indexOf(a) - 1]?.startsWith('--'));
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-if (!url) { console.error('usage: node parity-check.mjs <url> [--out dir] [--sizes WxH,...] [--cta selector] [--json file]'); process.exit(2); }
+if (!url) { console.error('usage: node parity-check.mjs <url> [--phone-url url] [--out dir] [--sizes WxH,...] [--cta selector] [--json file]'); process.exit(2); }
 const SIZES = opt('sizes', '1920x1080,1440x900,1280x800,1024x768,768x1024,430x932,390x844,375x667,360x740,844x390').split(',').map((s) => s.split('x').map(Number));
 const out = opt('out', 'parity-shots'); fs.mkdirSync(out, { recursive: true });
+const phoneUrl = opt('phone-url', null);
 const cta = opt('cta', null); const jsonOut = opt('json', null);
 const accepted = JSON.parse(opt('accepted-selectors', '[]'));
 let pw; try { pw = await import(process.env.PLAYWRIGHT || 'playwright'); } catch { console.error('Playwright not found: npm i -D playwright (or set PLAYWRIGHT)'); process.exit(2); }
@@ -21,7 +22,8 @@ for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone });
   const page = await ctx.newPage(); const errors = []; const warns = [];
   page.on('console', (m) => { if (m.type() !== 'error') return; const loc = m.location().url || ''; if (/favicon\.ico/.test(loc) && /404/.test(m.text())) { warns.push('favicon.ico 404 (add <link rel="icon" href="data:,">)'); return; } errors.push(m.text()); }); page.on('pageerror', (e) => errors.push(String(e)));
-  const response = await page.goto(url, { waitUntil: 'networkidle' }).catch((e) => { errors.push('goto: ' + e.message); });
+  const requestedUrl = phone && phoneUrl ? phoneUrl : url;
+  const response = await page.goto(requestedUrl, { waitUntil: 'networkidle' }).catch((e) => { errors.push('goto: ' + e.message); });
   if (response && !response.ok()) errors.push(`page HTTP ${response.status()}: ${response.url()}`);
   await page.waitForTimeout(800);
   const r = await page.evaluate(({ cta, accepted }) => {
@@ -54,7 +56,7 @@ for (const [w, h] of SIZES) {
   const fails = []; if (r.overflow) fails.push('overflow'); if (errors.length) fails.push('console'); if (r.small.length) fails.push('small-text');
   if (phone && r.targets.length) fails.push('small-targets'); if (phone && r.inputs.length) fails.push('input<16px'); if (r.ctaOk === false) fails.push('cta-below-fold');
   if (fails.length) bad++;
-  report.push({ size: `${w}x${h}`, phone, fails, ...r, errors, warns });
+  report.push({ size: `${w}x${h}`, phone, requestedUrl, finalUrl: page.url(), fails, ...r, errors, warns });
   if (warns.length) console.log('  warning: ' + [...new Set(warns)].join('; '));
   console.log(`${String(w + 'x' + h).padEnd(10)} ${fails.length ? 'FAIL ' + fails.join(',') : 'ok'}${r.culprits.length ? '  overflow: ' + r.culprits.join('; ') : ''}${r.small.length ? '  small text: ' + r.small.slice(0, 3).join('; ') : ''}${phone && r.targets.length ? '  targets: ' + r.targets.slice(0, 3).join('; ') : ''}${errors.length ? '  errors: ' + errors.slice(0, 2).join(' | ') : ''}`);
   await ctx.close();
