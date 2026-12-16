@@ -139,7 +139,24 @@ test('tiny-text reads !important, calc() around a length, and the last declarati
   assert.doesNotMatch(page('.body{font-size:8px;font-size:16px}'), /tiny-text/, 'the last declaration wins');
   assert.match(page('.body{font-size:16px;font-size:8px}'), /FAIL tiny-text/, 'a later smaller size wins');
   assert.doesNotMatch(page('.body{font-size:var(--fs)}'), /tiny-text/, 'var() is still skipped');
-  assert.doesNotMatch(page('.body{font-size:calc(4px + 4px)}'), /tiny-text/, 'calc() with an operator is still skipped');
+  assert.match(page('.body{font-size:calc(4px + 4px)}'), /FAIL tiny-text/, 'calc() of two literal terms is arithmetic and resolves to 8px');
+  assert.doesNotMatch(page('.body{font-size:calc(var(--a) + 4px)}'), /tiny-text/, 'calc() with a var() term is still skipped');
+});
+
+// C292: clamp() and min() were skipped entirely, so a sub-floor label written as clamp(9px, 2vw, 14px) passed the gate
+// while rendering at 9px on a 390px phone. Neither can render above its lower bound, so the bound is judged; max() can
+// only grow and a vw, percentage or var() bound still cannot be resolved without a layout engine.
+test('tiny-text judges the lower bound of clamp() and min(), and calc() of literal terms', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-clamp-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p class="body">Text here.</p>`); return run(d).stdout; };
+  assert.match(page('.body{font-size:clamp(9px,2vw,14px)}'), /tiny-text/, 'a clamp lower bound under the floor warns');
+  assert.match(page('.body{font-size:min(8px,1vw)}'), /FAIL tiny-text/, 'a min() that can only be 8px fails');
+  assert.doesNotMatch(page('.body{font-size:clamp(13px,2vw,20px)}'), /tiny-text/, 'a clamp whose floor is above 12px is clean');
+  assert.doesNotMatch(page('.body{font-size:min(14px,1vw)}'), /tiny-text/, 'a min() whose resolvable argument is above the floor is clean');
+  assert.doesNotMatch(page('.body{font-size:max(8px,2vw)}'), /tiny-text/, 'max() can only grow and is skipped');
+  assert.doesNotMatch(page('.body{font-size:clamp(var(--a),2vw,14px)}'), /tiny-text/, 'a var() bound is still skipped');
+  assert.match(page('.body{font-size:calc(4px * 2)}'), /FAIL tiny-text/, 'calc() of a length times a number resolves');
+  assert.match(page('.body{font-size:calc(10px / 2)}'), /FAIL tiny-text/, 'calc() of a length divided by a number resolves');
 });
 
 test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
