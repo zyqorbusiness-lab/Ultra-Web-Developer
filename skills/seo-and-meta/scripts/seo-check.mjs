@@ -25,6 +25,9 @@ const pages = [];
 
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')); return m ? (m[2] ?? m[3] ?? m[4]) : null; };
+// An attribute value may be double-quoted, single-quoted or bare, and all three are valid HTML that names the same tag.
+// Matching only the quoted forms reported `no viewport meta` and a missing canonical on pages that declare both.
+const attrEq = (name, val) => `\\b${name}\\s*=\\s*(?:"${val}"|'${val}'|${val}(?=[\\s>]))`;
 const metas = (html) => [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]);
 const metaContent = (html, key) => { for (const t of metas(html)) { const n = (attr(t, 'name') || attr(t, 'property') || '').toLowerCase(); if (n === key) return attr(t, 'content'); } return null; };
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').replace(/\s+/g, ' ').trim();
@@ -68,16 +71,16 @@ const issues = []; const add = (level, page, msg) => issues.push({ level, page, 
 const seenTitle = new Map(), seenDesc = new Map(); const canonicals = new Map();
 
 // infer BASE from the home page canonical / og:url if not given
-if (!BASE) { const home = path.join(ROOT, 'index.html'); if (fs.existsSync(home)) { const h = fs.readFileSync(home, 'utf8'); const c = h.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i); BASE = (c && attr(c[0], 'href')) || metaContent(h, 'og:url'); if (BASE) BASE = BASE.replace(/\/+$/, ''); } }
+if (!BASE) { const home = path.join(ROOT, 'index.html'); if (fs.existsSync(home)) { const h = fs.readFileSync(home, 'utf8'); const c = h.match(new RegExp(`<link\\b[^>]*${attrEq('rel', 'canonical')}[^>]*>`, 'i')); BASE = (c && attr(c[0], 'href')) || metaContent(h, 'og:url'); if (BASE) BASE = BASE.replace(/\/+$/, ''); } }
 
 for (const file of pages) {
   const r = rel(file); const html = fs.readFileSync(file, 'utf8');
-  if (/http-equiv=["']refresh/i.test(html) && html.length < 1500) { add('info', r, 'redirect page, skipped'); continue; }
+  if (new RegExp(attrEq('http-equiv', 'refresh'), 'i').test(html) && html.length < 1500) { add('info', r, 'redirect page, skipped'); continue; }
   const err = isErrorPage(r) ? 'warn' : 'error';
   const head = (html.match(/<head\b[\s\S]*?<\/head>/i) || [''])[0];
   if (!/<html\b[^>]*\blang=/i.test(html)) add('error', r, '<html> has no lang attribute');
   if (!/<meta\b[^>]*charset/i.test(head)) add('warn', r, 'no <meta charset>');
-  if (!/name=["']viewport/i.test(head)) add('error', r, 'no viewport meta');
+  if (!new RegExp(attrEq('name', 'viewport'), 'i').test(head)) add('error', r, 'no viewport meta');
   // <title> can carry attributes: `<title id="page-title">` is the same title element, and matching the bare tag
   // reported a page that has a perfectly good title as missing one.
   const t = head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i); const title = t ? strip(t[1]) : '';
@@ -91,7 +94,7 @@ for (const file of pages) {
   if (h1 === 0) add(err, r, 'no <h1>'); else if (h1 > 1) add('warn', r, `${h1} <h1> elements (use one)`);
   const robots = (metaContent(head, 'robots') || '').toLowerCase(); const noindex = robots.includes('noindex');
   if (noindex) add('info', r, 'meta robots noindex (left out of the sitemap check)');
-  const c = head.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i); const canon = c ? attr(c[0], 'href') : null;
+  const c = head.match(new RegExp(`<link\\b[^>]*${attrEq('rel', 'canonical')}[^>]*>`, 'i')); const canon = c ? attr(c[0], 'href') : null;
   if (!canon) add(isErrorPage(r) || noindex ? 'info' : 'warn', r, 'no rel=canonical');
   else {
     if (!/^https:\/\//.test(canon)) add('warn', r, `canonical is not an absolute https URL: ${canon}`);
@@ -99,7 +102,7 @@ for (const file of pages) {
     else if (!noindex && !isErrorPage(r)) canonicals.set(r, canon);
   }
   if (!isPhoneVariant(r) && !isErrorPage(r)) {
-    const alt = [...head.matchAll(/<link\b[^>]*rel=["']alternate["'][^>]*>/gi)].map((m) => m[0]).find((x) => attr(x, 'media'));
+    const alt = [...head.matchAll(new RegExp(`<link\\b[^>]*${attrEq('rel', 'alternate')}[^>]*>`, 'gi'))].map((m) => m[0]).find((x) => attr(x, 'media'));
     const dir = path.dirname(file); const sib = r.endsWith('index.html') ? path.join(dir, 'm.html') : null;
     if (sib && fs.existsSync(sib) && !alt) add('warn', r, 'has a phone variant (m.html) but no <link rel="alternate" media="only screen and (max-width: 640px)">');
   }
@@ -117,7 +120,7 @@ for (const file of pages) {
       if (kb > 600) add('warn', r, `og:image is ${kb} KB; keep it lean (JPEG 100-300 KB)`);
     } else if (f) add('error', r, `og:image file not found in the folder: ${og}`);
   }
-  for (const m of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+  for (const m of html.matchAll(new RegExp(`<script\\b[^>]*${attrEq('type', 'application/ld+json')}[^>]*>([\\s\\S]*?)</script>`, 'gi'))) {
     try { const j = JSON.parse(m[1]); const arr = Array.isArray(j) ? j : (j['@graph'] || [j]); if (!(j['@context'] || arr[0]?.['@context'])) add('error', r, 'JSON-LD without @context'); if (!arr.every((x) => x['@type'])) add('error', r, 'JSON-LD item without @type'); }
     catch (e) { add('error', r, 'JSON-LD does not parse: ' + e.message.slice(0, 80)); }
   }

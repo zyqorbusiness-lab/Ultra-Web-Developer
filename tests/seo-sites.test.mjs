@@ -57,3 +57,21 @@ test('every place the repo reads a page title accepts attributes on the tag', as
     assert.match(src, /<title\\b\[\^>\]\*>/, `${f} does not read a title with attributes`);
   }
 });
+
+// C297: an attribute value may be bare as well as quoted, and `<meta name=viewport>` is valid HTML that declares the
+// viewport. Matching only the quoted forms produced `no viewport meta` and a missing canonical on correct pages.
+test('seo-check reads a head attribute value whether it is quoted or bare', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const { join: j } = await import('node:path');
+  const page = (head) => {
+    const d = mkdtempSync(j(tmpdir(), 'seo-attr-'));
+    writeFileSync(j(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">${head}<meta name="description" content="A page about harbours and tides for the local sailing club, long enough to count."><title>Harbour tides and the sailing club of the north coast</title></head><body><h1>Harbour</h1></body></html>`);
+    return spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', d], { encoding: 'utf8' }).stdout;
+  };
+  const V = 'content="width=device-width,initial-scale=1"';
+  assert.doesNotMatch(page(`<meta name="viewport" ${V}>`), /no viewport meta/, 'the quoted form is the baseline');
+  assert.doesNotMatch(page(`<meta name=viewport ${V}>`), /no viewport meta/, 'a bare value declares the viewport too');
+  assert.doesNotMatch(page(`<meta name='viewport' ${V}>`), /no viewport meta/, 'a single-quoted value declares it too');
+  assert.match(page(''), /no viewport meta/, 'a page with no viewport still errors');
+  assert.doesNotMatch(page(`<meta name=viewport ${V}><link rel=canonical href="https://example.com/">`), /canonical/, 'a bare rel still names the canonical');
+});
