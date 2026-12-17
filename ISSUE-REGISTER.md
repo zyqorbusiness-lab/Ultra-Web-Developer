@@ -407,3 +407,14 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Evidence:** `tests/push-sh-target.test.mjs`, 5 tests, 0 fail, 0 skipped.
 - **What this does not do:** it does not undo the push. Moving main back is a force-push and takes the choice away from the owner, who has not been asked; the keep-or-move-back decision is his. It also cannot stop a caller who bypasses the script, which is why the pre-push hook and CI remain.
 - **Status: FIXED** for the script; the state of main is **OPEN** pending his keep-or-move-back call.
+
+## R-35 - The contrast check reported unmeasured text as a count, so nobody could check it
+
+- **Severity:** Low
+- **Location:** `skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs`, the contrast loop.
+- **Problem:** text whose background cannot be resolved is counted and not judged, which is right, but the only output was `9 text blocks sit on images, glass or media: check those by eye or with the screenshot`. The person told to check them had a number and no list. On `components/sticky-story` that was 9 blocks across three runs.
+- **Fix:** each unmeasured block is recorded as `{text, selector, why}` - the text it shows, a selector of the element and up to four ancestors, and the reason (transparent text fill, no background colour behind it, opacity under 0.05 at measure time) - printed under its run and carried in the `--json` output as `unknownDetail`. The count is unchanged and still printed.
+- **Measured on sticky-story after the change:** 9 across three runs, named: desktop lists 5 (`header.cx-top` All components, Zyqor, Components, the Source link, and `figure.ss-frame.is-active > figcaption` Project one), phone lists 4 of the same, reduced motion 0.
+- **Margin note, not a defect:** `STEP 02` measures 4.56:1 against a 4.5 floor and the rail numbers 4.75:1. Both pass and both are within one hex value of a regression, so a later colour tweak can cross the line without anyone noticing; the corpus test in A272 is what would catch it.
+- **Evidence:** `tests/a11y-unmeasured-list.test.mjs`, 1 test, 0 fail; `tests/a11y-check.test.mjs` and `tests/a11y-opacity-contrast.test.mjs` still pass, 4 tests, 0 fail.
+- **Status: FIXED.**
