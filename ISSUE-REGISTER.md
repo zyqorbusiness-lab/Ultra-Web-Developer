@@ -449,3 +449,12 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Fix:** split on the `- A<number> ` boundary, not on newlines, so a joined bullet is still read as itself; and compare the full bullet set between a commit and its parent, with the missing bullet quoted. One comparison catches joined, deleted and duplicated bullets.
 - **Evidence:** `tests/changelog-claim.test.mjs`, 40 tests, 0 fail - including a commit that drops a bullet exiting 1 with `a bullet present in the parent is missing from this commit: "- A899 second bullet naming a.txt"`, and a commit that keeps every bullet exiting 0. The real range now reports 8 bullets for A273-A280.
 - **Status: FIXED.** The changelog itself was repaired in A280 (85 bullets, A272-A280 each once, newest first, no duplicates).
+
+## R-39 - The repo gate does not cover the DPR sampler, and two defects passed it green
+
+- **Severity:** Medium
+- **Location:** `tools/repo-gate.mjs` and the test suite, against `showcase/humdinger/js/dpr-policy.js` and `scene.js`.
+- **Problem:** C316 and C317 - a `changed: true` on moves that did not move, and a limit cycle in the hysteresis - were both present in the tree when CI returned green on 0cf04fe. Nothing in the suite reads the flag the scene acts on, and nothing drives the sampler across a ratio boundary, so a full green gate said nothing about the behaviour this feature exists for.
+- **What covers it:** the ten tests in `tests/dpr-policy.test.mjs`, and only those. They drive 4000 frames on a monotonic cost model and 2000 more with zero changes, drive the non-monotonic 34ms/17ms model and require it to settle, pin the ratio at both ends and require zero changed events, and require the down path to respect dwell.
+- **What a reader should take from it:** green on a DPR change does not mean the sampler behaves. The gate covers the repo's structure, links, claims and pages; it does not cover frame-time policy, and this is the second time tonight a green gate has been silent about the thing that mattered.
+- **Status: RECORDED.** No gate change is proposed here; a sampler test at the gate level would need a device or a simulator, which is R-28's open problem.
