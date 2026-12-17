@@ -4,8 +4,9 @@
    does not support. Browser tests skip when Chromium is missing, so a machine without it cannot pass the gate: install
    it (`npx playwright install chromium`) rather than accept skips.
 
-   The steps are build-llms, validate, typecheck (dev-only tsc over tools/ and bin/, R-17), the test shards and the
-   changelog claim check. Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
+   The steps are build-llms, tree-clean, validate, typecheck (dev-only tsc over tools/ and bin/, R-17), the test shards
+   and the changelog claim check. tree-clean is the one that makes a generator's output part of the commit: after
+   build-llms runs, a tracked file that changed means the commit is incomplete, and the step fails naming it. Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
    limit shows which step it was in rather than nothing. The steps that passed are recorded against the tree they ran
    on, so a run killed part way can be started again and picks up where it stopped instead of repeating ninety seconds
    of tests. A different tree starts from the first step: the record is keyed by the tree, not by the clock.
@@ -62,6 +63,21 @@ const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--ex
 
 const steps = [
   { id: 'build-llms', run: () => run('node', ['tools/build-llms.mjs']) },
+  {
+    // A generator that changes a tracked file means the commit is incomplete, and the tests below would pass against the
+    // regenerated copy rather than against what is being pushed. That is how A263 reached CI red: build-llms rewrote
+    // llms-full.txt in the working tree, the suite passed on the rewrite, and the commit did not carry it. So the tree has
+    // to be clean after the generators run, and this step names whatever changed.
+    id: 'tree-clean',
+    run: () => {
+      const st = run('git', ['status', '--porcelain']);
+      const dirty = (st.stdout || '').trim().split('\n').filter(Boolean);
+      if (!dirty.length) { say('tree-clean: PASS (no tracked file changed under the generators)'); return { status: 0, out: '' }; }
+      const out = 'these paths changed while the gate ran, so the commit does not match the tree the tests just passed on:\n' + dirty.slice(0, 20).map((l) => '  ' + l).join('\n');
+      say('tree-clean: FAIL\n' + out);
+      return { status: 1, out };
+    },
+  },
   {
     id: 'validate',
     run: () => {

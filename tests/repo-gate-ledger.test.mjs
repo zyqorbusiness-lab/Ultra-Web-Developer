@@ -53,13 +53,21 @@ test('a pass is recorded, then reused only while the tree is unchanged', () => {
   assert.match(again.stderr, /already passed for this tree, skipping/, 'a second run on the same tree skips what passed');
 });
 
-test('an untracked file changes the key, so the shards run again', () => {
+test('a new test file cannot reach the suite untracked, and reaches it once committed', () => {
   const f = fixture();
   assert.equal(gate(f).status, 0);
-  // a test that has never been staged and that fails: if the key ignored untracked files, and if the shard list came
-  // from git ls-files alone, this file would be invisible and the gate would pass on a tree it never tested
+  // Untracked: the tree is not the tree a commit would carry, so tree-clean stops the run and names the file. Before
+  // that step existed this case reached a shard only because the key hashed untracked content; the stronger guarantee is
+  // that the gate refuses to run at all on a tree the commit does not match (A264, R-29).
   fs.writeFileSync(path.join(f.dir, 'tests', 'b.test.mjs'), "import test from 'node:test';\ntest('b fails', () => { throw new Error('deliberate'); });\n");
-  const after = gate(f);
-  assert.notEqual(after.status, 0, 'the gate must fail on an untracked failing test, not skip the step that would run it');
-  assert.match(after.stderr + after.stdout, /b fails/, 'and the failure must name the untracked test');
+  const untracked = gate(f);
+  assert.notEqual(untracked.status, 0, 'an untracked failing test must not be skipped');
+  assert.match(untracked.stderr, /tree-clean: FAIL/);
+  assert.match(untracked.stderr, /b\.test\.mjs/, 'and the path must be named');
+  // Committed: it reaches a shard and fails there, by name.
+  sh(f.dir, 'git', ['add', '-A']); sh(f.dir, 'git', ['commit', '-qm', 'add b']);
+  const committed = gate(f);
+  assert.notEqual(committed.status, 0, 'a committed failing test must fail the gate');
+  assert.match(committed.stderr + committed.stdout, /b fails/, 'and the failure must name the test');
 });
+

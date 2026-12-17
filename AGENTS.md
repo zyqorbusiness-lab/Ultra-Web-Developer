@@ -118,3 +118,15 @@ the bullet pushed alone fails for naming paths its range does not touch; no late
 - Licences: original work is MIT (Zyqor Studio); `guidance/` is Apache-2.0
   (Google LLC and stewards). Keep attribution intact; see `NOTICE` and
   `CREDITS.md`.
+
+## A generated file is part of the commit
+
+`node tools/build-llms.mjs` rewrites `llms.txt` and `llms-full.txt` from the skills and the docs. A docs edit is not
+finished until it has run, because the gate's tests read the regenerated files and will pass on a copy the commit does not
+carry - which is exactly how A263 reached CI red: the local gate regenerated `llms-full.txt`, the suite passed against the
+regeneration, and the commit did not have it.
+
+The mechanism is now the gate's `tree-clean` step rather than this paragraph: it runs straight after `build-llms` and
+fails if `git status --porcelain` is not empty, naming the paths that changed. Run the generators, then commit what they
+wrote. The same rule covers anything else generated later.
+
