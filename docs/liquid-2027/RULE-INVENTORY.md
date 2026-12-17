@@ -207,3 +207,11 @@ skills that already own it, in those skills' own voice, citing `docs/liquid-2027
 
 One commit, no behaviour change, and each skill keeps its own version line bumped with a note on what came
 from the kit.
+
+## Part 11 - the first rule shipped, and why it ships as WARN
+
+`glass-without-fallback` is implemented in `skills/anti-ui-slop/scripts/slop-rules.mjs` with a bad and a clean
+fixture, and it is a WARN, not the FAIL this file originally listed. The reason is the rule this file already holds
+itself to: run over the repo's own pages it fires on 17 component folders, which is a real defect in those components
+(R-21 in `ISSUE-REGISTER.md`) and not a reason to soften the check. A FAIL rule that hits a known-good file is not
+shipped; it is recorded, and promoted when the count reaches zero. Promotion is one severity word plus a fixture.

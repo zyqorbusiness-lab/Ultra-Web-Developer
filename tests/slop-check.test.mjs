@@ -344,8 +344,8 @@ test('a small or tracked-out uppercase paragraph is a label, not a failure', () 
   assert.equal(run(d).status, 0, run(d).stdout);
 });
 
-test('the rule table has 38 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 38);
+test('the rule table has 39 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 39);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -360,7 +360,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 38);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 39);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {

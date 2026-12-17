@@ -34,9 +34,8 @@ Two things this copy is for:
 
 ## Licence: the owner's own work, MIT (resolved 17 Dec 2026)
 
-The kit was made by the repository owner, with AI assistance, for the owner's own use, and supplied on 17 Dec 2026. It
-contains no third-party material. **It is the owner's contribution to this repository and is licensed under this
-repository's MIT licence.** That closes the question, and this note replaces the earlier record of it as unresolved.
+Supplied by the repository owner on 17 Dec 2026, made by the owner for the owner's own use, with no third-party
+material. **It is licensed under this repository's MIT licence.**
 
 Checked while the question was open, and still true: `docs/` is not in the `files` list of `package.json`, so nothing
 under this directory is included in the published npm package.

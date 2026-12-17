@@ -8,7 +8,8 @@ const T = 'Plain readable copy.';
 export const FIX = {
   'purple-blue-gradient': [['.h{background:linear-gradient(135deg,#7c3aed,#4f46e5)}', '<div class="h">x</div>'], ['.h{background:linear-gradient(135deg,#f4efe6,#e9dcc3)}', '<div class="h">x</div>']],
   'gradient-text': [['h1{background:linear-gradient(90deg,#f00,#fa0);-webkit-background-clip:text;color:transparent}', '<h1>Hi</h1>'], ['h1{color:#1a1a1a}', '<h1>Hi</h1>']],
-  'glass-overuse': [['.a,.b,.c,.d{backdrop-filter:blur(8px)}.a{backdrop-filter:blur(8px)}.b{backdrop-filter:blur(8px)}.c{backdrop-filter:blur(8px)}', '<p>x</p>'], ['nav{backdrop-filter:blur(8px)}', '<p>x</p>']],
+  'glass-overuse': [['.a,.b,.c,.d{backdrop-filter:blur(8px)}.a{backdrop-filter:blur(8px)}.b{backdrop-filter:blur(8px)}.c{backdrop-filter:blur(8px)}', '<p>x</p>'], ['nav{backdrop-filter:blur(8px)}@supports not (backdrop-filter:blur(1px)){nav{background:#1b1a17}}', '<p>x</p>']],
+  'glass-without-fallback': [['nav{backdrop-filter:blur(8px);background:rgba(255,255,255,.2)}', '<p>x</p>'], ['nav{backdrop-filter:blur(8px);background:rgba(255,255,255,.2)}@supports not (backdrop-filter:blur(1px)){nav{background:#1b1a17}}', '<p>x</p>']],
   'emoji-icons': [['p{font-size:16px}', '<p>🚀 Fast</p><p>🔒 Safe</p><p>💡 Smart</p>'], ['p{font-size:16px}', '<p>Fast</p><p>Safe</p><p>Smart</p>']],
   'three-equal-cards': [['.feature-grid{display:grid;grid-template-columns:repeat(3,1fr)}', '<div class="feature-grid"><p>a</p><p>b</p><p>c</p></div>'], ['.feature-grid{display:grid;grid-template-columns:2fr 1fr}', '<div class="feature-grid"><p>a</p><p>b</p></div>']],
   'default-font': [['body{font-family:Inter,sans-serif}h1{font-family:Inter,sans-serif}', '<h1>Hi</h1>'], ['body{font-family:Inter,sans-serif}h1{font-family:Fraunces,serif}', '<h1>Hi</h1>']],

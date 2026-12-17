@@ -381,4 +381,15 @@ export const RULES = [
     check: ({ html }) => { const o = []; if (/<audio\b[^>]*\bautoplay\b/i.test(html)) o.push({ detail: 'audio that autoplays' }); for (const m of html.matchAll(/<video\b[^>]*>/gi)) if (/\bautoplay\b/i.test(m[0]) && !/\bmuted\b/i.test(m[0])) o.push({ detail: 'video that autoplays with sound' }); return o; } },
   { id: 'cursor-none', sev: 'WARN', threshold: 'cursor:none on html, body or *',
     check: ({ blocks, css }) => effective(blocks, css, 'cursor').filter((b) => /^(html|body|\*)(\s*,\s*(html|body|\*))*$/.test(b.sel) && /cursor\s*:\s*none/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": hides the system cursor for everyone; scope a custom cursor to fine pointers and keep the real one as the fallback` })) },
+  { id: 'glass-without-fallback', sev: 'WARN', threshold: 'a backdrop-filter anywhere in the stylesheet with no @supports not (backdrop-filter ...) rule giving a solid or tinted surface; WARN because the repo\'s own components and showcases hit it today (R-21 in ISSUE-REGISTER.md) and it earns FAIL when that count is zero',
+    // Blur alone is not glass, and a browser without backdrop-filter gets nothing at all: the surface goes transparent and
+    // the text over it becomes unreadable. The kit these rules come from states the fallback as its own pattern
+    // (docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md). The test is the presence of a negation
+    // block, not its quality: a checker can see that a fallback exists and cannot see whether it looks made.
+    check: ({ css }) => {
+      const uses = /(?:^|[;{\s])-?(?:webkit-)?backdrop-filter\s*:\s*(?!none)/i.test(css);
+      if (!uses) return [];
+      const fallback = /@supports\s+not\s*\([^)]*backdrop-filter/i.test(css);
+      return fallback ? [] : [{ detail: 'backdrop-filter with no @supports not (backdrop-filter ...) fallback: without the filter the surface is transparent and the text over it unreadable; add a solid or tinted background in that block' }];
+    } },
 ];
