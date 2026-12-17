@@ -160,7 +160,7 @@ somewhere that can fail a build; "missing" means nothing reads the thing.
 | --- | --- | --- |
 | `glass-overuse` | **verified-existing** | `skills/anti-ui-slop/scripts/slop-rules.mjs:309`, rule id `glass-overuse`, WARN, counts backdrop-filter rules as surfaces and counts a rule with its `-webkit-` prefix once. In the ship gate since A239. |
 | `motion-reduced-support` | **verified-existing** | `skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs:106` (infinite animation without `prefers-reduced-motion`), `skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs`, `skills/pre-launch-checks/scripts/harden-check.mjs`. |
-| `liquid-touch-equivalent` | **partially existing** | Keyboard: `a11y-check.mjs:158` walks the page with Tab and fails unreachable controls. Touch size: `tap-size` in `skills/taste-skill/scripts/consistency.mjs`. **Missing:** a check that a pointer-only interaction (`pointerdown`, drag handlers) has a keyboard path. Heuristic, WARN. |
+| `liquid-touch-equivalent` | **implemented, WARN** (A259) | Keyboard: `a11y-check.mjs` walks the page with Tab and fails unreachable controls. Touch size: `tap-size` in `skills/taste-skill/scripts/consistency.mjs`. The missing third is now `pointer-only` in `a11y-check.mjs`: an init script records the pointer and key listeners the page registers, and a pointer gesture on an element with no key handler that is not a native control warns. A warning, because the checker can see the gesture has no key path and cannot see what the gesture does. R-26 in `ISSUE-REGISTER.md`. |
 | `glass-without-fallback` | **missing** | Nothing reads `@supports`. `glass-overuse` counts surfaces and the pending `muddy-glass` reads tint; neither reads the fallback. Build: a FAIL literal in `slop-check`, as `docs/liquid-2027/RULE-INVENTORY.md` already specifies. |
 | `shader-quality-fallback` | **implemented, WARN** (A257) | `skills/anti-ui-slop/scripts/gpu-check.mjs`, rule id `shader-quality-fallback`: a WebGL context assigned to a name the file never tests for null or absence, or used straight through, with no context-loss handler. Bad and clean fixtures plus the probe and `if (gl)` false positives are in `tests/gpu-check.test.mjs`. Limit stated in the rule: one file read as text, so a guard in the importing module is not seen. |
 | `gpu-frame-allocation` | **implemented, WARN** (A257) | `skills/anti-ui-slop/scripts/gpu-check.mjs`, rule id `gpu-frame-allocation`: the body of a `requestAnimationFrame` or `setAnimationLoop` callback that allocates, or that reads layout after a style write in the same frame. Named callbacks are resolved in the same file and counted once. Limit stated in the rule: work inside a function the body calls is not seen, and the rule reports the pattern, not a dropped frame. |
@@ -170,6 +170,6 @@ Order of work, each its own commit with a fixture and a corpus run: `glass-witho
 FAIL), then the three heuristics as WARN with their limits written beside them, then the touch-equivalent gap.
 
 Done so far: `glass-without-fallback` is FAIL with the repo's own pages clean (A249, A251), `canvas-without-fallback`
-(A253, A254) and the three heuristics (A257, all WARN, measured over the 27 folders the ship gate runs on - R-24 in
-`ISSUE-REGISTER.md`). Remaining: the touch-equivalent gap, the one row still marked partially existing: a pointer-only
-interaction with no keyboard path.
+(A253, A254), the three heuristics (A257, all WARN, measured over the 27 folders the ship gate runs on - R-24 in
+`ISSUE-REGISTER.md`) and the touch-equivalent gap (A259, `pointer-only` in `a11y-check.mjs` - R-26). Every row in the
+table above is now either existing code this plan did not rebuild or a rule that runs in the ship gate.

@@ -38,3 +38,34 @@ test('a pressed pill painted as a positioned sibling behind the label is the bac
   // and the count is printed in the verdict, so a PASS cannot hide an unknown background
   assert.match(r.stdout, /VERDICT: [^\n]*to check by eye/, r.stdout);
 });
+
+// The touch-equivalent gap (R-26): a pointer gesture on an element with no keyboard path. The rule reads the listeners
+// the page actually registers, so it can tell a real control from a div wearing a role, and it leaves alone a control
+// that also listens for a key or that holds a focusable control inside it.
+test('a pointer-only interaction with no keyboard path is a warning, and the keyboard paths are not', (t) => {
+  const html = page(
+    '<h1>Dial</h1>' +
+    '<div class="knob bare" role="slider" aria-label="Volume" aria-valuenow="50">50</div>' +
+    '<div class="knob keyed" role="slider" aria-label="Pitch" aria-valuenow="50">50</div>' +
+    '<div class="knob inner"><button>Press</button></div>' +
+    '<button class="knob native">Native</button>',
+    '.knob{width:80px;height:44px;background:#17423C;color:#F3EDE1;display:grid;place-items:center;margin:8px}' +
+    'button{min-height:44px}'
+  ).replace('</body>', `<script>
+    document.querySelector('.bare').addEventListener('pointerdown', () => {});
+    const keyed = document.querySelector('.keyed');
+    keyed.addEventListener('pointerdown', () => {});
+    keyed.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') {} });
+    document.querySelector('.inner').addEventListener('pointerdown', () => {});
+    document.querySelector('.native').addEventListener('pointerdown', () => {});
+    document.addEventListener('pointermove', () => {});
+  </script></body>`);
+  const r = run(html);
+  if (!r) { t.skip('Playwright not available here'); return; }
+  assert.match(r.stdout, /warn pointer-only: pointerdown on <div class="knob bare">/, r.stdout);
+  assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob keyed/, r.stdout);
+  assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob inner/, r.stdout);
+  assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob native/, r.stdout);
+  // a warning never fails the run
+  assert.match(r.stdout, /VERDICT: PASS/, r.stdout);
+});

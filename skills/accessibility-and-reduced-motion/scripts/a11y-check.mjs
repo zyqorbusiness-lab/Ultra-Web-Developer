@@ -3,7 +3,9 @@
 // Reports: text contrast failures (with the colours and the ratio), images without alt, controls and links without an
 // accessible name, form fields without labels, heading-level jumps / missing h1, missing <main> / lang, targets under
 // 24x24 px (WCAG 2.5.8; under 44 px on touch is a warning), focusables with no visible focus indicator (real Tab key
-// presses), viewport zoom blocked, and infinite animations still running under prefers-reduced-motion.
+// presses), viewport zoom blocked, infinite animations still running under prefers-reduced-motion, and a pointer-only
+// interaction on an element that has no keyboard path (a warning: it is read from the listeners the page actually
+// registers, so a control that is a real <button> or that also listens for a key is not reported).
 // Usage: node a11y-check.mjs <url | folder> [--pages index.html,about/index.html] [--json out.json] [--max 12]
 // Needs Playwright: `npm i -D playwright` (or PLAYWRIGHT=/path/to/playwright-core/index.mjs and CHROME=/path/to/chrome).
 // Exit 1 when any FAIL is found. Automated checks catch part of WCAG only: do the keyboard and screen-reader passes too.
@@ -30,6 +32,23 @@ else {
   const base = `http://127.0.0.1:${server.address().port}/`;
   urls = (opt('pages', 'index.html')).split(',').map((p) => base + p);
 }
+
+
+// The pointer/keyboard probe. It runs before the page's own scripts (addInitScript), so it sees every listener the page
+// registers: which elements were given a pointer gesture, and which were given a key handler. A listener on the document
+// or the window is not an element interaction and is not recorded, which keeps a custom cursor's global pointermove out
+// of the report.
+const PROBE = () => {
+  const pointer = [], keys = [];
+  const orig = EventTarget.prototype.addEventListener;
+  const P = /^(pointerdown|pointerup|pointermove|touchstart|touchend|touchmove|mousedown|mouseup|click|dragstart)$/;
+  const K = /^(keydown|keyup|keypress)$/;
+  EventTarget.prototype.addEventListener = function (type, fn, opts) {
+    try { if (this && this.nodeType === 1 && typeof type === 'string') { if (P.test(type)) pointer.push({ el: this, type }); else if (K.test(type)) keys.push({ el: this }); } } catch {}
+    return orig.call(this, type, fn, opts);
+  };
+  window.__a11yPointer = pointer; window.__a11yKeys = keys;
+};
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const SIZES = [['desktop', 1440, 900, false], ['phone', 390, 844, true]];
@@ -137,6 +156,23 @@ function inPage({ max, touch }) {
       else if (touch) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} passes WCAG by spacing only; < 44x44 on touch: ${nm}`); }
     } else if (touch && (w < 44 || h < 44)) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} < 44x44 on touch: ${nm}`); }
   }
+
+  // Pointer-only interaction: a pointer gesture on an element that has no keyboard path. Read from the listeners the page
+  // registered (the probe above), not from the source text, so a real control is judged by what it is. A native control
+  // brings its own keyboard path; a role=slider or role=button div does not, and needs a key handler or a focusable
+  // control inside it. A warning, never a failure: whether the gesture is usable by keyboard depends on what it does.
+  const ptrSeen = new Map();
+  for (const r of (window.__a11yPointer || [])) { if (!r.el || !r.el.isConnected || !vis(r.el)) continue; if (!ptrSeen.has(r.el)) ptrSeen.set(r.el, r.type); }
+  const keyed = new Set((window.__a11yKeys || []).map((r) => r.el));
+  let ptrWarn = 0;
+  for (const [el, type] of ptrSeen) {
+    const native = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|DETAILS)$/.test(el.tagName) || !!el.closest('button,a[href],input,select,textarea,summary');
+    if (native || keyed.has(el)) continue;
+    const focusable = el.tabIndex >= 0 || !!el.closest('[tabindex]') || !!el.querySelector('a[href],button,input,select,textarea,[tabindex]');
+    if (focusable && el.querySelector('a[href],button,input,select,textarea,[tabindex]')) continue;   // the control inside it takes the keys
+    ptrWarn++;
+    if (ptrWarn <= max) Wn('pointer-only', `${type} on <${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? ' class="' + el.className.slice(0, 30) + '"' : ''}> with no keyboard path: no key handler on it, and it is not a native control: ${(name(el) || el.outerHTML).slice(0, 50)}`);
+  }
   out.unknown = cunknown;   // text whose background could not be resolved: the caller counts it, so a PASS cannot hide it
   return out;
 }
@@ -144,7 +180,7 @@ function inPage({ max, touch }) {
 for (const url of urls) for (const [label, w, h, touch] of SIZES) {
   for (const motion of label === 'desktop' ? ['no-preference', 'reduce'] : ['no-preference']) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion });
-    const page = await ctx.newPage(); const res = { url, size: label, motion, fail: [], warn: [] };
+    const page = await ctx.newPage(); await page.addInitScript(PROBE); const res = { url, size: label, motion, fail: [], warn: [] };
     await page.goto(url, { waitUntil: 'load', timeout: 45000 }).catch((e) => res.fail.push('load: ' + e.message.slice(0, 120)));
     await page.waitForTimeout(900);
     if (motion === 'reduce') {
