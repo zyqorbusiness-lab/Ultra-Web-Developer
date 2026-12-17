@@ -76,10 +76,26 @@ test('the push path still fails when the generator rewrites a file after it was 
   assert.match(r.stderr, /llms-full\.txt/);
 });
 
-test('an unstaged edit is the documented manual-run requirement, and the message says what to do', () => {
+test('an unstaged edit is the documented manual-run requirement, and the message says what to do without blaming the generators', () => {
   const f = fixture("console.log('llms built');\n");
   fs.appendFileSync(path.join(f.dir, 'README.md'), 'edit\n');
   const r = gate(f);
   assert.equal(r.status, 1, r.stderr);
   assert.match(r.stderr, /git add -A/, 'the message must name the fix, because a manual run has to stage first');
+  // C308: the step cannot tell a generator's output from the caller's own edit, so it must not claim to.
+  assert.match(r.stderr, /unstaged paths a commit cannot carry:/, r.stderr);
+  assert.doesNotMatch(r.stderr, /the generators wrote these paths/, 'the step must not blame the generators for a path it cannot attribute');
+});
+
+// C307: `git diff --name-only` is worktree against index, so a file a generator CREATES is in neither side and the step
+// was blind to it - the A263 shape for new output rather than rewritten output.
+test('a generator that creates a new file fails, and keeps failing on the second run', () => {
+  const f = fixture("import fs from 'node:fs'; fs.writeFileSync('llms-new.txt', 'brand new'); console.log('llms built');");
+  const first = gate(f);
+  assert.equal(first.status, 1, first.stderr);
+  assert.match(first.stderr, /tree-clean: FAIL/);
+  assert.match(first.stderr, /llms-new\.txt/, 'the new file must be named');
+  const second = gate(f);
+  assert.equal(second.status, 1, 'a second run must fail too: the file is still untracked');
+  assert.match(second.stderr, /llms-new\.txt/);
 });

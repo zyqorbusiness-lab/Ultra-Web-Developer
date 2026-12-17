@@ -6,7 +6,8 @@
 
    The steps are build-llms, tree-clean, validate, typecheck (dev-only tsc over tools/ and bin/, R-17), the test shards
    and the changelog claim check. tree-clean is the one that makes a generator's output part of the commit: after the
-   generators run, `git diff --name-only` must be empty, so a file a generator rewrote and nobody staged fails the step
+   generators run, nothing may be unstaged (`git diff --name-only`) and nothing may be untracked
+   (`git ls-files --others --exclude-standard`), so a file a generator rewrote or created and nobody staged fails the step
    and is named. A manual run therefore stages first (git add -A); tools/push.sh already does. Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
    limit shows which step it was in rather than nothing. The steps that passed are recorded against the tree they ran
    on, so a run killed part way can be started again and picks up where it stopped instead of repeating ninety seconds
@@ -65,19 +66,24 @@ const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--ex
 const steps = [
   { id: 'build-llms', run: () => run('node', ['tools/build-llms.mjs']) },
   {
-    // A generator that changes a tracked file means the commit is incomplete, and the tests below would pass against the
-    // regenerated copy rather than against what is being pushed. That is how A263 reached CI red: build-llms rewrote
-    // llms-full.txt in the working tree, the suite passed on the rewrite, and the commit did not carry it.
-    // The question is whether anything the generators wrote is unstaged, and `git diff --name-only` is that question:
-    // worktree against index. tools/push.sh stages everything before running this, so the push path passes by
-    // construction; a manual run has to `git add -A` first, which is written down in AGENTS.md rather than left as a hole.
-    // It is deliberately NOT a snapshot taken at startup: a snapshot makes the first run's own rewrite part of the second
-    // run's baseline, so pressing up-arrow turns one failure into a permanent pass for that tree (C306).
+    // A generator that writes anything a commit cannot carry makes the tests below pass on a tree that is not the tree
+    // being pushed. That is how A263 reached CI red: build-llms rewrote llms-full.txt in the working tree, the suite passed
+    // on the rewrite, and the commit did not carry it.
+    // The question is what a commit would miss, which is two things and not one: an unstaged change to a tracked file
+    // (`git diff --name-only`, worktree against index) and a file nobody added (`git ls-files --others`). An untracked file
+    // is in neither side of the diff, so a generator that creates a file rather than rewriting one was invisible (C307).
+    // Both are repeat-safe: nothing here is snapshotted, so a second run sees the same paths and fails again (C306).
+    // tools/push.sh stages everything before running this, so the push path passes by construction; a manual run has to
+    // `git add -A` first, which AGENTS.md states as a requirement.
+    // The message does not blame the generators for the caller's own unstaged edits, because the step cannot tell which
+    // path came from where (C308).
     id: 'tree-clean',
     run: () => {
-      const d = (run('git', ['diff', '--name-only']).stdout || '').split('\n').filter(Boolean);
-      if (!d.length) { say('tree-clean: PASS (nothing the generators wrote is left unstaged)'); return { status: 0, out: '' }; }
-      const out = 'the generators wrote these paths and they are not staged, so the commit cannot carry them:\n' + d.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nstage them (git add -A) and run the gate again. tools/push.sh does this for you.';
+      const changed = (run('git', ['diff', '--name-only']).stdout || '').split('\n').filter(Boolean);
+      const added = (run('git', ['ls-files', '--others', '--exclude-standard']).stdout || '').split('\n').filter(Boolean);
+      const paths = [...new Set([...changed, ...added])];
+      if (!paths.length) { say('tree-clean: PASS (every path the generators touched is staged, and nothing is untracked)'); return { status: 0, out: '' }; }
+      const out = 'unstaged paths a commit cannot carry:\n' + paths.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nstage them (git add -A) and run the gate again. tools/push.sh does this for you.';
       say('tree-clean: FAIL\n' + out);
       return { status: 1, out };
     },

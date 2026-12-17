@@ -53,15 +53,23 @@ test('a pass is recorded, then reused only while the tree is unchanged', () => {
   assert.match(again.stderr, /already passed for this tree, skipping/, 'a second run on the same tree skips what passed');
 });
 
-test('an untracked test file changes the key and reaches a shard, and its failure is named', () => {
+test('an untracked test file stops the gate at tree-clean, and reaches a shard once committed', () => {
   const f = fixture();
   assert.equal(gate(f).status, 0);
-  // A test that has never been staged and that fails. The caller's own untracked work is theirs, not generator output, so
-  // tree-clean lets it through (C305); what must not happen is the gate skipping the step that would run it.
+  // Two rules now meet here, and both are deliberate. The ledger's key hashes untracked content, so an untracked test file
+  // would change the key; and tree-clean refuses a tree a commit cannot carry, so the run stops before any shard
+  // (A266, C307). The result is the stronger guarantee: an untracked test file cannot reach the suite at all. Once it is
+  // committed, it reaches a shard and its failure is named.
   fs.writeFileSync(path.join(f.dir, 'tests', 'b.test.mjs'), "import test from 'node:test';\ntest('b fails', () => { throw new Error('deliberate'); });\n");
-  const after = gate(f);
-  assert.notEqual(after.status, 0, 'the gate must fail on an untracked failing test, not skip the step that would run it');
-  assert.match(after.stderr + after.stdout, /b fails/, 'and the failure must name the untracked test');
+  const untracked = gate(f);
+  assert.notEqual(untracked.status, 0, 'an untracked failing test must not be skipped');
+  assert.match(untracked.stderr, /tree-clean: FAIL/);
+  assert.match(untracked.stderr, /b\.test\.mjs/, 'and the path must be named');
+  sh(f.dir, 'git', ['add', '-A']); sh(f.dir, 'git', ['commit', '-qm', 'add b']);
+  const committed = gate(f);
+  assert.notEqual(committed.status, 0, 'a committed failing test must fail the gate');
+  assert.match(committed.stderr + committed.stdout, /b fails/, 'and the failure must name the test');
 });
+
 
 
