@@ -33,7 +33,7 @@ const fixture = (llmsBody) => {
 const gate = ({ dir, ledger }) => sh(dir, process.execPath, ['tools/repo-gate.mjs'], { GATE_LEDGER: ledger });
 
 test('a generator that leaves a tracked file changed fails the gate and names the file', () => {
-  const f = fixture("import fs from 'node:fs'; fs.writeFileSync('llms-full.txt', 'regenerated\\n'); console.log('llms built');\n");
+  const f = fixture("import fs from 'node:fs'; fs.appendFileSync('llms-full.txt', 'generated'); console.log('llms built');" + '\n');
   const r = gate(f);
   assert.equal(r.status, 1, r.stderr);
   assert.match(r.stderr, /tree-clean: FAIL/);
@@ -50,10 +50,23 @@ test('a generator that changes nothing passes, and the run goes on', () => {
   assert.match(r.stderr, /test-1: PASS/);
 });
 
-test('an untracked file fails the step too: the commit has to match the tree the tests ran on', () => {
+// The case that broke it, and the one that matters: tools/push.sh runs `git add -A` and then this gate, so everything
+// being pushed is staged when tree-clean looks. A staged change the generators do not touch must pass (C305).
+test('a staged change plus a generator that changes nothing passes: the push path', () => {
   const f = fixture("console.log('llms built');\n");
-  fs.writeFileSync(path.join(f.dir, 'notes.txt'), 'a scratch note\n');
+  fs.appendFileSync(path.join(f.dir, 'llms-full.txt'), 'caller edit\n');
+  sh(f.dir, 'git', ['add', '-A']);
   const r = gate(f);
-  assert.match(r.stderr, /tree-clean: FAIL/, 'an untracked file is still a change in the tree the commit has to match');
-  assert.match(r.stderr, /notes\.txt/);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /tree-clean: PASS/);
+});
+
+test('a staged change the generator also rewrites still fails, and the path is named', () => {
+  const f = fixture("import fs from 'node:fs'; fs.appendFileSync('llms-full.txt', 'generated'); console.log('llms built');" + '\n');
+  fs.appendFileSync(path.join(f.dir, 'llms-full.txt'), 'caller edit\n');
+  sh(f.dir, 'git', ['add', '-A']);
+  const r = gate(f);
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /tree-clean: FAIL/);
+  assert.match(r.stderr, /llms-full\.txt/);
 });

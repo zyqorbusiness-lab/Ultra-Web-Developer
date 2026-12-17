@@ -5,8 +5,9 @@
    it (`npx playwright install chromium`) rather than accept skips.
 
    The steps are build-llms, tree-clean, validate, typecheck (dev-only tsc over tools/ and bin/, R-17), the test shards
-   and the changelog claim check. tree-clean is the one that makes a generator's output part of the commit: after
-   build-llms runs, a tracked file that changed means the commit is incomplete, and the step fails naming it. Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
+   and the changelog claim check. tree-clean is the one that makes a generator's output part of the commit: it compares
+   git status against a snapshot taken before any step ran, so a path the generators rewrote fails the step and is named,
+   while the caller's own staged work cancels out (tools/push.sh stages everything before running this). Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
    limit shows which step it was in rather than nothing. The steps that passed are recorded against the tree they ran
    on, so a run killed part way can be started again and picks up where it stopped instead of repeating ninety seconds
    of tests. A different tree starts from the first step: the record is keyed by the tree, not by the clock.
@@ -61,19 +62,25 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
 const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')));
 
+// What the caller brought, snapshotted before a single step runs: the tree-clean step subtracts this from what it sees
+// after the generators, so a staged change (tools/push.sh stages everything) is not mistaken for generator output.
+const statusAtStart = (run('git', ['status', '--porcelain']).stdout || '').split('\n').filter(Boolean);
 const steps = [
   { id: 'build-llms', run: () => run('node', ['tools/build-llms.mjs']) },
   {
     // A generator that changes a tracked file means the commit is incomplete, and the tests below would pass against the
     // regenerated copy rather than against what is being pushed. That is how A263 reached CI red: build-llms rewrote
-    // llms-full.txt in the working tree, the suite passed on the rewrite, and the commit did not carry it. So the tree has
-    // to be clean after the generators run, and this step names whatever changed.
+    // llms-full.txt in the working tree, the suite passed on the rewrite, and the commit did not carry it.
+    // The question is what the GENERATOR changed, not whether the tree is clean: tools/push.sh stages everything and then
+    // runs this gate, so a clean-tree test fails on the ordinary push path by construction (C305). The status is
+    // snapshotted before any step runs and compared after the generators, so the caller's own staged work appears in both
+    // snapshots and cancels out, while a file a generator rewrote appears only in the second.
     id: 'tree-clean',
     run: () => {
-      const st = run('git', ['status', '--porcelain']);
-      const dirty = (st.stdout || '').trim().split('\n').filter(Boolean);
-      if (!dirty.length) { say('tree-clean: PASS (no tracked file changed under the generators)'); return { status: 0, out: '' }; }
-      const out = 'these paths changed while the gate ran, so the commit does not match the tree the tests just passed on:\n' + dirty.slice(0, 20).map((l) => '  ' + l).join('\n');
+      const now = (run('git', ['status', '--porcelain']).stdout || '').split('\n').filter(Boolean);
+      const fresh = now.filter((l) => !statusAtStart.includes(l));
+      if (!fresh.length) { say(`tree-clean: PASS (no path changed under the generators; ${statusAtStart.length} path(s) were already staged or changed by the caller)`); return { status: 0, out: '' }; }
+      const out = 'these paths changed while the gate ran, so the commit does not match the tree the tests just passed on:\n' + fresh.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nrun the generators, then commit what they wrote.';
       say('tree-clean: FAIL\n' + out);
       return { status: 1, out };
     },
