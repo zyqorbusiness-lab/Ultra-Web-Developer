@@ -40,6 +40,7 @@ Why it is not run by itself: the gate and the receipts are commands in this repo
 
 - CC BY assets show the author name and licence as text on every page that uses them (the house credit rule). No automated check covers this in this repo: the credit gate checks credit files and licences, not page visibility; the old automated check only ran on the source repo's site/ tree, which this repo does not have.
 - Taste, colour, type, motion and layout judgement in every skill.
+- Physical-device performance (category B in [DEVICE-TESTING-PROTOCOL.md](DEVICE-TESTING-PROTOCOL.md)): no command can produce it. `node tools/device-report.mjs <report>` enforces the mechanical half - a report claiming a physical run must carry every field the protocol asks for, and a report without one is `NOT RUN` - but the numbers come from a device in a hand. Every showcase row is `NOT RUN` today (R-28 in `ISSUE-REGISTER.md`).
 - The rules in `docs/owner-rules.md` that are not in the hygiene test (for example "AI is not mentioned on sites" outside copy-lint's own check).
 - The court process itself (critic rounds are done by people and agents, not by a test).
 - Guidance guides: vendored and pattern-scanned, not read in full; overrides are in `docs/INTEGRATION.md`.
