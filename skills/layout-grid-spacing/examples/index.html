@@ -94,6 +94,9 @@ section.s{padding-block:var(--section-y)}
   .hx-track figure{scroll-snap-align:start;flex-basis:82%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.stage .frame span{transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .nav div{background:rgb(244,240,234)}
+}
 </style>
 </head>
 <body>

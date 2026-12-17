@@ -37,6 +37,10 @@ main{position:relative;z-index:1;pointer-events:none}
 footer{position:relative;z-index:1;padding:2rem var(--gutter) 3rem;font-size:.85rem;color:var(--c-muted);background:var(--c-canvas);border-top:1px solid var(--c-hairline)}
 footer a{color:inherit}
 @media (max-width:767px){.beat{align-content:end;padding-bottom:12svh}.beat:nth-child(2) .copy{justify-self:start}.beat .copy{background:rgba(246,243,236,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:1.25rem;border-radius:12px;border:1px solid var(--c-hairline)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .studio button{background:rgb(246,243,236)}
+  .beat .copy{background:rgb(246,243,236)}
+}
 </style>
 </head>
 <body>
