@@ -440,3 +440,12 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Evidence:** the abnormal path driven deliberately - a 50ms batch timeout reds the test naming status null, SIGTERM, ETIMEDOUT and 0 bytes - and the real run passes, 1 test, 54.7s, all sixteen pages.
 - **What this does not explain:** why the child died on that runner. It is reported now instead of disguised; if it happens again the message will say killed and name the batch.
 - **Status: FIXED.**
+
+## R-38 - changelog-claim could not see a bullet that lost its newline
+
+- **Severity:** Medium
+- **Location:** `tools/changelog-claim.mjs`, the bullet parser and the range comparison.
+- **Problem:** bullets were parsed as lines starting with `- `. A bullet written without a newline before the previous one therefore read as a single bullet led by the newest id, so the older ids were never compared and were never missed. By A280, A272 through A279 were joined onto one 12,978-character line with every word intact. Measured bullet counts per commit: 77 at each of 40872bd through 48c0c16 with a different newest id each time, 78 at the A280 commit - a flat count with a new newest bullet is the signature of replacement rather than addition.
+- **Fix:** split on the `- A<number> ` boundary, not on newlines, so a joined bullet is still read as itself; and compare the full bullet set between a commit and its parent, with the missing bullet quoted. One comparison catches joined, deleted and duplicated bullets.
+- **Evidence:** `tests/changelog-claim.test.mjs`, 40 tests, 0 fail - including a commit that drops a bullet exiting 1 with `a bullet present in the parent is missing from this commit: "- A899 second bullet naming a.txt"`, and a commit that keeps every bullet exiting 0. The real range now reports 8 bullets for A273-A280.
+- **Status: FIXED.** The changelog itself was repaired in A280 (85 bullets, A272-A280 each once, newest first, no duplicates).
