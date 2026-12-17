@@ -233,3 +233,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 
 - **Measured scope for the remaining finding (17 Dec 2026):** `grep -rl backdrop-filter skills/taste-skill/assets` lists 12 files, and `grep -c "@supports not"` on each returns 0, so none of them carries a fallback; `node skills/anti-ui-slop/scripts/slop-check.mjs skills/taste-skill/assets` reports one `glass-without-fallback` finding, because the checker reports one finding per rule per run, not per file. The earlier sentence naming three skill example pages was measured over a different scope (the FAIL promotion run, which covered those pages and not the taste assets); both numbers were right about their own scope and neither was written with its command.
 - **Correction (17 Dec 2026):** the first version of this entry said 17 component folders and listed them. That was the folder list, not a measurement: `grep -rl backdrop-filter components` returns one file, and slop-check reports one warning. The count in front of a list has to come from a command.
+
+## R-22 - Canvases with no fallback text or accessible name
+
+- **Severity:** Low
+- **Location:** measured with `node skills/anti-ui-slop/scripts/slop-check.mjs <folder>` after `canvas-without-fallback` landed: `showcase/humdinger` 5, `skills/threejs-3d-premium/examples` 1, `skills/taste-skill/assets` 1. Clean: `showcase/neel`, `showcase/tidepool`, `components`.
+- **Problem:** a `<canvas>` with no text between its tags and no `aria-label` or `role="img"` is blank to a screen reader, to a browser without WebGL and to a crawler. The page can still be fully usable for everyone else, which is why this is Low and the rule is a WARN rather than a FAIL.
+- **Why it matters:** the kit's own rule is a fallback that keeps the composition, and the showcase is the page people copy.
+- **Proposed correction:** a sentence of fallback text inside each canvas, or `aria-label` where the canvas is decorative and the meaning is in the surrounding copy. No visual change either way.
+- **Verification:** the counts above drop to zero with the same command, and `npm test` stays green.
+- **Status: OPEN.** The rule ships as WARN, so nothing is blocked while this is fixed.

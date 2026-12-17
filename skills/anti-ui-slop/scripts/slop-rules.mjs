@@ -392,4 +392,19 @@ export const RULES = [
       const fallback = /@supports\s+not\s*\([^)]*backdrop-filter/i.test(css);
       return fallback ? [] : [{ detail: 'backdrop-filter with no @supports not (backdrop-filter ...) fallback: without the filter the surface is transparent and the text over it unreadable; add a solid or tinted background in that block' }];
     } },
+  { id: 'canvas-without-fallback', sev: 'WARN', threshold: 'a <canvas> whose element carries no fallback content and no accessible name (no text between the tags, no aria-label, no role="img")',
+    // A canvas draws pixels the DOM cannot see: with no fallback text and no name it is blank to a screen reader, to a
+    // browser without WebGL, and to a crawler. The kit these rules come from asks for a considered fallback that keeps the
+    // composition (docs/liquid-2027/reference/02-ai-skills/kinetic-physics-and-shaders/SKILL.md); this rule can see that
+    // one exists, not whether it is good, so it warns.
+    check: ({ html }) => {
+      const o = [];
+      for (const m of html.matchAll(/<canvas\b([^>]*)>([\s\S]*?)<\/canvas>/gi)) {
+        const attrs = m[1], inner = m[2].replace(/<[^>]*>/g, ' ').trim();
+        if (inner) continue;
+        if (/\baria-label\s*=\s*["'][^"']+["']/i.test(attrs) || /\brole\s*=\s*["']img["']/i.test(attrs)) continue;
+        o.push({ detail: 'a <canvas> with no fallback content and no accessible name: put a sentence of fallback text inside the element or give it aria-label, so the surface is not simply blank without WebGL or to a screen reader' });
+      }
+      return o;
+    } },
 ];
