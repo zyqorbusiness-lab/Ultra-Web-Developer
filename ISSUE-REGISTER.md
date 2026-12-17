@@ -254,4 +254,50 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Why it matters:** a register is the document the repair is graded against, and a wrong number in it is a wrong claim about the repo in the one place nobody re-measures by habit.
 - **Proposed correction:** a small script, `tools/measure-table.mjs`, that runs slop-check over a named list of folders and prints markdown rows with the command it used, so an entry pastes generated output instead of typed counts. Not retrofitted across the register in one pass; applied to each entry as it is next touched.
 - **Verification:** the script exists, its output pasted into an entry matches a hand run of the same command, and the entry names the script and its invocation.
-- **Status: OPEN.** A decision, not an aspiration: the next entry that states what a checker reports uses it, and R-22's line is corrected by hand now.
+- **Status: FIXED (17 Dec 2026).** `tools/measure-table.mjs` exists: `node tools/measure-table.mjs [--script <checker.mjs>] [--rule <rule-id>] <target...>` runs the checker once per target and prints the markdown table with the command under it, so an entry pastes generated output. The measured-scope block in R-24 below is that output unchanged. `tests/measure-table.test.mjs` proves the numbers in a row equal the checker's own `--json` counts rather than a snapshot of the table's formatting, that a target which cannot be measured becomes a named row and an exit 1 instead of a row of zeros, and that a checker printing prose instead of the `{files, results, fails}` contract is refused. The tool reads the contract `slop-check` and `gpu-check` both emit, so one tool covers both checkers.
+
+## R-24 - The three GPU and shader checkers, built as WARN with their limits written beside them
+
+- **Severity:** Low
+- **Location:** `skills/anti-ui-slop/scripts/gpu-check.mjs`, run by `tools/ship-gate.mjs` on every site folder after `slop-check`. Rule ids `shader-quality-fallback`, `gpu-frame-allocation`, `gpu-resource-disposal`.
+- **Problem:** the owner's phase 3 lists all three, and `REPAIR-PLAN.md` recorded all three as missing with the file that would have to read them: nothing in the repo read a render loop, a WebGL entry point or a disposal path. `tier-check` reads a video `poster` and `budget-check` measures delivered bytes, and neither is this.
+- **What each rule reads, and what it cannot:**
+  - `shader-quality-fallback` reads a `getContext('webgl'|'webgl2'|'experimental-webgl')` result that is assigned to a name the file never tests - no `!name`, `if (name)`, `while (name)`, `name == null`, `name ? :`, `name ||`, `name &&`, `name = null` - and no `webglcontextcreationerror` or `webglcontextlost` listener anywhere in the file; and a context used straight through as `getContext(...).method()`, which cannot be guarded at all. **Limit:** one file read as text. A guard in the module that imports this one is not seen, and the rule cannot tell whether the fallback shows anything worth seeing.
+  - `gpu-frame-allocation` reads the body of a `requestAnimationFrame` or `setAnimationLoop` callback, resolving a named callback in the same file, and reports `new X(` (including `new THREE.X(`), an object or array literal assigned in the body, `.map/.filter/.slice/.concat/.sort/.split/.flat/.flatMap`, `Object.keys/values/entries`, `Array.from`, `JSON.parse/stringify`; and a layout read (`getBoundingClientRect`, `getComputedStyle`, `offsetWidth/Height/Top/Left`, `clientWidth/Height`, `scrollTop/Left`) **that comes after a style write in the same body**. **Limit:** work inside a function the body calls is not seen, a value the engine scalar-replaces is still reported, and the rule reports that the pattern is there, not that a frame drops.
+  - `gpu-resource-disposal` reads a file that creates a Three.js resource - `WebGLRenderer`, `Scene`, `PMREMGenerator`, a `*Geometry`, a `*Material`, a `*Texture`, or a loader's `.load()` - and calls no `.dispose()` and no `.forceContextLoss()` anywhere in it. **Limit:** file scope, so a disposal in the importing module is not seen; a resource that lives as long as the document is the accepted case and the file says so with `// gpu-check: allow gpu-resource-disposal - <reason>`.
+- **Why all three are WARN:** each is a reading of source text rather than a proof about a running page, and the owner's brief asks for the limit to be stated rather than for a guess to be dressed as a verdict. Nothing here blocks a site; the last line always carries the source count, so a run that read nothing says so instead of passing quietly.
+- **Four false positives found while building them, each now a test:** a capability probe (`!!getContext(...)`) was read as an unguarded context; the commonest guard of all, `if (gl)`, was not in the guard list; a layout read taken **before** the first style write was reported although that is the order a scroll loop is supposed to use; and `new THREE.Vector3(` was missed entirely because the pattern only matched a bare class name. The first two and the fourth would have made the rules wrong in both directions at once, which is why the fixtures and the regression tests carry them.
+- **Measured scope (17 Dec 2026), generated by `node tools/measure-table.mjs --script skills/anti-ui-slop/scripts/gpu-check.mjs <targets>` over the 27 folders the ship gate runs on:**
+
+| target | files | fail | warn |
+| --- | --- | --- | --- |
+| `components` | 36 | 0 | 0 |
+| `showcase/humdinger` | 7 | 0 | 1 |
+| `showcase/neel` | 2 | 0 | 0 |
+| `showcase/tidepool` | 1 | 0 | 0 |
+| `skills/accessibility-and-reduced-motion/examples` | 1 | 0 | 0 |
+| `skills/award-site-teardown-method/examples` | 0 | 0 | 0 |
+| `skills/award-winning-reference-research/examples` | 0 | 0 | 0 |
+| `skills/backend-security-gate/examples` | 0 | 0 | 0 |
+| `skills/client-site-delivery-workflow/examples` | 0 | 0 | 0 |
+| `skills/colour-systems/examples` | 1 | 0 | 0 |
+| `skills/imagery-assets-licensing/examples` | 1 | 0 | 0 |
+| `skills/interactive-product-configurator/examples` | 1 | 0 | 0 |
+| `skills/layout-grid-spacing/examples` | 1 | 0 | 1 |
+| `skills/micro-interactions-and-cursor/examples` | 1 | 0 | 0 |
+| `skills/motion-and-scroll-storytelling/examples` | 1 | 0 | 0 |
+| `skills/motion-graphics-blender/examples` | 0 | 0 | 0 |
+| `skills/performance-desktop-max-and-mobile/examples` | 1 | 0 | 0 |
+| `skills/premium-tiers-normal-advanced-premium/examples` | 0 | 0 | 0 |
+| `skills/premium-website-playbook/examples` | 1 | 0 | 0 |
+| `skills/responsive-phone-pc-parity/examples` | 1 | 0 | 0 |
+| `skills/seo-and-meta/examples` | 1 | 0 | 0 |
+| `skills/taste-skill/assets` | 268 | 0 | 4 |
+| `skills/threejs-3d-premium/examples` | 1 | 0 | 0 |
+| `skills/typography-premium/examples` | 1 | 0 | 0 |
+| `skills/unique-idea-and-concept/examples` | 0 | 0 | 0 |
+| `skills/web-security/examples` | 1 | 0 | 0 |
+| **total** | 328 | 0 | 6 |
+
+  Per rule over the same targets: `shader-quality-fallback` 0, `gpu-frame-allocation` 6, `gpu-resource-disposal` 0. The 6 are real per-frame allocations or a layout read after a style write: `showcase/humdinger/js/story.js` builds a pose object inside its main loop, and `skills/taste-skill/assets` has 4 (its `components/fx-map`, `objects/index.html`, `ui/files/fragment.js` and `components/shared.js`), plus `skills/layout-grid-spacing/examples` for the read-after-write order. `gpu-resource-disposal` reports nothing on the repo's own pages because every file here that creates a Three.js resource already carries a dispose path (`skills/model-optimisation-phone/starter/loader.js` disposes the renderer, the loaders and the textures; `skills/threejs-3d-premium/examples/index.html` disposes the environment map and the generator); its fixture is what proves it fires.
+- **Status: FIXED as three WARN rules with fixtures and tests** - `tests/gpu-check.test.mjs`, 9 tests, covering the bad/clean pair per rule, the four false positives, one finding per named loop however many places register it, the allow line with and without a reason, a folder with no JavaScript, and bad input. The 6 measured findings are recorded here and **not** fixed in this commit: the showcase and the vendored taste-skill assets are not this commit's to change, and a per-frame allocation is a real defect to fix on its own evidence rather than a rule to soften.

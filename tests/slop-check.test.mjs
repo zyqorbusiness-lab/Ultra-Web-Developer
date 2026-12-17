@@ -318,7 +318,14 @@ test('FAIL rules exit 1, WARN-only rules exit 0, bad input exits 2', () => {
   assert.equal(run(join(FX, 'long-lines-bad.html')).status, 0);
   assert.equal(spawnSync(process.execPath, [SC, '/nonexistent-q'], { encoding: 'utf8' }).status, 2);
 });
-test('every rule has exactly a bad and a clean fixture', () => { assert.deepEqual(readdirSync(FX).sort(), RULES.flatMap((r) => [`${r}-bad.html`, `${r}-clean.html`]).sort()); });
+// The .html pairs are slop-check's. The .js files in the same folder belong to gpu-check, so this assertion reads the
+// pages only and the next one holds the scripts to the same rule: a file in this folder that no rule owns is a fixture
+// nobody runs, which is how a rule loses its proof without anyone deleting anything.
+test('every rule has exactly a bad and a clean fixture', () => { assert.deepEqual(readdirSync(FX).filter((f) => f.endsWith('.html')).sort(), RULES.flatMap((r) => [`${r}-bad.html`, `${r}-clean.html`]).sort()); });
+test('every gpu-check rule has exactly a bad and a clean fixture', () => {
+  const GPU_RULES = ['shader-quality-fallback', 'gpu-frame-allocation', 'gpu-resource-disposal'];
+  assert.deepEqual(readdirSync(FX).filter((f) => f.endsWith('.js')).sort(), GPU_RULES.flatMap((r) => [`${r}-bad.js`, `${r}-clean.js`]).sort());
+});
 test('components, skill examples/ pages and the Humdinger showcase have no slop-check FAIL (same scope as the harden test; qa-harness fixtures, vendored taste-skill assets and the video template are excluded)', () => {
   const dirs = ['showcase/humdinger', 'skills/scroll-video-hero/example', 'skills/web-security/examples'];
   for (const c of readdirSync(join(ROOT, 'components'))) if (existsSync(join(ROOT, 'components', c, 'index.html'))) dirs.push(join('components', c));
