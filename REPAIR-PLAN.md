@@ -137,6 +137,14 @@ The order of work for turning this audit into a repair, written for the builder 
 
 Phase 1 is one or two commits and a day's work. Phase 2 is the largest and the one most likely to surface new defects while it runs, because a checker that finally runs finds things. Phase 4 is mechanical and can be handed to a second agent without touching Phase 2's files.
 
+## Later phases, recorded rather than smuggled in
+
+- **R-27: the skill scripts are not type checked.** R-17 put a dev-only `tsc --checkJs` pass over `tools/` and `bin/`
+  (22 files, 1,543 lines). `skills/*/scripts/*.mjs` is 38 files and 20,442 lines, `skills/taste-skill/scripts/consistency.mjs`
+  alone 11,560, and none of it is read by that pass. It is a real gap and it is a separate piece of work: a second
+  tsconfig, a sizing run that records the error count, then file-by-file fixes with no suppressions, then a gate step.
+  Not folded into this repair; `ISSUE-REGISTER.md` R-27 carries the measurement and the order.
+
 ## Branch history, stated plainly (goes in the PR description too)
 
 One intermediate push on this branch was red: **A240 at `0da0eb9`, on the changelog claim check.** Its bullet did not name

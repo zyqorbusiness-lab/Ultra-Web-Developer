@@ -15,7 +15,9 @@ jobs:
       - name: Install dev tooling
         # TypeScript and @types/node are devDependencies for the type check below and nothing else: the package's files
         # list carries bin and skills, so no consumer installs them, and the repo root still has no runtime dependency.
-        run: npm install --no-audit --no-fund
+        # `npm ci`, not `npm install`: the lockfile is committed, and an install that silently rewrites it would be the one
+        # place CI could disagree with what is in the repository.
+        run: npm ci --no-audit --no-fund
       - name: Validate repo structure
         run: node tools/validate.mjs
       - name: Type check (dev-only, tools/ and bin/)
