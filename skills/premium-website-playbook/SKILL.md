@@ -3,7 +3,7 @@ name: premium-website-playbook
 description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (section order, build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 26 route skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 26 skills exist and are linked) and a route planner page.
 when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, before quoting a tier, when an agent is about to start coding without a brief
 license: MIT (text and code). Sources credited in CREDITS.md.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Premium website playbook (start here)
@@ -431,6 +431,35 @@ Don't:
 | `examples/index.html` | route planner page using the same module, with self-tests (`window.__skillTest`). |
 | `examples/brief.example.json` | a filled brief for a PREMIUM product site, the shape step 1 produces. |
 | `CREDITS.md` | sources |
+
+## 13. Experience classes and the no-quality-compromise contract (tactile-liquid-2027 kit)
+
+The kit in `docs/liquid-2027/reference/` names three classes of build. Say
+which one you are making before the brief, because it changes how much of the route below applies:
+
+- **Production Flagship:** a real business or product site where conversion, trust, search, content, forms and
+  maintenance matter. Still premium and distinctive, never a safe template. Two to four memorable interactions
+  with a strong hero.
+- **Beast Experience:** a portfolio centrepiece, launch spectacle or creative experiment. Signature playable
+  hero, custom material where it is justified, cinematic scroll, direct manipulation. Robust, responsive,
+  accessible and fast in real use.
+- **Hybrid Flagship (default):** production foundations plus a beast-level hero and selected signature moments.
+
+All three share one quality floor: functionality, accessibility, responsiveness, honest content and measured
+performance. The contract that goes with it:
+
+- Performance work never pays for itself with a cheaper design. Optimize delivery, scheduling, reuse, caching
+  and rendering architecture first, and keep perceived fidelity when a device cannot run the same path.
+- An art-directed alternative that keeps the composition and the material character is not a downgrade. A crude
+  placeholder is.
+- Measure before optimizing, and never state a frame rate, a load time or a score that was not measured on a
+  named device.
+- Visual craft, performance, accessibility, responsiveness and function are all quality. None covers for
+  another.
+
+Reference: `docs/liquid-2027/reference/README.md` and
+`docs/liquid-2027/reference/01-master-prompts/01-full-freedom-website-master-prompt.md`.
+
 
 ## Sources
 

@@ -3,7 +3,7 @@ name: threejs-3d-premium
 description: Premium 3D on the web with three.js - when 3D earns its place, a real or cleaned-up model instead of a generic placeholder (sourcing, licences, optimisation), renderer defaults (ACES/AgX, exposure, colour space, DPR), HDRI image-based lighting plus a key/rim rig, PBR materials that look real (clearcoat, transmission, sheen, anisotropy), contact shadows, camera framing for desktop and portrait phones, scroll-driven camera beats, the finish studio configurator, post-processing, render-on-demand and pausing, the no-WebGL poster, and the five-chapter product arc. Desktop at maximum quality, phone with the same model compressed. Tested demo: a vase built in code, lit by a CC0 HDRI.
 when_to_use: "add a 3D model", "three.js hero", "product turns with scroll", "make the 3D look real / premium / less fake", "lighting looks flat", "model looks plastic", "3D on mobile", "configurator / swatches", any WebGL scene on a website
 license: MIT (text and code). The demo HDRI is CC0 (Poly Haven); three.js is MIT.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Premium 3D with three.js
@@ -480,6 +480,26 @@ Observed on a glass-lens scene (a real glTF frame, a procedural tortoiseshell sh
 - **Glass and metal need an environment.** Light them with `PMREMGenerator.fromScene(new RoomEnvironment())` (from `vendor/three/addons/environments/`); without an env map, transmission glass renders flat grey.
 - **Call `init()` at the end of the module.** `const root = ...; if (root) init(root);` at the top throws "Cannot access 'clamp' before initialization" when `const` helpers are declared below it.
 - **Pick the reduced-motion still progress and the poster progress together**, so the no-WebGL poster (a headless render of the scene with the copy hidden) shows the same moment.
+
+## 21. GPU lifecycle checklist from the tactile-liquid-2027 kit
+
+The kit in `docs/liquid-2027/reference/` states the lifecycle rules this
+skill relies on, in one list worth checking before a scene ships:
+
+- Choose CSS, SVG, Canvas or WebGL from the visual result and the complexity. Do not force WebGL for a shape
+  CSS draws.
+- Reuse programs, buffers, geometry, materials and textures. No allocations inside the frame loop.
+- Bound device pixel ratio and texture sizes from tests on the target devices, not from a guess.
+- Pause when hidden or off-screen and resume without a visual jump; handle context loss; dispose every resource
+  you created.
+- Keep a considered fallback that preserves the composition and the material character, not just any fallback.
+- Optimize redundant GPU work before reducing the visible quality of the signature effect.
+
+Sections 11 and 12 cover the same ground in depth; this is the short list to check against.
+
+Reference: `docs/liquid-2027/reference/02-ai-skills/kinetic-physics-and-shaders/SKILL.md` and
+`docs/liquid-2027/reference/05-qa-and-anti-slop/03-no-quality-compromise-performance-playbook.md`.
+
 
 ## Sources
 

@@ -3,7 +3,7 @@ name: micro-interactions-and-cursor
 description: The small interactions judges click on and clients feel - a full state matrix for every control (hover, focus, press, disabled, loading, success, error), the magnetic button with its three layers, a lerp cursor with context labels, cursor-proximity border light and tilt, tactile press feedback, the squish toggle, odometer numbers (real numbers only), accordion height physics, real-action toasts, opt-in sound, skeletons, forms that confirm honestly, and the touch equivalent of every pointer effect. Numeric specs, tested vanilla code, links to the components in components/.
 when_to_use: "add hover effects / click effects", "magnetic button", "custom cursor", "make buttons feel premium", "micro-interactions", "the site feels dead", "button states", "form success state", "add sound on click", reviewing interaction quality before shipping
 license: MIT (text and code). Sources in CREDITS.md.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Micro-interactions and cursor
@@ -370,6 +370,32 @@ For the lerp cursor (section 5) and any labelled ring:
   (the ring then sits exactly on the pointer, or is not rendered at all).
 - Colour comes from the page's three-colour palette; the label circle uses ink on canvas, never a neon or
   purple fill.
+
+## 17. Spring values and volume-preserving squash from the tactile-liquid-2027 kit
+
+The kit in `docs/liquid-2027/reference/` gives starting numbers for the
+springs this skill asks for. They are starting points, not laws: tune to the object's size and material.
+
+- Stiffness about 260 to 420, damping about 18 to 30, mass about 0.8 to 1.2.
+- A press may begin around `scaleX: 1.06` to `1.10` with `scaleY: 0.90` to `0.94`, then spring back to rest.
+- Keep apparent volume: `scaleX * scaleY` stays close to 1 during the stretch, or the object looks deflated
+  rather than pressed.
+- Drive direction from velocity, clamp it, and reset on pointer cancel, lost capture, route change and unmount.
+  A stuck squish is the most common bug in this family.
+
+Direct manipulation the kit names, on top of the drag mechanic in section 3: pull-to-split (an elastic tether
+that stretches to a designed detach distance, then a restrained droplet response and an independent child) and
+drag-to-merge (a magnet radius that pulls the child back and settles with a reverse squash). Scale the detach
+distance and merge radius to the object and the viewport; the kit's 110px and 75px are examples, not constants.
+Both need a non-drag alternative, pointer capture and cancellation, and no scroll lock outside the manipulation
+surface.
+
+Micro-audio stays as rule MI-R6 says: opt-in, muted by default, a visible control, short and quiet, never
+required to understand a state. The kit's recipes are synthesized rather than files, which suits that rule.
+
+Reference: `docs/liquid-2027/reference/02-ai-skills/kinetic-physics-and-shaders/SKILL.md` and
+`docs/liquid-2027/reference/03-design-architecture/04-interaction-and-physics-bible.md`.
+
 
 ## Sources
 

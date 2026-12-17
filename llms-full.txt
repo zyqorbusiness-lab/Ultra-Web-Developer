@@ -3712,7 +3712,7 @@ name: liquid-glass-ui
 description: A drop-in liquid-glass UI kit for the web (nav pill, cards, buttons, segmented control, switch, slider, sheet, phone tab bar, tooltip) with real edge refraction, a specular rim, hairline, depth, adaptive tint for floating bars, and fallbacks that still look made. Plain CSS + one small JS file, no build step.
 when_to_use: You want Apple-style liquid glass on a website or web app — floating navigation, controls and small cards over photography, video or a 3D scene — and it has to stay readable, fast on phones and correct in every browser.
 when_not_to_use: Long reading text, data tables, forms with many fields, or a flat single-colour page (glass over flat colour has nothing to bend, so it reads as a grey box).
-version: 2.0.0
+version: 2.1.0
 license: MIT (code and text). Example photos CC0, fonts SIL OFL 1.1 — see README credits.
 author: Zyqor Studio (Sujon Hoque)
 ---
@@ -3852,6 +3852,34 @@ Every blurred layer is an offscreen pass the GPU redraws whenever anything under
 - **A scrim with the same z-index as the photo paints under it.** `::before` comes first in tree order, so a `z-index:-1` scrim lies beneath a `z-index:-1` photo and does nothing. Photo at `-2`, scrim at `-1`. Check with a pixel probe, not by eye.
 - **Measure contrast on pixels, not on paper.** The example's labels were checked by screenshotting the backdrop behind each label (text hidden) and taking the worst of its 10th/90th percentile luminance against the text colour. Computed colours in `color-mix()` come back as `oklab(...)`; convert them through a canvas before you compute a ratio.
 
+## 10. Optical anatomy from the tactile-liquid-2027 kit
+
+The kit in `docs/liquid-2027/reference/` describes the same material from
+the other end, as a checklist of what a convincing glass surface is made of. Use it when a surface reads as a
+grey box rather than glass:
+
+1. A world-aware tinted fill that complements the active palette. Light and dark surfaces need different ink
+   and tint logic.
+2. Backdrop blur and saturation only where the depth is worth paying for, profiled rather than assumed.
+3. A directional specular rim that reads as curved thickness, with one consistent light direction.
+4. A restrained curved highlight near the upper edge. Pointer tracking stays subtle.
+5. Inner depth and a world-tinted ambient shadow, never a muddy black one.
+6. Readable ink checked against the actual changing background, not the nominal tint. Switch to a darker or
+   lighter surface when the background moves under it.
+
+Two rules from the kit that this kit's CSS already follows, written down because they are easy to lose in a
+rewrite:
+
+- **Blur alone is not glass.** A `backdrop-filter` with no tint and no rim is the failure case, and it is the
+  gate rule `muddy-glass` in the anti-slop checker.
+- **Always ship a fallback.** The kit's own pattern is `@supports not (backdrop-filter: blur(1px))` giving a
+  solid or tinted background that still looks made, not a transparent box. `glass-without-fallback` is the gate
+  rule for a stylesheet that forgets it.
+
+Reference: `docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md` and section 7 of
+`docs/liquid-2027/reference/01-master-prompts/01-full-freedom-website-master-prompt.md`.
+
+
 ## 9. Files
 
 ```
@@ -3872,7 +3900,7 @@ name: micro-interactions-and-cursor
 description: The small interactions judges click on and clients feel - a full state matrix for every control (hover, focus, press, disabled, loading, success, error), the magnetic button with its three layers, a lerp cursor with context labels, cursor-proximity border light and tilt, tactile press feedback, the squish toggle, odometer numbers (real numbers only), accordion height physics, real-action toasts, opt-in sound, skeletons, forms that confirm honestly, and the touch equivalent of every pointer effect. Numeric specs, tested vanilla code, links to the components in components/.
 when_to_use: "add hover effects / click effects", "magnetic button", "custom cursor", "make buttons feel premium", "micro-interactions", "the site feels dead", "button states", "form success state", "add sound on click", reviewing interaction quality before shipping
 license: MIT (text and code). Sources in CREDITS.md.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Micro-interactions and cursor
@@ -4239,6 +4267,32 @@ For the lerp cursor (section 5) and any labelled ring:
   (the ring then sits exactly on the pointer, or is not rendered at all).
 - Colour comes from the page's three-colour palette; the label circle uses ink on canvas, never a neon or
   purple fill.
+
+## 17. Spring values and volume-preserving squash from the tactile-liquid-2027 kit
+
+The kit in `docs/liquid-2027/reference/` gives starting numbers for the
+springs this skill asks for. They are starting points, not laws: tune to the object's size and material.
+
+- Stiffness about 260 to 420, damping about 18 to 30, mass about 0.8 to 1.2.
+- A press may begin around `scaleX: 1.06` to `1.10` with `scaleY: 0.90` to `0.94`, then spring back to rest.
+- Keep apparent volume: `scaleX * scaleY` stays close to 1 during the stretch, or the object looks deflated
+  rather than pressed.
+- Drive direction from velocity, clamp it, and reset on pointer cancel, lost capture, route change and unmount.
+  A stuck squish is the most common bug in this family.
+
+Direct manipulation the kit names, on top of the drag mechanic in section 3: pull-to-split (an elastic tether
+that stretches to a designed detach distance, then a restrained droplet response and an independent child) and
+drag-to-merge (a magnet radius that pulls the child back and settles with a reverse squash). Scale the detach
+distance and merge radius to the object and the viewport; the kit's 110px and 75px are examples, not constants.
+Both need a non-drag alternative, pointer capture and cancellation, and no scroll lock outside the manipulation
+surface.
+
+Micro-audio stays as rule MI-R6 says: opt-in, muted by default, a visible control, short and quiet, never
+required to understand a state. The kit's recipes are synthesized rather than files, which suits that rule.
+
+Reference: `docs/liquid-2027/reference/02-ai-skills/kinetic-physics-and-shaders/SKILL.md` and
+`docs/liquid-2027/reference/03-design-architecture/04-interaction-and-physics-bible.md`.
+
 
 ## Sources
 
@@ -5658,7 +5712,7 @@ name: premium-website-playbook
 description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (section order, build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 26 route skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 26 skills exist and are linked) and a route planner page.
 when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, before quoting a tier, when an agent is about to start coding without a brief
 license: MIT (text and code). Sources credited in CREDITS.md.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Premium website playbook (start here)
@@ -6086,6 +6140,35 @@ Don't:
 | `examples/index.html` | route planner page using the same module, with self-tests (`window.__skillTest`). |
 | `examples/brief.example.json` | a filled brief for a PREMIUM product site, the shape step 1 produces. |
 | `CREDITS.md` | sources |
+
+## 13. Experience classes and the no-quality-compromise contract (tactile-liquid-2027 kit)
+
+The kit in `docs/liquid-2027/reference/` names three classes of build. Say
+which one you are making before the brief, because it changes how much of the route below applies:
+
+- **Production Flagship:** a real business or product site where conversion, trust, search, content, forms and
+  maintenance matter. Still premium and distinctive, never a safe template. Two to four memorable interactions
+  with a strong hero.
+- **Beast Experience:** a portfolio centrepiece, launch spectacle or creative experiment. Signature playable
+  hero, custom material where it is justified, cinematic scroll, direct manipulation. Robust, responsive,
+  accessible and fast in real use.
+- **Hybrid Flagship (default):** production foundations plus a beast-level hero and selected signature moments.
+
+All three share one quality floor: functionality, accessibility, responsiveness, honest content and measured
+performance. The contract that goes with it:
+
+- Performance work never pays for itself with a cheaper design. Optimize delivery, scheduling, reuse, caching
+  and rendering architecture first, and keep perceived fidelity when a device cannot run the same path.
+- An art-directed alternative that keeps the composition and the material character is not a downgrade. A crude
+  placeholder is.
+- Measure before optimizing, and never state a frame rate, a load time or a score that was not measured on a
+  named device.
+- Visual craft, performance, accessibility, responsiveness and function are all quality. None covers for
+  another.
+
+Reference: `docs/liquid-2027/reference/README.md` and
+`docs/liquid-2027/reference/01-master-prompts/01-full-freedom-website-master-prompt.md`.
+
 
 ## Sources
 
@@ -7893,7 +7976,7 @@ name: threejs-3d-premium
 description: Premium 3D on the web with three.js - when 3D earns its place, a real or cleaned-up model instead of a generic placeholder (sourcing, licences, optimisation), renderer defaults (ACES/AgX, exposure, colour space, DPR), HDRI image-based lighting plus a key/rim rig, PBR materials that look real (clearcoat, transmission, sheen, anisotropy), contact shadows, camera framing for desktop and portrait phones, scroll-driven camera beats, the finish studio configurator, post-processing, render-on-demand and pausing, the no-WebGL poster, and the five-chapter product arc. Desktop at maximum quality, phone with the same model compressed. Tested demo: a vase built in code, lit by a CC0 HDRI.
 when_to_use: "add a 3D model", "three.js hero", "product turns with scroll", "make the 3D look real / premium / less fake", "lighting looks flat", "model looks plastic", "3D on mobile", "configurator / swatches", any WebGL scene on a website
 license: MIT (text and code). The demo HDRI is CC0 (Poly Haven); three.js is MIT.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Premium 3D with three.js
@@ -8370,6 +8453,26 @@ Observed on a glass-lens scene (a real glTF frame, a procedural tortoiseshell sh
 - **Glass and metal need an environment.** Light them with `PMREMGenerator.fromScene(new RoomEnvironment())` (from `vendor/three/addons/environments/`); without an env map, transmission glass renders flat grey.
 - **Call `init()` at the end of the module.** `const root = ...; if (root) init(root);` at the top throws "Cannot access 'clamp' before initialization" when `const` helpers are declared below it.
 - **Pick the reduced-motion still progress and the poster progress together**, so the no-WebGL poster (a headless render of the scene with the copy hidden) shows the same moment.
+
+## 21. GPU lifecycle checklist from the tactile-liquid-2027 kit
+
+The kit in `docs/liquid-2027/reference/` states the lifecycle rules this
+skill relies on, in one list worth checking before a scene ships:
+
+- Choose CSS, SVG, Canvas or WebGL from the visual result and the complexity. Do not force WebGL for a shape
+  CSS draws.
+- Reuse programs, buffers, geometry, materials and textures. No allocations inside the frame loop.
+- Bound device pixel ratio and texture sizes from tests on the target devices, not from a guess.
+- Pause when hidden or off-screen and resume without a visual jump; handle context loss; dispose every resource
+  you created.
+- Keep a considered fallback that preserves the composition and the material character, not just any fallback.
+- Optimize redundant GPU work before reducing the visible quality of the signature effect.
+
+Sections 11 and 12 cover the same ground in depth; this is the short list to check against.
+
+Reference: `docs/liquid-2027/reference/02-ai-skills/kinetic-physics-and-shaders/SKILL.md` and
+`docs/liquid-2027/reference/05-qa-and-anti-slop/03-no-quality-compromise-performance-playbook.md`.
+
 
 ## Sources
 

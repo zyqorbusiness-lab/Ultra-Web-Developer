@@ -3,7 +3,7 @@ name: liquid-glass-ui
 description: A drop-in liquid-glass UI kit for the web (nav pill, cards, buttons, segmented control, switch, slider, sheet, phone tab bar, tooltip) with real edge refraction, a specular rim, hairline, depth, adaptive tint for floating bars, and fallbacks that still look made. Plain CSS + one small JS file, no build step.
 when_to_use: You want Apple-style liquid glass on a website or web app — floating navigation, controls and small cards over photography, video or a 3D scene — and it has to stay readable, fast on phones and correct in every browser.
 when_not_to_use: Long reading text, data tables, forms with many fields, or a flat single-colour page (glass over flat colour has nothing to bend, so it reads as a grey box).
-version: 2.0.0
+version: 2.1.0
 license: MIT (code and text). Example photos CC0, fonts SIL OFL 1.1 — see README credits.
 author: Zyqor Studio (Sujon Hoque)
 ---
@@ -142,6 +142,34 @@ Every blurred layer is an offscreen pass the GPU redraws whenever anything under
 - **A closed tooltip still widens a phone page.** An absolutely positioned tip with `opacity:0` counts toward scroll width; on a phone the layout viewport grows to fit it and every centred fixed bar drifts right (found on the starter at 390 px: page 474 px wide). Closed tips are `display:none`; the fade survives through `transition-behavior: allow-discrete` and `@starting-style`.
 - **A scrim with the same z-index as the photo paints under it.** `::before` comes first in tree order, so a `z-index:-1` scrim lies beneath a `z-index:-1` photo and does nothing. Photo at `-2`, scrim at `-1`. Check with a pixel probe, not by eye.
 - **Measure contrast on pixels, not on paper.** The example's labels were checked by screenshotting the backdrop behind each label (text hidden) and taking the worst of its 10th/90th percentile luminance against the text colour. Computed colours in `color-mix()` come back as `oklab(...)`; convert them through a canvas before you compute a ratio.
+
+## 10. Optical anatomy from the tactile-liquid-2027 kit
+
+The kit in `docs/liquid-2027/reference/` describes the same material from
+the other end, as a checklist of what a convincing glass surface is made of. Use it when a surface reads as a
+grey box rather than glass:
+
+1. A world-aware tinted fill that complements the active palette. Light and dark surfaces need different ink
+   and tint logic.
+2. Backdrop blur and saturation only where the depth is worth paying for, profiled rather than assumed.
+3. A directional specular rim that reads as curved thickness, with one consistent light direction.
+4. A restrained curved highlight near the upper edge. Pointer tracking stays subtle.
+5. Inner depth and a world-tinted ambient shadow, never a muddy black one.
+6. Readable ink checked against the actual changing background, not the nominal tint. Switch to a darker or
+   lighter surface when the background moves under it.
+
+Two rules from the kit that this kit's CSS already follows, written down because they are easy to lose in a
+rewrite:
+
+- **Blur alone is not glass.** A `backdrop-filter` with no tint and no rim is the failure case, and it is the
+  gate rule `muddy-glass` in the anti-slop checker.
+- **Always ship a fallback.** The kit's own pattern is `@supports not (backdrop-filter: blur(1px))` giving a
+  solid or tinted background that still looks made, not a transparent box. `glass-without-fallback` is the gate
+  rule for a stylesheet that forgets it.
+
+Reference: `docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md` and section 7 of
+`docs/liquid-2027/reference/01-master-prompts/01-full-freedom-website-master-prompt.md`.
+
 
 ## 9. Files
 
