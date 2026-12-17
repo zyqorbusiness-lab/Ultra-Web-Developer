@@ -9,6 +9,22 @@ for (const d of dirs) test(`seo-check passes with 0 errors: ${d}`, () => {
   assert.equal(r.status, 0, r.stdout.split('\n').filter((l) => /ERROR|VERDICT/.test(l)).join('\n'));
 });
 
+// A224: a comment is not markup. `<!-- <h1>Old heading</h1> -->` counted as a second h1, and a commented-out viewport meta
+// satisfied the check that asks for one - wrong in both directions. Comments are stripped before the head and body are
+// read now, so a page is judged on what it ships.
+test('seo-check ignores markup inside an HTML comment, in both directions', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const page = (headExtra, body) => {
+    const d = mkdtempSync(join(tmpdir(), 'seo-comment-'));
+    writeFileSync(join(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">${headExtra}<title>A page title for the comment fixture</title><meta name="description" content="A description long enough for the checker to read it as a real one."><link rel="canonical" href="https://example.com/"></head><body>${body}</body></html>`);
+    return spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', d], { encoding: 'utf8' }).stdout;
+  };
+  const vp = '<meta name="viewport" content="width=device-width,initial-scale=1">';
+  assert.doesNotMatch(page(vp, '<h1>One</h1><!-- <h1>Old heading</h1> -->'), /<h1> elements/, 'a commented-out heading is not a heading');
+  assert.match(page(`<!-- ${vp} -->`, '<h1>One</h1>'), /no viewport meta/, 'a commented-out viewport does not satisfy the check');
+  assert.doesNotMatch(page(vp, '<h1>One</h1>'), /<h1> elements|no viewport meta/, 'the same page without comments is clean');
+});
+
 // imageSize must survive corrupt og images: a file shorter than its header (or truncated mid-segment)
 // returns null and the page gets a WARN, never a crash.
 test('seo-check: a corrupt og image warns instead of crashing (png, jpeg, webp readers)', async () => {

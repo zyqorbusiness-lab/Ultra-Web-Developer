@@ -81,7 +81,11 @@ for (const file of pages) {
   const r = rel(file); const html = fs.readFileSync(file, 'utf8');
   if (new RegExp(attrEq('http-equiv', 'refresh'), 'i').test(html) && html.length < 1500) { add('info', r, 'redirect page, skipped'); continue; }
   const err = isErrorPage(r) ? 'warn' : 'error';
-  const head = (html.match(/<head\b[\s\S]*?<\/head>/i) || [''])[0];
+  // A comment is not markup: `<!-- <h1>Old heading</h1> -->` counted as a second h1, and a commented-out viewport meta
+  // passed the check that asks for one (A224). Comments are stripped before anything is read, the same call tier-check
+  // makes, so a page is judged on what it ships.
+  const live = html.replace(/<!--[\s\S]*?-->/g, '');
+  const head = (live.match(/<head\b[\s\S]*?<\/head>/i) || [''])[0];
   if (!/<html\b[^>]*\blang=/i.test(html)) add('error', r, '<html> has no lang attribute');
   if (!/<meta\b[^>]*charset/i.test(head)) add('warn', r, 'no <meta charset>');
   if (!new RegExp(attrEq('name', 'viewport'), 'i').test(head)) add('error', r, 'no viewport meta');
@@ -93,7 +97,7 @@ for (const file of pages) {
   const desc = metaContent(head, 'description');
   if (!desc) add(err, r, 'missing meta description');
   else { if (desc.length < 120 || desc.length > 160) add('warn', r, `meta description is ${desc.length} chars (aim 120-160)`); if (!isPhoneVariant(r)) seenDesc.set(desc, [...(seenDesc.get(desc) || []), r]); }
-  const markup = html.replace(/<script\b(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');   // tags inside script strings are not page markup
+  const markup = live.replace(/<script\b(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');   // tags inside script strings are not page markup
   const h1 = (markup.match(/<h1\b/gi) || []).length;
   if (h1 === 0) add(err, r, 'no <h1>'); else if (h1 > 1) add('warn', r, `${h1} <h1> elements (use one)`);
   const robots = (metaContent(head, 'robots') || '').toLowerCase(); const noindex = robots.includes('noindex');
