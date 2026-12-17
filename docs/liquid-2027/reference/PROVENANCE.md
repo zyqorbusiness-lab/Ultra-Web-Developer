@@ -32,21 +32,15 @@ Two things this copy is for:
   no-quality-compromise performance playbook.
 - `README.md` and `UPGRADE_NOTES.md` - the kit's own framing, including the three experience classes.
 
-## Licence: not stated, terms unresolved (17 Dec 2026)
+## Licence: the owner's own work, MIT (resolved 17 Dec 2026)
 
-The archive the owner supplied carries **no licence file, no copyright line and no author**. The only occurrences of the
-word licence in it are prose about attribution requirements for assets a build might use, not a grant for the kit
-itself. Nothing here says the files may be redistributed, so this copy is recorded as what it is and nothing more:
+The kit was made by the repository owner, with AI assistance, for the owner's own use, and supplied on 17 Dec 2026. It
+contains no third-party material. **It is the owner's contribution to this repository and is licensed under this
+repository's MIT licence.** That closes the question, and this note replaces the earlier record of it as unresolved.
 
-- Supplied by the repository owner on 17 Dec 2026.
-- No licence stated. Terms unresolved.
-- The root MIT licence of this repository is **not** assumed to cover these files. A repository licence covers the work
-  of its own authors; it cannot grant rights in a third party's text.
+Checked while the question was open, and still true: `docs/` is not in the `files` list of `package.json`, so nothing
+under this directory is included in the published npm package.
 
-This is why the copy is reference material and not a source of shipped code: the blueprints are read for their approach,
-and the rules they imply live in this repo's own words in [`../RULE-INVENTORY.md`](../RULE-INVENTORY.md).
-
-**Publication status:** `docs/` is not in the `files` list of `package.json`, so nothing under this directory is included
-in the published npm package. It is present in the public GitHub repository, which is the separate question that needs the
-owner's answer: if he wrote the kit it can be MIT under his name and this note is replaced; if it came from somewhere else
-the verbatim copy leaves the repository and only the rules stay, restated in our own words.
+The copy is still reference material rather than shipped code, for a reason that has nothing to do with rights: the
+blueprints are read for their approach, and the rules they imply live in this repository's own words in
+[`../RULE-INVENTORY.md`](../RULE-INVENTORY.md), where a gate can enforce them.

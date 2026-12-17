@@ -17,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { claimRange } from './claim-range.mjs';
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
@@ -94,10 +95,9 @@ const steps = [
   })),
   {
     id: 'claim',
-    run: async () => {
+    run: () => {
       // Judge the range this push will be judged on, not the whole branch. See tools/claim-range.mjs for the two ways the
       // old no-range call disagreed with CI, including the branch that has never been pushed (R-20 in ISSUE-REGISTER.md).
-      const { claimRange } = await import('./claim-range.mjs');
       const pick = claimRange({ run });
       const c = run('node', ['tools/changelog-claim.mjs', ...(pick.range ? ['--range', pick.range] : [])]);
       if (pick.range) say(`claim range: ${pick.range} (${pick.why})`);
