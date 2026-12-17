@@ -2,7 +2,9 @@
 
 16 reusable UI components, each with a live demo page that works the same on desktop and phone: plain HTML/CSS/JS (no framework, no build step), keyboard and touch support, `prefers-reduced-motion` handling and credits.
 
-**Gallery:** open any component folder's `index.html` locally (`npx serve components`).
+**Gallery:** [`gallery.html`](gallery.html) is the whole set in one page - every component's own demo in an iframe at desktop or phone width, its source with a copy button, its weight, its licence and the one line that installs it. It is generated from these folders by `node tools/gallery.mjs`, so it cannot describe a component that no longer exists. Run `npx serve components` and open `/gallery.html`, or open any component folder's `index.html` directly.
+
+**Publishing it:** the page is static and needs no build step, so any static host serves it. Nothing here is deployed from this repo: publishing needs the owner's hosting account and is his call. What a publish would require, in full: upload the whole `components/` folder (the page reads `_shared/favicon.svg` and each component's `index.html`, CSS and JS by relative path), serve `index.html` as the directory index if `components/` becomes the site root, and keep `gallery.html` at the same level as the component folders. No server code, no environment variables, no API keys.
 
 Every component is written from scratch; no code, layout or screenshots of another site are copied. Techniques are common interaction patterns; the five product-hero components (colourway morph, travelling product, giant type hero, orbit fan, exploded callouts) follow the patterns in [`skills/product-hero-system`](../skills/product-hero-system/SKILL.md). The effect-skinned UI parts (button, search, pricing, tabs, stat and more) live in [`skills/taste-skill/assets/components`](../skills/taste-skill/assets/components/index.html), not here.
 

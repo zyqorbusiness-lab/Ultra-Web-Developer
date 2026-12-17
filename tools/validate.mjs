@@ -69,6 +69,10 @@ let checked = 0;
 for (const p of walk(join(ROOT, 'components'))) {
   if (!/\.(html|css|js)$/.test(p)) continue;
   if (p.includes('_shared/vendor')) continue; // third-party, importmap-resolved
+  // The gallery quotes each component's source as text inside <pre>, so its import lines read as references to a regex.
+  // Its real references - the iframes and the favicon - are checked by tests/gallery.test.mjs, where they can be told
+  // apart from the quoted source.
+  if (p.endsWith(join('components', 'gallery.html'))) continue;
   const t = readFileSync(p, 'utf8');
   const refs = new Set();
   for (const re of refRe) for (const m of t.matchAll(re)) refs.add(m[1]);
