@@ -27,3 +27,6 @@
   .cx-globe__panel { min-height: 360px; order: -1; }
   .cx-globe__copy { padding: var(--s-2) var(--s-2) var(--s-2); }
 }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cx-globe__chip{background:var(--bg)}
+}

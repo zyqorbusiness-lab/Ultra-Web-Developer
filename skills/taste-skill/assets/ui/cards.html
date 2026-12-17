@@ -152,6 +152,9 @@
     .g2--dev .panel { --p-h: 372px; }
     .card--wide .panel { --p-h: 372px; }
   }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .top{background:var(--bg)}
+}
 </style>
 </head>
 <body>

@@ -51,3 +51,6 @@
 .ux__tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--ink); font-size: 12px; }
 .ux__tag.ok { background: color-mix(in oklab, #2f9e6b 18%, transparent); }
 @media (max-width: 639px) { .ux__body { grid-template-columns: 1fr; } .ux__side { display: none; } .ux__main { padding: var(--s-4); } .ux__tiles { grid-template-columns: 1fr 1fr; } .ux__tile:nth-child(3) { display: none; } }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .demo-nav{background:var(--bg)}
+}

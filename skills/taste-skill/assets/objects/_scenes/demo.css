@@ -70,3 +70,6 @@ button { font: inherit; color: inherit; }
   .hero p.lede { font-size: 17px; line-height: 26px; }
   .top .controls { margin-left: 0; }
 }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .obj-chip{background:var(--bg)}
+}

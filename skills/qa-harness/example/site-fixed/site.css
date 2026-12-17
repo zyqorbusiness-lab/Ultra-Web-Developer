@@ -13,6 +13,9 @@ a{color:inherit}
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--pad);
   background:color-mix(in srgb,var(--c1) 78%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
   border-bottom:1px solid color-mix(in srgb,var(--c2) 10%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .nav{background:var(--c1)}
+}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em}
 .brand svg{width:26px;height:26px}
 .tag{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border:1px solid color-mix(in srgb,var(--c2) 22%,transparent);border-radius:999px}

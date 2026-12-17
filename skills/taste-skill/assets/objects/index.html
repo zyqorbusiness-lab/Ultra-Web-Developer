@@ -161,6 +161,9 @@
     .duo .card > .panel { height: 300px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; } }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .bar{background:var(--bg)}
+}
 </style>
 </head>
 <body>

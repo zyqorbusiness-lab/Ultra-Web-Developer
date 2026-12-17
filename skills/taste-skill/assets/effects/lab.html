@@ -144,6 +144,9 @@
     .grid { padding: 16px; gap: 16px; }
     .title p { display: none; }
   }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .bar{background:var(--bg)}
+}
 </style>
 </head>
 <body data-layout="grid">

@@ -37,3 +37,6 @@ body {
   .pd-seg button { padding: 7px 9px; font-size: 12.5px; gap: 5px; }
   .pd-stage > .print3d-pause { bottom: 116px; right: 16px; }
 }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .pd-seg{background:var(--surface)}
+}

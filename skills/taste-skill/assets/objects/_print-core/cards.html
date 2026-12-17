@@ -51,6 +51,9 @@
     .wide__text { left: 24px; top: 24px; }
     .wide__text h3 { font-size: 22px; }
   }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .top{background:var(--bg)}
+}
 </style>
 </head>
 <body>

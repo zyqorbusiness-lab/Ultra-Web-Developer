@@ -169,6 +169,10 @@
     .panel { height: 340px; padding: 20px 16px; }
     .info-foot { flex-wrap: wrap; }
   }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .top{background:var(--bg)}
+  .tag{background:var(--bg)}
+}
 </style>
 </head>
 <body>
