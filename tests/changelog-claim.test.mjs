@@ -413,3 +413,16 @@ test('a newly added (wording only) bullet exits 1: there is nothing to reword', 
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
   assert.match(r.stderr, /must reword a bullet already in/);
 });
+
+// C299, the court's reproduction: a real change beside a marked bullet used to pass, because the forward guard skipped
+// the marked bullet's paths while the reverse guard counted the same bullet as naming the touched file. A reword touches
+// nothing, so the marker is valid only when the change set holds nothing but the record files.
+test('a (wording only) bullet cannot cover a change to a real file (court reproduction)', () => {
+  const { d, g } = repoWithBullet();
+  writeFileSync(join(d, 'tools-probe.sh'), 'echo probe\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 (wording only) skills/foo-bar/SKILL.md: says the same thing in clearer words\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /it is not a reword/);
+});

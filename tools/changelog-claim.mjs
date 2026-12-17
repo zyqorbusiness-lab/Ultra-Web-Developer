@@ -81,7 +81,12 @@ const fails = uncovered.map((f) => `[${spanLabel}] change touches ${f} but no ne
     if (b.includes('(record only)')) continue;
     // The marker belongs to the declaration, not the explanation: a bullet that merely talks about the marker is not
     // marked, which the A228 bullet itself proved by failing its own check.
+    // A reword touches nothing, so the marker is only valid when the change set holds nothing but the record files. A
+    // real change beside a marked bullet is exactly the case the marker must not cover: the forward guard skips the
+    // marked bullet's paths, and the reverse guard counts that same bullet as naming the touched file (C299).
     if (/\(wording only\)/i.test(b.indexOf(':') === -1 ? b : b.slice(0, b.indexOf(':')))) {
+      const outside = spanChanged.filter((f) => !ALLOW.has(f));
+      if (outside.length) { fails.push(`[${spanLabel}] a (wording only) bullet is only valid when nothing outside ${[...ALLOW].join(', ')} changed, and this change set also touches ${outside.join(', ')}: it is not a reword`); continue; }
       const decl = (b.indexOf(':') === -1 ? b : b.slice(0, b.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim();
       if (!baseBullets.has(decl)) fails.push(`[${spanLabel}] a (wording only) bullet must reword a bullet already in ${spanFrom.slice(0, 7)}: ${b.slice(0, 90)}`);
       for (const p of [...decl.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''))) {
