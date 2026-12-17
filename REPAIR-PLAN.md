@@ -142,3 +142,22 @@ Phase 1 is one or two commits and a day's work. Phase 2 is the largest and the o
 - **Delete the branch.** `repair/2026-12-17` is visible on the public repo, so once the owner merges it the branch is
   deleted (`git push origin --delete repair/2026-12-17`) so the public surface matches the compacted story in main.
   The owner merges; the builder does neither the merge nor the deletion before it.
+
+## Phase 3 mapping: the seven checkers his spec lists, against what the repo actually has
+
+Checked by reading the checker source, not by searching for a name. "Exists" means the rule is implemented and runs
+somewhere that can fail a build; "missing" means nothing reads the thing.
+
+| Spec checker | Status | Evidence |
+| --- | --- | --- |
+| `glass-overuse` | **verified-existing** | `skills/anti-ui-slop/scripts/slop-rules.mjs:309`, rule id `glass-overuse`, WARN, counts backdrop-filter rules as surfaces and counts a rule with its `-webkit-` prefix once. In the ship gate since A239. |
+| `motion-reduced-support` | **verified-existing** | `skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs:106` (infinite animation without `prefers-reduced-motion`), `skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs`, `skills/pre-launch-checks/scripts/harden-check.mjs`. |
+| `liquid-touch-equivalent` | **partially existing** | Keyboard: `a11y-check.mjs:158` walks the page with Tab and fails unreachable controls. Touch size: `tap-size` in `skills/taste-skill/scripts/consistency.mjs`. **Missing:** a check that a pointer-only interaction (`pointerdown`, drag handlers) has a keyboard path. Heuristic, WARN. |
+| `glass-without-fallback` | **missing** | Nothing reads `@supports`. `glass-overuse` counts surfaces and the pending `muddy-glass` reads tint; neither reads the fallback. Build: a FAIL literal in `slop-check`, as `docs/liquid-2027/RULE-INVENTORY.md` already specifies. |
+| `shader-quality-fallback` | **missing** | No script reads `<canvas>` or a WebGL entry point for a fallback path. `tier-check` reads a video `poster`, which is the same idea for video only. Heuristic, WARN, limit stated: a static check can see a canvas with no fallback element and cannot see whether the fallback is good. |
+| `gpu-frame-allocation` | **missing** | No checker reads render loops. `skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs` measures delivered bytes and timings, not per-frame allocation. Heuristic, WARN: `requestAnimationFrame` bodies that construct objects or read layout. Limit: static analysis cannot prove a runtime allocation. |
+| `gpu-resource-disposal` | **missing** | Same. A heuristic over `.ts`/`.js` sources that create renderer, geometry, material or texture objects and never call `.dispose()` on the matching path, WARN, with the Three.js lifecycle patterns named. |
+
+Order of work, each its own commit with a fixture and a corpus run: `glass-without-fallback` (a literal, so it can earn
+FAIL), then the three heuristics as WARN with their limits written beside them, then the touch-equivalent gap. Nothing in
+this table is marked FIXED; two rows are existing code this plan will not rebuild.
