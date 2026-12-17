@@ -311,6 +311,11 @@ the bullet pushed alone fails for naming paths its range does not touch; no late
   wording-only marker proved a *bullet* named a path rather than that nothing else changed; the JSON-LD counter proved a
   *string* appeared rather than how many times; the push ordering tests proved a *line* was present rather than that it
   printed once. Ask it of any new check: what does this prove, and what would pass it that should not?
+- **A list of locations is a claim, and the count in front of it has to come from a command.** Three documents were
+  wrong about this repo on 17 Dec 2026 in ways no gate could see: an inventory named a rule that did not exist, a
+  register said 17 components shipped glass without a fallback when one shared stylesheet rule did, and a plan called
+  files "reference" before they were read. Before a number goes in front of a list, run the command that produces it and
+  put the command in the entry.
 - A check whose passing case cannot be described without the word "but" is not finished.
 - Every page you touched passes `node skills/qa-harness/qa.mjs <folder>`
   (1440 / 390 / 360 plus reduced motion, zero console errors; warnings read).
