@@ -392,7 +392,7 @@ export const RULES = [
       const fallback = /@supports\s+not\s*\([^)]*backdrop-filter/i.test(css);
       return fallback ? [] : [{ detail: 'backdrop-filter with no @supports not (backdrop-filter ...) fallback: without the filter the surface is transparent and the text over it unreadable; add a solid or tinted background in that block' }];
     } },
-  { id: 'canvas-without-fallback', sev: 'WARN', threshold: 'a <canvas> whose element carries no fallback content and no accessible name (no text between the tags, no aria-label, no role="img")',
+  { id: 'canvas-without-fallback', sev: 'WARN', threshold: 'a <canvas> whose element carries no fallback content and no accessible answer at all: no text between the tags, no aria-label, no role="img" and no aria-hidden="true"',
     // A canvas draws pixels the DOM cannot see: with no fallback text and no name it is blank to a screen reader, to a
     // browser without WebGL, and to a crawler. The kit these rules come from asks for a considered fallback that keeps the
     // composition (docs/liquid-2027/reference/02-ai-skills/kinetic-physics-and-shaders/SKILL.md); this rule can see that
@@ -402,6 +402,9 @@ export const RULES = [
       for (const m of html.matchAll(/<canvas\b([^>]*)>([\s\S]*?)<\/canvas>/gi)) {
         const attrs = m[1], inner = m[2].replace(/<[^>]*>/g, ' ').trim();
         if (inner) continue;
+        // aria-hidden="true" is a valid answer, not a miss: a decorative canvas that a screen reader should skip is
+        // exactly what a canvas behind a labelled description should be. Only a canvas with no answer at all warns.
+        if (/\baria-hidden\s*=\s*["']true["']/i.test(attrs)) continue;
         if (/\baria-label\s*=\s*["'][^"']+["']/i.test(attrs) || /\brole\s*=\s*["']img["']/i.test(attrs)) continue;
         o.push({ detail: 'a <canvas> with no fallback content and no accessible name: put a sentence of fallback text inside the element or give it aria-label, so the surface is not simply blank without WebGL or to a screen reader' });
       }

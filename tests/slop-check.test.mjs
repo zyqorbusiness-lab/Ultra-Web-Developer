@@ -409,3 +409,12 @@ test('an allow comment with a reason silences a rule; one without a reason does 
   writeFileSync(join(d, 'a.css'), '/* slop-check: allow transition-all - */a{transition:all .3s}');
   assert.equal(run(d).stdout.includes('transition-all:'), true);
 });
+
+test('canvas-without-fallback treats aria-hidden as an answer, not a miss (C303)', () => {
+  const rule = RULE_TABLE.find((r) => r.id === 'canvas-without-fallback');
+  const run = (html) => rule.check({ html, css: '', blocks: [], visible: '', files: [] }).length;
+  assert.equal(run('<canvas id="a" aria-hidden="true"></canvas>'), 0, 'a decorative canvas is not owed a name');
+  assert.equal(run('<canvas id="a" aria-label="A cube"><p>fallback</p></canvas>'), 0);
+  assert.equal(run('<canvas id="a"><p>fallback</p></canvas>'), 0);
+  assert.equal(run('<canvas id="a"></canvas>'), 1, 'a bare canvas is the case the rule exists for');
+});
