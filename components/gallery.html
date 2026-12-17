@@ -77,10 +77,10 @@ footer{padding:clamp(30px,5vw,60px) 0;color:var(--soft);font-size:15px}
     <div class="c-frame" data-size="desktop"><iframe src="colourway-morph/index.html" title="Colourway morph live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>A variant switcher where picking a colourway floods the background, headline, buttons and product with that colour in one 600ms morph.</dd>
-    <dt>Reduced motion</dt><dd>| Reduced motion | Colour change is instant | `prefers-reduced-motion` in CSS; selection behaviour unchanged |</dd>
+    <dt>Accessibility</dt><dd>Keyboard: Tab reaches every swatch; ArrowLeft, ArrowRight, Home and End move the selection inside the group.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: the colour change is instant; selection behaviour is unchanged.</dd>
     <dt>Weight</dt><dd>3 files, 17.4 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Colourway morph preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Colourway morph component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/colourway-morph/colourway-morph.css components/colourway-morph/colourway-morph.js components/colourway-morph/index.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -331,10 +331,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="cursor-follower/index.html" title="Cursor follower live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
-    <dt>Reduced motion</dt><dd>| `lerp` | 0.16 | Ring lag: 1 = no lag, 0.08 = very floaty. Forced to 1 under reduced motion. |</dd>
+    <dt>Accessibility</dt><dd>Decorative only: aria-hidden, never moves focus.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: no lag, the ring sits exactly on the pointer.</dd>
     <dt>Weight</dt><dd>3 files, 16.0 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Cursor follower preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Cursor follower component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/cursor-follower/cursor-follower.css components/cursor-follower/cursor-follower.js components/cursor-follower/index.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -550,10 +550,10 @@ if (typeof document !== 'undefined' &amp;&amp; document.currentScript === null) 
     <div class="c-frame" data-size="desktop"><iframe src="exploded-callouts/index.html" title="Exploded callouts live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;button class=&quot;ec-toggle&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot;&gt;</dd>
-    <dt>Reduced motion</dt><dd>| `autoOnView` (JS) | true | Explode once when the diagram first scrolls into view. Skipped under reduced motion or after manual use. |</dd>
+    <dt>Accessibility</dt><dd>Keyboard: the toggle is the only control, so Tab and Enter or Space do everything.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: separation is instant and nothing auto-opens on scroll.</dd>
     <dt>Weight</dt><dd>3 files, 17.2 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Exploded callouts preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Exploded callouts component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/exploded-callouts/exploded-callouts.css components/exploded-callouts/exploded-callouts.js components/exploded-callouts/index.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -833,10 +833,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="footer-wordmark/index.html" title="Footer with wordmark live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>| `.fw-mark` |   | The wordmark text; split into letters by JS (screen readers read the word once). |</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Buttons and links get a visible accent focus outline (`:focus-visible`).</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: the wordmark is simply there, no rise, no drift.</dd>
     <dt>Weight</dt><dd>3 files, 16.5 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Footer with wordmark preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Footer with wordmark component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/footer-wordmark/footer-wordmark.css components/footer-wordmark/footer-wordmark.js components/footer-wordmark/index.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -1067,10 +1067,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="giant-type-hero/index.html" title="Giant type hero live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>A viewport-wide condensed word behind the product. The word and its colour swap per variant.</dd>
-    <dt>Reduced motion</dt><dd>| Reduced motion | Word and colour change instantly | `prefers-reduced-motion` in CSS; selection behaviour unchanged |</dd>
+    <dt>Accessibility</dt><dd>The word is `aria-hidden` decoration; the real heading and a polite status line announce the variant.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: word and colour change instantly; selection behaviour is unchanged.</dd>
     <dt>Weight</dt><dd>3 files, 18.5 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Giant type hero preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Giant type hero component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/giant-type-hero/giant-type-hero.css components/giant-type-hero/giant-type-hero.js components/giant-type-hero/index.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -1336,10 +1336,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="image-trail/index.html" title="Image trail and hover reveal live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;button class=&quot;hr-toggle&quot; type=&quot;button&quot; aria-expanded=&quot;false&quot;&gt;</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Keyboard (trail): the area is focusable (Tab, with a visible focus outline and an `aria-label` explaining the keys). Arrow keys move a small reticle across the area and leave the same trail as the pointer; Enter or Space drops an image at the reticle; Home recentres it. The reticle only shows while the area holds keyboard focus.</dd>
+    <dt>Reduced motion</dt><dd>Touch and reduced motion: the list becomes an accordion (tap a row to open its image inline, one open at a time); the trail area shows one still image instead of the effect under reduced motion.</dd>
     <dt>Weight</dt><dd>3 files, 23.8 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Image trail and hover reveal preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Image trail and hover reveal component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/image-trail/image-trail.css components/image-trail/image-trail.js components/image-trail/index.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -1667,10 +1667,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="magnetic-button/index.html" title="Magnetic button live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;</dd>
-    <dt>Reduced motion</dt><dd>| Reduced motion | No movement at all; the fill appears without animation | `prefers-reduced-motion` in CSS, pull skipped in JS |</dd>
+    <dt>Accessibility</dt><dd>Keyboard: :focus-visible shows the fill, the rolled label and a 2px accent outline, so focus is as visible as hover.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: no movement at all, the fill appears without animation.</dd>
     <dt>Weight</dt><dd>3 files, 16.7 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Magnetic button preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Magnetic button component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/magnetic-button/index.html components/magnetic-button/magnetic-button.css components/magnetic-button/magnetic-button.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -1907,10 +1907,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="marquee/index.html" title="Marquee live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;div class=&quot;mq&quot; data-marquee data-speed=&quot;70&quot; data-scroll-flip aria-label=&quot;Our values&quot;&gt;</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Clones are aria-hidden and their links get tabindex=&quot;-1&quot;, so keyboard and screen-reader users meet each item once.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: nothing moves; the row is a normal horizontal scroller.</dd>
     <dt>Weight</dt><dd>3 files, 17.1 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Marquee preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Marquee component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/marquee/index.html components/marquee/marquee.css components/marquee/marquee.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -2114,10 +2114,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="mega-menu/index.html" title="Mega menu live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>Desktop mega panels with hover intent + keyboard; phone full-screen accordion sheet with focus trap.</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Click and keyboard work without hover: Enter or Space toggles, ArrowDown moves into the panel, Esc closes and returns focus to the button.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: panels and sheet appear without animation.</dd>
     <dt>Weight</dt><dd>3 files, 20.8 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Mega menu preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Mega menu component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/mega-menu/index.html components/mega-menu/mega-menu.css components/mega-menu/mega-menu.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -2365,10 +2365,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="orbit-fan/index.html" title="Orbit fan live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;div class=&quot;of-ring&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;</dd>
-    <dt>Reduced motion</dt><dd>| `.of-stage height` | 400px (340px phone) | Ring height. Under reduced motion the stage grows to fit the grid. |</dd>
+    <dt>Accessibility</dt><dd>Prev and Next buttons and numbered dots move the ring one step or jump straight to an item. Dots carry `aria-current=&quot;true&quot;` on the active item.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: the fan becomes a static grid list with no transforms; selection and announcements still work.</dd>
     <dt>Weight</dt><dd>3 files, 19.6 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Orbit fan preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Orbit fan component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/orbit-fan/index.html components/orbit-fan/orbit-fan.css components/orbit-fan/orbit-fan.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -2678,10 +2678,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="page-transition/index.html" title="Page transition live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>not stated in the README</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: plain navigation and an instant theme change.</dd>
     <dt>Weight</dt><dd>4 files, 16.2 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Page transition preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Page transition component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/page-transition/index.html components/page-transition/page-transition.css components/page-transition/page-transition.js components/page-transition/project.html your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -2910,10 +2910,10 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     <div class="c-frame" data-size="desktop"><iframe src="preloader/index.html" title="Preloader live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;div class=&quot;pl&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-label=&quot;Loading&quot;</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Announced politely to screen readers (role=&quot;status&quot;, aria-busy); the moving number is aria-hidden.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: no counting animation, a short fade instead of the wipe.</dd>
     <dt>Weight</dt><dd>3 files, 14.1 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Preloader preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Preloader component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/preloader/index.html components/preloader/preloader.css components/preloader/preloader.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -3119,10 +3119,10 @@ export async function preloader(opts = {}) {
     <div class="c-frame" data-size="desktop"><iframe src="quote-carousel/index.html" title="Quote carousel live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;section class=&quot;qc&quot; data-quote-carousel data-autoplay=&quot;6500&quot; aria-roledescription=&quot;carousel&quot; aria-label=&quot;What clients said&quot; tabindex=&quot;0&quot;&gt;</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Autoplay has a visible Pause button, stops for good after any user action, and pauses on hover, focus, off screen and in hidden tabs (WCAG 2.2.2).</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: no autoplay, no smooth scrolling, no scale.</dd>
     <dt>Weight</dt><dd>3 files, 17.4 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Quote carousel preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Quote carousel component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/quote-carousel/index.html components/quote-carousel/quote-carousel.css components/quote-carousel/quote-carousel.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -3314,10 +3314,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="split-text/index.html" title="Split text reveal live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>| `--st-delay` | 0ms | CSS variable: delay before the first line or letter starts. |</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Screen readers read the sentence once from a visually hidden copy; the animated copy is aria-hidden.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: text is shown at once, no movement, the scrub paragraph is full ink.</dd>
     <dt>Weight</dt><dd>3 files, 15.5 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Split text reveal preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Split text reveal component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/split-text/index.html components/split-text/split-text.css components/split-text/split-text.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -3565,10 +3565,10 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
     <div class="c-frame" data-size="desktop"><iframe src="sticky-story/index.html" title="Sticky storytelling live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>&lt;nav class=&quot;ss-rail&quot; aria-label=&quot;Story steps&quot;&gt;&lt;/nav&gt;</dd>
-    <dt>Reduced motion</dt><dd>## Behaviour (desktop, phone, keyboard, reduced motion)</dd>
+    <dt>Accessibility</dt><dd>Rail buttons have labels and aria-current=&quot;step&quot;; inactive frames are aria-hidden.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: frames switch without the wipe and zoom; smooth scrolling is off.</dd>
     <dt>Weight</dt><dd>3 files, 14.4 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Sticky storytelling preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Sticky storytelling component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/sticky-story/index.html components/sticky-story/sticky-story.css components/sticky-story/sticky-story.js your-project/</code></dd>
   </dl>
   <details class="c-src">
@@ -3778,10 +3778,10 @@ if (typeof document !== 'undefined') {
     <div class="c-frame" data-size="desktop"><iframe src="travelling-product/index.html" title="Travelling product live preview" loading="lazy"></iframe></div>
   </div>
   <dl class="c-notes">
-    <dt>Accessibility</dt><dd>aria-label=&quot;Trail Pack&quot;&gt;...&lt;/svg&gt;</dd>
-    <dt>Reduced motion</dt><dd>| Reduced motion | Stage unpinned, chapters stacked, no poses | `prefers-reduced-motion` in CSS; instant rail jumps in JS |</dd>
+    <dt>Accessibility</dt><dd>Rail buttons are real buttons with labels and `aria-current=&quot;step&quot;`; the chapter counter is announced politely.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: the stage unpins, poses are removed, chapters stack as static text, and rail jumps are instant.</dd>
     <dt>Weight</dt><dd>3 files, 16.9 KB of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>Travelling product preview, Zyqor Studio (MIT). Screenshot of the component's own demo page. &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
+    <dt>Licence</dt><dd>Travelling product component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/travelling-product/index.html components/travelling-product/travelling-product.css components/travelling-product/travelling-product.js your-project/</code></dd>
   </dl>
   <details class="c-src">

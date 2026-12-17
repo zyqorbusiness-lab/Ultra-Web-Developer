@@ -62,3 +62,37 @@ test('every real reference on the page resolves: the favicon and each iframe tar
     assert.ok(existsSync(target), `${r} does not resolve from components/`);
   }
 });
+
+// C309: the notes are sentences from the README's bullets. The first version printed whatever line matched a keyword, so
+// twelve of sixteen accessibility rows began with a heading, a tag or a table row and the fallback never fired.
+const rows = (html, label) => [...html.matchAll(new RegExp(`${label}</dt><dd>([\\s\\S]*?)</dd>`, 'g'))].map((m) => m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'));
+test('every accessibility and reduced-motion note is a sentence, never a heading, a table row or a tag', () => {
+  const html = readFileSync(OUT, 'utf8');
+  for (const label of ['Accessibility', 'Reduced motion']) {
+    const found = rows(html, label);
+    assert.equal(found.length, 16, `${label}: expected one row per component, found ${found.length}`);
+    for (const r of found) {
+      assert.doesNotMatch(r, /^\s*#/, `${label} row is a markdown heading: ${r.slice(0, 60)}`);
+      assert.doesNotMatch(r, /\|/, `${label} row is a table row: ${r.slice(0, 60)}`);
+      assert.doesNotMatch(r, /^\s*</, `${label} row is a tag: ${r.slice(0, 60)}`);
+      assert.doesNotMatch(r, /^\s*`/, `${label} row starts with a code span: ${r.slice(0, 60)}`);
+    }
+  }
+});
+
+test('the "not stated in the README" fallback actually fires, so it is not dead code', () => {
+  const html = readFileSync(OUT, 'utf8');
+  assert.match(html, /not stated in the README/, 'at least one component must fall back, or the fallback is untested');
+});
+
+// C310: the licence row is about the component, not about the repo's screenshot of it.
+test('the licence row carries the component and its licence, and never the word Screenshot', () => {
+  const html = readFileSync(OUT, 'utf8');
+  const found = rows(html, 'Licence');
+  assert.equal(found.length, 16);
+  for (const r of found) {
+    assert.doesNotMatch(r, /screenshot/i, `licence row mentions a screenshot: ${r.slice(0, 80)}`);
+    assert.match(r, /MIT/, `licence row must name the licence: ${r.slice(0, 80)}`);
+  }
+});
+

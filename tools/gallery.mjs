@@ -21,7 +21,24 @@ const kb = (n) => (n < 1000 ? `${n} B` : `${(n / 1000).toFixed(1)} KB`);
 // printed as "not stated in the README", because the gallery's job is to show what exists, not to write new claims.
 const readme = (dir) => { try { return fs.readFileSync(path.join(dir, 'README.md'), 'utf8'); } catch { return ''; } };
 const firstLine = (md) => (md.split('\n').find((l) => l.trim() && !l.startsWith('#')) || '').replace(/\*\*/g, '').trim();
-const stated = (md, re) => { const m = md.split('\n').find((l) => re.test(l)); return m ? m.replace(/^[-*]\s*/, '').replace(/\*\*/g, '').trim() : null; };
+// A note is a sentence from a bullet, and only that. The first version took the first line matching a loose keyword, so
+// twelve of sixteen accessibility rows began with a markdown heading, an HTML tag or a table row, sixteen of sixteen
+// reduced-motion rows were a heading, the fallback never fired once, and "aria" inside "variant" handed back the tagline
+// as an accessibility note (C309). A bullet, no table pipe, no tag: the shape a README writes a fact in.
+const isNote = (l) => l.startsWith('- ') && !l.includes('|') && !l.includes('<') && l.replace(/^-\s*/, '').trim().length > 12;
+// The Behaviour section is where every component states keyboard, touch and reduced-motion behaviour, so its bullets are
+// preferred; the rest of the README is the fallback for a component that has no such section.
+const mdSection = (md, name) => {
+  const m = md.match(new RegExp('^##\\s+' + name + '[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))', 'mi'));
+  return m ? m[1].split('\n') : [];
+};
+const note = (md, re) => {
+  for (const scope of [mdSection(md, 'Behaviour'), md.split('\n')]) {
+    const hit = scope.find((l) => isNote(l) && re.test(l));
+    if (hit) return hit.replace(/^-\s*/, '').replace(/\*\*/g, '').trim();
+  }
+  return null;
+};
 
 const names = fs.readdirSync(COMP, { withFileTypes: true })
   .filter((e) => e.isDirectory() && e.name !== '_shared' && fs.existsSync(path.join(COMP, e.name, 'index.html')))
@@ -38,8 +55,9 @@ const parts = names.map((name, i) => {
   const credit = (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'preview.webp.credit.json'), 'utf8')); } catch { return null; } })();
   const title = (md.match(/^#\s+(.+)$/m) || [, name])[1].trim();
   const desc = firstLine(md);
-  const a11y = stated(md, /keyboard|aria|focus|screen reader/i);
-  const motion = stated(md, /reduced[- ]motion|prefers-reduced/i);
+  // Word boundaries: "aria" inside "variant" is not an accessibility note.
+  const a11y = note(md, /\bkeyboard\b|\baria-[a-z]+\b|\bfocus\b|screen[- ]reader|\btab\b|\bbutton\b/i);
+  const motion = note(md, /reduced[- ]motion|prefers-reduced/i);
   const total = sources.reduce((n, s) => n + s.size, 0);
   return { name, n: String(i + 1).padStart(2, '0'), title, desc, sources, credit, a11y, motion, total };
 });
@@ -66,7 +84,7 @@ const section = (c) => `
     <dt>Accessibility</dt><dd>${c.a11y ? esc(c.a11y) : 'not stated in the README'}</dd>
     <dt>Reduced motion</dt><dd>${c.motion ? esc(c.motion) : 'not stated in the README'}</dd>
     <dt>Weight</dt><dd>${c.sources.length} file${c.sources.length === 1 ? '' : 's'}, ${kb(c.total)} of source, no framework and no build step</dd>
-    <dt>Licence</dt><dd>${c.credit ? `${esc(c.credit.attribution || c.credit.title)} &middot; <a href="${esc(c.credit.licence_url || '#')}">${esc(c.credit.licence || 'MIT')}</a>` : 'MIT, Zyqor Studio'}</dd>
+    <dt>Licence</dt><dd>${c.credit ? `${esc(c.credit.title || c.name)} &middot; ${esc(c.credit.author || 'Zyqor Studio')} &middot; <a href="${esc(c.credit.licence_url || '#')}">${esc(c.credit.licence || 'MIT')}</a>` : 'MIT, Zyqor Studio'}</dd>
     <dt>Install</dt><dd><code>cp ${c.sources.map((s) => `components/${c.name}/${s.f}`).join(' ')} your-project/</code></dd>
   </dl>
   <details class="c-src">
