@@ -5,7 +5,8 @@
 // 24x24 px (WCAG 2.5.8; under 44 px on touch is a warning), focusables with no visible focus indicator (real Tab key
 // presses), viewport zoom blocked, infinite animations still running under prefers-reduced-motion, and a pointer-only
 // interaction on an element that has no keyboard path (a warning: it is read from the listeners the page actually
-// registers, so a control that is a real <button> or that also listens for a key is not reported).
+// registers: a native control, a key handler on the element, a focusable element with a role that carries the keyboard
+// contract, and a document-level key dispatcher reaching a focusable element all count as a keyboard path).
 // Usage: node a11y-check.mjs <url | folder> [--pages index.html,about/index.html] [--json out.json] [--max 12]
 // Needs Playwright: `npm i -D playwright` (or PLAYWRIGHT=/path/to/playwright-core/index.mjs and CHROME=/path/to/chrome).
 // Exit 1 when any FAIL is found. Automated checks catch part of WCAG only: do the keyboard and screen-reader passes too.
@@ -39,22 +40,30 @@ else {
 // or the window is not an element interaction and is not recorded, which keeps a custom cursor's global pointermove out
 // of the report.
 const PROBE = () => {
-  const pointer = [], keys = [];
+  const pointer = [], keys = [], docKeys = [];
   const orig = EventTarget.prototype.addEventListener;
   const P = /^(pointerdown|pointerup|pointermove|touchstart|touchend|touchmove|mousedown|mouseup|click|dragstart)$/;
   const K = /^(keydown|keyup|keypress)$/;
   EventTarget.prototype.addEventListener = function (type, fn, opts) {
-    try { if (this && this.nodeType === 1 && typeof type === 'string') { if (P.test(type)) pointer.push({ el: this, type }); else if (K.test(type)) keys.push({ el: this }); } } catch {}
+    try {
+      if (typeof type === 'string') {
+        // A key handler on the document or the window is how most widgets are built: one dispatcher for the page, driven
+        // by whichever element has focus. It is recorded separately because it is a keyboard path only for an element
+        // that can take focus.
+        if (K.test(type) && (this === document || this === window)) docKeys.push(type);
+        else if (this && this.nodeType === 1) { if (P.test(type)) pointer.push({ el: this, type }); else if (K.test(type)) keys.push({ el: this }); }
+      }
+    } catch {}
     return orig.call(this, type, fn, opts);
   };
-  window.__a11yPointer = pointer; window.__a11yKeys = keys;
+  window.__a11yPointer = pointer; window.__a11yKeys = keys; window.__a11yDocKeys = docKeys;
 };
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const SIZES = [['desktop', 1440, 900, false], ['phone', 390, 844, true]];
 const report = []; let fails = 0;
 
-function inPage({ max, touch }) {
+function inPage({ max, touch, pointerAudit }) {
   const out = { fail: [], warn: [] };
   const F = (k, m) => out.fail.push(k + ': ' + m), Wn = (k, m) => out.warn.push(k + ': ' + m);
   const vis = (el) => { const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
@@ -157,21 +166,33 @@ function inPage({ max, touch }) {
     } else if (touch && (w < 44 || h < 44)) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} < 44x44 on touch: ${nm}`); }
   }
 
-  // Pointer-only interaction: a pointer gesture on an element that has no keyboard path. Read from the listeners the page
-  // registered (the probe above), not from the source text, so a real control is judged by what it is. A native control
-  // brings its own keyboard path; a role=slider or role=button div does not, and needs a key handler or a focusable
-  // control inside it. A warning, never a failure: whether the gesture is usable by keyboard depends on what it does.
-  const ptrSeen = new Map();
-  for (const r of (window.__a11yPointer || [])) { if (!r.el || !r.el.isConnected || !vis(r.el)) continue; if (!ptrSeen.has(r.el)) ptrSeen.set(r.el, r.type); }
-  const keyed = new Set((window.__a11yKeys || []).map((r) => r.el));
-  let ptrWarn = 0;
-  for (const [el, type] of ptrSeen) {
-    const native = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|DETAILS)$/.test(el.tagName) || !!el.closest('button,a[href],input,select,textarea,summary');
-    if (native || keyed.has(el)) continue;
-    const focusable = el.tabIndex >= 0 || !!el.closest('[tabindex]') || !!el.querySelector('a[href],button,input,select,textarea,[tabindex]');
-    if (focusable && el.querySelector('a[href],button,input,select,textarea,[tabindex]')) continue;   // the control inside it takes the keys
-    ptrWarn++;
-    if (ptrWarn <= max) Wn('pointer-only', `${type} on <${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? ' class="' + el.className.slice(0, 30) + '"' : ''}> with no keyboard path: no key handler on it, and it is not a native control: ${(name(el) || el.outerHTML).slice(0, 50)}`);
+  // Pointer-only interaction: a pointer gesture on an element with nothing to reach it by keyboard. Read from the
+  // listeners the page registered (the probe above), not from the source text. The accessible shape of these widgets is
+  // not "a key handler on the element": the standard build is a focusable element with a role that carries the keyboard
+  // contract (slider, tab, switch and the rest) driven by one document-level key dispatcher. All three of those count as
+  // a keyboard path, and only an element with none of them warns - a rule that warns on both halves of the pair it
+  // exists to separate is worse than no rule (C304). The wiring does not change with the viewport, so the rule is read
+  // once, on the desktop pass, and one element produces one line.
+  if (pointerAudit) {
+    const CONTRACT = /^(slider|button|tab|switch|checkbox|option|radio|menuitem|combobox|textbox|spinbutton|treeitem)$/;
+    const docKeys = (window.__a11yDocKeys || []).length > 0;
+    const ptrSeen = new Map();
+    for (const r of (window.__a11yPointer || [])) { if (!r.el || !r.el.isConnected || !vis(r.el)) continue; if (!ptrSeen.has(r.el)) ptrSeen.set(r.el, r.type); }
+    const keyed = new Set((window.__a11yKeys || []).map((r) => r.el));
+    let ptrWarn = 0;
+    for (const [el, type] of ptrSeen) {
+      const native = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|DETAILS)$/.test(el.tagName) || !!el.closest('button,a[href],input,select,textarea,summary');
+      if (native || keyed.has(el)) continue;
+      const focusable = el.tabIndex >= 0 || !!el.closest('[tabindex]');
+      const role = (el.getAttribute('role') || '').toLowerCase();
+      if (focusable && CONTRACT.test(role)) continue;                     // the role carries the keyboard contract
+      if (focusable && docKeys) continue;                                 // one document-level dispatcher, the standard build
+      if (el.querySelector('a[href],button,input,select,textarea,[tabindex]')) continue;   // a control inside takes the keys
+      ptrWarn++;
+      const why = ['not a native control', 'no key handler on the element', role ? `role="${role}" without a tabindex, so it cannot take focus` : 'no role and no tabindex, so it cannot take focus', docKeys ? 'a document-level key handler, but this element is not focusable' : 'no document-level key handler'].join('; ');
+      const cls = typeof el.className === 'string' && el.className ? ` class="${el.className.slice(0, 30)}"` : '';
+      if (ptrWarn <= max) Wn('pointer-only', `${type} on <${el.tagName.toLowerCase()}${cls}> with nothing to reach it by keyboard: ${why}: ${(name(el) || el.outerHTML).slice(0, 50)}`);
+    }
   }
   out.unknown = cunknown;   // text whose background could not be resolved: the caller counts it, so a PASS cannot hide it
   return out;
@@ -187,7 +208,7 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
       const inf = await page.evaluate(() => (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => (a.effect.target && (a.effect.target.id || a.effect.target.className || a.effect.target.tagName)) + ' ' + (a.animationName || '')).slice(0, 8));
       for (const x of inf) res.warn.push('reduced-motion: infinite animation still running: ' + String(x).slice(0, 80));
     } else {
-      const r = await page.evaluate(inPage, { max: MAX, touch }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0);
+      const r = await page.evaluate(inPage, { max: MAX, touch, pointerAudit: label === 'desktop' }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0);
       // focus ring: real Tab presses on the first focusables
       let noRing = 0; const seenF = new Set();
       for (let i = 0; i < 14; i++) {

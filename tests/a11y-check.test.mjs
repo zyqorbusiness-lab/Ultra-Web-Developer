@@ -39,18 +39,20 @@ test('a pressed pill painted as a positioned sibling behind the label is the bac
   assert.match(r.stdout, /VERDICT: [^\n]*to check by eye/, r.stdout);
 });
 
-// The touch-equivalent gap (R-26): a pointer gesture on an element with no keyboard path. The rule reads the listeners
-// the page actually registers, so it can tell a real control from a div wearing a role, and it leaves alone a control
-// that also listens for a key or that holds a focusable control inside it.
-test('a pointer-only interaction with no keyboard path is a warning, and the keyboard paths are not', (t) => {
+// The touch-equivalent gap (R-26), as the court's four fixtures (C304). The rule reads the listeners the page actually
+// registers, so it can tell a real control from a div wearing a role, and it counts all three of the keyboard paths these
+// widgets are built with: a native control, a key handler on the element, and a focusable element with a role that
+// carries the keyboard contract reached by a document-level dispatcher. The last of those is the case that decides
+// whether the rule is trustworthy, so it has a test of its own below.
+const dial = (cls, attrs = '') => `<div class="knob ${cls}"${attrs}>50</div>`;
+test('a pointer-only interaction with nothing to reach it by keyboard is a warning, and every keyboard path is not', (t) => {
   const html = page(
     '<h1>Dial</h1>' +
-    '<div class="knob bare" role="slider" aria-label="Volume" aria-valuenow="50">50</div>' +
-    '<div class="knob keyed" role="slider" aria-label="Pitch" aria-valuenow="50">50</div>' +
+    dial('bare') +
+    dial('keyed', ' role="slider" aria-label="Pitch" aria-valuenow="50" tabindex="0"') +
     '<div class="knob inner"><button>Press</button></div>' +
     '<button class="knob native">Native</button>',
-    '.knob{width:80px;height:44px;background:#17423C;color:#F3EDE1;display:grid;place-items:center;margin:8px}' +
-    'button{min-height:44px}'
+    '.knob{width:80px;height:44px;background:#17423C;color:#F3EDE1;display:grid;place-items:center;margin:8px}button{min-height:44px}'
   ).replace('</body>', `<script>
     document.querySelector('.bare').addEventListener('pointerdown', () => {});
     const keyed = document.querySelector('.keyed');
@@ -66,6 +68,28 @@ test('a pointer-only interaction with no keyboard path is a warning, and the key
   assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob keyed/, r.stdout);
   assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob inner/, r.stdout);
   assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob native/, r.stdout);
-  // a warning never fails the run
   assert.match(r.stdout, /VERDICT: PASS/, r.stdout);
+  // one element, one line: the wiring does not change with the viewport, so the rule is read on the desktop pass only
+  assert.equal((r.stdout.match(/pointer-only: pointerdown on <div class="knob bare">/g) || []).length, 1, r.stdout);
+});
+
+// C304. The standard build for these widgets: a focusable element with a role that carries the keyboard contract, and one
+// document-level key dispatcher for the page. The first version of the rule looked for a key handler on the element and
+// for a native control, so it warned on this - both halves of the pair the rule exists to separate.
+test('an accessible slider driven by a document-level key dispatcher is not a pointer-only interaction (C304)', (t) => {
+  const html = page(
+    '<h1>Dial</h1>' + dial('accessible', ' role="slider" tabindex="0" aria-label="Volume" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"') +
+    dial('unfocusable', ' role="slider" aria-label="Pitch" aria-valuenow="50"'),
+    '.knob{width:80px;height:44px;background:#17423C;color:#F3EDE1;display:grid;place-items:center;margin:8px}'
+  ).replace('</body>', `<script>
+    document.querySelector('.accessible').addEventListener('pointerdown', () => {});
+    document.querySelector('.unfocusable').addEventListener('pointerdown', () => {});
+    document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') {} });
+  </script></body>`);
+  const r = run(html);
+  if (!r) { t.skip('Playwright not available here'); return; }
+  assert.doesNotMatch(r.stdout, /pointer-only: [^\n]*knob accessible/, r.stdout);
+  // the same role without a tabindex cannot take focus, so the document-level dispatcher cannot reach it
+  assert.match(r.stdout, /pointer-only: pointerdown on <div class="knob unfocusable">/, r.stdout);
+  assert.match(r.stdout, /role="slider" without a tabindex, so it cannot take focus/, r.stdout);
 });
