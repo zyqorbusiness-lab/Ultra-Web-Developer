@@ -21,7 +21,7 @@ and `skills/taste-skill/scripts/copy-lint.mjs`, so the kit adds tests rather tha
 
 | # | Guardrail | Disposition | Where / why |
 | --- | --- | --- | --- |
-| 1 | No default purple-cyan neon dark-mode cliché | **exists** | `banned-ai-neon` and `purple-blue-gradient` in slop-check, `banned AI/neon hex colour` in tier-check. The kit sharpens nothing mechanical here; the purple/cyan hue window and the neon chroma test already cover it. |
+| 1 | No default purple-cyan neon dark-mode cliché | **exists** | `purple-blue-gradient` in slop-check (the hue 230-300 window) plus tier-check's `banned AI/neon hex colour` flag against its banned RGB list. There is no `banned-ai-neon` rule in slop-check, and an earlier draft of this row named one that does not exist (C300). Between the hue window and the banned hex list the guardrail is covered. |
 | 2 | No generic card farm | **EXTEND `three-equal-cards`** + **HUMAN** | The mechanical edge is repetition of one card shape: the existing rule catches `repeat(3, 1fr)` and three identical track values. Extend it to a page that repeats the *same* card class in three or more consecutive sibling sections. Whether the composition is editorial rather than a farm is a judgement: `docs/liquid-2027/audit-checklist.md` section 1. |
 | 3 | No muddy glass | **MECHANICAL `muddy-glass` (slop-check)** | Mechanical edge: a `backdrop-filter: blur(...)` with no tint and no rim. The kit's own definition gives the test - tint, specular rim, depth, contrast, fallback. A glass surface with `backdrop-filter` and a fully transparent or absent background, or with no border/inset highlight, is blur alone. Fixture: blur-only fails, the kit's `liquid-glass.css` pattern passes. |
 | 4 | No robotic interaction | **exists** | `transition-all` and `linear-easing` in slop-check already cover both halves: `linear-easing` fails any `linear` transition outside the selectors where linear is right (progress, scrub, marquee, loader, spinner, visibility, zero duration). Nothing new is needed. See the correction in Part 8. |
@@ -29,13 +29,13 @@ and `skills/taste-skill/scripts/copy-lint.mjs`, so the kit adds tests rather tha
 | 6 | No spectacle without communication | **HUMAN** | Whether an effect supports the message cannot be read from source. Audit checklist section 1 and 6. |
 | 7 | No corporate buzzword soup | **EXTEND copy-lint** | `skills/taste-skill/scripts/copy-lint.mjs` already counts filler and contrast frames. Extend the word list with the kit's examples (revolutionize, synergistic, unleash the power of, holistic ecosystem) and keep the count threshold. A phrase list is mechanical; whether the copy is concrete is not, and the list is explicitly a floor. |
 | 8 | No emoji-as-icon | **exists** | `emoji-icons` in slop-check, `emoji in visible text` in tier-check. |
-| 9 | No fake controls or fake success | **MECHANICAL `dead-control` (slop-check)** + **HUMAN** | Mechanical edge, three literals only: `href="#"`, `href="javascript:void(0)"`, and an `<a>` with no href used as a button. A `<button>` with no `type` inside a form is not one of them: it is a working submit button and the correct default in HTML, so a gate that flagged it would fail every working form. Whether a control's outcome is real: audit checklist section 3. |
+| 9 | No fake controls or fake success | **EXTEND `consistency.mjs` links check** + **MECHANICAL `dead-control` (slop-check, two literals)** + **HUMAN** | Half of this already exists: `skills/taste-skill/scripts/consistency.mjs` reads anchors whose href is `#` or empty. It is report-only and not in the ship gate, so the gate half is `dead-control` in slop-check, covering `href="javascript:void(0)"` and an `<a>` with no href used as a button, neither of which consistency reads. Whether a control's outcome is real: audit checklist section 3. |
 | 10 | No forced minimalism | **HUMAN** | A judgement about the concept, not the markup. Audit checklist section 1 and 2. |
 | 11 | No effect quota for its own sake | **HUMAN** | Same class as 6. Audit checklist section 1. |
 | 12 | No performance theatre | **HUMAN** | Downgraded from a mechanical rule. A static checker can see a number in copy but cannot know whether the claim behind it was measured, and there is no measurement-record convention in this repo to point at (`tools/measure-bundle.mjs` measures a bundle, not a claim). Inventing one at implementation time is the thing this intake is supposed to prevent, so the line is human: audit checklist section 5. If the repo later adopts a measurement record, the rule becomes mechanical and this row changes. |
 | 13 | No AI-looking asset soup | **HUMAN** | Plastic faces, inconsistent lighting and mismatched 3D are visual judgements. Audit checklist section 2, plus the existing asset credit rule. |
 | 14 | No invented proof | **EXTEND tier-check proof claim** + **HUMAN** | `proof claim (trusted by / star rating / +NN%)` exists and is a red flag. Extend it to named testimonials and customer logos, which are the same claim in another shape. Whether the proof is real: audit checklist section 6. |
-| 15 | No inaccessible spectacle | **exists** | `a11y-check`, `qa-harness`, `prefers-reduced-motion` rules in tier-check and slop-check, and the keyboard/focus rules in `taste-skill`. Nothing new is needed; the kit adds the requirement that reduced motion preserves *meaning*, which is a human line in audit checklist section 4. |
+| 15 | No inaccessible spectacle | **exists** | tier-check's `infinite animation without prefers-reduced-motion` flag, the `skills/accessibility-and-reduced-motion` skill, and `skills/qa-harness` on real viewports. There is no script called `a11y-check`; an earlier draft named one (C300). The kit adds the requirement that reduced motion preserves meaning, which is a human line in audit checklist section 4. |
 
 ## Part 2 - the audit checklist (six sections, 25 boxes)
 
@@ -168,3 +168,16 @@ the owner or Main decides otherwise.
 existence is a browser fact); theme changes must update the whole semantic system coherently; a shader fallback
 must keep the composition and material character, not just be any fallback; essential actions must not sit
 behind hover. All four go in the audit checklist.
+
+## Part 9 - C300, and the rule it taught
+
+The court filed C300 against the first pushed version of this inventory: three rows named or implied a checker
+without confirming it exists. Row 1 named a `banned-ai-neon` rule that is not in slop-check's 38. Row 9
+presented the whole of guardrail 9 as new when `consistency.mjs` already reads `href="#"` and empty hrefs,
+report-only. Row 15 named an `a11y-check` script that does not exist. Row 4, the duplicate `linear-on-control`
+rule, was corrected in the same pass.
+
+All four are corrected above. The lesson goes into the implementation: every `exists` and `EXTEND` in this
+table is a claim about the repo, and it is confirmed by reading the checker, not by recognising a name that
+sounds right. That is the same obligation a CHANGELOG bullet has, applied to the document that drives the
+work.
