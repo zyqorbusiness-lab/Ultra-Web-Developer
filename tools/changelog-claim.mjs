@@ -5,6 +5,10 @@
 // CHANGELOG.md, the generated llms.txt and llms-full.txt, and package-lock.json when a bullet names
 // package.json. A commit never carries work its log entry does not mention.
 // A bullet that only records history carries "(record only)" and covers nothing.
+// A bullet whose only change is its wording carries "(wording only)": it must reword a bullet that is already in the
+// base commit, and the paths it declares must exist at the commit being judged rather than be in the change set. The
+// exemption is visible in the artifact, so marking a behaviour change wording-only is a lie a reader can see, and a
+// newly added bullet cannot use it - there is nothing to reword.
 // A bullet declares its paths before its first colon and explains itself after it. The declared list is what must
 // match the change set; a path named in the explanation is prose and is not a claim, so mentioning a file the commit
 // did not touch is allowed there. A bullet with no colon is all declaration, which keeps the plain form working.
@@ -27,7 +31,7 @@ let mode, spans;
 const staged = run('git', ['diff', '--cached', '--name-only', '--no-renames']);
 const hasOrigin = run('git', ['rev-parse', '--verify', '-q', 'origin/main']).status === 0
   && Number(out(run('git', ['rev-list', '--count', 'origin/main..HEAD'])).trim() || '0') > 0;
-const span = (label, range) => ({ label, changed: out(run('git', ['diff', '--name-only', '--no-renames', ...range])).trim().split('\n').filter(Boolean), bullets: addedBullets(run('git', ['diff', ...range, '--', 'CHANGELOG.md'])) });
+const span = (label, range) => ({ label, range, changed: out(run('git', ['diff', '--name-only', '--no-renames', ...range])).trim().split('\n').filter(Boolean), bullets: addedBullets(run('git', ['diff', ...range, '--', 'CHANGELOG.md'])) });
 // The unit of judgement is a pushed range, not a commit: one bullet may honestly cover a change split across two
 // commits, and CI passes the range it is building (--range before..after). Without --range the tool picks the same
 // range a push would: the staged diff, then origin/main..HEAD, then the single-commit fallback HEAD~1..HEAD.
@@ -41,7 +45,7 @@ if (argRange) {
     mode = `${from.slice(0, 7)}..${to.slice(0, 7)}`; spans = [span(mode, [from, to])];
   }
 } else if (staged.status === 0 && out(staged).trim()) {
-  mode = 'staged'; spans = [{ label: 'staged', changed: out(staged).trim().split('\n'), bullets: addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md'])) }];
+  mode = 'staged'; spans = [{ label: 'staged', range: ['HEAD', 'HEAD'], changed: out(staged).trim().split('\n'), bullets: addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md'])) }];
 } else if (hasOrigin) {
   mode = 'origin/main..HEAD'; spans = [span(mode, ['origin/main', 'HEAD'])];
 } else if (run('git', ['rev-parse', '--verify', '-q', 'HEAD~1']).status === 0) {
@@ -50,7 +54,10 @@ if (argRange) {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
 const allFails = [];
-for (const { label: spanLabel, changed: spanChanged, bullets: spanBullets } of spans) {
+for (const { label: spanLabel, range: spanRange, changed: spanChanged, bullets: spanBullets } of spans) {
+const [spanFrom, spanTo] = spanRange;
+const existsAtTo = (p) => run('git', ['cat-file', '-e', `${spanTo}:${p}`]).status === 0;
+const baseBullets = new Set((run('git', ['show', `${spanFrom}:CHANGELOG.md`]).stdout || '').split('\n').filter((l) => l.startsWith('- ')).map((l) => (l.indexOf(':') === -1 ? l : l.slice(0, l.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim()));
 const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
@@ -72,6 +79,16 @@ const fails = uncovered.map((f) => `[${spanLabel}] change touches ${f} but no ne
   }
   for (const b of bullets) {
     if (b.includes('(record only)')) continue;
+    // The marker belongs to the declaration, not the explanation: a bullet that merely talks about the marker is not
+    // marked, which the A228 bullet itself proved by failing its own check.
+    if (/\(wording only\)/i.test(b.indexOf(':') === -1 ? b : b.slice(0, b.indexOf(':')))) {
+      const decl = (b.indexOf(':') === -1 ? b : b.slice(0, b.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim();
+      if (!baseBullets.has(decl)) fails.push(`[${spanLabel}] a (wording only) bullet must reword a bullet already in ${spanFrom.slice(0, 7)}: ${b.slice(0, 90)}`);
+      for (const p of [...decl.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''))) {
+        if (!existsAtTo(p)) fails.push(`[${spanLabel}] (wording only) bullet names ${p}, which does not exist at ${spanTo.slice(0, 7)}`);
+      }
+      continue;
+    }
     const paths = [...declaredPart(b).matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, ''));
     if (!paths.length) { fails.push(`[${spanLabel}] bullet names no repo path before its colon (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
     for (const p of paths) {

@@ -370,3 +370,46 @@ test('a bullet with no colon is all declaration, so a path in it is still claime
   g(['add', '-A']);
   assert.equal(runTool(d).status, 1);
 });
+
+// The (wording only) marker: a bullet whose only change is words has legitimately touched nothing, so its declared paths
+// must exist at the commit being judged rather than be in the change set. The exemption is visible in the CHANGELOG, so
+// marking a behaviour change wording-only is a lie a reader can see, and a newly added bullet cannot use it.
+function repoWithBullet() {
+  const { d, g } = repo();
+  mkdirSync(join(d, 'skills/foo-bar'), { recursive: true });
+  writeFileSync(join(d, 'skills/foo-bar/SKILL.md'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 skills/foo-bar/SKILL.md: says a thing\n');
+  g(['add', '-A']); g(['commit', '-qm', 'bullet']);
+  return { d, g };
+}
+test('a (wording only) bullet naming an untouched path that exists exits 0', () => {
+  const { d, g } = repoWithBullet();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 (wording only) skills/foo-bar/SKILL.md: says the same thing in clearer words\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+test('the same reworded bullet without the marker exits 1', () => {
+  const { d, g } = repoWithBullet();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 skills/foo-bar/SKILL.md: says the same thing in clearer words\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /does not touch/);
+});
+test('a (wording only) bullet naming a path that does not exist exits 1', () => {
+  const { d, g } = repoWithBullet();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 (wording only) skills/foo-bar/SKILL.md skills/gone/SKILL.md: says a thing\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /does not exist/);
+});
+test('a newly added (wording only) bullet exits 1: there is nothing to reword', () => {
+  const { d, g } = repoWithBullet();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 skills/foo-bar/SKILL.md: says a thing\n- A2 (wording only) skills/foo-bar/SKILL.md: a new claim dressed as a reword\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /must reword a bullet already in/);
+});
