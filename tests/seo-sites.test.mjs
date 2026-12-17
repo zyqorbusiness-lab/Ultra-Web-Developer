@@ -9,6 +9,24 @@ for (const d of dirs) test(`seo-check passes with 0 errors: ${d}`, () => {
   assert.equal(r.status, 0, r.stdout.split('\n').filter((l) => /ERROR|VERDICT/.test(l)).join('\n'));
 });
 
+// C295: A224 stripped comments for the head and the body but the JSON-LD loop still matched the raw source, so a
+// commented-out schema block reported a parse error for markup the page does not ship, and a commented block beside a
+// real broken one reported two errors for one problem.
+test('seo-check reads JSON-LD from the live page, not from a commented-out block', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const page = (body) => {
+    const d = mkdtempSync(join(tmpdir(), 'seo-jsonld-'));
+    writeFileSync(join(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A page title for the jsonld fixture</title><meta name="description" content="A description long enough for the checker to read it as a real one."><link rel="canonical" href="https://example.com/"></head><body><h1>One</h1>${body}</body></html>`);
+    return spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', d], { encoding: 'utf8' }).stdout;
+  };
+  const broken = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Thing",}</script>';
+  const commented = `<!-- ${broken} -->`;
+  const count = (out) => out.split('\n').filter((l) => /JSON-LD/.test(l) && /\b(ERROR|WARN)\b/.test(l)).length;
+  assert.equal(count(page(commented)), 0, 'a commented-out schema block is silent');
+  assert.equal(count(page(broken)), 1, 'a real broken block still errors once');
+  assert.equal(count(page(commented + broken)), 1, 'a commented block beside a real one is one error, not two');
+});
+
 // A224: a comment is not markup. `<!-- <h1>Old heading</h1> -->` counted as a second h1, and a commented-out viewport meta
 // satisfied the check that asks for one - wrong in both directions. Comments are stripped before the head and body are
 // read now, so a page is judged on what it ships.

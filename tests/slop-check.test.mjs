@@ -215,6 +215,17 @@ test('low-contrast reads hsl() in both syntaxes and still skips a translucent co
   assert.doesNotMatch(page('color:rgba(204,204,204,.5);background:#fff'), /low-contrast/, 'rgba with alpha stays skipped, as before');
 });
 
+// C297: a whole <style> element wrapped in an HTML comment was read as live, so a page that retired an old rule by
+// commenting out its style block failed on rules it does not ship, while the same rules in a CSS comment were silent.
+test('a style block inside an HTML comment is not measured', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-htmlcomment-'));
+  const page = (body) => { writeFileSync(join(d, 'index.html'), `<style>p{color:#333;background:#fff}</style>${body}`); return run(d).stdout; };
+  const live = '<style>.lbl{font-size:8px;color:#ccc;background:#fff}</style><p>Body copy long enough to be a paragraph.</p>';
+  assert.match(page(live), /tiny-text|low-contrast/, 'a live style block is measured');
+  assert.doesNotMatch(page(`<!-- ${live} -->`), /tiny-text|low-contrast/, 'the same block inside an HTML comment is not');
+  assert.doesNotMatch(page('<!-- <blink>old</blink> -->'), /blinking/, 'a commented-out element is not markup');
+});
+
 // A218: a selector can be declared more than once and the last declaration wins, so `p{font-size:8px}p{font-size:16px}`
 // renders at 16px and used to FAIL tiny-text anyway. A block that declares no font-size does not reset one, and a later
 // declaration inside an at-rule only applies at that condition, so it is judged on its own instead of cancelling.

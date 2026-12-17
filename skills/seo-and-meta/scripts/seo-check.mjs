@@ -128,7 +128,7 @@ for (const file of pages) {
       if (kb > 600) add('warn', r, `og:image is ${kb} KB; keep it lean (JPEG 100-300 KB)`);
     } else if (f) add('error', r, `og:image file not found in the folder: ${og}`);
   }
-  for (const m of html.matchAll(new RegExp(`<script\\b[^>]*${attrEq('type', 'application/ld+json')}[^>]*>([\\s\\S]*?)</script>`, 'gi'))) {
+  for (const m of live.matchAll(new RegExp(`<script\\b[^>]*${attrEq('type', 'application/ld+json')}[^>]*>([\\s\\S]*?)</script>`, 'gi'))) {
     try { const j = JSON.parse(m[1]); const arr = Array.isArray(j) ? j : (j['@graph'] || [j]); if (!(j['@context'] || arr[0]?.['@context'])) add('error', r, 'JSON-LD without @context'); if (!arr.every((x) => x['@type'])) add('error', r, 'JSON-LD item without @type'); }
     catch (e) { add('error', r, 'JSON-LD does not parse: ' + e.message.slice(0, 80)); }
   }
