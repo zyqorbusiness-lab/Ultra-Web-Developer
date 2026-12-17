@@ -137,6 +137,14 @@ The order of work for turning this audit into a repair, written for the builder 
 
 Phase 1 is one or two commits and a day's work. Phase 2 is the largest and the one most likely to surface new defects while it runs, because a checker that finally runs finds things. Phase 4 is mechanical and can be handed to a second agent without touching Phase 2's files.
 
+## Branch history, stated plainly (goes in the PR description too)
+
+One intermediate push on this branch was red: **A240 at `0da0eb9`, on the changelog claim check.** Its bullet did not name
+`tools/ship-gate.mjs` or `REPAIR-PLAN.md`, and CI judged the push range `00b153f..0da0eb9` while the local gate had judged
+the wider `origin/main..HEAD` and passed. The commit was not rewritten; the correction rides in A242 and the mechanism is
+R-20 in the register. The head of the branch is what CI judges and it is green, but nobody should read this branch later
+and conclude every commit in it was green on the day.
+
 ## Post-merge steps (not the builder's to do)
 
 - **Delete the branch.** `repair/2026-12-17` is visible on the public repo, so once the owner merges it the branch is
