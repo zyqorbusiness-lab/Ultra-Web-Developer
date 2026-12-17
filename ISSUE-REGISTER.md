@@ -204,3 +204,13 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 ## What was checked and found sound
 
 Recorded so the repair plan does not spend effort on non-defects: the guide count and package size claims are exact; `npm test` is 0 failures; the ship gate's INCOMPLETE path works; the ADVANCED bundle number reproduces byte for byte; the read receipts are current for all three showcases; every component has a credit file and reduced-motion handling; every skill has a valid frontmatter; no documented command failed silently; the static checkers caught every defect I planted in a fixture page.
+
+## R-20 - The local gate's claim check runs a wider range than CI, so it passes commits CI fails
+
+- **Severity:** Medium
+- **Location:** `tools/repo-gate.mjs:96-101` (the `claim` step, which ran `node tools/changelog-claim.mjs` with no range) against `.github/workflows/ci.yml:20` (which passes `--range ${{ github.event.before }}..${{ github.event.after }}`).
+- **Problem:** `changelog-claim.mjs` without `--range` picks the staged diff, then `origin/main..HEAD`. CI judges the push range, which for a branch pushed more than once starts at the last pushed commit. A240 was pushed alone, so CI judged `00b153f..0da0eb9` and failed it: the A240 bullet did not name `tools/ship-gate.mjs` or `REPAIR-PLAN.md`. The local gate passed the same commit because A238's and A239's bullets, inside the wider `origin/main..HEAD` range, named both paths.
+- **Why it matters:** this is the record-versus-thing failure the repair exists to remove, inside the gate itself: the local step that stands for the claim check passed while the claim check failed. Every single-commit push on a branch would go red after a green local gate.
+- **Proposed correction:** the claim step resolves the upstream branch and passes `--range <upstream>..HEAD` when that range has commits, falling back to the tool's own default when there is no upstream or nothing to push.
+- **Verification:** `node tools/repo-gate.mjs` on a branch whose upstream is behind prints a `changelog-claim` line naming `<upstream>..HEAD`; with a deliberately incomplete bullet in the last commit the step fails locally, matching CI.
+- **Status: FIXED.** Evidence: the step resolves `@{u}` and passes the range; the A240 bullet is corrected in the same push with both paths named and the gate-comment change given its own clause.

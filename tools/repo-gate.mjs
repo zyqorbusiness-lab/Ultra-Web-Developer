@@ -95,7 +95,15 @@ const steps = [
   {
     id: 'claim',
     run: () => {
-      const c = run('node', ['tools/changelog-claim.mjs']);
+      // The claim check has to run over the range this push will actually be judged on, not over the whole branch.
+      // CI passes the push range (github.event.before..after); when a branch has been pushed before, that range starts at
+      // the last pushed commit, which is narrower than origin/main..HEAD. A240 was pushed alone and CI failed it for a path
+      // an earlier commit's bullet had already named, while this step passed on the wider range (R-20 in ISSUE-REGISTER.md).
+      const up = run('git', ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']);
+      const upstream = up.status === 0 ? (up.stdout || '').trim() : '';
+      const useUpstream = upstream && upstream !== 'origin/main'
+        && Number((run('git', ['rev-list', '--count', `${upstream}..HEAD`]).stdout || '0').trim() || '0') > 0;
+      const c = run('node', ['tools/changelog-claim.mjs', ...(useUpstream ? ['--range', `${upstream}..HEAD`] : [])]);
       const co = ((c.stdout || '') + (c.stderr || '')).trim();
       if (co) say(co);
       return { status: c.status === 0 ? 0 : 1, out: co };
