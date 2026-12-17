@@ -110,6 +110,7 @@ if (only && !chosen.length) { say(`repo-gate: no step called '${only}'; steps ar
 
 const t0 = Date.now();
 const ranIds = [];
+if (process.argv.includes('--print-tree')) { console.log(treeKey); process.exit(0); }
 say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' : ''}`);
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
