@@ -97,7 +97,9 @@ the bullet pushed alone fails for naming paths its range does not touch; no late
   wrong about this repo on 17 Dec 2026 in ways no gate could see: an inventory named a rule that did not exist, a
   register said 17 components shipped glass without a fallback when one shared stylesheet rule did, and a plan called
   files "reference" before they were read. Before a number goes in front of a list, run the command that produces it and
-  put the command in the entry.
+  put the command in the entry. The same holds for a sentence about what a tool does: run the tool and check the
+  sentence against its output, or write what actually happens. Four documents today described an intention rather than a
+  measurement, the last of them a rule's own scope line claiming an exclusion no code performed.
 - A check whose passing case cannot be described without the word "but" is not finished.
 - Every page you touched passes `node skills/qa-harness/qa.mjs <folder>`
   (1440 / 390 / 360 plus reduced motion, zero console errors; warnings read).
