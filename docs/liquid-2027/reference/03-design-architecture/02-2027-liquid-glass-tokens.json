@@ -1,0 +1,141 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "name": "Tactile Liquid 2027 Design Tokens",
+    "version": "1.0.0",
+    "philosophy": "Full-bleed chameleon color worlds + optical liquid glass + spring physics"
+  },
+  "colorWorlds": {
+    "berryPop": {
+      "stageBg": "#FF94B2",
+      "stageBgDeep": "#F46890",
+      "inkPrimary": "#2B0914",
+      "inkSecondary": "#5C1B30",
+      "displayBackdrop": "rgba(255, 255, 255, 0.90)",
+      "accentCta": "#D91B5C",
+      "accentCtaText": "#FFFFFF",
+      "glassBg": "rgba(255, 255, 255, 0.28)",
+      "glassBorder": "rgba(255, 255, 255, 0.58)",
+      "shadowTint": "rgba(180, 20, 74, 0.24)",
+      "faviconCore": "#FF2A6D"
+    },
+    "honeyAmber": {
+      "stageBg": "#F5C800",
+      "stageBgDeep": "#E0AC00",
+      "inkPrimary": "#261B00",
+      "inkSecondary": "#523B00",
+      "displayBackdrop": "rgba(255, 255, 255, 0.88)",
+      "accentCta": "#B86B00",
+      "accentCtaText": "#FFFFFF",
+      "glassBg": "rgba(255, 255, 255, 0.30)",
+      "glassBorder": "rgba(255, 255, 255, 0.62)",
+      "shadowTint": "rgba(148, 92, 0, 0.24)",
+      "faviconCore": "#FFB800"
+    },
+    "irisViolet": {
+      "stageBg": "#A98CFF",
+      "stageBgDeep": "#8B69F5",
+      "inkPrimary": "#170C38",
+      "inkSecondary": "#362073",
+      "displayBackdrop": "rgba(255, 255, 255, 0.90)",
+      "accentCta": "#4F2CE0",
+      "accentCtaText": "#FFFFFF",
+      "glassBg": "rgba(255, 255, 255, 0.26)",
+      "glassBorder": "rgba(255, 255, 255, 0.54)",
+      "shadowTint": "rgba(63, 30, 175, 0.26)",
+      "faviconCore": "#6D4AFF"
+    },
+    "tangerineGlow": {
+      "stageBg": "#FF9E44",
+      "stageBgDeep": "#F07D19",
+      "inkPrimary": "#2E1200",
+      "inkSecondary": "#612904",
+      "displayBackdrop": "rgba(255, 255, 255, 0.90)",
+      "accentCta": "#C44200",
+      "accentCtaText": "#FFFFFF",
+      "glassBg": "rgba(255, 255, 255, 0.28)",
+      "glassBorder": "rgba(255, 255, 255, 0.56)",
+      "shadowTint": "rgba(176, 60, 0, 0.24)",
+      "faviconCore": "#FF6A00"
+    },
+    "matchaLime": {
+      "stageBg": "#82E62E",
+      "stageBgDeep": "#64C914",
+      "inkPrimary": "#0E2602",
+      "inkSecondary": "#224F09",
+      "displayBackdrop": "rgba(255, 255, 255, 0.88)",
+      "accentCta": "#1E7A0A",
+      "accentCtaText": "#FFFFFF",
+      "glassBg": "rgba(255, 255, 255, 0.28)",
+      "glassBorder": "rgba(255, 255, 255, 0.60)",
+      "shadowTint": "rgba(24, 107, 6, 0.24)",
+      "faviconCore": "#47C900"
+    },
+    "ceruleanSky": {
+      "stageBg": "#63B8FF",
+      "stageBgDeep": "#3A9BF0",
+      "inkPrimary": "#071E38",
+      "inkSecondary": "#144070",
+      "displayBackdrop": "rgba(255, 255, 255, 0.92)",
+      "accentCta": "#0D5BD9",
+      "accentCtaText": "#FFFFFF",
+      "glassBg": "rgba(255, 255, 255, 0.28)",
+      "glassBorder": "rgba(255, 255, 255, 0.58)",
+      "shadowTint": "rgba(10, 74, 178, 0.24)",
+      "faviconCore": "#1677FF"
+    }
+  },
+  "liquidGlass": {
+    "darkPillBg": "rgba(18, 22, 32, 0.82)",
+    "darkPillBorder": "rgba(255, 255, 255, 0.22)",
+    "darkPillText": "#FFFFFF",
+    "blurStandard": "20px",
+    "blurHeavy": "28px",
+    "saturate": "185%",
+    "specularInsetTop": "inset 0 1.5px 1px rgba(255, 255, 255, 0.72)",
+    "specularInsetBottom": "inset 0 -1.5px 2px rgba(0, 0, 0, 0.12)"
+  },
+  "typography": {
+    "displayStack": "'Fredoka', 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif",
+    "bodyStack": "'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif",
+    "monoStack": "'JetBrains Mono', ui-monospace, monospace",
+    "scale": {
+      "monumental": "clamp(4.5rem, 16vw, 13.5rem)",
+      "heroTitle": "clamp(2.25rem, 5.2vw, 4.25rem)",
+      "sectionTitle": "clamp(2rem, 4.4vw, 3.5rem)",
+      "subhead": "clamp(1.0625rem, 1.5vw, 1.25rem)",
+      "body": "clamp(0.975rem, 1.1vw, 1.0625rem)",
+      "micro": "0.8125rem"
+    }
+  },
+  "physics": {
+    "jellyHover": {
+      "stiffness": 340,
+      "damping": 20,
+      "mass": 0.9
+    },
+    "navPillGlide": {
+      "stiffness": 380,
+      "damping": 26,
+      "mass": 0.85
+    },
+    "morphPop": {
+      "stiffness": 280,
+      "damping": 17,
+      "mass": 1.0
+    },
+    "splitSnap": {
+      "stiffness": 420,
+      "damping": 22,
+      "mass": 0.75
+    },
+    "blobWipeDurationMs": 680,
+    "blobWipeEasing": "cubic-bezier(0.22, 1.12, 0.36, 1)"
+  },
+  "radii": {
+    "pill": "9999px",
+    "cardLg": "32px",
+    "cardMd": "24px",
+    "control": "18px"
+  }
+}

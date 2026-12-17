@@ -93,9 +93,8 @@ nobody adds a second copy:
   `webgl-jelly-shader-blueprint.glsl`, `dynamic-favicon-theme-engine.ts`.
 - `05-qa-and-anti-slop/03-no-quality-compromise-performance-playbook.md`.
 
-The three skills go to `skills/tactile-liquid-web-2027/`, `skills/liquid-glass-ui-system/` and
-`skills/kinetic-physics-and-shaders/` with the repo's frontmatter, and the audit checklist becomes
-`docs/liquid-2027/audit-checklist.md` as a human review document.
+The audit checklist becomes `docs/liquid-2027/audit-checklist.md` as a human review document. The three kit
+skills do **not** become three new skill directories; see Part 10 for why and where their content goes.
 
 ## Implementation order
 
@@ -181,3 +180,30 @@ All four are corrected above. The lesson goes into the implementation: every `ex
 table is a claim about the repo, and it is confirmed by reading the checker, not by recognising a name that
 sounds right. That is the same obligation a CHANGELOG bullet has, applied to the document that drives the
 work.
+
+## Part 10 - the reference copy, and where the three kit skills actually go
+
+The kit arrived with three skills of its own. Before copying them into `skills/`, each was checked against the
+skills this repo already has, the same way every `exists` row in Part 1 was checked:
+
+| Kit skill | What it covers | Already in this repo |
+| --- | --- | --- |
+| `liquid-glass-ui-system` | optical anatomy (tinted fill, blur/saturation, specular rim, curved highlight, inner depth, readable ink), the elastic nav pill, blur-layer profiling, the `@supports` fallback | `skills/liquid-glass-ui` - a drop-in glass kit with nine controls, real edge refraction, a specular rim, hairline, depth, adaptive tint and fallbacks that still look made |
+| `kinetic-physics-and-shaders` | spring and squash/stretch values, pull-to-split and drag-to-merge, glossy material recipe, shader and GPU lifecycle, dynamic favicon, optional micro-audio | `skills/micro-interactions-and-cursor` (press squish, magnetic hover, tilt, opt-in sound, the touch equivalent of every pointer effect), `skills/motion-and-scroll-storytelling` (spring tokens, easing curves, reduced motion), `skills/threejs-3d-premium` (renderer defaults, DPR, render-on-demand and pausing, the no-WebGL poster) |
+| `tactile-liquid-web-2027` | the three experience classes (Production, Beast, Hybrid), the no-quality-compromise contract, the interaction arsenal, the phase workflow | `skills/premium-website-playbook` - the master router, which already routes tier, glass, 3D and the quality gate, and whose `scripts/route.mjs` lints that every skill it names exists |
+
+Copying them in as three new skills would have put a second glass skill next to `liquid-glass-ui`, a second
+spring and micro-audio section next to `micro-interactions-and-cursor`, and a second WebGL lifecycle next to
+`threejs-3d-premium` - the same duplication this inventory refuses for rules, in the place it is easiest to
+miss. It would also have meant editing `route.mjs`'s skill list to register skills that add no capability.
+
+**Amended plan.** The reference copy is verbatim (this directory). The kit's content is folded into the
+skills that already own it, in those skills' own voice, citing `docs/liquid-2027/reference/...` as the source:
+
+- the glass anatomy numbers and the `@supports` fallback rule -> `skills/liquid-glass-ui`
+- the squash/stretch values, pull-to-split and the mute-by-default audio line -> `skills/micro-interactions-and-cursor`
+- the shader lifecycle and bounded DPR rules -> `skills/threejs-3d-premium`
+- the three experience classes and the no-quality-compromise contract -> `skills/premium-website-playbook`
+
+One commit, no behaviour change, and each skill keeps its own version line bumped with a note on what came
+from the kit.
