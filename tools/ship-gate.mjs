@@ -4,7 +4,7 @@
 //   node tools/ship-gate.mjs <site-folder> --tier normal|advanced|premium [--type local-business] [--3d --video --configurator]
 //                           [--static-only] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
-// copy-lint, tier-check, web-security check, a11y-check, qa-harness, parity-check (browser), label-floor.
+// copy-lint, tier-check, slop-check, web-security check, a11y-check, qa-harness, parity-check (browser), label-floor.
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
 // Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the browser checks and can therefore never PASS.
 // A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
@@ -59,6 +59,10 @@ const run = (name, script, args, browser) => {
 run('seo-check', 'skills/seo-and-meta/scripts/seo-check.mjs', [dir, '--quiet']);
 run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
 run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
+// slop-check: the anti-slop rules, of which four ship as FAIL (all-caps-body, blinking, autoplay-media, and its own
+// no-input error). It exits 1 on a FAIL and 0 with WARNs, so a WARN never blocks a site; a FAIL does. R-02 in
+// ISSUE-REGISTER.md: before this line existed, a page with <video autoplay> and transition: all reached GATE: PASS.
+run('slop-check', 'skills/anti-ui-slop/scripts/slop-check.mjs', [dir]);
 run('web-security', 'skills/web-security/check.mjs', [dir]);
 run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
 run('qa-harness', 'skills/qa-harness/qa.mjs', [dir, '--out', path.join(dir, '.build', 'qa-report')], true);

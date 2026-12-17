@@ -98,3 +98,38 @@ test('the gate writes into .build, and git ignores that folder so a run leaves t
   const gate = readFileSync(join(ROOT, 'tools', 'ship-gate.mjs'), 'utf8');
   assert.match(gate, /\.build\/gate-report\.json/, 'the gate header should say where its report goes');
 });
+
+// R-02 in ISSUE-REGISTER.md: slop-check was the one checker the README sold that the ship gate never ran. These two
+// tests are the pair that proves it is in the gate and that it is reading the page rather than a list: the same site,
+// once with a video that autoplays and a control that transitions everything, once with the video muted and a real
+// easing curve. The first must fail the gate, the second must leave the slop-check line PASS.
+const withMedia = (d, media, transition) => {
+  const p = join(d, 'index.html');
+  const html = readFileSync(p, 'utf8').replace('</main>', `</main>${media}<button class="cta">Order</button><style>.cta{transition:${transition}}</style>`);
+  writeFileSync(p, html);
+  return d;
+};
+
+test('R-02: a page with <video autoplay> and transition: all fails the ship gate, on the slop rule and not on a receipt', () => {
+  const d = withMedia(goodSite(), '<video autoplay src="loaf.mp4"></video>', 'all .3s ease');
+  readAndAck(d);
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /GATE: FAIL/);
+  const rep = read(d);
+  assert.equal(status(rep, 'read-receipts'), 'PASS', 'the failure has to be the page, not a stale receipt');
+  assert.equal(status(rep, 'slop-check'), 'FAIL', r.stdout);
+  assert.match(rep.results.find((x) => x.name === 'slop-check').detail, /autoplay-media/);
+});
+
+test('R-02: the same page with the video muted and controls and a real easing curve keeps slop-check PASS', () => {
+  const d = withMedia(goodSite(), '<video muted controls src="loaf.mp4"></video>', 'background-color .3s cubic-bezier(.22,1,.36,1)');
+  readAndAck(d);
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']);
+  const rep = read(d);
+  assert.equal(status(rep, 'slop-check'), 'PASS', r.stdout);
+  // static-only can never PASS as a whole (the three browser checks do not run); the point is that slop-check is not
+  // what is holding it back, and that the verdict is INCOMPLETE rather than FAIL.
+  assert.equal(r.status, 3, r.stdout);
+  assert.match(r.stdout, /GATE: INCOMPLETE/);
+});

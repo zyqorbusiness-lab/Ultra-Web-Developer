@@ -10,7 +10,9 @@ One entry per issue found by the independent audit of `8c6d618` on 17 Dec 2026. 
 - **Low** — stale text, a discoverability gap, a duplicated surface, a limit that is stated but easy to miss.
 - **Info** — a measured fact or a decision the owner has to make; not a defect.
 
-Statuses are all **OPEN**: this branch changes no implementation.
+Statuses were all **OPEN** when the audit was written, because the audit changed no implementation. On
+`repair/2026-12-17` the builder has since closed R-02; its entry carries the resolution and the evidence, and the rest
+are still OPEN.
 
 Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 
@@ -33,6 +35,10 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** README sells "anti-AI-slop design rules" as one of the toolkit's differentiators, and `AGENTS.md` tells the builder that `GATE: PASS` means the site is done. A page with `<video autoplay>` and `transition: all` on every control can reach `GATE: PASS`. This is the record-versus-thing failure the repo itself warns about, at the level of the whole skill.
 - **Proposed correction:** add `slop-check` to the gate's checker list and let its own exit code decide (it already exits 1 on any FAIL and 0 with WARNs). Keep label-floor as the promotion of `tiny-text` from WARN to FAIL. If the WARNs are judged too noisy to gate, gate the FAIL rules only and say so in `docs/ENFORCEMENT.md`.
 - **Verification:** build a fixture page with `<video autoplay>` and `transition: all`; `node tools/ship-gate.mjs <fixture> --tier normal` must end `GATE: FAIL`; `npm test` still passes; `docs/ENFORCEMENT.md` names slop-check in the ship-gate list.
+
+- **Resolution (17 Dec 2026, `repair/2026-12-17`):** `slop-check` is now in the gate's checker list (`tools/ship-gate.mjs:65`, after `tier-check`). **What the gate does with WARNs:** it blocks on the FAIL rules only, because that is the exit code slop-check already returns (1 on a FAIL, 0 with only WARNs). A WARN appears in the gate's detail line and in `tools/audit.mjs` and does not block a site. The reason for choosing this over gating all 38 rules: gating WARNs would fail pages this repo ships today, and a taste WARN is not what `docs/owner-rules.md` asks the gate to enforce. `docs/ENFORCEMENT.md` now says this in its own words and names slop-check in the ship-gate list.
+- **Showcase impact, measured:** `slop-check` run on each showcase folder after the change: humdinger PASS (0 fail, 0 warn, 5 files), neel PASS (0 fail, 0 warn, 2 files), tidepool PASS (0 fail, 0 warn, 2 files). No showcase changes verdict, so no threshold was touched.
+- **Status: FIXED.** Evidence: `tests/ship-gate.test.mjs` tests 9 and 10 - a page with `<video autoplay>` and `transition: all` ends `GATE: FAIL` with the `slop-check` line naming `autoplay-media` and read-receipts still PASS, and the same page with the video muted and a real easing curve keeps the `slop-check` line PASS with the verdict INCOMPLETE (static-only). `npm test` green on the same commit.
 
 ## R-03 — Taste is written as a universal restriction and enforced as pass/fail
 

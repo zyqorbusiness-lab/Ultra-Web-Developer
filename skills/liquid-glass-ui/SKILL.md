@@ -143,6 +143,18 @@ Every blurred layer is an offscreen pass the GPU redraws whenever anything under
 - **A scrim with the same z-index as the photo paints under it.** `::before` comes first in tree order, so a `z-index:-1` scrim lies beneath a `z-index:-1` photo and does nothing. Photo at `-2`, scrim at `-1`. Check with a pixel probe, not by eye.
 - **Measure contrast on pixels, not on paper.** The example's labels were checked by screenshotting the backdrop behind each label (text hidden) and taking the worst of its 10th/90th percentile luminance against the text colour. Computed colours in `color-mix()` come back as `oklab(...)`; convert them through a canvas before you compute a ratio.
 
+## 9. Files
+
+```
+kit/liquid-glass.css      the material and all parts (15 KB, 4.5 KB gzip)
+kit/liquid-glass.js       refraction, pointer light, parts behaviour (17 KB, 5.9 KB gzip)
+example/index.html        desktop demo (Shoal, a concept app) over two CC0 photos
+example/m.html            phone build: same photos, same kit, phone layout + tab bar + bottom sheet
+screenshots/              two of our own screenshots (desktop and phone hero), used in README
+starter/index.html        the smallest page that uses every part, to copy from (kit/ is only the CSS and JS; example/ adds the photos, fonts, the draggable specimen, the phone page with tab bar and sheet)
+checklist.md              what "done" means
+```
+
 ## 10. Optical anatomy from the tactile-liquid-2027 kit
 
 The kit in `docs/liquid-2027/reference/` describes the same material from
@@ -169,16 +181,3 @@ rewrite:
 
 Reference: `docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md` and section 7 of
 `docs/liquid-2027/reference/01-master-prompts/01-full-freedom-website-master-prompt.md`.
-
-
-## 9. Files
-
-```
-kit/liquid-glass.css      the material and all parts (15 KB, 4.5 KB gzip)
-kit/liquid-glass.js       refraction, pointer light, parts behaviour (17 KB, 5.9 KB gzip)
-example/index.html        desktop demo (Shoal, a concept app) over two CC0 photos
-example/m.html            phone build: same photos, same kit, phone layout + tab bar + bottom sheet
-screenshots/              two of our own screenshots (desktop and phone hero), used in README
-starter/index.html        the smallest page that uses every part, to copy from (kit/ is only the CSS and JS; example/ adds the photos, fonts, the draggable specimen, the phone page with tab bar and sheet)
-checklist.md              what "done" means
-```
