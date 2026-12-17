@@ -25,6 +25,12 @@ legacy-scan on every push and pull request. The pre-push hook
 (`.githooks/pre-push`, enabled once with `npm run hooks`) is a local
 convenience; repo-gate and ship-gate warn when it is not enabled.
 Pushes: `bash tools/push.sh "<message>" <claimed paths...>` (aborts when a claimed path is not in the staged diff;
+a batch that was already committed and gated goes through `bash tools/push.sh --push-only`, which refuses unless the tree
+is clean, `origin/main` is an ancestor of HEAD, and the gate log on disk is a PASS for that exact tree. It cannot push
+without a gate log for this tree - that is the whole claim: the log is a plain file written by the same account that
+pushes, so the check proves the file says PASS rather than that the gate ran, and it stops the accidental and the
+hand-replicated push, not someone who writes the log by hand. This sandbox refuses `git remote add`, so the push-only
+test here counts the banner in the source and is labelled a proxy; it is not coverage of a real push.
 repo-gate runs `tools/changelog-claim.mjs`: every new CHANGELOG bullet names its paths or says `(record only)`).
 The claim check is strict on one half and lenient on the other, and it is worth knowing which: a bullet declares its
 paths before the first colon, and each declared path must be in that push's change set; the reverse guard, that every
@@ -75,6 +81,12 @@ the bullet pushed alone fails for naming paths its range does not touch; no late
   screenshots before anything is called done. Never rush a build to
   "done".
 - `npm run validate` and `npm test` pass *after your last edit*.
+- A test about output counts occurrences, it does not merely check presence: `output.includes(x)` passes when `x` appears
+  twice, and one error line can hold the same string twice (both happened on 17 Dec 2026 - a JSON-LD counter that read 2
+  for one error, and a banner printed from two different echoes that a presence check could not see).
+- When a gate blocks a correct change, ask whether the change is wrong or the gate is. "Add a test edit until it
+  passes" is how a gate stops meaning anything; the wording-only marker in `tools/changelog-claim.mjs` exists because
+  the second answer was the true one.
 - Every page you touched passes `node skills/qa-harness/qa.mjs <folder>`
   (1440 / 390 / 360 plus reduced motion, zero console errors; warnings read).
 - Every asset you added carries a `<file>.credit.json`
