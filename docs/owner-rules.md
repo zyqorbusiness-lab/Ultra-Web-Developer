@@ -30,10 +30,13 @@ motion. If it looks like a template or a first draft, it is not done.
 
 ## 4. Taste and references
 
-- Combined taste: clean, product-focused, animated hero, clear hierarchy.
-  Giant type behind the subject, floating glass cards, stat chips, bento
-  sections, pill buttons, one saturated colour per screen, rounded browser
-  card, side icon nav, marquee strips.
+- Combined taste (the owner's defaults, not universal requirements: the
+  creative director picks what serves the product, and the quality gate says
+  which parts are hard constraints): clean, product-focused, animated hero,
+  clear hierarchy. Giant type behind the subject, floating glass cards, stat
+  chips, bento sections, pill buttons where the shape suits the brand, a
+  saturated colour per screen (or several, when the concept calls for a colour
+  world), rounded browser card, side icon nav, marquee strips.
 - **Website taste references:** the ten 2026 Awwwards Sites of the Day under `docs/featured-site-coverage/awwwards-sotd/` (approved 6-7 Dec 2026), and the 14 owner reference photos in `docs/taste-profile/`.
 
 ## 5. Animation
@@ -85,14 +88,21 @@ explicit say-so. Local builds stay local until the owner decides.
 When a project already exists, merge new polish into it. Do not rebuild from
 scratch and do not replace real assets with typographic placeholders.
 
-## 12. Animation everywhere, researched and unique
+## 12. Animation: researched, unique, and on the policy in the quality gate
 
-Every element animates: buttons, cards, links, nav, section transitions,
-scroll, hover, load — all smooth (Lenis + springs, 60 fps discipline).
-Research unique components/animations from the references (the
-taste-matched set; the 552 breakdowns were removed 2026-12-06 at the
-owner's request) and the owner's source, and implement the best fits. Document
-each animation (what moves, how, what triggers it).
+Every interactive element gets feedback (hover, press, focus, tap), and the
+build carries motion worth watching: scroll, load, section transitions, the
+hero, the signature moments. Not every element needs continuous animation;
+the aim is a page that feels alive and never stiff.
+
+**The rule lives in one place:** [quality-gate.md](quality-gate.md) section 4,
+"Motion policy". This section points there and does not restate it, so the two
+cannot drift apart.
+
+Research unique components and animations from the references (the
+taste-matched set; the 552 breakdowns were removed 2026-12-06 at the owner's
+request) and the owner's source, and implement the best fits. Document each
+animation (what moves, how, what triggers it).
 
 ## 13. Owner facts (use these, never placeholders)
 

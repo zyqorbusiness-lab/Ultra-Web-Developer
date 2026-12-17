@@ -633,10 +633,13 @@ motion. If it looks like a template or a first draft, it is not done.
 
 ## 4. Taste and references
 
-- Combined taste: clean, product-focused, animated hero, clear hierarchy.
-  Giant type behind the subject, floating glass cards, stat chips, bento
-  sections, pill buttons, one saturated colour per screen, rounded browser
-  card, side icon nav, marquee strips.
+- Combined taste (the owner's defaults, not universal requirements: the
+  creative director picks what serves the product, and the quality gate says
+  which parts are hard constraints): clean, product-focused, animated hero,
+  clear hierarchy. Giant type behind the subject, floating glass cards, stat
+  chips, bento sections, pill buttons where the shape suits the brand, a
+  saturated colour per screen (or several, when the concept calls for a colour
+  world), rounded browser card, side icon nav, marquee strips.
 - **Website taste references:** the ten 2026 Awwwards Sites of the Day under `docs/featured-site-coverage/awwwards-sotd/` (approved 6-7 Dec 2026), and the 14 owner reference photos in `docs/taste-profile/`.
 
 ## 5. Animation
@@ -688,14 +691,21 @@ explicit say-so. Local builds stay local until the owner decides.
 When a project already exists, merge new polish into it. Do not rebuild from
 scratch and do not replace real assets with typographic placeholders.
 
-## 12. Animation everywhere, researched and unique
+## 12. Animation: researched, unique, and on the policy in the quality gate
 
-Every element animates: buttons, cards, links, nav, section transitions,
-scroll, hover, load — all smooth (Lenis + springs, 60 fps discipline).
-Research unique components/animations from the references (the
-taste-matched set; the 552 breakdowns were removed 2026-12-06 at the
-owner's request) and the owner's source, and implement the best fits. Document
-each animation (what moves, how, what triggers it).
+Every interactive element gets feedback (hover, press, focus, tap), and the
+build carries motion worth watching: scroll, load, section transitions, the
+hero, the signature moments. Not every element needs continuous animation;
+the aim is a page that feels alive and never stiff.
+
+**The rule lives in one place:** [quality-gate.md](quality-gate.md) section 4,
+"Motion policy". This section points there and does not restate it, so the two
+cannot drift apart.
+
+Research unique components and animations from the references (the
+taste-matched set; the 552 breakdowns were removed 2026-12-06 at the owner's
+request) and the owner's source, and implement the best fits. Document each
+animation (what moves, how, what triggers it).
 
 ## 13. Owner facts (use these, never placeholders)
 
@@ -818,14 +828,16 @@ The workflow is `.github/workflows/ci.yml` (validate, npm test, legacy-scan). It
 
 # Zyqor taste profile
 
-The owner's own taste, written as rules. One line: **clean, product-focused, animated hero or product, clear hierarchy, minimal clutter, not heavy award WebGL worlds.** The 14 reference photos kept are in [reference-photos/](reference-photos/README.md) (private study only, never reused in builds).
+The owner's own taste, written as defaults. These describe what he likes, not what every page must do: the policy
+and the hard constraints live in [quality-gate.md](../quality-gate.md), and a build that departs from a line here with
+a reason is not breaking a rule. One line: **clean, product-focused, animated hero or product, clear hierarchy, minimal clutter, not heavy award WebGL worlds.** The 14 reference photos kept are in [reference-photos/](reference-photos/README.md) (private study only, never reused in builds).
 
 | Dimension | Rule |
 |---|---|
 | Layout | One big rounded card or a full-bleed product stage; one idea per screen; numbered dots or a rail for chapters. |
-| Colour | One saturated colour per screen, set by the product; the colour floods background, headline and buttons when the variant changes (`components/colourway-morph`). |
+| Colour | One saturated colour per screen as the default, set by the product (several when the concept is a colour-world system); the colour floods background, headline and buttons when the variant changes (`components/colourway-morph`). |
 | Type | Very heavy headlines; a viewport-wide word behind the product is one option, not the default (`components/giant-type-hero`). |
-| Buttons | Pill buttons; one primary action per screen; visible press and focus states. |
+| Buttons | Pill buttons as the default shape; one primary action per screen; visible press and focus states. |
 | Motion | The product stays on screen while the layout rearranges (`components/travelling-product`); no decoration without a job. |
 | Product | The product is the hero; callouts or exploded views explain parts (`components/exploded-callouts`). |
 | Hero subject | A real subject fills the hero (photo, 3D render, or a line illustration as fallback). No abstract worlds. |

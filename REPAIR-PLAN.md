@@ -136,3 +136,9 @@ The order of work for turning this audit into a repair, written for the builder 
 | 6. Owner decisions | — | 1 to 5 | — |
 
 Phase 1 is one or two commits and a day's work. Phase 2 is the largest and the one most likely to surface new defects while it runs, because a checker that finally runs finds things. Phase 4 is mechanical and can be handed to a second agent without touching Phase 2's files.
+
+## Post-merge steps (not the builder's to do)
+
+- **Delete the branch.** `repair/2026-12-17` is visible on the public repo, so once the owner merges it the branch is
+  deleted (`git push origin --delete repair/2026-12-17`) so the public surface matches the compacted story in main.
+  The owner merges; the builder does neither the merge nor the deletion before it.

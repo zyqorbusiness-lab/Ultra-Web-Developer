@@ -1,13 +1,15 @@
 # Zyqor taste profile
 
-The owner's own taste, written as rules. One line: **clean, product-focused, animated hero or product, clear hierarchy, minimal clutter, not heavy award WebGL worlds.** The 14 reference photos kept are in [reference-photos/](reference-photos/README.md) (private study only, never reused in builds).
+The owner's own taste, written as defaults. These describe what he likes, not what every page must do: the policy
+and the hard constraints live in [quality-gate.md](../quality-gate.md), and a build that departs from a line here with
+a reason is not breaking a rule. One line: **clean, product-focused, animated hero or product, clear hierarchy, minimal clutter, not heavy award WebGL worlds.** The 14 reference photos kept are in [reference-photos/](reference-photos/README.md) (private study only, never reused in builds).
 
 | Dimension | Rule |
 |---|---|
 | Layout | One big rounded card or a full-bleed product stage; one idea per screen; numbered dots or a rail for chapters. |
-| Colour | One saturated colour per screen, set by the product; the colour floods background, headline and buttons when the variant changes (`components/colourway-morph`). |
+| Colour | One saturated colour per screen as the default, set by the product (several when the concept is a colour-world system); the colour floods background, headline and buttons when the variant changes (`components/colourway-morph`). |
 | Type | Very heavy headlines; a viewport-wide word behind the product is one option, not the default (`components/giant-type-hero`). |
-| Buttons | Pill buttons; one primary action per screen; visible press and focus states. |
+| Buttons | Pill buttons as the default shape; one primary action per screen; visible press and focus states. |
 | Motion | The product stays on screen while the layout rearranges (`components/travelling-product`); no decoration without a job. |
 | Product | The product is the hero; callouts or exploded views explain parts (`components/exploded-callouts`). |
 | Hero subject | A real subject fills the hero (photo, 3D render, or a line illustration as fallback). No abstract worlds. |

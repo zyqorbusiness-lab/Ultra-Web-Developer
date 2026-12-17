@@ -59,9 +59,10 @@ const run = (name, script, args, browser) => {
 run('seo-check', 'skills/seo-and-meta/scripts/seo-check.mjs', [dir, '--quiet']);
 run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
 run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
-// slop-check: the anti-slop rules, of which four ship as FAIL (all-caps-body, blinking, autoplay-media, and its own
-// no-input error). It exits 1 on a FAIL and 0 with WARNs, so a WARN never blocks a site; a FAIL does. R-02 in
-// ISSUE-REGISTER.md: before this line existed, a page with <video autoplay> and transition: all reached GATE: PASS.
+// slop-check: three rules are FAIL by severity (all-caps-body, blinking, autoplay-media), two more fail at their own
+// hard thresholds (tiny-text under 9px, low-contrast under 3:1), and its no-input error blocks a folder with no HTML or
+// CSS. A WARN never blocks a site. R-02 in ISSUE-REGISTER.md: before this line existed, a page with <video autoplay>
+// and transition: all reached GATE: PASS.
 run('slop-check', 'skills/anti-ui-slop/scripts/slop-check.mjs', [dir]);
 run('web-security', 'skills/web-security/check.mjs', [dir]);
 run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
