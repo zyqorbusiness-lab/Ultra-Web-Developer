@@ -31,3 +31,22 @@ Two things this copy is for:
 - `05-qa-and-anti-slop/` - the senior-designer audit checklist, the fifteen anti-AI-slop guardrails, and the
   no-quality-compromise performance playbook.
 - `README.md` and `UPGRADE_NOTES.md` - the kit's own framing, including the three experience classes.
+
+## Licence: not stated, terms unresolved (17 Dec 2026)
+
+The archive the owner supplied carries **no licence file, no copyright line and no author**. The only occurrences of the
+word licence in it are prose about attribution requirements for assets a build might use, not a grant for the kit
+itself. Nothing here says the files may be redistributed, so this copy is recorded as what it is and nothing more:
+
+- Supplied by the repository owner on 17 Dec 2026.
+- No licence stated. Terms unresolved.
+- The root MIT licence of this repository is **not** assumed to cover these files. A repository licence covers the work
+  of its own authors; it cannot grant rights in a third party's text.
+
+This is why the copy is reference material and not a source of shipped code: the blueprints are read for their approach,
+and the rules they imply live in this repo's own words in [`../RULE-INVENTORY.md`](../RULE-INVENTORY.md).
+
+**Publication status:** `docs/` is not in the `files` list of `package.json`, so nothing under this directory is included
+in the published npm package. It is present in the public GitHub repository, which is the separate question that needs the
+owner's answer: if he wrote the kit it can be MIT under his name and this note is replaced; if it came from somewhere else
+the verbatim copy leaves the repository and only the rules stay, restated in our own words.
