@@ -28,6 +28,9 @@ const fixture = () => {
   // the claim step imports this module, so the fixture needs it too: a fixture that carries the gate's source but not its
   // imports tests a gate that does not exist
   fs.writeFileSync(path.join(dir, 'tools', 'claim-range.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'claim-range.mjs')));
+  // The gate imports its shard plan as well, and a fixture carrying the gate without its imports tests a gate that
+  // does not exist (A245 learned this for claim-range).
+  fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"' } }, null, 1));
   fs.writeFileSync(path.join(dir, 'tests', 'a.test.mjs'), "import test from 'node:test';\ntest('a passes', () => {});\n");
   for (const a of [['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'fixture'], ['add', '-A'], ['commit', '-qm', 'fixture']]) sh(dir, 'git', a);

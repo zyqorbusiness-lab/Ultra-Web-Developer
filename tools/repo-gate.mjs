@@ -12,12 +12,14 @@
    Usage: node tools/repo-gate.mjs            (also wired as .githooks/pre-push; enable with `npm run hooks`)
           node tools/repo-gate.mjs --list     steps and their ids, then exit
           node tools/repo-gate.mjs --only test-1  one step, no ledger, for measuring a step on its own
+          node tools/repo-gate.mjs --shards     the shard split, printed
           node tools/repo-gate.mjs --force    ignore the ledger and run everything */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { claimRange } from './claim-range.mjs';
+import { planShards } from './shard-plan.mjs';
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
@@ -50,19 +52,13 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 }
 
 // The suite is one step only if it fits in the time a push is given; here it does not, and a step that cannot finish
-// cannot be a gate. Sharded round-robin by file, each shard recorded separately, so a run that is cut short resumes
-// with the shards it has not done. The shard count is fixed so the ledger's ids are stable between runs.
-const SHARDS = 8;
+// cannot be a gate. The split lives in tools/shard-plan.mjs so the rule is testable: browser-heavy files get a window of
+// their own and the rest stay under a file cap (R-25 in ISSUE-REGISTER.md - a count-balanced split let one shard grow
+// past the window the gate is given, and the gate then could not finish a step). Each shard is recorded separately, so a
+// run that is cut short resumes with the shards it has not done.
 const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
-const shards = (() => {
-  // untracked test files are listed too, or a test that has never been staged would not run at all
-  const files = (run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')).sort();
-  const g = Array.from({ length: SHARDS }, () => []);
-  // Keep the two full-browser CLI runs in their own windows; a file-count split can stack both on one CPU.
-  const long = new Set(['tests/consistency-focus-cover.test.mjs', 'tests/taste-smoke.test.mjs']);
-  files.filter((f) => !long.has(f)).forEach((f, i) => g[i % SHARDS].push(f));
-  return [...g.filter((x) => x.length), ...files.filter((f) => long.has(f)).map((f) => [f])];
-})();
+const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')));
+
 const steps = [
   { id: 'build-llms', run: () => run('node', ['tools/build-llms.mjs']) },
   {
@@ -110,6 +106,7 @@ const steps = [
 ];
 
 if (flag('--list')) { for (const s of steps) console.log(s.id); process.exit(0); }
+if (flag('--shards')) { shards.forEach((g, i) => console.log(`shard ${i + 1} (${g.length} file(s)): ${g.join(' ')}`)); process.exit(0); }
 const only = value('--only');
 const chosen = only ? steps.filter((s) => s.id === only) : steps;
 if (only && !chosen.length) { say(`repo-gate: no step called '${only}'; steps are ${steps.map((s) => s.id).join(', ')}`); process.exit(2); }
