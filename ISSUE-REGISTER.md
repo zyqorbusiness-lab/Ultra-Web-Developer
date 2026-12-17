@@ -1,0 +1,194 @@
+# ISSUE-REGISTER.md
+
+One entry per issue found by the independent audit of `8c6d618` on 17 Dec 2026. Every entry carries a location, the actual problem, why it matters, a severity, a proposed correction and a verification method. Nothing here is a suggestion to rewrite the repo; each entry is a defect or a gap that a reader can confirm with the command in its last line.
+
+**Severity, defined once, so the labels mean something:**
+
+- **Critical** — a shipped site can be called done while a rule the repo promises is broken. (None found. The gate cannot PASS without running its own checks, and no checker was found that passes something it should fail outright.)
+- **High** — two normative rules contradict each other, or the repo's headline promise is not enforced by anything that runs at ship time.
+- **Medium** — a real gap, drift or duplication that can produce a wrong result or a misleading record.
+- **Low** — stale text, a discoverability gap, a duplicated surface, a limit that is stated but easy to miss.
+- **Info** — a measured fact or a decision the owner has to make; not a defect.
+
+Statuses are all **OPEN**: this branch changes no implementation.
+
+Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
+
+---
+
+## R-01 — The animation rule contradicts itself across two normative files
+
+- **Severity:** High
+- **Location:** `docs/owner-rules.md:90` and `docs/quality-gate.md:81-82`
+- **Problem:** `owner-rules.md` says "Every element animates: buttons, cards, links, nav, section transitions, scroll, hover, load". `quality-gate.md` says "Motion budget is declared before building: motion lives in ONE loud layer (the scroll system OR the content/demo itself); every other layer stays calm." `owner-rules.md:4` adds that "The owner outranks every other instruction in this repo", so the first rule wins by the repo's own precedence — which makes the quality gate's motion item unpassable, because a page where every element animates has more than one loud layer by definition.
+- **Why it matters:** every build decision about motion inherits this. An agent that reads both files has to choose which normative rule to break, and the choice is invisible in the build report. It is also the conflict the owner named first in his directive (section 3A), so a repair that does not settle it will be re-litigated.
+- **Proposed correction:** state the resolved rule once, in `quality-gate.md`, in the owner's terms: every *interactive* element gets feedback (hover, press, focus), one dominant motion system per scene unless a deliberate composition needs more, and continuous ambient motion is never required of an element that does not earn it. Then replace `owner-rules.md:90` with that sentence plus a pointer to the quality gate, and keep the owner's original wording in the CHANGELOG bullet, not in two live rule files.
+- **Verification:** `grep -n "Every element animates" docs/` returns nothing; the resolved rule appears once; `npm run validate` and `npm test` pass; a test asserts that no two files under `docs/` both contain a motion-budget instruction (or that one cites the other by path).
+
+## R-02 — slop-check has 38 rules; the ship gate enforces one of them
+
+- **Severity:** High
+- **Location:** `tools/ship-gate.mjs:59-65` (the checker list) and `tools/label-floor.mjs:41` (`filter((x) => x.rule === 'tiny-text')`)
+- **Problem:** `ship-gate` runs seo-check, copy-lint, tier-check, web-security, a11y-check, qa-harness, parity-check and label-floor. `slop-check` is not among them. The only slop rule that reaches a shipping site is `tiny-text`, promoted by label-floor. The other 37 rules — including the three that ship as FAIL (`all-caps-body`, `blinking`, `autoplay-media`) and the ones the repo's own anti-slop skill is named for (`transition-all`, `purple-blue-gradient`, `three-equal-cards`, `emoji-icons`, `uniform-radius`) — never run at ship time. `tools/audit.mjs` does run the full checker, but nothing calls `audit.mjs` either.
+- **Why it matters:** README sells "anti-AI-slop design rules" as one of the toolkit's differentiators, and `AGENTS.md` tells the builder that `GATE: PASS` means the site is done. A page with `<video autoplay>` and `transition: all` on every control can reach `GATE: PASS`. This is the record-versus-thing failure the repo itself warns about, at the level of the whole skill.
+- **Proposed correction:** add `slop-check` to the gate's checker list and let its own exit code decide (it already exits 1 on any FAIL and 0 with WARNs). Keep label-floor as the promotion of `tiny-text` from WARN to FAIL. If the WARNs are judged too noisy to gate, gate the FAIL rules only and say so in `docs/ENFORCEMENT.md`.
+- **Verification:** build a fixture page with `<video autoplay>` and `transition: all`; `node tools/ship-gate.mjs <fixture> --tier normal` must end `GATE: FAIL`; `npm test` still passes; `docs/ENFORCEMENT.md` names slop-check in the ship-gate list.
+
+## R-03 — Taste is written as a universal restriction and enforced as pass/fail
+
+- **Severity:** High
+- **Location:** `docs/quality-gate.md:52` ("One saturated colour per screen"), `:67` ("Pill buttons everywhere"), `:69-70` (floating glass cards), `docs/owner-rules.md:35`
+- **Problem:** the strictest gate in the repo turns three stylistic preferences into checklist items a build fails on: exactly one saturated colour per screen, pill buttons everywhere, glass cards with a specific treatment. `owner-rules.md:35` lists the same items as "combined taste". A design that is right for the product — square buttons, two accent colours, no glass — cannot pass the gate as written.
+- **Why it matters:** this is the directive's section 3B, and it also fights the repo's own anti-slop rules: `slop-check` warns on `uniform-radius` (six identical radii) and on `glass-overuse` (more than three backdrop-filters), so a page that follows "pill buttons everywhere" and "floating glass cards" literally walks toward two other warnings. Two parts of the same system pull in opposite directions, and the builder resolves it silently.
+- **Proposed correction:** move the three items from pass/fail to a recommendation section ("house taste: consider these; say why when you don't"), and keep the hard constraints that are actually hard: WCAG contrast, 44px touch targets, visible focus, no pure black or white canvas, no invented proof. Record the demotion in the quality gate itself so a reader can see the old rule and its replacement side by side.
+- **Verification:** the three items no longer appear as `- [ ]` checklist rows that fail a build; the accessibility and usability items still do; `showcase/neel` still passes the gate; the CHANGELOG bullet names the demotion.
+
+## R-04 — Reference fidelity is a rule with no artifact and no check
+
+- **Severity:** Medium
+- **Location:** `docs/quality-gate.md:20-27` (the rule), `docs/templates/` (only `PRODUCT.md`), `skills/build-spec-and-storyboard/scripts/spec-lint.mjs` (does not read it), `showcase/neel/SPEC.md:23` (the only build that follows it)
+- **Problem:** the gate requires every salient element of every reference to be classified as taken, adapted with a reason, or dropped with a reason, and calls an uncited difference a defect. No template carries the table, no checker reads one, and the gate's own report does not ask for it. One showcase does it; the other two do not.
+- **Why it matters:** the directive's section 3C is the rule that stops a build from copying a reference wholesale or drifting from it silently. As written it is prose that a builder can skip without any command noticing, which is the exact category `docs/ENFORCEMENT.md` calls "written only" — but it is not listed there.
+- **Proposed correction:** add the classification table to the spec template and to `spec-lint.mjs` (three columns, a reason required for adapted and dropped), and make the gate report it as a WARN when `SPEC.md` has none. Add the rule to `docs/ENFORCEMENT.md`'s enforced list with the command that fails on it.
+- **Verification:** `node skills/build-spec-and-storyboard/scripts/spec-lint.mjs` on a spec with an adapted element and no reason exits 1; on `showcase/neel/SPEC.md` it exits 0; a showcase without the table produces a named WARN in the gate report.
+
+## R-05 — `tools/ci.yml` is an old workflow presented as a copy of the live one
+
+- **Severity:** Medium
+- **Location:** `tools/ci.yml` (29 lines) vs `.github/workflows/ci.yml` (44 lines); described at `README.md:113` as "A reference copy of the workflow"
+- **Problem:** `diff` shows the copy lacks four things the live workflow has: `fetch-depth: 0`, the `--range` argument to `changelog-claim.mjs` (so a multi-commit push would be judged on `HEAD~1..HEAD` only), the `pip install pillow` step, and — the largest — the whole "Ship gate on the showcases" step that runs `ship-gate` on tidepool, humdinger and neel. It is not a copy; it is an earlier version.
+- **Why it matters:** anyone who reads it to learn what CI does, or copies it into `.github/workflows`, silently loses the only place the site gate is enforced end to end. The claim check also degrades to a per-commit judgement, which `AGENTS.md` explicitly says is wrong for a split push.
+- **Proposed correction:** delete `tools/ci.yml`, or replace it with a pointer file that says the workflow lives in `.github/workflows/ci.yml`. If a copy is genuinely wanted, add a test that fails when the two files differ.
+- **Verification:** `diff tools/ci.yml .github/workflows/ci.yml` exits 0 (or `tools/ci.yml` no longer exists); README line 113 matches what the file is.
+
+## R-06 — CI cannot fail on a skipped test
+
+- **Severity:** Medium
+- **Location:** `.github/workflows/ci.yml:29` (`run: npm test`); contrast `tools/repo-gate.mjs` (a skip fails the gate)
+- **Problem:** `npm test` exits 0 with skipped tests. On this machine 40 of 599 tests skip when the browser binary is absent, and the suite still exits 0. CI installs Playwright first, so in a healthy run nothing skips — but if that install step degrades (registry flake, a changed package name, a cached image without the browser), CI stays green while 40 tests, including the collision and parity regressions, do not run.
+- **Why it matters:** the repo already decided a skip is a failure (`repo-gate` says so in as many words: "a machine without it cannot pass the gate"). CI, the "real gate" per AGENTS.md, does not apply that rule.
+- **Proposed correction:** after `npm test`, assert zero skips in CI (parse the TAP summary, or run `node tools/repo-gate.mjs --only test-N` style steps), or add `npm run repo-gate` as the CI test step and keep `npm test` for local use.
+- **Verification:** in a job without the browser, CI fails with a named skipped test instead of passing; with the browser installed, CI passes with `skipped 0`.
+
+## R-07 — A site with no security headers passes the security check
+
+- **Severity:** Medium
+- **Location:** `skills/web-security/check.mjs:116` (`process.exit(counts.HIGH ? 1 : 0)`)
+- **Problem:** "No security headers config found" is reported at MEDIUM, so a site folder with no CSP, HSTS, X-Content-Type-Options or Referrer-Policy prints `-> PASS` and the ship gate records `PASS web-security`. Measured: a fixture folder with one HTML page and no headers config returns `HIGH 0 MEDIUM 1 LOW 0 -> PASS`.
+- **Why it matters:** the directive's section 7 asks for security headers and CSP verification, and the gate is the last place a site is looked at. `PASS` reads as "security checked" to the person signing off.
+- **Proposed correction:** either promote "no headers config at all" to HIGH for a folder that is being shipped (the check already distinguishes a folder scan from a `--url` scan), or have the gate treat a MEDIUM security finding as a WARN it prints in the verdict line rather than a clean PASS.
+- **Verification:** the fixture above makes the gate print a security warning or fail; `showcase/neel` (which has a headers config or none) shows the same behaviour it does today; a test in `tests/web-security-check.test.mjs` covers the no-config case.
+
+## R-08 — One guide exists but is not in the search index, and validate passes
+
+- **Severity:** Medium
+- **Location:** `guidance/skills/modern-web-guidance/guides/built-in-ai/prompt-api.md`; `guidance/skills/modern-web-guidance/gen/guides.json`; `tools/validate.mjs:48-51`
+- **Problem:** 215 guide files exist; `gen/guides.json` holds 214 ids; `prompt-api` is the one id missing, so `guidance search` can never return that guide by id (a search for "prompt api" returns `language-model`, `webmcp` and `agentic-javascript-tools` instead). `validate.mjs` prints both numbers and only fails below 200, so the mismatch is visible and ignored. README's "214 modern-web guides" is the index count, not the file count.
+- **Why it matters:** the guidance CLI is the repo's "check the platform pattern before writing UI" step. A guide that cannot be found by its own id is a silent hole in that step, and the count in three documents is one number off from what is on disk.
+- **Proposed correction:** regenerate the index (`npm run update-guidance` with network, or add the entry by hand from the file's frontmatter), and make `validate.mjs` fail when the file count and the index count differ, naming the missing ids.
+- **Verification:** `node -e` comparing `guides/**/*.md` basenames to `gen/guides.json` ids returns an empty difference; `node tools/guidance.mjs search "prompt api"` returns `prompt-api`; `npm run validate` still passes.
+
+## R-09 — Two checkers own the same literal rules
+
+- **Severity:** Medium
+- **Location:** `skills/premium-tiers.../scripts/tier-check.mjs` (red flags: banned AI/neon hex, pure black/white, em dash in visible copy) and `skills/taste-skill/scripts/copy-lint.mjs` (`copy-em-dash`, `copy-ai-mention`, `copy-proof-figure`)
+- **Problem:** the em dash, the AI mention and the unsourced proof figure are each checked twice, by two scripts with different scopes, different allow lists and different severities. Measured on one fixture: copy-lint returned `FAIL copy-em-dash` and tier-check returned `RED FLAG em dash in visible copy` for the same sentence. `slop-check`'s own header states the rule the repo follows elsewhere: copy rules stay in copy-lint "to avoid two sources of truth".
+- **Why it matters:** two owners of one rule drift. A fix to one allow list (say, an em dash inside a code block) leaves the other flagging it, and the gate then depends on which checker a route happens to run.
+- **Proposed correction:** give each literal one owner. Copy-lint owns the words; tier-check keeps only the colour and asset red flags and cites copy-lint for the copy ones, or vice versa, with the decision recorded in both headers.
+- **Verification:** a fixture with an em dash fails in exactly one checker; `grep -rn "em dash" skills/*/scripts/*.mjs` shows one implementation and one citation.
+
+## R-10 — The route-cost figures in ENFORCEMENT.md are stale
+
+- **Severity:** Low
+- **Location:** `docs/ENFORCEMENT.md:30`
+- **Problem:** the table says "normal 1,551 lines, 112,149 characters … advanced 5,350 lines, 357,001 … premium 6,003 lines, 405,512", measured 9 Dec 2026. Measured today on this commit: normal **1,514** lines; advanced **5,279** lines and **361,834** characters; premium **5,923** lines and **410,329** characters. Lines fell and characters rose, so the two figures disagree in opposite directions.
+- **Why it matters:** the numbers are how an agent and its owner decide what a route costs in context, and the token estimates (28k / 89k / 101k) are derived from them. A 2% drift is small, but the table is presented as a measurement, so it invites being quoted.
+- **Proposed correction:** re-measure and stamp the date, or generate the row from `route.mjs` in a script so it cannot drift.
+- **Verification:** a script prints the three line and character totals and they match the table; the table's date matches the last commit that changed a routed SKILL.md.
+
+## R-11 — The enforced/not-enforced map omits the two rules that decide how a build looks
+
+- **Severity:** Low
+- **Location:** `docs/ENFORCEMENT.md` (whole file)
+- **Problem:** the page lists what `npm test` and `npm run validate` enforce and what is "written only". The animation rule, the pill-button and one-colour items, and the reference classification appear in neither list — although two of them are checklist items that fail a build, and one is a rule with no checker at all.
+- **Why it matters:** this page is the honest map of what is real. The three highest-stakes judgement rules are missing from it, so a reader concludes the map is complete when it is not.
+- **Proposed correction:** add all three, each with its home (checklist item, prose rule, or gate WARN) and what would make it fail.
+- **Verification:** every rule the quality gate states appears in exactly one of the page's two lists; a test can assert the checklist headings are all named.
+
+## R-12 — The largest checker in the repo never runs on a shipping site
+
+- **Severity:** Low
+- **Location:** `skills/taste-skill/scripts/consistency.mjs` (11,560 lines), exercised by `tests/consistency-*.test.mjs` only
+- **Problem:** consistency.mjs sweeps a real browser for the faults a reviewer marks by eye — including a link that goes to `#`, which nothing else catches — and its own header says it is not part of the ship gate. It runs on fixtures in `npm test`, never on the site being shipped.
+- **Why it matters:** the repo's most capable rendered check is disconnected from the moment a site is called done. It is not a false claim (the header says so), but the capability is idle where it would matter most.
+- **Proposed correction:** either wire it into `ship-gate` for showcase-tier sites with a documented time budget, or state in `docs/ENFORCEMENT.md` that it is a per-page tool a builder must run and record.
+- **Verification:** `node tools/ship-gate.mjs showcase/tidepool --tier normal` either runs it and names it, or the enforcement page names it as a required manual step.
+
+## R-13 — Two checkers that block a launch are invisible to the gate
+
+- **Severity:** Low
+- **Location:** `skills/pre-launch-checks/scripts/harden-check.mjs` and `skills/pre-launch-checks/SKILL.md:29` ("always run on sites with text or forms; any FAIL blocks launch"); `skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs` and the route's step 14 gate ("budget-check inside the tier budget; LCP <= 2.5 s, CLS <= 0.1, INP <= 200 ms measured"); `tools/ship-gate.mjs:59-65`
+- **Problem:** both checks are requirements, not suggestions: the skill says a `harden-check` FAIL blocks a launch, and the route's step 14 gate requires a measured budget run. Neither is a step in `ship-gate`, so `GATE: PASS` can be produced on a site where neither ever ran, and nothing in the gate's report says so. Measured: `route.mjs` names `budget-check` twice and `harden-check` not at all; `ship-gate` names neither.
+- **Why it matters:** the directive's sections 5 and 13 ask for real performance measurement before a site is called done, and the gate is where "done" is decided. A step gate in the route is a sentence an agent can skip; the gate's report is the only artifact a reviewer reads afterwards.
+- **Proposed correction:** add both to the gate for a site folder (`budget-check` needs a served URL, which the gate already creates for parity), or have the gate print a NOTRUN line for each with the command to run, so an absent measurement is visible in the verdict rather than absent from it.
+- **Verification:** a shipped showcase shows a measured LCP/CLS line and a harden-check result in `.build/gate-report.json`, or the gate prints them as NOTRUN; a fixture with no long-text protection does not reach a clean `GATE: PASS` without that being named.
+
+## R-14 — A read receipt covers SKILL.md, not the skill
+
+- **Severity:** Low
+- **Location:** `tools/read-receipt.mjs` (hashes `skills/<name>/SKILL.md`), `tools/ship-gate.mjs` (compares that hash)
+- **Problem:** the receipt is a sha256 of the SKILL.md only. A skill's rules live in SKILL.md, but its behaviour lives in `scripts/`. Editing `slop-rules.mjs`, `copy-lint.mjs` or `a11y-check.mjs` leaves every receipt valid, so the gate can pass on a route the agent read before those files changed. The docs say "its SKILL.md has not changed since", so the claim is honest; the gate's purpose is not fully served.
+- **Why it matters:** the receipt exists to stop a build being gated against rules the agent never read. A rules change in a script is exactly that case.
+- **Proposed correction:** hash the skill folder's `SKILL.md` plus every file under `scripts/` and the skill's `references/`, and print which files are covered. Keep the ACK code as is.
+- **Verification:** editing a script under a routed skill invalidates its receipt and the gate names the skill; an unchanged tree still passes with the committed receipts.
+
+## R-15 — START-HERE names the three showcases by metaphor, not by folder
+
+- **Severity:** Low
+- **Location:** `START-HERE.md:31`
+- **Problem:** the line reads "3 full example builds (a groovebox, a tide clock, an ink house)" without the folder names `showcase/humdinger`, `showcase/tidepool`, `showcase/neel`. The mapping lives only in `showcase/README.md`.
+- **Why it matters:** START-HERE is the entry point every agent is told to read first; a build that wants to look at the finished example has to guess which folder is the groovebox.
+- **Proposed correction:** name the folders in the line.
+- **Verification:** `grep -n "humdinger\|tidepool\|neel" START-HERE.md` returns the line.
+
+## R-16 — Sixteen of 43 skills are never named by the router
+
+- **Severity:** Low
+- **Location:** `skills/premium-website-playbook/scripts/route.mjs`
+- **Problem:** sixteen skills are not named anywhere in the router, on any tier, with any flag: `anti-ui-slop`, `asset-sources-and-licence-check`, `backend-security-gate`, `effectcraft-compositing`, `emil-design-engineering`, `figma-to-code-workflow`, `gravitas-thinking`, `kit-packaging-and-handoff`, `motion-graphics-blender`, `pre-launch-checks`, `product-hero-system`, `reference-frame-breakdown`, `reference-to-video`, `sound-design`, `vercel-web-design-guidelines`, `video-editing-reels`. Each is linked from START-HERE, so none is lost, but an agent that follows `route.mjs` — which AGENTS.md names as the way to pick the route — never sees them.
+- **Why it matters:** `anti-ui-slop` and `pre-launch-checks` are the two whose checkers the gate half-uses (R-02, R-13), and `gravitas-thinking` is in AGENTS.md's own read order, so the omission is uneven rather than deliberate. A router that names 27 of 43 skills should say what the other 16 are for.
+- **Proposed correction:** add the ones a build should always consult to the route's step list with a one-line trigger, or state in `docs/ENFORCEMENT.md` that a route is a minimum and list the sixteen by trigger ("when the build needs audio, when a client asks for a kit handover, when the page has a video reference").
+- **Verification:** `route.mjs` names each skill it expects, or the enforcement page lists all sixteen with the trigger that calls them; a test can assert every skill folder is either routed or named in that list.
+
+## R-17 — There is no type checking anywhere, and the directive asks for it
+
+- **Severity:** Info (decision needed)
+- **Location:** repository-wide; `package.json` has no `typescript`, no `checkJs`, no JSDoc-typed entry points
+- **Problem:** the directive's section 7 lists "TypeScript correctness" among the production-engineering requirements. The repo is deliberately plain JS with zero dependencies, and README says so.
+- **Why it matters:** this is a conflict between a stated engineering goal and the repo's stated identity, so it is the owner's call, not a defect to fix silently. A partial answer exists and is cheap: `tsc --checkJs` with JSDoc annotations over `tools/` and `bin/` would catch the class of bug the checkers cannot (a wrong field name in a JSON contract), without adding a runtime dependency.
+- **Proposed correction:** decide one of: (a) add `tsc --noEmit --checkJs` as a dev-only step in `repo-gate`, no runtime dependency; (b) record in README that type checking is out of scope by design, so the gap is stated rather than implied.
+- **Verification:** whichever is chosen is visible in `package.json` scripts and in `docs/ENFORCEMENT.md`.
+
+## R-18 — No dependency-vulnerability check in CI
+
+- **Severity:** Info
+- **Location:** `.github/workflows/ci.yml`; `skills/qa-harness/package.json` (Playwright) and `examples/react-framer-motion/` (React, Vite, framer-motion)
+- **Problem:** the root has no dependencies, but two sub-projects do, and CI installs one of them without an audit step. `npm audit` is not run anywhere.
+- **Why it matters:** the directive's section 7 asks for dependency vulnerability checks. The exposure is small (a dev-only browser driver and an example), which is why this is Info rather than Medium.
+- **Proposed correction:** add `npm audit --audit-level=high` for `skills/qa-harness` (and the React example, if it is installed in CI) as a non-blocking report first, then blocking once it is clean.
+- **Verification:** CI prints an audit result for both sub-projects; a seeded vulnerable dependency fails the step.
+
+## R-19 — `push.sh` cannot repair a forced `core.hooksPath`
+
+- **Severity:** Info
+- **Location:** `tools/push.sh` (the hooks banner); this environment
+- **Problem:** where the environment sets `GIT_CONFIG_PARAMETERS='core.hookspath'='/dev/null'`, `git config core.hooksPath .githooks` has no effect and no pre-push hook runs. The script detects this, warns in as many words and tells the reader to push through the script only — so the behaviour is honest. But the protection it advertises (a bare `git push` is gated after one run) silently does not hold in such an environment.
+- **Why it matters:** the push path is where the repo's evidence chain starts; a sandbox that sets this variable gets the accidental-push protection and not the hook.
+- **Proposed correction:** none required for correctness. Worth one line in `AGENTS.md` naming `GIT_CONFIG_PARAMETERS` as the variable that can defeat it, since it is already mentioned but easy to miss in the middle of a long paragraph.
+- **Verification:** `bash tools/push.sh --push-only` in such an environment prints the warning and refuses to claim the hook is active.
+
+---
+
+## What was checked and found sound
+
+Recorded so the repair plan does not spend effort on non-defects: the guide count and package size claims are exact; `npm test` is 0 failures; the ship gate's INCOMPLETE path works; the ADVANCED bundle number reproduces byte for byte; the read receipts are current for all three showcases; every component has a credit file and reduced-motion handling; every skill has a valid frontmatter; no documented command failed silently; the static checkers caught every defect I planted in a fixture page.
