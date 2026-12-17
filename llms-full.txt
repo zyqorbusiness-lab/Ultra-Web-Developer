@@ -345,8 +345,12 @@ carry - which is exactly how A263 reached CI red: the local gate regenerated `ll
 regeneration, and the commit did not have it.
 
 The mechanism is now the gate's `tree-clean` step rather than this paragraph: it runs straight after `build-llms` and
-fails if `git status --porcelain` is not empty, naming the paths that changed. Run the generators, then commit what they
-wrote. The same rule covers anything else generated later.
+fails if `git diff --name-only` is not empty - anything the generators wrote that is not staged, which a commit cannot
+carry. Run the generators, then stage and commit what they wrote. The same rule covers anything else generated later.
+
+**A manual gate run stages first.** `tools/push.sh` runs `git add -A` before the gate, so its path passes by
+construction. A manual `npm run repo-gate` on a tree with unstaged edits fails at step 2 by design, and the message says
+so: run `git add -A`, then the gate. That is the documented requirement, not a hole.
 
 
 ======== WORKFLOW.md ========

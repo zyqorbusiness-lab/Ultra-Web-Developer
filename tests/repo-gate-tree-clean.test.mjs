@@ -1,7 +1,12 @@
-// A generator that rewrites a tracked file and leaves it uncommitted makes the gate pass on a tree that is not the tree
-// being pushed: the tests read the regenerated copy, the commit does not carry it, and CI - which regenerates nothing
-// before testing - goes red. That is how A263 reached CI. This fixture is the smallest version of it: a stub generator
-// that appends to a tracked file must fail the gate and be named, and a generator that changes nothing must pass.
+// Written from the caller's side: what a person actually does at a terminal, not what the step's function does.
+//
+// The check exists because A263 pushed a commit that did not carry the file its own generator wrote: locally build-llms
+// rewrote llms-full.txt, the suite passed against the rewrite, and CI - which regenerates nothing before testing - went
+// red. The first version of the step asked whether the tree was clean, which fails on tools/push.sh's own path because it
+// stages everything first (C305). The second version compared against a snapshot taken at startup, which could be beaten
+// by pressing up-arrow: the first run's rewrite became the second run's baseline, so run 2 passed and the ledger then
+// skipped the step for that tree forever (C306). The step is now `git diff --name-only` after the generators - unstaged
+// worktree changes - which is repeat-safe and needs no generator list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -27,46 +32,54 @@ const fixture = (llmsBody) => {
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"', typecheck: 'node -e "0"' } }, null, 1));
   fs.writeFileSync(path.join(dir, 'tests', 'a.test.mjs'), "import test from 'node:test';\ntest('a passes', () => {});\n");
   fs.writeFileSync(path.join(dir, 'llms-full.txt'), 'generated\n');
+  fs.writeFileSync(path.join(dir, 'README.md'), '# fixture\n');
   for (const a of [['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'fixture'], ['add', '-A'], ['commit', '-qm', 'fixture']]) sh(dir, 'git', a);
   return { dir, ledger: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gate-tree-clean-out-')), 'ledger.json') };
 };
 const gate = ({ dir, ledger }) => sh(dir, process.execPath, ['tools/repo-gate.mjs'], { GATE_LEDGER: ledger });
+// The rewrite a doc edit causes: the generator writes a tracked file and nobody stages it.
+const REWRITES = "import fs from 'node:fs'; fs.writeFileSync('llms-full.txt', 'regenerated'); console.log('llms built');";
 
-test('a generator that leaves a tracked file changed fails the gate and names the file', () => {
-  const f = fixture("import fs from 'node:fs'; fs.appendFileSync('llms-full.txt', 'generated'); console.log('llms built');" + '\n');
-  const r = gate(f);
-  assert.equal(r.status, 1, r.stderr);
-  assert.match(r.stderr, /tree-clean: FAIL/);
-  assert.match(r.stderr, /llms-full\.txt/);
-  // and it stops there rather than running the suite against the regenerated file
-  assert.doesNotMatch(r.stderr, /test-1: PASS/, r.stderr);
+test('a manual run after a doc edit fails, and keeps failing on the second run: one PASS is not permanent', () => {
+  const f = fixture(REWRITES);
+  // what a person does: edit a doc, run the gate to see if it is clean
+  fs.appendFileSync(path.join(f.dir, 'llms-full.txt'), 'a doc edit changed this\n');
+  const first = gate(f);
+  assert.equal(first.status, 1, first.stderr);
+  assert.match(first.stderr, /tree-clean: FAIL/);
+  assert.match(first.stderr, /llms-full\.txt/);
+  // and the second run, with nothing touched in between: the first run's own rewrite must not become the baseline
+  const second = gate(f);
+  assert.equal(second.status, 1, 'a second run on the same tree must fail too, not pass on the first run\'s rewrite');
+  assert.match(second.stderr, /tree-clean: FAIL/);
+  // and the suite never ran against the regenerated copy on either attempt
+  assert.doesNotMatch(first.stderr + second.stderr, /test-1: PASS/);
 });
 
-test('a generator that changes nothing passes, and the run goes on', () => {
+test('the push path passes: everything staged, and the generator changes nothing', () => {
   const f = fixture("console.log('llms built');\n");
+  fs.appendFileSync(path.join(f.dir, 'llms-full.txt'), 'caller edit\n');
+  sh(f.dir, 'git', ['add', '-A']);            // tools/push.sh does exactly this before the gate
   const r = gate(f);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /tree-clean: PASS/);
   assert.match(r.stderr, /test-1: PASS/);
 });
 
-// The case that broke it, and the one that matters: tools/push.sh runs `git add -A` and then this gate, so everything
-// being pushed is staged when tree-clean looks. A staged change the generators do not touch must pass (C305).
-test('a staged change plus a generator that changes nothing passes: the push path', () => {
-  const f = fixture("console.log('llms built');\n");
-  fs.appendFileSync(path.join(f.dir, 'llms-full.txt'), 'caller edit\n');
-  sh(f.dir, 'git', ['add', '-A']);
-  const r = gate(f);
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /tree-clean: PASS/);
-});
-
-test('a staged change the generator also rewrites still fails, and the path is named', () => {
-  const f = fixture("import fs from 'node:fs'; fs.appendFileSync('llms-full.txt', 'generated'); console.log('llms built');" + '\n');
+test('the push path still fails when the generator rewrites a file after it was staged', () => {
+  const f = fixture(REWRITES);
   fs.appendFileSync(path.join(f.dir, 'llms-full.txt'), 'caller edit\n');
   sh(f.dir, 'git', ['add', '-A']);
   const r = gate(f);
   assert.equal(r.status, 1, r.stderr);
   assert.match(r.stderr, /tree-clean: FAIL/);
   assert.match(r.stderr, /llms-full\.txt/);
+});
+
+test('an unstaged edit is the documented manual-run requirement, and the message says what to do', () => {
+  const f = fixture("console.log('llms built');\n");
+  fs.appendFileSync(path.join(f.dir, 'README.md'), 'edit\n');
+  const r = gate(f);
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /git add -A/, 'the message must name the fix, because a manual run has to stage first');
 });
