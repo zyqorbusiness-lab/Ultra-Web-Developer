@@ -18,7 +18,8 @@
 .hr-row{border-bottom:1px solid var(--line,rgb(0 0 0 / .15));position:relative}
 .hr-toggle{all:unset;box-sizing:border-box;display:grid;grid-template-columns:3.5ch minmax(0,1fr) auto;align-items:baseline;gap:18px;width:100%;padding:clamp(16px,2.4vw,26px) 4px;cursor:pointer}
 .hr-toggle:focus-visible{outline:2px solid var(--acc,#D9573B);outline-offset:-2px}
-.hr-n{font:400 12px/1 var(--mono,monospace);opacity:.6}
+/* Contrast (C312): .6 measured 3.57:1 for these 12px numerals; .72 measures 4.98:1. */
+.hr-n{font:400 12px/1 var(--mono,monospace);opacity:.72}
 .hr-t{font:720 clamp(28px,4.6vw,64px)/1 var(--display,system-ui);letter-spacing:-.035em;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .4s}
 .hr-m{font:400 12px/1.3 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;opacity:.7;text-align:right}
 .hr.is-hovering .hr-row:not(.is-hover) .hr-t{opacity:.3}

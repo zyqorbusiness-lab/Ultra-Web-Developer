@@ -23,7 +23,8 @@
 .mb.is-in .icon{transform:rotate(-45deg)}
 .mb.is-pressed,.mb:active{scale:.96}
 .mb:focus-visible{outline:2px solid var(--mb-fill);outline-offset:3px}
-.mb:disabled,.mb[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+/* .45 dimmed disabled labels to 3.29:1. .6 is the lowest that clears 4.5:1 on this fill (measured 4.53). */
+.mb:disabled,.mb[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
 .mb:disabled:active,.mb[aria-disabled="true"]:active{scale:none}
 .mb:disabled .mb-fill,.mb[aria-disabled="true"] .mb-fill{transform:scale(0)}
 /* touch: no hover states, a tap ripple instead */

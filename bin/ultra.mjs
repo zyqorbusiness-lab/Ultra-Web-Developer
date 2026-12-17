@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ultra: the Ultra Web Developer CLI. Zero dependencies; needs Node 22+.
 // list, install and doctor the skills from this package inside a target project.
-import { readdirSync, readFileSync, existsSync, mkdirSync, cpSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const USAGE = `ultra - Ultra Web Developer CLI
 
 Options:
   --to <dir>   target project (default: current directory)
-  --force      overwrite files that already exist
+  --force      replace the installed copy with this package's, pruning files you added
   --version    print the package version
   --help       this text
 `;
@@ -71,6 +71,11 @@ if (cmd === 'list') {
     const dest = join(destRoot, n);
     if (existsSync(dest) && !force) fail(`${dest} already exists (use --force to overwrite)`);
     mkdirSync(destRoot, { recursive: true });
+    // --force means the installed copy ends up identical to this package's, which is what doctor checks: a file you added
+    // and a file you edited are both mismatches, and cpSync overwrites but never prunes. So the folder is emptied first
+    // (C311 - the help text said "overwrite files that already exist", and a reader rightly expected doctor to come back
+    // clean afterwards).
+    if (force && existsSync(dest)) rmSync(dest, { recursive: true, force: true });
     cpSync(join(SKILLS, n), dest, { recursive: true });
     copied += walk(dest).length;
     console.log(`installed ${n} -> ${dest}`);

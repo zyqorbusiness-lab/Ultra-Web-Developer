@@ -47,7 +47,8 @@ export function orbitFan(el, opts = {}) {
       item.style.setProperty('--of-off', String(off));
       item.style.setProperty('--of-drop', String(dist * 20));
       item.style.setProperty('--of-s', String(Math.max(0.62, 1 - dist * 0.13)));
-      item.style.setProperty('--of-o', String(Math.max(0.35, 1 - dist * 0.22)));
+      // .65 is the floor that keeps an inactive item's label above 4.5:1 on this background (measured 4.55); .35 was 2.05:1.
+      item.style.setProperty('--of-o', String(Math.max(0.65, 1 - dist * 0.14)));
       item.style.setProperty('--of-z', String(10 - dist));
       item.setAttribute('aria-pressed', String(i === index));
     });

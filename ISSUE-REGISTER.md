@@ -379,3 +379,21 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Evidence:** `tests/quick-start.test.mjs`, 6 tests - `list` names skills with descriptions, install lands the files and doctor reports clean, doctor exits 1 on drift and on an extra file and `--force` restores, the CLI changes nothing in the repository it runs from, the package's `files` list is exactly `bin` and `skills` (so the guide's sentence stays true), and every `ultra-web-developer <verb>` in the guide is a verb the CLI has.
 - **Status: FIXED.**
 
+## R-32 - `--force` overwrote files but never removed the ones you added, so `doctor` stayed red
+
+- **Severity:** Medium
+- **Location:** `bin/ultra.mjs`, the `install` branch.
+- **Problem:** `--force` copied the package's files over the installed copy and left everything else in place. A reader who ran `install <name> --to . --force` after adding a file of their own got `extra: EXTRA.md` from `doctor` and a non-zero exit, which is the one thing `--force` exists to prevent. The test then hid it: it deleted the extra file itself with `rmSync` before running `--force`, so the check passed on a state no caller is ever in.
+- **Fix:** `--force` removes the installed directory and copies the package's copy in its place, so the result is the package's tree and nothing else. The help text now says "replace the installed copy with this package's, pruning files you added" rather than "overwrite".
+- **Evidence:** `tests/quick-start.test.mjs` - the extra file is no longer removed by the test; after `--force`, `existsSync(EXTRA.md)` must be false and `doctor` must exit 0. 6 tests, 0 fail. Run by hand: `install --force` prints `1 skill(s), 5 files.` and `doctor` prints clean.
+- **Status: FIXED.**
+
+## R-33 - Two component pages put text below the contrast floor, and nothing ran the corpus
+
+- **Severity:** Medium
+- **Location:** `components/quote-carousel/quote-carousel.css`, `components/quote-carousel/index.html`, `components/image-trail/image-trail.css`, and five components fixed in the same pass (`orbit-fan`, `magnetic-button`, `page-transition`, `footer-wordmark`, `sticky-story`).
+- **Problem:** the reduced-motion and dim states are painted with CSS `opacity`, and several dim factors were chosen for depth with no contrast figure behind them. On `#ECE4D4` the quote carousel's inactive slide measured 3.57:1 for its 12px numerals and 4.47:1 for its caption, and its accent `#6E8B74` measured 2.96:1 on the same ground; image-trail's 12px numerals at `opacity:.6` measured 3.57:1. Each fix was verified on its own page, which is how two of them survived to a second round: no check ran the whole set.
+- **Fix:** quote-carousel's slide dim `.5` to `.72` (4.72:1), its caption `.7` to `.72`, and its accent `#6E8B74` to `#566C5A` (4.50:1); image-trail's numerals `.6` to `.72` (4.98:1). No acceptance-marker mechanism was added and no rule was softened.
+- **Evidence:** the full corpus - `node skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs components --pages <all 16>` - now reports **0 FAIL contrast** and `VERDICT: PASS` over 16 pages, 3 passes each (desktop, reduced motion, phone). `tests/component-contrast-corpus.test.mjs` runs that corpus and fails on any finding, naming it; it is 1 test and passes.
+- **Still to check by eye:** the run leaves 130 text blocks on images, glass or media, which the checker reports rather than judges; that is unchanged by this fix and is listed as unverified in the report.
+- **Status: FIXED.**

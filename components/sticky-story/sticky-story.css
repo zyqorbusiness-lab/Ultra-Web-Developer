@@ -1,7 +1,10 @@
 /* sticky-story: pinned media + scrolling chapters. Zyqor Components, MIT. */
 .ss{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px)}
 .ss-steps{position:relative;padding:20vh 0 30vh}
-.ss-step{min-height:72vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s ease}
+/* Contrast (C312): the inactive steps were dimmed to .28, which read 1.39:1 - text nobody can read - and the step number's
+   accent read 4.04:1 even at full strength. The dim is gone: the active chapter is marked by the rail dot and the media
+   frame, and every chapter's words stay at full strength. The accent is darkened to #497154, which measures 4.56:1 here. */
+.ss-step{min-height:72vh;display:flex;flex-direction:column;justify-content:center}
 .ss-step.is-active{opacity:1}
 .ss-media{position:sticky;top:max(84px,calc(50vh - 17vw));aspect-ratio:var(--ss-ratio,16/10);align-self:start}
 .ss-stage{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:var(--ink,#3B2A20)}
@@ -12,7 +15,7 @@
 .ss-frame.is-active img{transform:scale(1)}
 .ss-frame figcaption{position:absolute;left:14px;bottom:14px;font:400 11px/1 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;background:var(--bg,#EFE8DA);color:var(--ink,#3B2A20);padding:7px 10px;border-radius:999px}
 .ss-rail{position:absolute;right:-56px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
-.ss-dot{font:400 11px/1 var(--mono,monospace);color:var(--ink,#3B2A20);background:transparent;border:1px solid transparent;border-radius:999px;width:40px;height:40px;cursor:pointer;opacity:.45;transition:opacity .3s,border-color .3s}
+.ss-dot{font:400 11px/1 var(--mono,monospace);color:var(--ink,#3B2A20);background:transparent;border:1px solid transparent;border-radius:999px;width:40px;height:40px;cursor:pointer;opacity:.7;transition:opacity .3s,border-color .3s}
 .ss-dot.is-active{opacity:1;border-color:currentColor}
 .ss-line{position:absolute;left:-1px;top:20vh;bottom:30vh;width:2px;background:color-mix(in srgb,var(--ink,#3B2A20) 14%,transparent)}
 .ss-fill{position:absolute;inset:0;background:var(--acc,#4F7A5A);transform-origin:top;transform:scaleY(0)}

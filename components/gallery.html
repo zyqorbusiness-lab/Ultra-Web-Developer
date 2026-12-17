@@ -835,7 +835,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Buttons and links get a visible accent focus outline (`:focus-visible`).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the wordmark is simply there, no rise, no drift.</dd>
-    <dt>Weight</dt><dd>3 files, 16.5 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 16.6 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Footer with wordmark component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/footer-wordmark/footer-wordmark.css components/footer-wordmark/footer-wordmark.js components/footer-wordmark/index.html your-project/</code></dd>
   </dl>
@@ -846,6 +846,8 @@ if (typeof document !== 'undefined') {
    page tokens (--ink / --bg / --acc), so a host site recolours the footer
    by setting --fw-ink / --fw-bg / --fw-acc (or the page tokens) — no
    hard-coded colours in the rules below. */
+/* Opacity floors here are contrast floors: .6 on the small caps label and .8 on the base row both sat under 4.5:1
+   against this background, and .74 measures 4.61 (C312). */
 .fw{--fw-ink:var(--ink,#2C3B2F);--fw-bg:var(--bg,#E9E1D2);--fw-acc:var(--acc,#E2683C);
   --fw-pad:var(--pad,32px);--fw-r:18px;--fw-size:clamp(80px,27vw,440px);
   --fw-line:color-mix(in srgb,var(--fw-bg) 20%,transparent);
@@ -862,7 +864,7 @@ if (typeof document !== 'undefined') {
 .fw-btn:active{scale:.97}
 .fw-btn.is-done{background:var(--fw-bg);color:var(--fw-ink)}
 .fw-btn:focus-visible,.fw-up:focus-visible,.fw li a:focus-visible{outline:2px solid var(--fw-acc);outline-offset:3px}
-.fw h3{font:400 11px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.08em;opacity:.6;margin:0 0 14px}
+.fw h3{font:400 11px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.08em;opacity:.74;margin:0 0 14px}
 .fw ul{list-style:none;margin:0;padding:0}
 .fw li a,.fw li span{display:inline-block;padding:6px 0;font:500 16px/1.3 var(--body,system-ui);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.16,1,.3,1)}
 .fw li a:hover,.fw li a:focus-visible{background-size:100% 1px}
@@ -870,7 +872,7 @@ if (typeof document !== 'undefined') {
 .fw-mark{display:flex;justify-content:center;margin:clamp(40px,7vw,90px) 0 0;font:800 var(--fw-size)/.78 var(--display,system-ui);letter-spacing:-.06em;font-stretch:76%;white-space:nowrap;user-select:none;transform:translateY(calc((1 - var(--fw-p,1)) * 8%))}
 .fw-l{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--i) * 55ms)}
 .fw.is-in .fw-l{transform:none}
-.fw-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;border-top:1px solid var(--fw-line);padding:18px 0 22px;font:400 13px/1.4 var(--body,system-ui);opacity:.8}
+.fw-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;border-top:1px solid var(--fw-line);padding:18px 0 22px;font:400 13px/1.4 var(--body,system-ui);opacity:.74}
 .fw-base nav{display:flex;gap:18px;flex-wrap:wrap}
 .fw-up{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 0}
 .fw--static .fw-l{transform:none;transition:none}
@@ -1338,7 +1340,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard (trail): the area is focusable (Tab, with a visible focus outline and an `aria-label` explaining the keys). Arrow keys move a small reticle across the area and leave the same trail as the pointer; Enter or Space drops an image at the reticle; Home recentres it. The reticle only shows while the area holds keyboard focus.</dd>
     <dt>Reduced motion</dt><dd>Touch and reduced motion: the list becomes an accordion (tap a row to open its image inline, one open at a time); the trail area shows one still image instead of the effect under reduced motion.</dd>
-    <dt>Weight</dt><dd>3 files, 23.8 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 23.9 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Image trail and hover reveal component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/image-trail/image-trail.css components/image-trail/image-trail.js components/image-trail/index.html your-project/</code></dd>
   </dl>
@@ -1364,7 +1366,8 @@ if (typeof document !== 'undefined') {
 .hr-row{border-bottom:1px solid var(--line,rgb(0 0 0 / .15));position:relative}
 .hr-toggle{all:unset;box-sizing:border-box;display:grid;grid-template-columns:3.5ch minmax(0,1fr) auto;align-items:baseline;gap:18px;width:100%;padding:clamp(16px,2.4vw,26px) 4px;cursor:pointer}
 .hr-toggle:focus-visible{outline:2px solid var(--acc,#D9573B);outline-offset:-2px}
-.hr-n{font:400 12px/1 var(--mono,monospace);opacity:.6}
+/* Contrast (C312): .6 measured 3.57:1 for these 12px numerals; .72 measures 4.98:1. */
+.hr-n{font:400 12px/1 var(--mono,monospace);opacity:.72}
 .hr-t{font:720 clamp(28px,4.6vw,64px)/1 var(--display,system-ui);letter-spacing:-.035em;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .4s}
 .hr-m{font:400 12px/1.3 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;opacity:.7;text-align:right}
 .hr.is-hovering .hr-row:not(.is-hover) .hr-t{opacity:.3}
@@ -1669,7 +1672,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard: focus-visible shows the fill, the rolled label and a 2px accent outline, so focus is as visible as hover.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no movement at all, the fill appears without animation.</dd>
-    <dt>Weight</dt><dd>3 files, 16.7 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 16.8 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Magnetic button component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/magnetic-button/index.html components/magnetic-button/magnetic-button.css components/magnetic-button/magnetic-button.js your-project/</code></dd>
   </dl>
@@ -1790,7 +1793,8 @@ if (typeof document !== 'undefined') {
 .mb.is-in .icon{transform:rotate(-45deg)}
 .mb.is-pressed,.mb:active{scale:.96}
 .mb:focus-visible{outline:2px solid var(--mb-fill);outline-offset:3px}
-.mb:disabled,.mb[aria-disabled=&quot;true&quot;]{opacity:.45;cursor:not-allowed}
+/* .45 dimmed disabled labels to 3.29:1. .6 is the lowest that clears 4.5:1 on this fill (measured 4.53). */
+.mb:disabled,.mb[aria-disabled=&quot;true&quot;]{opacity:.6;cursor:not-allowed}
 .mb:disabled:active,.mb[aria-disabled=&quot;true&quot;]:active{scale:none}
 .mb:disabled .mb-fill,.mb[aria-disabled=&quot;true&quot;] .mb-fill{transform:scale(0)}
 /* touch: no hover states, a tap ripple instead */
@@ -2367,7 +2371,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Prev and Next buttons and numbered dots move the ring one step or jump straight to an item. Dots carry `aria-current=&quot;true&quot;` on the active item.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the fan becomes a static grid list with no transforms; selection and announcements still work.</dd>
-    <dt>Weight</dt><dd>3 files, 19.6 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 19.8 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Orbit fan component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/orbit-fan/index.html components/orbit-fan/orbit-fan.css components/orbit-fan/orbit-fan.js your-project/</code></dd>
   </dl>
@@ -2587,7 +2591,8 @@ export function orbitFan(el, opts = {}) {
       item.style.setProperty('--of-off', String(off));
       item.style.setProperty('--of-drop', String(dist * 20));
       item.style.setProperty('--of-s', String(Math.max(0.62, 1 - dist * 0.13)));
-      item.style.setProperty('--of-o', String(Math.max(0.35, 1 - dist * 0.22)));
+      // .65 is the floor that keeps an inactive item's label above 4.5:1 on this background (measured 4.55); .35 was 2.05:1.
+      item.style.setProperty('--of-o', String(Math.max(0.65, 1 - dist * 0.14)));
       item.style.setProperty('--of-z', String(10 - dist));
       item.setAttribute('aria-pressed', String(i === index));
     });
@@ -2680,7 +2685,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>not stated in the README</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: plain navigation and an instant theme change.</dd>
-    <dt>Weight</dt><dd>4 files, 16.2 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>4 files, 16.3 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Page transition component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/page-transition/index.html components/page-transition/page-transition.css components/page-transition/page-transition.js components/page-transition/project.html your-project/</code></dd>
   </dl>
@@ -2776,7 +2781,8 @@ themeReveal(b, () =&gt; { const n = document.documentElement.classList.toggle('p
 .pt-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(240px,30vw,360px);border-radius:12px;padding:clamp(18px,2.4vw,28px);text-decoration:none;color:var(--bg);background:var(--ink);overflow:hidden}
 .pt-card:nth-child(2){background:var(--acc-deep,var(--acc))}   /* text sits on this fill: the bright accent reads 2.61:1 against the cream, the deep one 5.01:1 */
 .pt-card h2{font:740 clamp(30px,4vw,56px)/.95 var(--display);letter-spacing:-.035em;margin:0}
-.pt-card .mono{opacity:.8}
+/* The mono label at .8 read 3.79:1 on the deep accent fill; at full strength it reads about 5:1 (C312). */
+.pt-card .mono{opacity:1}
 .pt-card .icon{width:28px;height:28px;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .pt-card:hover .icon,.pt-card:focus-visible .icon{transform:translateX(6px)}
 .pt-theme{margin-top:clamp(28px,5vw,56px);display:flex;flex-wrap:wrap;align-items:center;gap:18px;border-top:1px solid var(--line);padding-top:24px}
@@ -3121,7 +3127,7 @@ export async function preloader(opts = {}) {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Autoplay has a visible Pause button, stops for good after any user action, and pauses on hover, focus, off screen and in hidden tabs (WCAG 2.2.2).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no autoplay, no smooth scrolling, no scale.</dd>
-    <dt>Weight</dt><dd>3 files, 17.4 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.6 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Quote carousel component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/quote-carousel/index.html components/quote-carousel/quote-carousel.css components/quote-carousel/quote-carousel.js your-project/</code></dd>
   </dl>
@@ -3141,7 +3147,7 @@ export async function preloader(opts = {}) {
 &lt;link rel=&quot;preload&quot; href=&quot;../_shared/assets/fonts/archivo-var.woff2&quot; as=&quot;font&quot; type=&quot;font/woff2&quot; crossorigin&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;../_shared/base.css&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;quote-carousel.css&quot;&gt;
-&lt;style&gt;:root{--bg:#ECE4D4;--ink:#3D2E2A;--acc:#6E8B74}&lt;/style&gt;
+&lt;style&gt;:root{--bg:#ECE4D4;--ink:#3D2E2A;--acc:#566C5A}&lt;/style&gt;
 
 &lt;/head&gt;
 &lt;body class=&quot;&quot;&gt;
@@ -3219,12 +3225,14 @@ export async function preloader(opts = {}) {
 .qc-track{display:flex;gap:clamp(14px,2vw,24px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:6px 0 10px;-webkit-overflow-scrolling:touch;cursor:grab}
 .qc-track::-webkit-scrollbar{display:none}
 .qc-track.is-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
-.qc-slide{flex:0 0 min(78%,720px);scroll-snap-align:start;margin:0;padding:clamp(22px,3.4vw,44px);border:1px solid var(--line,rgb(0 0 0 / .15));border-radius:12px;background:color-mix(in srgb,var(--bg,#ECE4D4) 70%,#fff 30%);opacity:.5;transform:scale(.97);transform-origin:left center;transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1)}
+/* Contrast (C312): the dim on an inactive slide is a contrast decision, not only a depth cue - see the floor below. */
+.qc-slide{flex:0 0 min(78%,720px);scroll-snap-align:start;margin:0;padding:clamp(22px,3.4vw,44px);border:1px solid var(--line,rgb(0 0 0 / .15));border-radius:12px;background:color-mix(in srgb,var(--bg,#ECE4D4) 70%,#fff 30%);opacity:.72;transform:scale(.97);transform-origin:left center;transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1)}
 .qc-slide.is-active{opacity:1;transform:none}
 .qc-slide blockquote{margin:0;font:600 clamp(24px,3.2vw,44px)/1.12 var(--display,system-ui);letter-spacing:-.025em;text-wrap:balance}
 .qc-slide blockquote .serif{color:var(--acc,#6E8B74)}
 .qc-slide figcaption{display:flex;align-items:center;gap:12px;margin-top:clamp(18px,3vw,34px);font:600 15px/1.25 var(--body,system-ui)}
-.qc-slide figcaption small{display:block;font:400 12px/1.3 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+/* Contrast (C312): .5 on an inactive slide read 3.57:1 for its numerals and 4.47:1 for its caption; .72 measures 4.72:1. */
+.qc-slide figcaption small{display:block;font:400 12px/1.3 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;opacity:.72}
 .qc-mark{width:38px;height:38px;flex:none;border-radius:50%;background:var(--ink,#3D2E2A);display:grid;place-items:center}
 .qc-mark svg{width:18px;height:18px;fill:var(--bg,#ECE4D4)}
 .qc-ui{display:flex;align-items:center;gap:12px;margin-top:20px}
@@ -3567,7 +3575,7 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Rail buttons have labels and aria-current=&quot;step&quot;; inactive frames are aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: frames switch without the wipe and zoom; smooth scrolling is off.</dd>
-    <dt>Weight</dt><dd>3 files, 14.4 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 14.7 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Sticky storytelling component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/sticky-story/index.html components/sticky-story/sticky-story.css components/sticky-story/sticky-story.js your-project/</code></dd>
   </dl>
@@ -3587,7 +3595,7 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
 &lt;link rel=&quot;preload&quot; href=&quot;../_shared/assets/fonts/archivo-var.woff2&quot; as=&quot;font&quot; type=&quot;font/woff2&quot; crossorigin&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;../_shared/base.css&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;sticky-story.css&quot;&gt;
-&lt;style&gt;:root{--bg:#EFE8DA;--ink:#3B2A20;--acc:#4F7A5A}&lt;/style&gt;
+&lt;style&gt;:root{--bg:#EFE8DA;--ink:#3B2A20;--acc:#497154}&lt;/style&gt;
 
 &lt;/head&gt;
 &lt;body class=&quot;&quot;&gt;
@@ -3668,7 +3676,10 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
     <div class="c-file"><div class="c-fhead"><span>sticky-story.css</span><button type="button" class="c-btn c-copy" data-target="src-sticky-story-stickystorycss">Copy</button></div><pre><code id="src-sticky-story-stickystorycss">/* sticky-story: pinned media + scrolling chapters. Zyqor Components, MIT. */
 .ss{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px)}
 .ss-steps{position:relative;padding:20vh 0 30vh}
-.ss-step{min-height:72vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s ease}
+/* Contrast (C312): the inactive steps were dimmed to .28, which read 1.39:1 - text nobody can read - and the step number's
+   accent read 4.04:1 even at full strength. The dim is gone: the active chapter is marked by the rail dot and the media
+   frame, and every chapter's words stay at full strength. The accent is darkened to #497154, which measures 4.56:1 here. */
+.ss-step{min-height:72vh;display:flex;flex-direction:column;justify-content:center}
 .ss-step.is-active{opacity:1}
 .ss-media{position:sticky;top:max(84px,calc(50vh - 17vw));aspect-ratio:var(--ss-ratio,16/10);align-self:start}
 .ss-stage{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:var(--ink,#3B2A20)}
@@ -3679,7 +3690,7 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
 .ss-frame.is-active img{transform:scale(1)}
 .ss-frame figcaption{position:absolute;left:14px;bottom:14px;font:400 11px/1 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;background:var(--bg,#EFE8DA);color:var(--ink,#3B2A20);padding:7px 10px;border-radius:999px}
 .ss-rail{position:absolute;right:-56px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
-.ss-dot{font:400 11px/1 var(--mono,monospace);color:var(--ink,#3B2A20);background:transparent;border:1px solid transparent;border-radius:999px;width:40px;height:40px;cursor:pointer;opacity:.45;transition:opacity .3s,border-color .3s}
+.ss-dot{font:400 11px/1 var(--mono,monospace);color:var(--ink,#3B2A20);background:transparent;border:1px solid transparent;border-radius:999px;width:40px;height:40px;cursor:pointer;opacity:.7;transition:opacity .3s,border-color .3s}
 .ss-dot.is-active{opacity:1;border-color:currentColor}
 .ss-line{position:absolute;left:-1px;top:20vh;bottom:30vh;width:2px;background:color-mix(in srgb,var(--ink,#3B2A20) 14%,transparent)}
 .ss-fill{position:absolute;inset:0;background:var(--acc,#4F7A5A);transform-origin:top;transform:scaleY(0)}

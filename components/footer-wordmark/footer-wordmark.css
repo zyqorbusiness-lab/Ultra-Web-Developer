@@ -3,6 +3,8 @@
    page tokens (--ink / --bg / --acc), so a host site recolours the footer
    by setting --fw-ink / --fw-bg / --fw-acc (or the page tokens) — no
    hard-coded colours in the rules below. */
+/* Opacity floors here are contrast floors: .6 on the small caps label and .8 on the base row both sat under 4.5:1
+   against this background, and .74 measures 4.61 (C312). */
 .fw{--fw-ink:var(--ink,#2C3B2F);--fw-bg:var(--bg,#E9E1D2);--fw-acc:var(--acc,#E2683C);
   --fw-pad:var(--pad,32px);--fw-r:18px;--fw-size:clamp(80px,27vw,440px);
   --fw-line:color-mix(in srgb,var(--fw-bg) 20%,transparent);
@@ -19,7 +21,7 @@
 .fw-btn:active{scale:.97}
 .fw-btn.is-done{background:var(--fw-bg);color:var(--fw-ink)}
 .fw-btn:focus-visible,.fw-up:focus-visible,.fw li a:focus-visible{outline:2px solid var(--fw-acc);outline-offset:3px}
-.fw h3{font:400 11px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.08em;opacity:.6;margin:0 0 14px}
+.fw h3{font:400 11px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.08em;opacity:.74;margin:0 0 14px}
 .fw ul{list-style:none;margin:0;padding:0}
 .fw li a,.fw li span{display:inline-block;padding:6px 0;font:500 16px/1.3 var(--body,system-ui);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.16,1,.3,1)}
 .fw li a:hover,.fw li a:focus-visible{background-size:100% 1px}
@@ -27,7 +29,7 @@
 .fw-mark{display:flex;justify-content:center;margin:clamp(40px,7vw,90px) 0 0;font:800 var(--fw-size)/.78 var(--display,system-ui);letter-spacing:-.06em;font-stretch:76%;white-space:nowrap;user-select:none;transform:translateY(calc((1 - var(--fw-p,1)) * 8%))}
 .fw-l{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--i) * 55ms)}
 .fw.is-in .fw-l{transform:none}
-.fw-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;border-top:1px solid var(--fw-line);padding:18px 0 22px;font:400 13px/1.4 var(--body,system-ui);opacity:.8}
+.fw-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;border-top:1px solid var(--fw-line);padding:18px 0 22px;font:400 13px/1.4 var(--body,system-ui);opacity:.74}
 .fw-base nav{display:flex;gap:18px;flex-wrap:wrap}
 .fw-up{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 0}
 .fw--static .fw-l{transform:none;transition:none}

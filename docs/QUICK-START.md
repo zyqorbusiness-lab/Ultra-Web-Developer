@@ -52,7 +52,7 @@ or been added:
 ultra doctor: 1 skill(s) need attention
 ```
 
-`install … --force` overwrites drifted files and `doctor` reports clean again.
+`install … --force` replaces the installed copy with this package's, pruning files you added, and `doctor` reports clean again.
 
 **What this does not do:** it does not install components, documentation, the QA tools or the repository itself, and it
 does not touch any file outside `<target>/skills/`.
@@ -124,7 +124,7 @@ node tools/repo-gate.mjs                                          # the reposito
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `doctor` says `drifted: <file>` | The installed copy differs from the package. `install <name> --to <dir> --force` restores it. |
+| `doctor` says `drifted: <file>` | The installed copy differs from the package. `install <name> --to <dir> --force` replaces the copy, pruning files you added. |
 | `doctor` says `extra: <file>` | A file in the installed skill folder that the package does not ship. Delete it or move your own notes out. |
 | `Cannot find module 'playwright'` | The browser checks need Chromium: `cd skills/qa-harness && npm install && npx playwright install chromium`. |
 | `npm test` fails with `Cannot find module 'typescript'` | Run `npm install` at the repository root; the type check is a dev-only step. |
