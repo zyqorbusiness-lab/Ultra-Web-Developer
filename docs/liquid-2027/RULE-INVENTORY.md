@@ -24,15 +24,15 @@ and `skills/taste-skill/scripts/copy-lint.mjs`, so the kit adds tests rather tha
 | 1 | No default purple-cyan neon dark-mode cliché | **exists** | `banned-ai-neon` and `purple-blue-gradient` in slop-check, `banned AI/neon hex colour` in tier-check. The kit sharpens nothing mechanical here; the purple/cyan hue window and the neon chroma test already cover it. |
 | 2 | No generic card farm | **EXTEND `three-equal-cards`** + **HUMAN** | The mechanical edge is repetition of one card shape: the existing rule catches `repeat(3, 1fr)` and three identical track values. Extend it to a page that repeats the *same* card class in three or more consecutive sibling sections. Whether the composition is editorial rather than a farm is a judgement: `docs/liquid-2027/audit-checklist.md` section 1. |
 | 3 | No muddy glass | **MECHANICAL `muddy-glass` (slop-check)** | Mechanical edge: a `backdrop-filter: blur(...)` with no tint and no rim. The kit's own definition gives the test - tint, specular rim, depth, contrast, fallback. A glass surface with `backdrop-filter` and a fully transparent or absent background, or with no border/inset highlight, is blur alone. Fixture: blur-only fails, the kit's `liquid-glass.css` pattern passes. |
-| 4 | No robotic interaction | **EXTEND `transition-all`** + **MECHANICAL `linear-on-control` (slop-check)** | `transition: all` exists. New: `linear` easing on a tactile control (button, switch, chip, toggle, segmented) is the other half of the same complaint, and it is a literal. Fixture: a linear button fails, a spring or cubic-bezier button passes. |
+| 4 | No robotic interaction | **exists** | `transition-all` and `linear-easing` in slop-check already cover both halves: `linear-easing` fails any `linear` transition outside the selectors where linear is right (progress, scrub, marquee, loader, spinner, visibility, zero duration). Nothing new is needed. See the correction in Part 8. |
 | 5 | No dead hero | **MECHANICAL `canvas-without-fallback` (slop-check)** + **HUMAN** | Mechanical edge: a `<canvas>` that carries the hero's meaning with no fallback text, no `aria-label`, and no alternative element is unreadable and unusable when WebGL is unavailable. Whether the object reacts *meaningfully* is a judgement: audit checklist section 3. |
 | 6 | No spectacle without communication | **HUMAN** | Whether an effect supports the message cannot be read from source. Audit checklist section 1 and 6. |
 | 7 | No corporate buzzword soup | **EXTEND copy-lint** | `skills/taste-skill/scripts/copy-lint.mjs` already counts filler and contrast frames. Extend the word list with the kit's examples (revolutionize, synergistic, unleash the power of, holistic ecosystem) and keep the count threshold. A phrase list is mechanical; whether the copy is concrete is not, and the list is explicitly a floor. |
 | 8 | No emoji-as-icon | **exists** | `emoji-icons` in slop-check, `emoji in visible text` in tier-check. |
-| 9 | No fake controls or fake success | **MECHANICAL `dead-control` (slop-check)** + **HUMAN** | Mechanical edge: `href="#"`, `href="javascript:void(0)"`, `<button>` with no `type` inside a form, and an `<a>` with no href used as a button. Whether a control's outcome is real: audit checklist section 3. |
+| 9 | No fake controls or fake success | **MECHANICAL `dead-control` (slop-check)** + **HUMAN** | Mechanical edge, three literals only: `href="#"`, `href="javascript:void(0)"`, and an `<a>` with no href used as a button. A `<button>` with no `type` inside a form is not one of them: it is a working submit button and the correct default in HTML, so a gate that flagged it would fail every working form. Whether a control's outcome is real: audit checklist section 3. |
 | 10 | No forced minimalism | **HUMAN** | A judgement about the concept, not the markup. Audit checklist section 1 and 2. |
 | 11 | No effect quota for its own sake | **HUMAN** | Same class as 6. Audit checklist section 1. |
-| 12 | No performance theatre | **MECHANICAL `unmeasured-perf-claim` (copy-lint)** + **HUMAN** | Mechanical edge: a numeric performance claim in visible copy ("60 FPS", "loads in 0.2s", "0 ms") with no measurement file beside it. Whether the number is true is a measurement: audit checklist section 5. |
+| 12 | No performance theatre | **HUMAN** | Downgraded from a mechanical rule. A static checker can see a number in copy but cannot know whether the claim behind it was measured, and there is no measurement-record convention in this repo to point at (`tools/measure-bundle.mjs` measures a bundle, not a claim). Inventing one at implementation time is the thing this intake is supposed to prevent, so the line is human: audit checklist section 5. If the repo later adopts a measurement record, the rule becomes mechanical and this row changes. |
 | 13 | No AI-looking asset soup | **HUMAN** | Plastic faces, inconsistent lighting and mismatched 3D are visual judgements. Audit checklist section 2, plus the existing asset credit rule. |
 | 14 | No invented proof | **EXTEND tier-check proof claim** + **HUMAN** | `proof claim (trusted by / star rating / +NN%)` exists and is a red flag. Extend it to named testimonials and customer logos, which are the same claim in another shape. Whether the proof is real: audit checklist section 6. |
 | 15 | No inaccessible spectacle | **exists** | `a11y-check`, `qa-harness`, `prefers-reduced-motion` rules in tier-check and slop-check, and the keyboard/focus rules in `taste-skill`. Nothing new is needed; the kit adds the requirement that reduced motion preserves *meaning*, which is a human line in audit checklist section 4. |
@@ -101,9 +101,10 @@ The three skills go to `skills/tactile-liquid-web-2027/`, `skills/liquid-glass-u
 
 1. This inventory (this commit).
 2. The reference copy and the three skills, no behaviour change, gate green.
-3. The mechanical rules in one commit each with its fixture: `muddy-glass`, `linear-on-control`,
-   `canvas-without-fallback`, `dead-control`, `display-tracking`, `white-on-pastel`, the
-   `three-equal-cards` extension, and the copy-lint extensions.
+3. The mechanical rules in one commit each with its fixture, FAIL rules first: `muddy-glass`,
+   `glass-without-fallback`, `canvas-without-fallback`, `dead-control`, `touch-action-none`. Then the WARN
+   heuristics with their promotion criterion: `display-tracking`, `white-on-pastel`, the `three-equal-cards`
+   extension, and the copy-lint word-list extension.
 4. The audit checklist as a human document, with the reason each line cannot be mechanised.
 
 ## The rule this inventory holds itself to
@@ -112,3 +113,58 @@ A check that verifies the record rather than the thing the record is about is no
 Every MECHANICAL line above names a literal or a resolvable pair that the source actually carries. Where
 the honest answer was "a person has to look", it says HUMAN and names the document, rather than shipping a
 checker that only looks like one.
+
+## Part 8 - corrections from the full read and from review
+
+The first version of this file was written from the two QA documents, which were read in full, plus greps of
+the rest. The four master prompts, the two other skills, the video teardown, the pattern library, the tokens
+JSON, the typography spec, the physics bible, the performance playbook, the README and UPGRADE_NOTES have now
+been read in full. No file in this inventory is marked reference on the strength of structure any more. What
+the pass changed:
+
+**One row was wrong.** Guardrail 4 was listed as needing a new `linear-on-control` rule. It does not:
+`linear-easing` already fails a `linear` transition on any selector where linear is not right, and
+`transition-all` covers the other half. The guardrail is now `exists`, and the invented rule is out of the
+implementation order. The same pass found three more points already covered: `autoplay-media` for micro-audio
+that must never autoplay, `tap-size` in `skills/taste-skill/scripts/consistency.mjs` for 44x44 targets, and
+`qa-harness` for horizontal overflow and clipped text.
+
+**Two rules were added, from points the grep pass missed.** Both are literals:
+
+| Rule | Source of the requirement | The literal it reads |
+| --- | --- | --- |
+| `glass-without-fallback` | liquid-glass skill ("Use a visually faithful solid/tinted fallback for unsupported filters"), master prompt 01 section 7 ("Provide an attractive opaque/tinted fallback where backdrop filters are unavailable") | a stylesheet that uses `backdrop-filter` with no `@supports not (backdrop-filter ...)` block giving a solid or tinted background. `glass-overuse` counts surfaces and `muddy-glass` reads the tint; neither reads the fallback. |
+| `touch-action-none` | master prompt 01 section 7 ("Use `touch-action: none` only inside the specific manipulation surface"), typography spec section 3 ("`touch-action: none` inside the draggable object bounds, leaving margins scrollable") | `touch-action: none` on `html`, `body` or `*`, the same shape as the existing `cursor-none` rule. Scoped to a manipulation surface it passes. |
+
+**One rule was removed and one was downgraded, on review.**
+
+- `dead-control` no longer flags a `<button>` with no `type` inside a form. That is a working submit button and
+  the correct HTML default, and a FAIL gate that flagged it would fail every working form on the owner's sites
+  until he turned the gate off. The rule keeps `href="#"`, `href="javascript:void(0)"` and an `<a>` with no
+  href used as a button, which are genuinely nothing.
+- `unmeasured-perf-claim` is now HUMAN. A checker can find the number but cannot know whether it was measured,
+  and there is no measurement-record convention in this repo to point at. See guardrail 12.
+
+**Severity, and what earns FAIL.** A false positive in a FAIL gate blocks the owner's work, so FAIL is earned
+by surviving real pages, not by being right in principle.
+
+- **FAIL from day one, literals:** `muddy-glass`, `glass-without-fallback`, `canvas-without-fallback`,
+  `dead-control`, `touch-action-none`. Each ships with a fixture that fails before the fix and passes after,
+  and with a corpus run in the same commit: the repo's own showcase pages, the kit's four blueprints, and the
+  skill's reference CSS, all of which must come back clean. A FAIL rule that hits a known-good file is not
+  shipped; it becomes a WARN with the hit recorded.
+- **WARN with a stated promotion criterion, pattern heuristics:** `display-tracking` (a large display line with
+  zero or positive tracking), `white-on-pastel` (near-white ink on a high-lightness warm background), the
+  `three-equal-cards` extension (one card class repeated across consecutive sections), and the copy-lint
+  word-list extension. Each states what would promote it: a corpus run over the repo's pages plus the owner's
+  own built sites, with no hit on a page he would defend, and a fixture for the defended case.
+
+**One existing severity is left alone and reported, not changed.** The kit's "no linear easing on a control"
+is already read by `linear-easing`, but at WARN and across every non-exempt selector. Promoting it to FAIL
+would change a shipped rule's severity for every page the repo already checks, so it stays where it is until
+the owner or Main decides otherwise.
+
+**Human lines added from this pass.** Micro-audio must start muted and expose a control (the control's
+existence is a browser fact); theme changes must update the whole semantic system coherently; a shader fallback
+must keep the composition and material character, not just be any fallback; essential actions must not sit
+behind hover. All four go in the audit checklist.
