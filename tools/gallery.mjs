@@ -32,10 +32,14 @@ const mdSection = (md, name) => {
   const m = md.match(new RegExp('^##\\s+' + name + '[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))', 'mi'));
   return m ? m[1].split('\n') : [];
 };
+// The last inch is presentation: a bullet that reads "Keyboard: :focus-visible shows..." arrives with a label and a value
+// that starts with a CSS pseudo-class, and printing it as-is gives a doubled colon. Collapse it and drop a leading
+// punctuation mark, so a note reads as one sentence whatever shape the README wrote it in.
+const tidy = (t) => t.replace(/\*\*/g, '').replace(/:\s*:/g, ': ').replace(/^[:.;,\s]+/, '').replace(/\s+/g, ' ').trim();
 const note = (md, re) => {
   for (const scope of [mdSection(md, 'Behaviour'), md.split('\n')]) {
     const hit = scope.find((l) => isNote(l) && re.test(l));
-    if (hit) return hit.replace(/^-\s*/, '').replace(/\*\*/g, '').trim();
+    if (hit) return tidy(hit.replace(/^-\s*/, ''));
   }
   return null;
 };

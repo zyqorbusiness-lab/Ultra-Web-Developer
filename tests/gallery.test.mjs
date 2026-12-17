@@ -96,3 +96,16 @@ test('the licence row carries the component and its licence, and never the word 
   }
 });
 
+// The last inch of presentation: a README bullet written as "Keyboard: :focus-visible shows..." printed a doubled colon,
+// which no shape test on headings and tags could catch. Asserted against the shipped page, so the next note that starts
+// with punctuation is caught rather than eyeballed.
+test('no note prints a doubled colon or starts with punctuation', () => {
+  const html = readFileSync(OUT, 'utf8');
+  for (const label of ['Accessibility', 'Reduced motion']) {
+    for (const r of rows(html, label)) {
+      assert.doesNotMatch(r, /:\s*:/, `${label} note has a doubled colon: ${r.slice(0, 80)}`);
+      assert.doesNotMatch(r, /^\s*[:.;,]/, `${label} note starts with punctuation: ${r.slice(0, 80)}`);
+    }
+  }
+});
+
