@@ -110,12 +110,33 @@ function scanHtml(f) {
 function scanCss(ctx, rel, extraForVh = []) {
   const vhCandidates = [];
   for (const src of ctx) {
-    for (const b of blocksOf(src.text)) {
+    // A declaration is judged at its last value per selector: `p{height:40px;overflow:hidden;line-height:20px}p{height:auto}`
+    // renders unclipped, and `p{text-overflow:ellipsis}p{text-overflow:clip}` renders no ellipsis, so the earlier block is
+    // not a fault (A223). The files are read in cascade order, so a later stylesheet overrides an earlier one. A later
+    // declaration inside an at-rule only applies at that condition, so it is judged on its own and does not cancel the
+    // one before it; an `@` in the text between two blocks marks it conditional - a reading, not a parse, erring towards
+    // reporting.
+    const lastVal = { height: new Map(), overflow: new Map(), textOverflow: new Map() };
+    const take = (map, sel, value, gap, end) => { const prev = map.get(sel); if (prev !== undefined && /@/.test(gap)) return; map.set(sel, { value, end }); };
+    const blocks = [];
+    for (const src of ctx) { let prevEnd = 0; for (const b of blocksOf(src.text)) { const end = b.off + b.sel.length + b.body.length + 2; blocks.push({ src, b, end, gap: src.text.slice(prevEnd, b.off) }); prevEnd = end; } }
+    for (const { b, end, gap } of blocks) {
+      const h = (b.body.match(/(?:^|[;\s])height\s*:\s*([^;}]+)/i) || [])[1];
+      const o = (b.body.match(/(?:^|[;\s])overflow(?:-[xy])?\s*:\s*([^;}]+)/i) || [])[1];
+      const t = (b.body.match(/(?:^|[;\s])text-overflow\s*:\s*([^;}]+)/i) || [])[1];
+      if (h) take(lastVal.height, b.sel, h.trim(), gap, end);
+      if (o) take(lastVal.overflow, b.sel, o.trim(), gap, end);
+      if (t) take(lastVal.textOverflow, b.sel, t.trim(), gap, end);
+    }
+    // Judged in a second pass: only the block holding the effective value can be a fault, and a later block is only
+    // known once every block has been read.
+    for (const { src, b, end } of blocks) {
       const where = `${path.basename(src.file)}:${lineOf(src.full, src.base + b.off)}`;
-      if (/\bheight\s*:\s*[\d.]+(px|rem|em)\b/.test(b.body) && /\boverflow(-[xy])?\s*:\s*hidden/.test(b.body) && /font-size|line-height/.test(b.body)) {
+      const effH = lastVal.height.get(b.sel), effO = lastVal.overflow.get(b.sel), effT = lastVal.textOverflow.get(b.sel);
+      if (effH && effH.end === end && /^[\d.]+(px|rem|em)$/i.test(effH.value) && effO && effO.end === end && /^hidden$/i.test(effO.value) && /font-size|line-height/.test(b.body)) {
         add('finish-clipped-text', `${where} ${b.sel}: fixed height + overflow hidden on a text block; long text is cut off`);
       }
-      if (/text-overflow\s*:\s*ellipsis/.test(b.body)) {
+      if (effT && effT.end === end && /^ellipsis$/i.test(effT.value)) {
         add('finish-truncated-text', `${where} ${b.sel}: text-overflow ellipsis; keep the full text reachable (title or aria-label)`);
       }
       if (/(?<![\w-])100vh\b/i.test(b.body) && !(/position\s*:\s*fixed/i.test(b.body) && /inset\s*:\s*0/i.test(b.body))) vhCandidates.push(`${where} ${b.sel}`);

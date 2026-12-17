@@ -9,6 +9,22 @@ import { spawnSync } from 'node:child_process';
 
 const run = (dir) => spawnSync(process.execPath, ['tools/finish-check.mjs', dir, '--json'], { encoding: 'utf8' });
 
+// A223: the two CSS rules read every block, so a page that overrides the declaration still reported the fault it removed.
+// A declaration is judged at its last value per selector now; a later declaration inside an at-rule only applies at that
+// condition, so it does not cancel the one before it.
+test('clipped and truncated text are judged at the last declaration a selector makes', () => {
+  const page = (css) => {
+    const d = mkdtempSync(join(tmpdir(), 'finish-last-'));
+    writeFileSync(join(d, 'index.html'), `<!doctype html><html><head><style>${css}</style></head><body><p>Text</p></body></html>`);
+    return JSON.parse(run(d).stdout).results.map((x) => x.rule);
+  };
+  assert.ok(page('.card{height:120px;overflow:hidden;font-size:14px}').includes('finish-clipped-text'), 'a clipped block is still reported');
+  assert.equal(page('.card{height:120px;overflow:hidden;font-size:14px}.card{height:auto}').includes('finish-clipped-text'), false, 'a height overridden to auto is clean');
+  assert.ok(page('.name{overflow:hidden;text-overflow:ellipsis}').includes('finish-truncated-text'), 'an ellipsis is still reported');
+  assert.equal(page('.name{overflow:hidden;text-overflow:ellipsis}.name{text-overflow:clip}').includes('finish-truncated-text'), false, 'an ellipsis overridden to clip is clean');
+  assert.ok(page('.name{text-overflow:ellipsis}@media (max-width:640px){.name{text-overflow:clip}}').includes('finish-truncated-text'), 'a conditional override does not cancel the unconditional one');
+});
+
 test('finish-check flags one finding per rule on a dirty fixture and none on a clean one', () => {
   const bad = mkdtempSync(join(tmpdir(), 'finish-bad-'));
   writeFileSync(join(bad, 'index.html'), `<!doctype html><html><head><style>
