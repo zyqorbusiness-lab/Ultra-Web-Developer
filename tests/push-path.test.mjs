@@ -6,6 +6,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -21,6 +25,16 @@ test('repo-gate runs after the claimed-path check and before the commit', () => 
   const gate = at('tools/repo-gate.mjs');
   assert.ok(gate > at('claimed path $p not in staged diff'), 'repo-gate must run after the claimed-path loop');
   assert.ok(gate < at('commit -qm'), 'repo-gate must run before the commit');
+});
+
+
+// The court found the mode's banner printed twice, from two different echoes, which a presence check cannot see: the
+// same double print passes a grep for one of them. This counts occurrences instead. It is a PROXY - it counts the source,
+// not what the script prints, because this harness refuses `git remote add`, so the mode cannot be driven to a push here.
+// The name says so; replace it with a driven test the moment a scratch remote is possible.
+test('--push-only prints its banner once (proxy: counts the source, a scratch remote is blocked here)', () => {
+  assert.equal((push.match(/push-only: tree/g) || []).length, 1, 'the banner must exist once in the script, not twice');
+  assert.match(push, /pushing \$BRANCH -> main/, 'the one banner names the branch it pushes');
 });
 
 test('the push happens only after the gate, and the result is read back', () => {

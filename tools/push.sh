@@ -3,7 +3,12 @@
 # so a failed edit aborts the line and no push happens (set -euo pipefail there too).
 # usage: bash tools/push.sh "<commit message>" <claimed-path-1> [claimed-path-2 ...]
 #        bash tools/push.sh --push-only      push commits that already exist on a clean tree with a gate log for that
-#                                            exact tree; no staging, no commit, no edits
+#                                            exact tree; no staging, no commit, no edits.
+#                                            It cannot push without a gate log for this tree. That is the whole claim: the
+#                                            log is a plain file written by the same account that pushes, so the check
+#                                            proves the file says PASS for this tree, not that the gate ran on it. It stops
+#                                            the accidental push and the hand-replicated push; it does not stop someone who
+#                                            writes the log by hand.
 # env: GH_TOKEN or GH_TOKEN_FILE (default /tmp/newtok), GIT_AUTHOR_NAME/EMAIL, GATE_LOG (default /tmp/gate.txt)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -40,7 +45,6 @@ if [ "${1:-}" = "--push-only" ]; then
   git merge-base --is-ancestor origin/main HEAD || { echo "ABORT: origin/main is not an ancestor of HEAD; this branch was built on a base that is no longer in main. Rebase onto origin/main before pushing." >&2; exit 1; }
   AHEAD=$(git rev-list --count origin/main..HEAD)
   [ "$AHEAD" -gt 0 ] || { echo "ABORT: HEAD has no commits ahead of origin/main, nothing to push" >&2; exit 1; }
-  echo "push-only: tree $HEAD_TREE gated PASS, $AHEAD commit(s) ahead of origin/main"
   BRANCH=$(git rev-parse --abbrev-ref HEAD)
   echo "push-only: tree $HEAD_TREE gated PASS, $AHEAD commit(s) ahead of origin/main, pushing $BRANCH -> main"
   REFSPEC=HEAD:main

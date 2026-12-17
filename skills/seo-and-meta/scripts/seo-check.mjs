@@ -166,7 +166,9 @@ else {
     }
     locs = nested;
   }
-  if (!locs.length) add('error', 'sitemap.xml', 'no <loc> entries');
+  // An index carries no page locs by definition - that is what makes it an index - so the empty check only applies to a
+  // urlset; on an index whose child is missing, the missing child is the one real error and this was a second false one.
+  if (!locs.length && !isIndex) add('error', 'sitemap.xml', 'no <loc> entries');
   if (locs.length > 50000) add('error', 'sitemap.xml', 'more than 50,000 URLs in one file');
   if (/&(?!amp;|lt;|gt;|quot;|apos;)/.test(x)) add('error', 'sitemap.xml', 'unescaped & in sitemap');
   for (const l of locs) {
