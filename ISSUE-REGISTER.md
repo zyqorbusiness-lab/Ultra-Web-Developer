@@ -419,3 +419,12 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Margin note, not a defect:** `STEP 02` measures 4.56:1 against a 4.5 floor and the rail numbers 4.75:1. Both pass and both are within one hex value of a regression, so a later colour tweak can cross the line without anyone noticing; the corpus test in A272 is what would catch it.
 - **Evidence:** `tests/a11y-unmeasured-list.test.mjs`, 1 test, 0 fail; `tests/a11y-check.test.mjs` and `tests/a11y-opacity-contrast.test.mjs` still pass, 4 tests, 0 fail.
 - **Status: FIXED.**
+
+## R-36 - Phase 7's performance audit, measured item by item
+
+- **Severity:** Low
+- **Location:** `showcase/humdinger/js/story.js` and the rest of the phase 7 list in the owner's spec.
+- **Problem:** the owner's phase 7 names ten priorities and one rule - profile before changing visual effects, and never silently remove a signature shader, animation, 3D scene, material quality, visual depth or essential interaction. The repo had checkers for some of them and no single record of what had been measured.
+- **Done so far:** per-frame allocation. `gpu-check` over `showcase/` reported one finding, `showcase/humdinger/js/story.js:230` building a pose object literal inside the frame loop; it now mutates one buffer. After: 0 fail, 0 warn over 11 sources in 10 files, 3 rules. Pixel-identical before and after under a deterministic render (md5 `caef2bf7c4d448df6fa46d859e5e461d` both times), `window.__hd.firstFrame` true, no console errors.
+- **Still to measure, named rather than implied:** redundant GPU work and buffer/texture/geometry reuse beyond what `gpu-check` reads; pausing scenes that are offscreen; asset loading order and texture compression (no compressed-texture path exists in the showcases); adaptive DPR against measured device capability; frame scheduling; caching. Each gets its own entry here with the command that produced its number, in the commits that follow.
+- **Status: PARTIALLY FIXED.**
