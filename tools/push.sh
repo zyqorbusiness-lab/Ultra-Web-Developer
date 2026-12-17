@@ -59,6 +59,9 @@ fi
 # tree HEAD holds - the gate log is the whole point of it.
 PUSH_ONLY=0
 if [ "${1:-}" = "--push-only" ]; then
+  # Resolved before anything reads it: the banner below names the source, and under `set -u` an unset REFSPEC there is
+  # an unbound variable rather than a default (found by running it, not by reading it).
+  REFSPEC="${REFSPEC:-$CURRENT_BRANCH}"
   DIRTY=$(git status --porcelain)
   [ -z "$DIRTY" ] || { printf 'ABORT: --push-only pushes commits and does not make them; the tree is not clean:\n%s\n' "$DIRTY" >&2; exit 1; }
   # The gate's tree key is a hash of HEAD plus the staged and unstaged diffs plus untracked files, not the git tree
@@ -76,8 +79,7 @@ if [ "${1:-}" = "--push-only" ]; then
   AHEAD=$(git rev-list --count origin/main..HEAD)
   [ "$AHEAD" -gt 0 ] || { echo "ABORT: HEAD has no commits ahead of origin/main, nothing to push" >&2; exit 1; }
   BRANCH=$(git rev-parse --abbrev-ref HEAD)
-  echo "push-only: tree $HEAD_TREE gated PASS, $AHEAD commit(s) ahead of origin/main, pushing $BRANCH -> $TARGET_BRANCH"
-  REFSPEC="${REFSPEC:-$CURRENT_BRANCH}"
+  echo "push-only: tree $HEAD_TREE gated PASS, $AHEAD commit(s) ahead of origin/main, pushing ${REFSPEC%%:*} -> $TARGET_BRANCH"
   PUSH_ONLY=1
 fi
 
@@ -130,6 +132,10 @@ push_head() {
   # before and after, because "the push arrived" and "the branch I meant moved" are different questions and this
   # script once answered only the first.
   DEST_BRANCH="${REFSPEC##*:}"; DEST_BRANCH="${DEST_BRANCH#refs/heads/}"
+  # The source is the refspec's left side, or HEAD when the refspec is a bare branch. Comparing the destination to
+  # `HEAD` is only the right question when HEAD is what was pushed: a deliberate `other:repair/x` push moves the
+  # remote to `other`, and comparing it to HEAD then reports a failure after a push that worked (C314).
+  SRC="${REFSPEC%%:*}"; [ "$SRC" = "$REFSPEC" ] && SRC="HEAD"
   BEFORE=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); BEFORE="${BEFORE:-absent}"
   if [ "$REFSPEC" = "$DEST_BRANCH" ]; then
     git -c credential.helper="$CRED" push -q origin "$REFSPEC"
@@ -138,9 +144,9 @@ push_head() {
   fi
   git -c credential.helper="$CRED" fetch -q origin "$DEST_BRANCH" 2>/dev/null || true
   AFTER=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); AFTER="${AFTER:-absent}"
-  LOCAL=$(git rev-parse --short HEAD)
-  echo "destination ref: refs/heads/$DEST_BRANCH   remote before: $BEFORE   remote after: $AFTER   local HEAD: $LOCAL"
-  [ "$AFTER" = "$LOCAL" ] || { echo "ABORT: refs/heads/$DEST_BRANCH holds $AFTER on the remote, not the local HEAD $LOCAL" >&2; exit 1; }
+  LOCAL=$(git rev-parse --short "$SRC")
+  echo "destination ref: refs/heads/$DEST_BRANCH   remote before: $BEFORE   remote after: $AFTER   local $SRC: $LOCAL"
+  [ "$AFTER" = "$LOCAL" ] || { echo "ABORT: refs/heads/$DEST_BRANCH holds $AFTER on the remote, not the pushed source $SRC ($LOCAL)" >&2; exit 1; }
   echo "=== origin/$DEST_BRANCH~1..origin/$DEST_BRANCH ==="; git diff --stat "origin/$DEST_BRANCH~1..origin/$DEST_BRANCH" 2>/dev/null | tail -12 || true
   echo "MOVED BRANCH: $DEST_BRANCH is now $AFTER on the remote"
 }

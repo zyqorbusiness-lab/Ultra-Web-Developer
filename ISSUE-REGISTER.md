@@ -407,6 +407,7 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Evidence:** `tests/push-sh-target.test.mjs`, 5 tests, 0 fail, 0 skipped.
 - **What this does not do:** it does not undo the push. Moving main back is a force-push and takes the choice away from the owner, who has not been asked; the keep-or-move-back decision is his. It also cannot stop a caller who bypasses the script, which is why the pre-push hook and CI remain.
 - **Status: FIXED** for the script; the state of main is **OPEN** pending his keep-or-move-back call.
+- **Follow-ups C314 and C315, fixed in A275:** on the deliberate cross-branch path the push succeeded and then aborted, because the read-back compared the destination against `git rev-parse HEAD` rather than against the refspec's source; and the banner named the checked-out branch as the source instead of the refspec's. The source is now `${REFSPEC%%:*}`, HEAD only when the refspec is a bare branch, the failure message names what it compared against, and the banner prints `pushing <source> -> <destination>`. Two source assertions named PROXY, since a driven cross-branch push needs a scratch remote this harness refuses.
 
 ## R-35 - The contrast check reported unmeasured text as a count, so nobody could check it
 
