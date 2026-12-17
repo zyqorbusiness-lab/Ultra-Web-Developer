@@ -87,6 +87,13 @@ the bullet pushed alone fails for naming paths its range does not touch; no late
 - When a gate blocks a correct change, ask whether the change is wrong or the gate is. "Add a test edit until it
   passes" is how a gate stops meaning anything; the wording-only marker in `tools/changelog-claim.mjs` exists because
   the second answer was the true one.
+- **A check that verifies the record rather than the thing the record is about.** That is the review question for every
+  gate in this repo, and it caught four instances in one morning (17 Dec 2026), all of them inside mechanisms built to
+  catch mistakes: the push-only gate log proved a *file* said PASS rather than that the gate ran on that tree; the
+  wording-only marker proved a *bullet* named a path rather than that nothing else changed; the JSON-LD counter proved a
+  *string* appeared rather than how many times; the push ordering tests proved a *line* was present rather than that it
+  printed once. Ask it of any new check: what does this prove, and what would pass it that should not?
+- A check whose passing case cannot be described without the word "but" is not finished.
 - Every page you touched passes `node skills/qa-harness/qa.mjs <folder>`
   (1440 / 390 / 360 plus reduced motion, zero console errors; warnings read).
 - Every asset you added carries a `<file>.credit.json`
