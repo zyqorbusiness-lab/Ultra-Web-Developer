@@ -34,12 +34,14 @@ test('repo-gate runs after the claimed-path check and before the commit', () => 
 // The name says so; replace it with a driven test the moment a scratch remote is possible.
 test('--push-only prints its banner once (proxy: counts the source, a scratch remote is blocked here)', () => {
   assert.equal((push.match(/push-only: tree/g) || []).length, 1, 'the banner must exist once in the script, not twice');
-  assert.match(push, /pushing \$BRANCH -> main/, 'the one banner names the branch it pushes');
+  assert.match(push, /pushing \$BRANCH -> \$TARGET_BRANCH/, 'the one banner names the branch it pushes, resolved rather than hard-coded');
 });
 
 test('the push happens only after the gate, and the result is read back', () => {
-  assert.ok(at('push -q origin main') > at('tools/repo-gate.mjs'));
-  assert.ok(at('PUSHED ') > at('push -q origin main'));
+  assert.ok(at('push -q origin "$REFSPEC"') > at('tools/repo-gate.mjs'));
+  assert.ok(at('MOVED BRANCH:') > at('push -q origin "$REFSPEC"'), 'the last line names the branch that moved');
+  assert.ok(at('destination ref:') > at('push -q origin "$REFSPEC"'), 'and the destination is printed with the remote value for it');
+  assert.ok(at('[ "$AFTER" = "$LOCAL" ]') > at('push -q origin "$REFSPEC"'), 'a remote value that is not the local HEAD fails the push');
 });
 
 test('the pre-push hook fails the push instead of advising', () => {
@@ -54,7 +56,7 @@ test('the token never reaches a command line', () => {
   assert.match(helperBlock, /\$\(cat "\$GH_TOKEN_FILE"\)/, 'the helper cats the token file; the script never expands it');
   assert.ok(!/\$TOKEN\)/.test(push), 'no TOKEN variable holding the secret');
   assert.match(push, /trap 'rm -f \$CLEANUP' EXIT/, 'the helper is removed even when the push fails');
-  assert.match(push, /ls-remote origin main/, 'the read-back still runs');
+  assert.match(push, /ls-remote origin "refs\/heads\/\$DEST_BRANCH"/, 'the read-back still runs, for the branch being pushed');
   assert.ok(push.indexOf('-c credential.helper="$CRED" ls-remote') > 0, 'ls-remote authenticates through the helper too');
 });
 
@@ -67,7 +69,7 @@ test('push.sh repairs the hook path so a later bare push is gated too', () => {
 test('push.sh judges the commit it will push, and undoes it when the check fails', () => {
   const claim = push.lastIndexOf('node tools/changelog-claim.mjs');
   assert.ok(claim > at('commit -qm'), 'the claim check runs again after the commit, on the range CI will judge');
-  assert.ok(claim < at('push -q origin main'), 'and before the push');
+  assert.ok(claim < at('push -q origin "$REFSPEC"'), 'and before the push');
   const block = push.slice(claim);
   assert.match(block, /git reset --soft HEAD~1/, 'a failed post-commit check undoes the commit instead of shipping it');
 });

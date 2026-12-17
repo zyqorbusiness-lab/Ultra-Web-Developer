@@ -397,3 +397,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Evidence:** the full corpus - `node skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs components --pages <all 16>` - now reports **0 FAIL contrast** and `VERDICT: PASS` over 16 pages, 3 passes each (desktop, reduced motion, phone). `tests/component-contrast-corpus.test.mjs` runs that corpus and fails on any finding, naming it; it is 1 test and passes.
 - **Still to check by eye:** the run leaves 130 text blocks on images, glass or media, which the checker reports rather than judges; that is unchanged by this fix and is listed as unverified in the report.
 - **Status: FIXED.**
+
+## R-34 - `push.sh --push-only` moved main, and the script's own line saying so was cut off
+
+- **Severity:** High
+- **Location:** `tools/push.sh`, the `--push-only` branch and `push_head`.
+- **Problem:** the `--push-only` branch set `REFSPEC=HEAD:main` inside the script, before it read the environment, so a caller's `REFSPEC=repair/2026-12-17` was silently discarded and the push went to `main`. Measured: `origin/main` moved from `72e8296` (249 commits) to `40872bd` (284), gaining 35 commits - the 34 repair commits that were only on `origin/repair/2026-12-17` plus A272. It is a fast-forward: one parent, 0 merge commits, `72e8296` an ancestor. Nothing was rewritten and nothing was force-pushed. The push line printed `pushing repair/2026-12-17 -> main`; the caller's `tail -6` cut it, and the check afterwards was `git rev-parse origin/main`, which proves a push arrived and not which branch moved.
+- **Fix:** one resolved target - `<src>` or `<src>:<dst>`, destination is the branch that moves - defaulting to the branch checked out here, never main. `--allow-main` is required to move main and `--allow-branch-mismatch` to move a branch other than the checked-out one. After the push the script prints the destination ref with the remote's value before, after and the local HEAD, exits non-zero when they disagree, and its last line names the branch that moved. `--dry-run` resolves and prints the target without a push.
+- **Evidence:** `tests/push-sh-target.test.mjs`, 5 tests, 0 fail, 0 skipped.
+- **What this does not do:** it does not undo the push. Moving main back is a force-push and takes the choice away from the owner, who has not been asked; the keep-or-move-back decision is his. It also cannot stop a caller who bypasses the script, which is why the pre-push hook and CI remain.
+- **Status: FIXED** for the script; the state of main is **OPEN** pending his keep-or-move-back call.
