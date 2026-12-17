@@ -23,6 +23,13 @@ jobs:
         run: |
           npm install
           npx playwright install --with-deps chromium
+      - name: Dependency audit (high and above)
+        # Blocking because both trees are clean today: qa-harness and the React example each report 0 vulnerabilities at
+        # --audit-level=high, measured 17 Dec 2026 (R-18 in ISSUE-REGISTER.md).
+        run: |
+          set -e
+          (cd skills/qa-harness && npm audit --audit-level=high)
+          (cd examples/react-framer-motion && npm audit --audit-level=high)
       - name: Install Pillow (contact-sheet tests)
         run: pip install pillow
       - name: Smoke + regression tests (structure, guidance CLI, components, router modes, collision checks)

@@ -237,7 +237,7 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 ## R-22 - Canvases with no fallback text or accessible name
 
 - **Severity:** Low
-- **Location, as first measured** (`node skills/anti-ui-slop/scripts/slop-check.mjs <folder>`, before the aria-hidden exemption): `showcase/humdinger` 5, `skills/threejs-3d-premium/examples` 1, `skills/taste-skill/assets` 1, `skills/anti-ui-slop/fixtures` 1, `skills/qa-harness/example/site-buggy` 1, `skills/qa-harness/example/site-fixed` 1. Clean: `showcase/neel`, `showcase/tidepool`, `components`.
+- **Location, as first measured** (`node skills/anti-ui-slop/scripts/slop-check.mjs <folder>`, before the aria-hidden exemption): `showcase/humdinger` 4 (2 per page: the third canvas in each carries aria-label and role="img"), `skills/threejs-3d-premium/examples` 1, `skills/taste-skill/assets` 1, `skills/anti-ui-slop/fixtures` 1, `skills/qa-harness/example/site-buggy` 1, `skills/qa-harness/example/site-fixed` 1. Clean: `showcase/neel`, `showcase/tidepool`, `components`.
 - **What those numbers actually were:** humdinger's 5 included aria-hidden false positives (the `#rings` canvas in both pages among them), so the real count there was 2. `site-fixed`'s single finding was the same false positive: its canvas is `aria-hidden="true"`, the correct marking for a purely visual layer. `skills/anti-ui-slop/fixtures` and `site-buggy` are deliberately-defective folders and stay in scope for the rule on purpose, the same way the glass rule reports on site-buggy: the rule does not exclude them, the ship gate simply never runs on them.
 - **Problem:** a `<canvas>` with no text between its tags and no `aria-label` or `role="img"` is blank to a screen reader, to a browser without WebGL and to a crawler. The page can still be fully usable for everyone else, which is why this is Low and the rule is a WARN rather than a FAIL.
 - **Why it matters:** the kit's own rule is a fallback that keeps the composition, and the showcase is the page people copy.
@@ -245,3 +245,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Verification:** the counts above drop to zero with the same command, and `npm test` stays green.
 - **Correction and fix (17 Dec 2026):** the first measurement over-counted, and the rule had a false positive: a canvas marked `aria-hidden="true"` is a valid answer (a decorative surface a screen reader should skip), and the rule did not exempt it. With that exemption humdinger went from 5 findings to 2. The 4 real ones are fixed with no visual change: the wipe overlay in `showcase/humdinger/index.html` and `m.html` and the generator surface in `skills/taste-skill/assets/scenes/_demo/make-object.html` are decorative and now say so; the hero canvas in `skills/threejs-3d-premium/examples/index.html` carries `role="img"` and a label. Every folder in the Location line now reports 0 with the same command.
 - **Status: FIXED.** Evidence: those counts are 0; `tests/slop-check.test.mjs` passes with the exemption in the rule and its threshold text.
+
+## R-23 - Measurement lines in the register are typed, not generated
+
+- **Severity:** Low
+- **Location:** the Location and measured-scope lines in this file, for example R-21 and R-22.
+- **Problem:** five hand-written numbers went wrong today (17 folders, three skill pages, one vendored page, humdinger 5 for 4, and the first glass count). Every one was corrected only because someone ran the command again. The two count tests in `tests/` catch the same class in README and UPSTREAM-ASSETS.md, which is the argument for generating those lines too.
+- **Why it matters:** a register is the document the repair is graded against, and a wrong number in it is a wrong claim about the repo in the one place nobody re-measures by habit.
+- **Proposed correction:** a small script, `tools/measure-table.mjs`, that runs slop-check over a named list of folders and prints markdown rows with the command it used, so an entry pastes generated output instead of typed counts. Not retrofitted across the register in one pass; applied to each entry as it is next touched.
+- **Verification:** the script exists, its output pasted into an entry matches a hand run of the same command, and the entry names the script and its invocation.
+- **Status: OPEN.** A decision, not an aspiration: the next entry that states what a checker reports uses it, and R-22's line is corrected by hand now.
