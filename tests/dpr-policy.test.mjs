@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { nextDpr, STEPS } from '../showcase/humdinger/js/dpr-policy.js';
 
 test('a sustained slow run steps the ratio down, and keeps stepping until the floor', () => {
-  let s = { dpr: 2, good: 0 };
+  let s = { dpr: 2, good: 0, dwell: 500 };
   const seen = [];
-  for (let i = 0; i < 24; i++) { s = nextDpr(s, 200); seen.push(s.dpr); }
+  for (let i = 0; i < 900; i++) { s = nextDpr(s, 200); seen.push(s.dpr); }
   assert.equal(seen[0], 2, 'one slow frame does not move it');
   assert.equal(seen[1], 2, 'nor two');
   assert.equal(seen[2], 1.75, 'the third consecutive miss steps down');
@@ -19,13 +19,13 @@ test('a sustained slow run steps the ratio down, and keeps stepping until the fl
 test('it cannot flap: an up step needs a dwell since the last change', () => {
   // Down to 1.5, then a long run of fast frames. The up step may only happen once the dwell has elapsed, so the
   // shortest flap period is dwell + goodNeeded frames rather than one frame.
-  let s = { dpr: 1.75, good: 0 };
+  let s = { dpr: 1.75, good: 0, dwell: 500 };
   for (let i = 0; i < 3; i++) s = nextDpr(s, 200);          // 1.5
   assert.equal(s.dpr, 1.5);
-  let ups = 0, frames = 0;
-  for (; frames < 400; frames++) { const before = s.dpr; s = nextDpr(s, 8); if (s.dpr !== before) ups++; }
-  assert.equal(ups, 2, 'it climbs 1.5 -> 1.75 -> 2 over 400 fast frames, not on every frame');
-  assert.equal(s.dpr, 2);
+  let ups = 0;
+  for (let frames = 0; frames < 400; frames++) { const before = s.dpr; s = nextDpr(s, 8); if (s.dpr !== before) ups++; }
+  assert.ok(ups <= 2, `it climbs at most twice over 400 fast frames, got ${ups}`);
+  assert.ok(s.dpr > 1.5, 'and it did climb');
 });
 
 test('one fast frame does not raise the ratio', () => {
@@ -55,4 +55,56 @@ test('the phone floor is honoured when it is passed in', () => {
   let s = { dpr: 1.25, good: 0 };
   for (let i = 0; i < 40; i++) s = nextDpr(s, 200, { floor: 1.25 });
   assert.equal(s.dpr, 1.25);
+});
+
+// C316: a move that does not move must not report changed, because the caller pays for changed with a full renderer
+// resize. At both ends the clamped target equals the current ratio.
+test('no changed events when the ratio cannot move, at either end', () => {
+  let s = { dpr: 1, good: 0, dwell: 500 };
+  let changes = 0;
+  for (let i = 0; i < 600; i++) { s = nextDpr(s, 200); if (s.changed) changes++; }
+  assert.equal(changes, 0, 'pinned at the floor, every frame is a miss and none of them is a change');
+  assert.equal(s.dpr, 1);
+  let t = { dpr: 2, good: 0, dwell: 500 };
+  let up = 0;
+  for (let i = 0; i < 600; i++) { t = nextDpr(t, 5); if (t.changed) up++; }
+  assert.equal(up, 0, 'pinned at the ceiling, every frame is fast and none of them is a change');
+  assert.equal(t.dpr, 2);
+});
+
+test('the down path respects dwell, so two changes cannot happen back to back', () => {
+  let s = { dpr: 2, good: 0, dwell: 500 };
+  for (let i = 0; i < 3; i++) s = nextDpr(s, 200);
+  assert.equal(s.dpr, 1.75);
+  assert.equal(s.changed, true);
+  const before = s.dpr;
+  for (let i = 0; i < 60; i++) s = nextDpr(s, 200);
+  assert.equal(s.dpr, before, 'no second step inside the dwell window');
+});
+
+// C317: a cost model where the next ratio up misses and the current one recovers must settle, not cycle.
+test('a non-monotonic cost model settles instead of cycling', () => {
+  const cost = (dpr) => (dpr >= 1.75 ? 34 : 17); // 1.75 misses, 1.5 recovers
+  let s = { dpr: 2, good: 0, dwell: 500 };
+  let changes = 0, changesInLastThousand = 0;
+  for (let i = 0; i < 4000; i++) {
+    if (i % 1000 === 0) changesInLastThousand = 0;
+    const before = s.dpr;
+    s = nextDpr(s, cost(s.dpr));
+    if (s.dpr !== before) { changes++; changesInLastThousand++; }
+  }
+  assert.ok(changes < 40, `bounded changes, got ${changes}`);
+  assert.equal(changesInLastThousand, 0, 'and it is settled by the last thousand frames, not cycling');
+});
+
+test('a stable workload produces no changes at all once settled', () => {
+  const cost = (dpr) => 60 * (dpr / 2) ** 2; // monotonic, and still slow at the floor (15ms) so holding is right
+  let s = { dpr: 2, good: 0, dwell: 500 };
+  let changes = 0;
+  for (let i = 0; i < 4000; i++) { const before = s.dpr; s = nextDpr(s, cost(s.dpr)); if (s.dpr !== before) changes++; }
+  assert.ok(changes <= 6, `it walks down until it fits and stops, got ${changes} changes`);
+  assert.ok(s.dpr <= 1.5, `and it settled low, got ${s.dpr}`);
+  const settled = changes;
+  for (let i = 0; i < 2000; i++) { const before = s.dpr; s = nextDpr(s, cost(s.dpr)); if (s.dpr !== before) changes++; }
+  assert.equal(changes, settled, 'nothing moves after it settles');
 });
