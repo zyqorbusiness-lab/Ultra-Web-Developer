@@ -61,21 +61,23 @@ const bulletKey = (l) => (l.indexOf(':') === -1 ? l : l.slice(0, l.indexOf(':'))
 // Split on the "- A<number> " boundary rather than on newlines. A bullet that lost its newline is still the bullet it
 // is - joining eight of them onto one line is what made this check blind (R-38) - and splitting this way catches a
 // joined, a deleted and a duplicated bullet with one comparison instead of three.
-const bulletsOfRaw = (rev) => {
-  const text = (run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '');
-  // Whitespace-insensitive, nothing else: the reflow that joins or splits a line changes spacing, and a bullet whose
-  // words are unchanged is still the parent's bullet, while a reworded one is this change's claim and must stay one.
-  // Section headings are cut out first, or the last bullet before a heading carries the heading into its text.
-  return text.split(/\n(?=#{1,6} )/).flatMap((c) => c.split(/(?=- A\d{2,4} )/))
-    .flatMap((p) => (p.startsWith('- A') ? [p] : p.split('\n').filter((l) => l.startsWith('- '))))
-    .map((l) => l.trim().replace(/\s+/g, ' '));
+// Bullets are parsed by position, not by pattern alone: a heading line is a heading and never a bullet, so
+// "## Notes - A902 skills/foo/SKILL.md" cannot be policed as a claim and a deleted heading cannot read as a missing
+// bullet. Within a bullet, the "- A<number> " boundary still splits text that lost its newline.
+const parseBullets = (text) => {
+  const bullets = [];
+  let cur = null;
+  const flush = () => { if (cur) { bullets.push(cur); cur = null; } };
+  for (const line of text.split('\n')) {
+    if (/^#{1,6} /.test(line)) { flush(); continue; }
+    if (line.startsWith('- ')) { flush(); cur = line; continue; }
+    if (cur && line.trim()) cur += ' ' + line.trim();
+  }
+  flush();
+  return bullets.flatMap((b) => b.split(/(?=- A\d{2,4} )/).filter((x) => x.trim()));
 };
-const bulletsOf = (rev) => {
-  const text = (run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '');
-  const pieces = text.split(/\n(?=#{1,6} )/).flatMap((c) => c.split(/(?=- A\d{2,4} )/))
-    .flatMap((p) => (p.startsWith('- A') ? [p] : p.split('\n').filter((l) => l.startsWith('- '))));
-  return pieces.map(bulletKey);
-};
+const bulletsOfRaw = (rev) => parseBullets((run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '')).map((l) => l.trim().replace(/\s+/g, ' '));
+const bulletsOf = (rev) => parseBullets((run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '')).map(bulletKey);
 const baseBullets = new Set(bulletsOf(spanFrom));
 // Every bullet the parent carried must still be in the child. Without this the check was right about what it measured
 // and blind to the thing that mattered: a bullet joined onto the end of the previous line reads as one bullet that

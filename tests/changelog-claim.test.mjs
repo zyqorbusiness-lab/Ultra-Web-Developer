@@ -477,3 +477,17 @@ test('bullets that were only un-joined from the parent line are not treated as n
   const r = runTool(d);
   assert.equal(r.status, 0, 'the two un-joined bullets are not new claims: ' + (r.stdout || '') + (r.stderr || ''));
 });
+
+// A heading is a heading, never a bullet: the id-boundary split used to cut inside a heading line, so a heading that
+// mentioned a path was policed as a claim and a deleted heading read as a missing bullet.
+test('a heading line that looks like a bullet is not a claim and cannot go missing', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 first bullet naming a.txt\n\n## Notes - A902 skills/foo/SKILL.md\n');
+  writeFileSync(join(d, 'a.txt'), 'x\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'heading']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A901 new bullet naming a.txt\n- A900 first bullet naming a.txt\n\n## Other - A903 skills/bar/SKILL.md\n');
+  writeFileSync(join(d, 'a.txt'), 'y\n'); // the new bullet names a.txt
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'heading changed']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, 'neither the old nor the new heading is treated as a bullet: ' + (r.stdout || '') + (r.stderr || ''));
+});
