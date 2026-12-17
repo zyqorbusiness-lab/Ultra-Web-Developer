@@ -101,6 +101,7 @@ const steps = [
       const pick = claimRange({ run });
       const c = run('node', ['tools/changelog-claim.mjs', ...(pick.range ? ['--range', pick.range] : [])]);
       if (pick.range) say(`claim range: ${pick.range} (${pick.why})`);
+      else if (pick.refreshed && pick.refreshed !== 'refreshed') say(`claim range: ${pick.why}`);
       const co = ((c.stdout || '') + (c.stderr || '')).trim();
       if (co) say(co);
       return { status: c.status === 0 ? 0 : 1, out: co };

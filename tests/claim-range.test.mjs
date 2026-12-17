@@ -43,3 +43,34 @@ test('a base that does not resolve is reported, not silently replaced', () => {
   assert.equal(pick.range, null);
   assert.match(pick.why, /does not resolve/);
 });
+
+test('the upstream is refreshed before the range is computed, because a stale ref is how the wide range came back', () => {
+  const calls = [];
+  const pick = claimRange({ run: (cmd, args) => {
+    calls.push(args.join(' '));
+    const t = {
+      'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 0, stdout: 'origin/repair/2026-12-17\n' },
+      'fetch --quiet origin repair/2026-12-17': { status: 0, stdout: '' },
+      'rev-parse --verify -q origin/repair/2026-12-17': { status: 0, stdout: '' },
+      'rev-list --count origin/repair/2026-12-17..HEAD': { status: 0, stdout: '1\n' },
+    };
+    return t[args.join(' ')] ?? { status: 1, stdout: '', stderr: '' };
+  } });
+  assert.ok(calls.includes('fetch --quiet origin repair/2026-12-17'), 'the upstream must be fetched before the range is decided');
+  assert.equal(pick.range, 'origin/repair/2026-12-17..HEAD');
+  assert.equal(pick.refreshed, 'refreshed');
+});
+
+test('a fetch that cannot reach the remote still yields a range, and says the ref was not refreshed', () => {
+  const pick = claimRange({ run: (cmd, args) => {
+    const t = {
+      'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 0, stdout: 'origin/repair/2026-12-17\n' },
+      'fetch --quiet origin repair/2026-12-17': { status: 128, stdout: '', stderr: 'fatal: could not read Username\n' },
+      'rev-parse --verify -q origin/repair/2026-12-17': { status: 0, stdout: '' },
+      'rev-list --count origin/repair/2026-12-17..HEAD': { status: 0, stdout: '2\n' },
+    };
+    return t[args.join(' ')] ?? { status: 1, stdout: '', stderr: '' };
+  } });
+  assert.equal(pick.range, 'origin/repair/2026-12-17..HEAD');
+  assert.match(pick.why, /not refreshed/);
+});
