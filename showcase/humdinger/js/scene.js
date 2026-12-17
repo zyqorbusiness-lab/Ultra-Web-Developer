@@ -1,6 +1,7 @@
 // Humdinger H-1: the whole device is built here in code (no downloaded model).
 // Shared by the desktop build (index.html) and the phone build (m.html); only quality knobs differ.
 import * as THREE from 'three';
+import { nextDpr } from './dpr-policy.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -213,7 +214,13 @@ export class Stage {
   constructor(canvas, opts = {}) {
     this.canvas = canvas; this.q = opts.quality || 'desktop';
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.still });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q === 'phone' ? 1.75 : 2));
+    // Adaptive DPR (phase 7, item 7): the cap below is the ceiling, not a fixed choice. The render loop samples its own
+    // frame time and steps the ratio down when it misses the budget, back up only after a sustained good run, so a device
+    // that cannot fill this many pixels stops paying for them instead of silently running at a few frames a second.
+    this.dprCeiling = Math.min(window.devicePixelRatio || 1, this.q === 'phone' ? 1.75 : 2);
+    this.dprFloor = this.q === 'phone' ? 1 : 1;
+    this.dprState = { dpr: this.dprCeiling, good: 0 };
+    r.setPixelRatio(this.dprState.dpr);
     r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
     r.setClearColor(0x000000, 0);
     this.renderer = r;
@@ -257,5 +264,15 @@ export class Stage {
     let o = h.object; while (o) { if (o === d.knobs[0]) return { knob: 0 }; if (o === d.knobs[1]) return { knob: 1 }; o = o.parent; }
     return { body: true };
   }
-  render(dt) { this.device.updatePads(dt); this.renderer.render(this.scene, this.camera); this.info.calls = this.renderer.info.render.calls; this.info.tris = this.renderer.info.render.triangles; }
+  render(dt) {
+    this.device.updatePads(dt); this.renderer.render(this.scene, this.camera);
+    this.info.calls = this.renderer.info.render.calls; this.info.tris = this.renderer.info.render.triangles;
+    // Measured frame time drives the ratio, not a guess: one sample per rendered frame, and a change costs one resize.
+    const now = performance.now();
+    if (this.lastRenderAt) {
+      this.dprState = nextDpr(this.dprState, now - this.lastRenderAt, { floor: this.dprFloor, ceiling: this.dprCeiling });
+      if (this.dprState.changed) { this.renderer.setPixelRatio(this.dprState.dpr); this.resize(); if (window.__hd) window.__hd.dpr = this.dprState.dpr; }
+    }
+    this.lastRenderAt = now;
+  }
 }

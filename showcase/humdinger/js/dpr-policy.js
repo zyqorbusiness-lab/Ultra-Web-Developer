@@ -14,16 +14,25 @@ export function nextDpr(state, sampleMs, opts = {}) {
   const missMs = opts.missMs ?? budgetMs * 1.5;
   const recoverMs = opts.recoverMs ?? budgetMs * 0.8;
   const goodNeeded = opts.goodNeeded ?? 90;  // ~2s of good frames at 45fps before stepping up
+  const missNeeded = opts.missNeeded ?? 3;   // one slow frame is not a reason to lose resolution
+  const dwellNeeded = opts.dwellNeeded ?? 120; // ~2s at 60fps: no change twice in quick succession
   const floor = opts.floor ?? 1;
   const ceiling = opts.ceiling ?? 2;
-  let { dpr = ceiling, good = 0 } = state || {};
+  let { dpr = ceiling, good = 0, miss = 0, dwell = 0 } = state || {};
   const at = (v) => STEPS.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), STEPS[0]);
   dpr = at(Math.min(ceiling, Math.max(floor, dpr)));
-  if (sampleMs > missMs) return { dpr: at(Math.max(floor, dpr - 0.25)), good: 0, changed: true };
+  const move = (to, rest) => ({ dpr: at(Math.min(ceiling, Math.max(floor, to))), good: 0, miss: 0, dwell: 0, changed: true, ...rest });
+  // A device hovering at a threshold must not flap. Down needs consecutive misses; up needs a good run AND a dwell
+  // since the last change, so the shortest possible flap period is the dwell plus the good run, not one frame.
+  if (sampleMs > missMs) {
+    miss += 1;
+    if (miss >= missNeeded && dwell >= 0) return move(dpr - 0.25);
+    return { dpr, good: 0, miss, dwell: dwell + 1, changed: false };
+  }
   if (sampleMs < recoverMs) {
     good += 1;
-    if (good >= goodNeeded) return { dpr: at(Math.min(ceiling, dpr + 0.25)), good: 0, changed: true };
-    return { dpr, good, changed: false };
+    if (good >= goodNeeded && dwell >= dwellNeeded) return move(dpr + 0.25);
+    return { dpr, good, miss: 0, dwell: dwell + 1, changed: false };
   }
-  return { dpr, good: 0, changed: false };
+  return { dpr, good: 0, miss: 0, dwell: dwell + 1, changed: false };
 }
