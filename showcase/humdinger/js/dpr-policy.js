@@ -17,7 +17,11 @@ export function nextDpr(state, sampleMs, opts = {}) {
   const recoverMs = opts.recoverMs ?? budgetMs * 0.6;
   const goodNeeded = opts.goodNeeded ?? 90;  // ~2s of good frames at 45fps before stepping up
   const missNeeded = opts.missNeeded ?? 3;   // one slow frame is not a reason to lose resolution
-  const dwellNeeded = opts.dwellNeeded ?? 120; // ~2s at 60fps: no change twice in quick succession
+  const dwellNeeded = opts.dwellNeeded ?? 120; // ~2s at 60fps before climbing: the up path sets any cycle's period
+  // The down path gets its own, much shorter dwell: a device that clearly cannot cope should lose resolution in about
+  // half a second rather than watch the page stutter for nineteen while the policy waits out the up path's window.
+  // It cannot reintroduce a cycle, because the period of any oscillation is set by the up path's 360 good frames.
+  const downDwellNeeded = opts.downDwellNeeded ?? 12;
   const floor = opts.floor ?? 1;
   const ceiling = opts.ceiling ?? 2;
   let { dpr = ceiling, good = 0, miss = 0, dwell = 0, abandoned = {} } = state || {};
@@ -36,7 +40,7 @@ export function nextDpr(state, sampleMs, opts = {}) {
     miss += 1;
     // The down path respects dwell too: the comment said no change twice in quick succession and the condition was
     // `dwell >= 0`, which is always true.
-    if (miss >= missNeeded && dwell >= dwellNeeded) return move(dpr - 0.25, true);
+    if (miss >= missNeeded && dwell >= downDwellNeeded) return move(dpr - 0.25, true);
     return { dpr, good: 0, miss, dwell: dwell + 1, abandoned, changed: false };
   }
   if (sampleMs < recoverMs) {

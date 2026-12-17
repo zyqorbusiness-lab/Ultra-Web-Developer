@@ -458,3 +458,12 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **What covers it:** the ten tests in `tests/dpr-policy.test.mjs`, and only those. They drive 4000 frames on a monotonic cost model and 2000 more with zero changes, drive the non-monotonic 34ms/17ms model and require it to settle, pin the ratio at both ends and require zero changed events, and require the down path to respect dwell.
 - **What a reader should take from it:** green on a DPR change does not mean the sampler behaves. The gate covers the repo's structure, links, claims and pages; it does not cover frame-time policy, and this is the second time tonight a green gate has been silent about the thing that mattered.
 - **Status: RECORDED.** No gate change is proposed here; a sampler test at the gate level would need a device or a simulator, which is R-28's open problem.
+
+## R-40 - The DPR policy's down dwell, and the conservative behaviour that is deliberate
+
+- **Severity:** Low
+- **Location:** `showcase/humdinger/js/dpr-policy.js`.
+- **Change (A285):** the down path had inherited the up path's 120-frame dwell, so a device four times too slow took 19.3 seconds to reach the floor. It now waits 12 frames - about half a second at 40ms a frame - which cannot reintroduce a cycle because the period of any oscillation is set by the up path's 360 good frames.
+- **Five models, 4000 frames each, all bounded and settled (no change in the last thousand):** always-slow 40ms - 4 changes at frames 2, 15, 28, 41, final 1; slow at the floor - 3 changes at 2, 15, 28, final 1.25; fast at the ceiling - 0 changes, final 2; the 1.75/1.5 limit cycle - 2 changes at 2 and 15, final 1.5; jank every 150 frames - 4 changes at 2, 152, 302, 452, final 1.
+- **Deliberate, recorded rather than fixed:** a mildly janky device settles at the lowest ratio it reached, because climbing back to a ratio the policy abandoned needs four times the good run (360 frames). That is the conservative direction, and without a device to measure against, loosening it would be a guess.
+- **Status: FIXED** for the down dwell; the conservative climb is **recorded behaviour**.

@@ -72,14 +72,14 @@ test('no changed events when the ratio cannot move, at either end', () => {
   assert.equal(t.dpr, 2);
 });
 
-test('the down path respects dwell, so two changes cannot happen back to back', () => {
+test('the down path has its own short dwell: about half a second, not the up path\'s two', () => {
   let s = { dpr: 2, good: 0, dwell: 500 };
-  for (let i = 0; i < 3; i++) s = nextDpr(s, 200);
-  assert.equal(s.dpr, 1.75);
-  assert.equal(s.changed, true);
-  const before = s.dpr;
-  for (let i = 0; i < 60; i++) s = nextDpr(s, 200);
-  assert.equal(s.dpr, before, 'no second step inside the dwell window');
+  const at = [];
+  for (let i = 0; i < 120; i++) { const before = s.dpr; s = nextDpr(s, 40); if (s.dpr !== before) at.push(i); }
+  assert.ok(at.length >= 3, `it keeps stepping down, got ${at.length} changes`);
+  const gaps = at.slice(1).map((v, i) => v - at[i]);
+  assert.ok(gaps.every((g) => g >= 12 && g <= 14), `each step waits its 12-frame dwell, got gaps ${gaps.join(',')}`);
+  assert.equal(s.dpr, 1, 'and it reaches the floor quickly, not after nineteen seconds');
 });
 
 // C317: a cost model where the next ratio up misses and the current one recovers must settle, not cycle.
@@ -107,4 +107,23 @@ test('a stable workload produces no changes at all once settled', () => {
   const settled = changes;
   for (let i = 0; i < 2000; i++) { const before = s.dpr; s = nextDpr(s, cost(s.dpr)); if (s.dpr !== before) changes++; }
   assert.equal(changes, settled, 'nothing moves after it settles');
+});
+
+// The five models, as one test: every one must settle, and the trail is the evidence.
+test('all five cost models settle, and none of them cycles', () => {
+  const models = {
+    'always-slow 40ms': () => 40,
+    'slow at the floor': (d) => 60 * (d / 2) ** 2,
+    'fast at the ceiling': () => 5,
+    'limit cycle 1.75/1.5': (d) => (d >= 1.75 ? 34 : 17),
+    'jank every 150 frames': (d, i) => (i % 150 < 3 ? 60 : 8),
+  };
+  for (const [name, cost] of Object.entries(models)) {
+    let s = { dpr: 2, good: 0, dwell: 500 };
+    const changes = [];
+    for (let i = 0; i < 4000; i++) { const before = s.dpr; s = nextDpr(s, cost(s.dpr, i)); if (s.dpr !== before) changes.push(i); }
+    const late = changes.filter((i) => i >= 3000);
+    assert.equal(late.length, 0, `${name}: no change in the last thousand frames, trail ${changes.join(',')}`);
+    assert.ok(changes.length <= 8, `${name}: bounded, got ${changes.length}`);
+  }
 });
