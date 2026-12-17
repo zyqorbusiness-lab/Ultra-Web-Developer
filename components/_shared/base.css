@@ -21,6 +21,12 @@ a{color:inherit}
 .serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
 /* top bar */
 .cx-top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--pad);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+/* The bar is translucent so content shows through the blur. Where a browser has no backdrop-filter the tint alone is
+   not enough over a busy background, so the bar goes solid instead: same height, same border, same ink, readable.
+   R-21 in ISSUE-REGISTER.md; the rule that found it is glass-without-fallback in slop-check. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cx-top{background:var(--bg)}
+}
 .cx-top a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:500 14px/1 var(--body);min-height:40px}
 .cx-top .cx-brand{font:700 15px/1 var(--display);letter-spacing:-.01em}
 .cx-top nav{display:flex;gap:18px}
