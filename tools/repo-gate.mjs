@@ -4,7 +4,8 @@
    does not support. Browser tests skip when Chromium is missing, so a machine without it cannot pass the gate: install
    it (`npx playwright install chromium`) rather than accept skips.
 
-   Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
+   The steps are build-llms, validate, typecheck (dev-only tsc over tools/ and bin/, R-17), the test shards and the
+   changelog claim check. Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
    limit shows which step it was in rather than nothing. The steps that passed are recorded against the tree they ran
    on, so a run killed part way can be started again and picks up where it stopped instead of repeating ninety seconds
    of tests. A different tree starts from the first step: the record is keyed by the tree, not by the clock.
@@ -68,6 +69,20 @@ const steps = [
       const ok = /validate: PASS/.test(v.stdout + v.stderr);
       say(`validate: ${ok ? 'PASS' : 'NOT PASS'}`);
       return { status: ok ? 0 : 1, out: (v.stdout || '') + (v.stderr || '') };
+    },
+  },
+  {
+    // Dev-only type check (R-17): tsc reads the JSDoc already in tools/ and bin/, checks it, and emits nothing. It is a
+    // step here rather than a separate command because a check nobody runs before a push is not a gate, and it fails
+    // when the dev tooling is missing rather than skipping, for the same reason a missing Chromium cannot pass: install
+    // it with `npm install` and run the gate again.
+    id: 'typecheck',
+    run: () => {
+      const t = run('npm', ['run', 'typecheck', '--silent']);
+      const out = ((t.stdout || '') + (t.stderr || '')).trim();
+      if (t.status !== 0 && /not found|ENOENT|Cannot find module/.test(out)) say('typecheck: tsc is not installed here; run `npm install` at the repo root (dev tooling only, nothing ships)');
+      else say(`typecheck: ${t.status === 0 ? 'PASS' : 'FAIL'}${out && t.status !== 0 ? '\n' + out.split('\n').slice(0, 20).join('\n') : ''}`);
+      return { status: t.status === 0 ? 0 : 1, out };
     },
   },
   ...shards.map((files, i) => ({

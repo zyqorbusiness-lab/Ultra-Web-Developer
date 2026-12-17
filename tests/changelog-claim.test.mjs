@@ -224,6 +224,19 @@ test('guard: a bin/ change named by its full path exits 0, unnamed exits 1', () 
   assert.equal(runTool(d).status, 0, 'full path names it');
 });
 
+// A root-level filename with two dots is one path. The bare-filename branch of the pattern allowed no dot in the stem, so
+// tsconfig.check.json was read as check.json and the real file looked unnamed - the tool could not represent a legitimate
+// case, which is a checker defect rather than a bullet to reword (A261).
+test('guard: a root file with two dots in its name is named as one path', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'tsconfig.check.json'), '{}\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds tsconfig.check.json (a config)\n');
+  g(['add', '-A']);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+  assert.doesNotMatch(r.stderr, /check\.json/, 'the stem is not split at the second dot');
+});
+
 test('guard: package-lock.json is covered when a bullet names package.json', () => {
   const { d, g } = repo();
   writeFileSync(join(d, 'package.json'), '{}\n');

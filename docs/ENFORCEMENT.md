@@ -11,6 +11,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 - Markdown links resolve; no stale paths; every demo page declares a favicon; one three.js copy only.
 - Private-chat markers, owner-decision attribution markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
 - The vendored guidance, three.js and GSAP versions and licences match their records.
+- `tools/` and `bin/` type check: `npm run typecheck` runs `tsc --noEmit --checkJs` over the JSDoc those files already carry, and both the repo gate and CI run it (R-17 in `ISSUE-REGISTER.md`). It found two real defects the runtime checks could not: `tools/credits-check.mjs` passed the value of a bare `--root` or `--json` flag straight into `path.resolve` and `fs.writeFileSync`, which are a `true` rather than a path when the flag has no value, and `skills/qa-harness/lib/server.mjs` read `.port` off an `address()` that can be null or a string. TypeScript is a devDependency and nothing in it ships.
 
 ## Enforced when the command is run (`tools/ship-gate.mjs`)
 
@@ -76,4 +77,4 @@ to measure and the `slop-check: allow <rule-id> - <reason>` line covers the rare
 
 ## CI
 
-The workflow is `.github/workflows/ci.yml` (validate, npm test, legacy-scan). Its real results are in the repo's Actions tab. Until a run is seen there, every result in this repo is a local result.
+The workflow is `.github/workflows/ci.yml` (install dev tooling, validate, type check, npm test, legacy-scan, showcase ship gates). Its real results are in the repo's Actions tab. Until a run is seen there, every result in this repo is a local result.

@@ -31,7 +31,9 @@ const fixture = () => {
   // The gate imports its shard plan as well, and a fixture carrying the gate without its imports tests a gate that
   // does not exist (A245 learned this for claim-range).
   fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"' } }, null, 1));
+  // The type check step runs `npm run typecheck`, so the fixture carries a stub script for it: the step fails rather
+  // than skipping when the tooling is missing, which is the behaviour the real gate wants and the fixture must mirror.
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"', typecheck: 'node -e "0"' } }, null, 1));
   fs.writeFileSync(path.join(dir, 'tests', 'a.test.mjs'), "import test from 'node:test';\ntest('a passes', () => {});\n");
   for (const a of [['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'fixture'], ['add', '-A'], ['commit', '-qm', 'fixture']]) sh(dir, 'git', a);
   // the ledger lives outside the fixture: a ledger file inside the tree is itself an untracked file, so it would
@@ -44,7 +46,8 @@ test('a pass is recorded, then reused only while the tree is unchanged', () => {
   const f = fixture();
   const first = gate(f);
   assert.equal(first.status, 0, `first run should pass:\n${first.stdout}\n${first.stderr}`);
-  assert.match(first.stderr, /\[1\/4\] build-llms: PASS/);
+  // the step total is not pinned: a step added to the gate must not fail this test, only the first step's own line
+  assert.match(first.stderr, /\[1\/\d+\] build-llms: PASS/);
   const again = gate(f);
   assert.equal(again.status, 0);
   assert.match(again.stderr, /already passed for this tree, skipping/, 'a second run on the same tree skips what passed');

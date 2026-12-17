@@ -18,7 +18,8 @@
     "llms": "node tools/build-llms.mjs",
     "skills-add": "node tools/skills-add.mjs",
     "audit": "node tools/audit.mjs",
-    "finish-check": "node tools/finish-check.mjs"
+    "finish-check": "node tools/finish-check.mjs",
+    "typecheck": "tsc -p tsconfig.check.json"
   },
   "license": "MIT",
   "bin": {
@@ -37,5 +38,9 @@
     "url": "git+https://github.com/zyqorbusiness-lab/Ultra-Web-Developer.git"
   },
   "homepage": "https://github.com/zyqorbusiness-lab/Ultra-Web-Developer#readme",
-  "bugs": "https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/issues"
+  "bugs": "https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/issues",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
 }

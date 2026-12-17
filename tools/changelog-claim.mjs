@@ -58,7 +58,7 @@ for (const { label: spanLabel, range: spanRange, changed: spanChanged, bullets: 
 const [spanFrom, spanTo] = spanRange;
 const existsAtTo = (p) => run('git', ['cat-file', '-e', `${spanTo}:${p}`]).status === 0;
 const baseBullets = new Set((run('git', ['show', `${spanFrom}:CHANGELOG.md`]).stdout || '').split('\n').filter((l) => l.startsWith('- ')).map((l) => (l.indexOf(':') === -1 ? l : l.slice(0, l.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim()));
-const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
+const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w.-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);

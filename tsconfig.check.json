@@ -1,0 +1,18 @@
+{
+  "//": "Dev-only type check (R-17): tsc reads the JSDoc that is already in these files and checks it, and emits nothing. Nothing here is a runtime dependency and nothing in this file ships: the package's files list carries bin and skills, not tools. Run it with `npm run typecheck`, which the repo gate and CI both do.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["tools/*.mjs", "bin/*.mjs", "tools/types/*.d.ts"]
+}

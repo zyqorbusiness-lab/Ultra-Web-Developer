@@ -9,7 +9,10 @@
 //   --allow-flagged  treat licences marked "review" (ITF FFL, Mixkit, CC BY-SA, CC BY 3.0 US, own work) as PASS (default: FAIL)
 import fs from 'node:fs'; import path from 'node:path';
 const args = process.argv.slice(2); const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] ?? true) : null; };
-const ROOT = path.resolve(opt('--root') || path.join(path.dirname(new URL(import.meta.url).pathname), '..'));
+// opt() returns the flag's value, true for a bare flag, or null: only a string is a path here, and a bare --root means
+// the default rather than the string "true" (the type check found this, R-17).
+const rootArg = opt('--root');
+const ROOT = path.resolve(typeof rootArg === 'string' ? rootArg : path.join(path.dirname(new URL(import.meta.url).pathname), '..'));
 const ALLOW_FLAGGED = args.includes('--allow-flagged'); const QUIET = args.includes('--quiet');
 const KEYS = ['title', 'author', 'author_url', 'source_url', 'licence', 'licence_url', 'attribution', 'changes', 'downloaded'];
 const EXT = new Set(['.glb', '.gltf', '.bin', '.hdr', '.exr', '.jpg', '.jpeg', '.png', '.webp', '.avif', '.ktx2', '.woff2', '.woff', '.ttf', '.otf', '.mp4', '.webm', '.mov', '.mp3', '.ogg', '.wav', '.m4a', '.svg', '.gif']);
@@ -71,5 +74,5 @@ const summary = { root: ROOT, assets: rows.length, pass: ok, fail, review_flagge
 if (!QUIET) for (const r of rows.filter((r) => r.problems.length)) console.log('FAIL ' + r.file + ' — ' + r.problems.join('; '));
 const groups = {}; for (const r of rows.filter((r) => r.problems.length)) { const k = r.problems[0].replace(/:.*/, ''); groups[k] = (groups[k] || 0) + 1; }
 console.log(JSON.stringify({ ...summary, fail_reasons: groups }, null, 1));
-const jo = opt('--json'); if (jo) fs.writeFileSync(jo, JSON.stringify({ summary, rows }, null, 1));
+const jo = opt('--json'); if (typeof jo === 'string') fs.writeFileSync(jo, JSON.stringify({ summary, rows }, null, 1));
 process.exit(fail ? 1 : 0);

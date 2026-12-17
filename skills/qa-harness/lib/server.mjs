@@ -69,7 +69,9 @@ export function serveDir(root, { port = 0, host = '127.0.0.1', fallbackRoot = nu
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, () => {
-      const { port: p } = server.address();
+      // address() is null before the socket is bound and a string for a pipe, so the port is read from the object case and
+      // falls back to the port that was asked for. Type check only: the callback cannot run before the bind.
+      const addr = server.address(); const p = addr && typeof addr === 'object' ? addr.port : port;
       resolve({ url: `http://${host}:${p}/`, close: () => new Promise(r => { server.closeAllConnections?.(); server.close(() => r()); }) });
     });
   });

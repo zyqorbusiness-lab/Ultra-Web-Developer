@@ -12,8 +12,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Install dev tooling
+        # TypeScript and @types/node are devDependencies for the type check below and nothing else: the package's files
+        # list carries bin and skills, so no consumer installs them, and the repo root still has no runtime dependency.
+        run: npm install --no-audit --no-fund
       - name: Validate repo structure
         run: node tools/validate.mjs
+      - name: Type check (dev-only, tools/ and bin/)
+        # R-17. tsc reads the JSDoc that is already in these files, checks it and emits nothing; the repo gate runs the
+        # same command, so a type error cannot reach a push without CI seeing it too.
+        run: npm run typecheck
       - name: CHANGELOG claim check
         # The pushed range, not the last commit: a change split across two commits is claimed by one bullet, and the
         # check has to see both. github.event.before is all zeros on a new branch, and the tool falls back to HEAD~1.
