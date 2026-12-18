@@ -124,6 +124,36 @@ for (const name of componentNames()) {
   });
 }
 
+const bottomNavUrl = pathToFileURL(join(COMPONENTS, 'bottom-nav', 'index.html')).href;
+const visiblePanels = (page) => page.locator('.bn-panel:visible').evaluateAll((els) => els.map((el) => el.id));
+
+test('bottom-nav click and keyboard show only the selected demo panel', { skip: SKIP || false, timeout: 30000 }, async () => {
+  const page = await (await getBrowser()).newPage();
+  try {
+    await page.goto(bottomNavUrl);
+    const nav = page.locator('[data-bottom-nav]');
+    const tabs = nav.locator('.bn-tab');
+    assert.deepEqual(await visiblePanels(page), ['bn-home']);
+    await tabs.nth(1).click();
+    assert.deepEqual(await visiblePanels(page), ['bn-search'], 'clicking Search reveals its panel, not just its current-tab state');
+    for (const [key, id] of [['ArrowRight', 'bn-library'], ['ArrowRight', 'bn-saved'], ['End', 'bn-profile'], ['Home', 'bn-home']]) {
+      await page.keyboard.press(key);
+      assert.deepEqual(await visiblePanels(page), [id], `${key} shows ${id} and hides the prior panel`);
+    }
+  } finally { await page.close(); }
+});
+
+test('bottom-nav demo anchor reveals the target without JavaScript', { skip: SKIP || false, timeout: 30000 }, async () => {
+  const page = await (await getBrowser()).newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto(bottomNavUrl);
+    assert.deepEqual(await visiblePanels(page), ['bn-home']);
+    await page.getByRole('link', { name: 'Search', exact: true }).click();
+    assert.equal(new URL(page.url()).hash, '#bn-search');
+    assert.deepEqual(await visiblePanels(page), ['bn-search']);
+  } finally { await page.close(); }
+});
+
 test('components smoke: browser closes cleanly', { skip: SKIP || false }, async () => {
   const browser = await getBrowser();
   await browser.close();

@@ -21,6 +21,8 @@
 .qc-count{font:400 12px/1 var(--mono,monospace);min-width:7ch;text-align:right}
 @media (max-width:640px){.qc-slide{flex-basis:88%}}
 @media (prefers-reduced-motion:reduce){.qc-slide{transition:none;transform:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .qc-note{color:var(--soft);font-size:14px;margin:18px 0 0;max-width:62ch}
 

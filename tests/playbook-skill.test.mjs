@@ -10,9 +10,9 @@ const skill = readFileSync(join(ROOT, 'skills/premium-website-playbook/SKILL.md'
 
 test('the skill and guide counts in the text are true', () => {
   const dirs = readdirSync(join(ROOT, 'skills')).filter(d => statSync(join(ROOT, 'skills', d)).isDirectory());
-  assert.equal(dirs.length, 43, 'skill dir count changed');
+  assert.equal(dirs.length, 45, 'skill dir count changed');
   const guides = Number(execSync('find skills docs -name "*.md" | wc -l', { cwd: ROOT, encoding: 'utf8' }).trim());
-  const m = skill.match(/43 skills and (\d+)\+ guides/);
+  const m = skill.match(/45 skills and (\d+)\+ guides/);
   assert.ok(m, 'context-discipline count line lost');
   assert.ok(guides >= Number(m[1]), `text claims ${m[1]}+ guides but only ${guides} exist`);
 });

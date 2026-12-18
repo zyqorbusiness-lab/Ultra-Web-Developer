@@ -10,6 +10,7 @@
    ArrowLeft / ArrowRight / Home / End move the selection inside the group. */
 
 export function giantTypeHero(el, opts = {}) {
+  if (el.__gth) return el.__gth;
   const o = { onChange: null, ...opts };
   const buttons = [...el.querySelectorAll('.gth-variant')];
   if (!buttons.length) return { destroy() {} };
@@ -17,6 +18,7 @@ export function giantTypeHero(el, opts = {}) {
   const nameEl = el.querySelector('[data-gth-name]');
   const blurbEl = el.querySelector('[data-gth-blurb]');
   const statusEl = el.querySelector('[data-gth-status]');
+  const initial = { word: wordEl && wordEl.textContent, pressed: buttons.map((b) => b.getAttribute('aria-pressed')), name: nameEl && nameEl.textContent, blurb: blurbEl && blurbEl.textContent, status: statusEl && statusEl.textContent };
   let index = Math.max(0, buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
 
   const select = (next, focus) => {
@@ -50,13 +52,21 @@ export function giantTypeHero(el, opts = {}) {
   el.addEventListener('keydown', onKeydown);
   select(index);
 
-  return {
+  const api = {
     select: (i) => select(i),
     destroy() {
       buttons.forEach((b) => b.removeEventListener('click', onClick));
       el.removeEventListener('keydown', onKeydown);
+      ['--gth-accent', '--gth-strong', '--gth-tint'].forEach((v) => el.style.removeProperty(v));
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', initial.pressed[i]));
+      if (wordEl && initial.word != null) wordEl.textContent = initial.word;
+      if (nameEl && initial.name != null) nameEl.textContent = initial.name;
+      if (blurbEl && initial.blurb != null) blurbEl.textContent = initial.blurb;
+      if (statusEl && initial.status != null) statusEl.textContent = initial.status;
+      delete el.__gth;
     },
   };
+  el.__gth = api; return api;
 }
 
 if (typeof document !== 'undefined') {

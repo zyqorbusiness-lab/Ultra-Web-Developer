@@ -19,6 +19,8 @@ hooks:
           timeout: 600
 ---
 
+Boundary: this skill constructs (build the page to taste). Detecting default-looking output belongs to anti-ui-slop; the master route belongs to premium-website-playbook.
+
 # tasteskill 2.5
 
 Build the website a good company would ship: it says plainly what is sold, shows the real thing on

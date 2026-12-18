@@ -32,7 +32,7 @@ test('install copies a skill into <target>/skills/<name>/, and doctor then repor
 });
 
 // The claim a reader relies on: drift is an error, not a note.
-test('doctor exits 1 on a drifted file and on an extra file, and --force restores it', () => {
+test('doctor exits 1 on a drifted file and on an extra file, and --force --yes restores it', () => {
   const d = proj();
   cli(['install', 'threejs-3d-premium', '--to', d]);
   const skill = join(d, 'skills/threejs-3d-premium');
@@ -47,9 +47,14 @@ test('doctor exits 1 on a drifted file and on an extra file, and --force restore
   // No cleanup before --force: the point of the assertion is that --force clears BOTH kinds of mismatch. The earlier
   // version deleted the extra file first, so the test never ran --force against that state and could not see that cpSync
   // overwrites but never prunes (C311).
-  const forced = cli(['install', 'threejs-3d-premium', '--to', d, '--force']);
+  // A373: --force alone refuses to prune a file the package does not ship;
+  // --yes is the confirmation that it may.
+  const refused = cli(['install', 'threejs-3d-premium', '--to', d, '--force']);
+  assert.equal(refused.status, 1, '--force must refuse to prune EXTRA.md without --yes');
+  assert.equal(existsSync(join(skill, 'EXTRA.md')), true, 'the extra file survives the refusal');
+  const forced = cli(['install', 'threejs-3d-premium', '--to', d, '--force', '--yes']);
   assert.equal(forced.status, 0, forced.stderr);
-  assert.equal(existsSync(join(skill, 'EXTRA.md')), false, '--force must prune a file the package does not ship');
+  assert.equal(existsSync(join(skill, 'EXTRA.md')), false, '--force --yes must prune a file the package does not ship');
   assert.equal(cli(['doctor', '--to', d]).status, 0, 'a forced reinstall must come back clean');
 });
 

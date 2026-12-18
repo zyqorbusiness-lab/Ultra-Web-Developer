@@ -18,9 +18,9 @@
   "acked": true
  },
  "taste-skill": {
-  "sha256": "a744e9a56e3f3b6e915fadb729274ae603c4d9698eb382323ae8632af44513a7",
-  "bytes": 31437,
-  "at": "2026-12-12T17:08:10.760Z",
+  "sha256": "16b97d651ab9774259aba3503208524c50f2bf39da6d39bb82f6cc4c04b1fe33",
+  "bytes": 31609,
+  "at": "2026-12-18T11:37:22.503Z",
   "acked": true
  },
  "award-winning-reference-research": {
@@ -96,9 +96,9 @@
   "acked": true
  },
  "accessibility-and-reduced-motion": {
-  "sha256": "a25f74390dd2618fa4832e1219f0ad8573a2048b2248ad5ca491b8b41b1bd2f5",
-  "bytes": 12020,
-  "at": "2026-12-12T17:08:10.760Z",
+  "sha256": "9b76c93f5f1fb2b371573c35c180a4d9a65342aac7076bb5b64923a96ccc6de1",
+  "bytes": 12203,
+  "at": "2026-12-18T11:37:22.503Z",
   "acked": true
  },
  "seo-and-meta": {
@@ -108,9 +108,9 @@
   "acked": true
  },
  "web-security": {
-  "sha256": "7b0b2e23c37500f255a9c2efe55bc1b8389578caca262b5e59dbd663b5de7e6a",
-  "bytes": 9598,
-  "at": "2026-12-12T17:08:10.761Z",
+  "sha256": "30ff749fa38ccf4afddcea0fe175a57920b3d1c2a020b7a53dda5681a8be1220",
+  "bytes": 9794,
+  "at": "2026-12-18T11:37:22.508Z",
   "acked": true
  },
  "qa-harness": {

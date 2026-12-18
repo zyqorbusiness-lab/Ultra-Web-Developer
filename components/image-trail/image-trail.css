@@ -38,6 +38,8 @@
 .hr--inline .hr-plus{display:block}
 .hr-row.is-open .hr-plus{transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.hr-pane,.hr-t,.hr-float img,.it-key{transition:none}.it-key{display:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .it-area{height:clamp(420px,62vh,620px);border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;text-align:center;cursor:crosshair}
 .it-area h2{font:780 clamp(44px,9vw,140px)/.9 var(--display);letter-spacing:-.045em;font-stretch:80%;margin:0;position:relative;z-index:0;pointer-events:none}

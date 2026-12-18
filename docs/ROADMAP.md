@@ -16,11 +16,11 @@ What is done, what is next, and what is waiting on the owner. No dates are promi
 - One reading of a declaration in every rule. `slop-rules.mjs` gained the last-declaration reading for `font-size` in A218 (the last block that declares it wins, a block that declares nothing does not reset it, a later declaration inside an at-rule is judged on its own); the other declaration rules - `text-transform`, `text-align`, `max-width`, `line-height`, `background-clip`, `backdrop-filter`, the equal-tracks rule, `clip-path`, the button/avatar radius rule, the gradient rules, `box-shadow`, the card/alert rule, `transition`, the animation rules, `cursor` - still judge every block, so a page that overrides one of those values still reports a fault it does not have. One commit that extracts the reading into a shared helper, moves every one of those rules onto it, and adds a fixture pair per rule (control fires, override is clean, media-query direction keeps the conservative answer). Land it at the start of a run with the whole gate window, not at the end.
 - Keep the at-rule in the selector, instead of inferring it from an `@` in the text between two blocks. The current reading is conservative and documented, but a conditional declaration belongs to its condition: the block reader would carry the at-rule chain on each block, and every rule that reads `sel` would be checked against it. Bigger blast radius than the helper above, so it is its own refactor with its own fixtures, taken after this batch of commits has been through CI and the court, when there is a real baseline to measure it against.
 - Split `CHANGELOG.md` per release. It is 278KB today and still growing, which already puts it past the 262145-byte whole-file limit of the GitHub web editor's fill path, so a one-line entry cannot be landed through the browser route at all; one file per release (with an index) keeps every release editable and keeps a diff readable.
-- Local skills packaging is done as `tools/skills-add.mjs` (nothing published); a real `npx` install would need an npm publish, which waits for the owner.
+- Skills packaging is published on npm as `ultra-web-developer` (owner approved 9 Dec 2026, v2.0.1 live 10 Dec 2026); `tools/skills-add.mjs` is the repo-internal alternative.
 - Monthly Sites of the Month report: report only, nothing added automatically.
 
 ## Waiting for the owner
-- npm publish, real pull requests, promotion: not now; only after CI is on and the audit passes, with a separate yes for each.
+- Promotion, any further publish, and PR campaigns: not now; a separate yes for each. (The npm package itself is already published with approval, above.)
 - Licence of the Z favicon and the podium image (all rights reserved until decided).
 
 ## Not planned

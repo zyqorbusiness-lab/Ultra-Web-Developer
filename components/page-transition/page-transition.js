@@ -54,6 +54,7 @@ addEventListener('pagereveal', onReveal, sig);
 addEventListener('pageshow', (e) => { if (e.persisted) document.querySelectorAll('.pt-cover').forEach((c) => c.getAnimations().forEach((a) => a.cancel())); }, sig);
 
 export function themeReveal(btn, apply) {
+  if (btn.__ptTheme) return btn.__ptTheme;
   const off = new AbortController();
   btn.addEventListener('click', (e) => {
     const r = btn.getBoundingClientRect(); const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
@@ -61,7 +62,7 @@ export function themeReveal(btn, apply) {
     const vt = document.startViewTransition(apply);
     vt.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius(x, y)}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' }));
   }, { signal: off.signal });
-  return { destroy() { off.abort(); } };
+  const api = { destroy() { off.abort(); delete btn.__ptTheme; } }; btn.__ptTheme = api; return api;
 }
 
 /* Removes every page-level listener and the overlay. Call before tearing the page down in a single-page app. */

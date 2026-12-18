@@ -6,6 +6,9 @@
 .mq--static{overflow-x:auto;cursor:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .mq--static .mq-track{transform:none!important}
 .mq img{pointer-events:none;-webkit-user-drag:none}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{transform:none!important}}
 /* demo page only */
 .mq-demo{display:grid;gap:clamp(20px,4vw,40px);margin:0 calc(var(--pad) * -1)}
 .mq-words{border-block:1px solid var(--line);padding:clamp(10px,2vw,22px) 0}

@@ -26,6 +26,8 @@ Goal: teach an agent, through many detailed skills, exactly how to design and bu
 | [`award-winning-reference-research`](award-winning-reference-research/) | Collect and verify award-winning references - Awwwards first (owner preference), then FWA, CSSDA, Webby Awards, curated galleries labelled curated, plus Pinterest with honest review status. Award claims only from the gallery's own page/feed, dated; unreachable sources recorded, never fabricated. `award-refs.mjs`, `pin-log.mjs`. |
 | [`award-site-teardown-method`](award-site-teardown-method/) | How to study Awwwards / FWA / CSSDA sites and extract techniques, not content: the teardown card, DevTools recipes (performance, network, layers), motion timing by frame, what to take and never take. `teardown.mjs` reads a live page's stack. |
 | [`client-site-delivery-workflow`](client-site-delivery-workflow/) | Lead to handover: first call, brief and scope line with a written yes, price table and payment structure (owner confirms), build, QA table, preview and one round of changes, Vercel deploy on a paid or client-owned account, domain, Search Console, handover pack, ready-to-send messages, honest answers to client questions, day-14 follow-up. brief.mjs and handover.mjs, tested. |
+| [`app-redesign-system`](app-redesign-system/) | Redesign a mobile app screen hierarchy-first: audit, hierarchy map, one primary action, all states. |
+| [`client-delivery-kit`](client-delivery-kit/) | Ready-to-send client paperwork: brief form, price tiers, timeline, revision policy, handover checklist. |
 | [`landing-page-structure`](landing-page-structure/) | The 9-block page order (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer) with the job and formula for each. |
 
 

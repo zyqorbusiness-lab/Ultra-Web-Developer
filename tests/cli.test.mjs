@@ -71,3 +71,18 @@ test('--version prints the package version and bad commands fail', () => {
   assert.match(r.stdout.trim(), /^\d+\.\d+\.\d+$/);
   assert.equal(run('frobnicate').status, 1);
 });
+
+test('install --force refuses to prune added files without --yes', () => {
+  const t = mkdtempSync(join(tmpdir(), 'ultra-'));
+  try {
+    assert.equal(run('install', 'web-security', '--to', t).status, 0);
+    writeFileSync(join(t, 'skills', 'web-security', 'my-notes.txt'), 'mine');
+    let r = run('install', 'web-security', '--to', t, '--force');
+    assert.equal(r.status, 1, '--force must refuse to prune an added file silently');
+    assert.match(r.stderr, /my-notes\.txt/);
+    assert.ok(existsSync(join(t, 'skills', 'web-security', 'my-notes.txt')), 'the added file must survive the refusal');
+    r = run('install', 'web-security', '--to', t, '--force', '--yes');
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(!existsSync(join(t, 'skills', 'web-security', 'my-notes.txt')), '--yes confirms the prune');
+  } finally { rmSync(t, { recursive: true, force: true }); }
+});
