@@ -54,4 +54,4 @@ MIT, Zyqor Studio (Sujon Hoque). Third-party fonts and images keep their own lic
 
 ## Cleanup
 
-`import { destroy } from "./page-transition.js"` removes the page-level listeners and the overlay; `themeReveal(btn, apply)` returns `{ destroy }` for its button. Enforced by tests/component-destroy.test.mjs.
+This component is a page-level singleton, not per-instance: importing it once wires the whole page, and `themeReveal` guards each button against double-init. `import { destroy } from "./page-transition.js"` removes the page-level listeners and the overlay; `themeReveal(btn, apply)` returns `{ destroy }` for its button. Enforced by tests/component-destroy.test.mjs.

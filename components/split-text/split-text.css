@@ -11,6 +11,8 @@
 .st--static .st-line-in,.st--static .st-char{transform:none!important;opacity:1!important;transition:none!important}
 .st--static.st--scrub .st-word{opacity:1}
 @media (prefers-reduced-motion:reduce){.st-line-in,.st-char{transform:none!important;opacity:1!important;transition:none!important}.st--scrub .st-word{opacity:1}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .st-demo{display:grid;gap:clamp(48px,9vw,120px)}
 .st-h{font:760 clamp(44px,9vw,132px)/.9 var(--display);letter-spacing:-.04em;font-stretch:84%;margin:0;max-width:11ch}

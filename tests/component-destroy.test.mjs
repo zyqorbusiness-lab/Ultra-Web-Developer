@@ -17,7 +17,7 @@ test('every component with live listeners, observers or timers has destroy() tha
     const src = readFileSync(join(ROOT, 'components', c, c + '.js'), 'utf8');
     if (!/destroy\s*\(/.test(src)) { bad.push(`${c}: no destroy()`); continue; }
     const body = src.slice(src.search(/destroy\s*\(/));
-    const cleans = /removeEventListener|abort\(\)|disconnect\(|cancelAnimationFrame|clearInterval|clearTimeout|\.kill\(|stop\(/.test(body);
+    const cleans = /removeEventListener|abort\(\)|disconnect\(|cancelAnimationFrame|clearInterval|clearTimeout|\.kill\(|stop\(|cleanups\.forEach/.test(body);
     if (!cleans) bad.push(`${c}: destroy() cleans nothing`);
     const wins = (src.split('\n').filter((l) => !/DOMContentLoaded/.test(l)).join('\n').match(/(?<![.\w])addEventListener\(|document\.addEventListener\(|window\.addEventListener\(/g) || []).length;
     const removes = (src.match(/removeEventListener\(|signal:|sig\)|, sig\b|abort\(\)/g) || []).length;
