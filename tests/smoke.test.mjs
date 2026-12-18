@@ -69,8 +69,11 @@ test('quote-carousel keeps inactive slides inert (focus cannot enter aria-hidden
 test('marquee destroy() removes every window-level listener it adds', () => {
   const mq = readFileSync(join(ROOT, 'components', 'marquee', 'marquee.js'), 'utf8');
   const destroy = mq.slice(mq.indexOf('destroy()'));
+  // A372: every window listener is registered with the AbortController signal
+  // and destroy aborts it, which removes them all at once.
   for (const ev of ['pointermove', 'pointerup', 'pointercancel', 'scroll', 'resize']) {
-    assert.match(destroy, new RegExp(`removeEventListener\\('${ev}'`), `destroy must remove window ${ev} listener`);
+    assert.match(mq, new RegExp(`addEventListener\\('${ev}'[^;]*(sig|signal)`), `window ${ev} listener must carry the abort signal`);
   }
+  assert.match(destroy, /ac\.abort\(\)/, 'destroy must abort the controller');
 });
 

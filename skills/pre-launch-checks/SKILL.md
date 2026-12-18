@@ -6,6 +6,8 @@ license: MIT
 version: 1.0.0
 ---
 
+Boundary: this skill is the final launch gate. It points at web-security and backend-security-gate for the fixes; it does not restate them.
+
 # Pre-launch checks
 
 Run these after the build is finished and before the final deploy. They sit after `web-security` (which builds security in) and `performance-desktop-max-and-mobile` (which builds speed in). This skill is the last gate: it tries to break the finished site the way a stranger, a traffic spike or a search engine would.

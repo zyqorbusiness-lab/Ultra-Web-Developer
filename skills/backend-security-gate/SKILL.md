@@ -6,6 +6,8 @@ license: MIT
 version: 1.0.0
 ---
 
+Boundary: this skill owns server-side authorisation for an app with logins or data. Site-level headers, secrets and CSP belong to web-security; the launch checklist belongs to pre-launch-checks.
+
 # Backend security gate
 
 **Applies only to an app with accounts, roles, an API, a database, payments or user data. A static site or a brochure site with no logins: skip this, `web-security` is enough.**

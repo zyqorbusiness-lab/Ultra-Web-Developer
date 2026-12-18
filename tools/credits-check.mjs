@@ -70,7 +70,47 @@ for (const f of files) {
   if (row.problems.length) fail++; else ok++; if (row.review) review++; rows.push(row);
 }
 const byLic = {}; for (const r of rows) byLic[r.licence || '(none)'] = (byLic[r.licence || '(none)'] || 0) + 1;
-const summary = { root: ROOT, assets: rows.length, pass: ok, fail, review_flagged: review, allow_flagged: ALLOW_FLAGGED, by_licence: byLic };
+// Reverse check: a credit sidecar whose asset is gone is an orphan - it
+// claims a licence for a file that does not ship, and it hid four missing
+// preview images behind a green gate (A361). Folder credit.json files are
+// checked against their files list when they carry one.
+function walkCredits(d, out = []) {
+  if (!fs.existsSync(d)) return out;
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walkCredits(p, out);
+    else if (e.name.endsWith('.credit.json') || e.name === 'credit.json') out.push(p);
+  }
+  return out;
+}
+// One documented exception class: provenance records for runtime-resolved
+// system fonts. No font binaries ship (skills/motion-graphics-blender/
+// scripts/fonts/README.md says so and names these records); the credit
+// becomes the gate-valid record if the TTF is ever copied in. Anything not
+// on this exact list is an orphan and fails.
+const ORPHAN_ALLOW = new Set([
+  'skills/motion-graphics-blender/scripts/fonts/LiberationSans-Bold.ttf.credit.json',
+  'skills/motion-graphics-blender/scripts/fonts/NotoSans-Bold.ttf.credit.json',
+  'skills/motion-graphics-blender/scripts/fonts/NotoSansDisplay-Black.ttf.credit.json',
+  'skills/motion-graphics-blender/scripts/fonts/NotoSansDisplay-Bold.ttf.credit.json',
+  'skills/motion-graphics-blender/scripts/fonts/NotoSerifDisplay-Italic.ttf.credit.json',
+]);
+const orphans = [];
+for (const cp of [...walkCredits(path.join(ROOT, 'skills')), ...walkCredits(path.join(ROOT, 'components')), ...walkCredits(path.join(ROOT, 'showcase'))]) {
+  if (cp.endsWith('.credit.json')) {
+    const asset = cp.slice(0, -'.credit.json'.length);
+    const split = fs.existsSync(asset + '.part1');
+    if (!fs.existsSync(asset) && !split && !ORPHAN_ALLOW.has(path.relative(ROOT, cp).split(path.sep).join('/'))) orphans.push(path.relative(ROOT, cp));
+  } else {
+    const rec = read(cp);
+    if (rec && Array.isArray(rec.files)) for (const name of rec.files) {
+      if (!fs.existsSync(path.join(path.dirname(cp), name))) orphans.push(path.relative(ROOT, cp) + ' lists missing ' + name);
+    }
+  }
+}
+for (const o of orphans) { console.log('FAIL orphan credit ' + o + ' - the asset it credits does not exist'); fail++; }
+const summary = { root: ROOT, assets: rows.length, pass: ok, fail, orphan_credits: orphans.length, review_flagged: review, allow_flagged: ALLOW_FLAGGED, by_licence: byLic };
 if (!QUIET) for (const r of rows.filter((r) => r.problems.length)) console.log('FAIL ' + r.file + ' — ' + r.problems.join('; '));
 const groups = {}; for (const r of rows.filter((r) => r.problems.length)) { const k = r.problems[0].replace(/:.*/, ''); groups[k] = (groups[k] || 0) + 1; }
 console.log(JSON.stringify({ ...summary, fail_reasons: groups }, null, 1));

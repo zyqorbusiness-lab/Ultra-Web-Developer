@@ -44,3 +44,12 @@ Downloaded media (pins, reels, stock) is for the private edits only and is never
 A 12-row sample of reference links: `kit/REFERENCE_LINKS.csv` (`get_references.py --list`). Worked example: `kit/examples/ref8_breakdown/breakdown.md`.
 
 Past lessons (face-lock, word-behind-head, kit portability) and the old changelog: `kit/LESSONS.md`.
+
+## Reels routing: which of the six reels skills owns the job
+This skill is the door for reel work; the others are chapters, not rivals.
+- Study the reference frame by frame first: [reference-frame-breakdown](../reference-frame-breakdown/SKILL.md) (its tool is `kit/ref_breakdown.py` here).
+- Edit pacing, captions and cuts: [video-editing-reels](../video-editing-reels/SKILL.md).
+- Sound on each visual event, mix levels: [sound-design](../sound-design/SKILL.md).
+- Real 3D objects and hero renders: [motion-graphics-blender](../motion-graphics-blender/SKILL.md).
+- EffectCraft compositing and text effects: [effectcraft-compositing](../effectcraft-compositing/SKILL.md).
+- Make the reel end to end from a reference or topic: this skill.

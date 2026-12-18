@@ -31,6 +31,8 @@
 @media (hover:none){.mb.is-in .mb-label>span:first-child{transform:none}.mb.is-in .mb-label>span+span{transform:translateY(110%)}.mb.is-in .icon{transform:none}}
 @media (prefers-reduced-motion:reduce){.mb,.mb-inner{transform:none!important}.mb-fill{transition:none}.mb-label>span{transition:none}}
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .mb-demo{display:grid;gap:clamp(36px,6vw,72px)}
 .mb-hero .mono{color:var(--soft)}

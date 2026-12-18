@@ -21,6 +21,7 @@ function build(el) {
 }
 
 export function magnetic(el, opts = {}) {
+  if (el.__mb) return el.__mb;
   const o = { strength: +el.dataset.strength || 0.28, label: 0.5, radius: +el.dataset.radius || 80, stiffness: 0.14, damping: 0.72, ...opts };
   build(el);
   const st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, raf: 0, inZone: false };
@@ -62,14 +63,16 @@ export function magnetic(el, opts = {}) {
     el.classList.remove('is-pressed');
     if (e.pointerType !== 'mouse') setTimeout(() => el.classList.remove('is-in'), 380);
   };
-  window.addEventListener('pointermove', onMove, { passive: true });
-  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') enter(e); });
-  el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(e); else el.classList.remove('is-pressed'); });
-  el.addEventListener('pointerdown', down);
-  el.addEventListener('pointerup', up);
-  el.addEventListener('pointercancel', up);
-  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); setFill(r.left + r.width / 2, r.top + r.height / 2); });
-  return { destroy() { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(st.raf); } };
+  const ac = new AbortController(), sig = { signal: ac.signal };   // every listener below uses it, so destroy() removes them all
+  window.addEventListener('pointermove', onMove, { passive: true, signal: ac.signal });
+  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') enter(e); }, sig);
+  el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(e); else el.classList.remove('is-pressed'); }, sig);
+  el.addEventListener('pointerdown', down, sig);
+  el.addEventListener('pointerup', up, sig);
+  el.addEventListener('pointercancel', up, sig);
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); setFill(r.left + r.width / 2, r.top + r.height / 2); }, sig);
+  const api = { destroy() { ac.abort(); cancelAnimationFrame(st.raf); el.classList.remove('is-in', 'is-pressed'); ['--mb-x','--mb-y','--mb-lx','--mb-ly'].forEach((v) => el.style.removeProperty(v)); delete el.__mb; } };
+  el.__mb = api; return api;
 }
 
 if (typeof document !== 'undefined') {

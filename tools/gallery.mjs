@@ -102,7 +102,7 @@ const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Component gallery &middot; 16 components, live</title>
+<title>Component gallery &middot; ${names.length} components, live</title>
 <meta name="description" content="Every Zyqor Studio component in one page: the component's own page in an iframe, its source, its weight, its licence and the one line that installs it.">
 <meta name="theme-color" content="#ECE6DA">
 <link rel="icon" href="_shared/favicon.svg" type="image/svg+xml">

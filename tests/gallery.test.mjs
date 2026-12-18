@@ -70,7 +70,7 @@ test('every accessibility and reduced-motion note is a sentence, never a heading
   const html = readFileSync(OUT, 'utf8');
   for (const label of ['Accessibility', 'Reduced motion']) {
     const found = rows(html, label);
-    assert.equal(found.length, 16, `${label}: expected one row per component, found ${found.length}`);
+    assert.equal(found.length, 20, `${label}: expected one row per component, found ${found.length}`);
     for (const r of found) {
       assert.doesNotMatch(r, /^\s*#/, `${label} row is a markdown heading: ${r.slice(0, 60)}`);
       assert.doesNotMatch(r, /\|/, `${label} row is a table row: ${r.slice(0, 60)}`);
@@ -89,7 +89,7 @@ test('the "not stated in the README" fallback actually fires, so it is not dead 
 test('the licence row carries the component and its licence, and never the word Screenshot', () => {
   const html = readFileSync(OUT, 'utf8');
   const found = rows(html, 'Licence');
-  assert.equal(found.length, 16);
+  assert.equal(found.length, 20);
   for (const r of found) {
     assert.doesNotMatch(r, /screenshot/i, `licence row mentions a screenshot: ${r.slice(0, 80)}`);
     assert.match(r, /MIT/, `licence row must name the licence: ${r.slice(0, 80)}`);
