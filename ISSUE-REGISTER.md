@@ -534,3 +534,14 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Controls, run not reasoned:** main guard replaced by `if false` - test 3 red, 4 pass. Mismatch guard replaced instead - test 4 red, 3 pass. Restored - 5 pass 0 fail on the repair branch and 5 pass 0 fail on a checkout of main.
 - **The class:** a refusal test that matches text shared by two guards measures neither. The question to ask of every refusal assertion is which guard could have produced this message, and whether a second guard can produce the same words.
 - **Status: FIXED.**
+
+## R-55 - route.mjs had no experience-class routing
+
+- **Severity:** Medium (the router is what an agent follows; two of the directive's three classes were unroutable).
+- **Location:** `skills/premium-website-playbook/scripts/route.mjs`.
+- **What it knew before (at d86a715):** one class-shaped flag, `--tier` NORMAL/ADVANCED/PREMIUM, parsed at line 133; the 3D default derived from the tier alone at lines 94-95; a printed route naming the tier and nothing else at line 155. The strings Beast and Flagship did not occur in the file (`grep -c -iE 'beast|flagship'` = 0), so a Beast Experience and a Production Flagship produced the same route.
+- **What the directive asks for:** three experience classes - Production Flagship, Beast Experience, and Hybrid Flagship as the default (`docs/liquid-2027/reference/README.md`, "Three Experience Classes"; `02-ai-skills/tactile-liquid-web-2027/SKILL.md`, "Experience Classes"), all sharing one quality floor.
+- **Fix (A310):** `--class production|beast|hybrid`, default hybrid, accepting the directive's display names; unknown classes exit 2. The class resolves the brief where it is silent - Beast routes the 3D step, Production never gains one - and PREMIUM's own 3D default yields to a Production Flagship, because the class is the more specific instruction. The class and its quoted requirement are printed above the route and carried in `--json`.
+- **Precedence, and the one exception:** explicit `--3d`/`--no-3d`, then class, then tier. NORMAL stays a hard cap whatever the class asks for, because the budget is what cannot carry a 3D hero; when that happens the route says so on the class line rather than printing a class it is not delivering.
+- **Evidence:** 8 tests in `tests/route-experience-class.test.mjs`; with the router change stashed, 1 pass and 7 fail; with it, 8 pass and 0 fail.
+- **Status: FIXED.**
