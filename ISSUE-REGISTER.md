@@ -555,3 +555,24 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **What it corrected on the way:** `glass-overuse-clean.html` and `glass-without-fallback-clean.html` were blur-only surfaces, so the new rule fired on both and their "silent on its clean fixture" tests went red. A clean fixture for a glass rule has to be real glass; both now carry a tint and a rim, and the rule was not softened to accommodate them.
 - **Counts:** 41 rules, 82 fixtures (41 bad, 41 clean), and the three assertions that hold the number moved with the table. `tests/slop-check.test.mjs`: 72 tests, 0 fail.
 - **Status: SHIPPED as WARN**, with the promotion criterion above.
+
+## Renumbering record - C326: A298-A301 to A310-A313, R-47/R-48 to R-55/R-56
+
+`upgrade/2026-12-18-muse`, pushed under the owner's GitHub identity by another agent and still moving, carries
+A298-A303 and its own R-47. This branch carried A298-A301 and R-47/R-48, so four A-numbers and one R-number each
+named two different changes. This branch moved: its five commits were rewritten so each bullet is born with its
+final number, because a forward renumber cannot pass the claim check - a renamed bullet disappears under its old
+id and names files the renumber commit does not touch. Old to new, with the SHA a reader will find now:
+
+- A298 -> A310 - route experience classes - `319594e` rewritten as `4f02e34`.
+- A299 -> A311 - RULE-INVENTORY Part 12, the three verified lists - `07140a0` rewritten as `d5ec110`, and its
+  docs-hygiene amend `7f57be0` as `2c04f95`.
+- A300 -> A312 - the class requirements as the directive's bullets verbatim, and the tier-check message quoted as
+  it is (C324, C325) - `f11761e` rewritten as `2b86f45`.
+- A301 -> A313 - `muddy-glass` shipped as WARN with its fixtures and the three vendored hits recorded -
+  `3376b9e` rewritten as `9d63589`.
+- R-47 -> R-55 - the router had no experience-class routing.
+- R-48 -> R-56 - `muddy-glass` shipped, and the two blur-only fixtures it corrected.
+
+The old SHAs are not reachable from any branch any more; they are recorded here because the review record of
+C324, C325 and C326 names them. Nothing on the upgrade branch was touched.
