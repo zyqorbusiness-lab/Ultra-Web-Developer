@@ -524,3 +524,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Fix (A294):** each run builds a throwaway repository with `git init -b repair/fixture-branch`, one commit and `tools/push.sh` copied in, and clears `REFSPEC` in the child's environment so an ambient value cannot decide what is measured. All five tests ask their question of a branch the fixture names.
 - **Evidence:** reproduced before the fix in a worktree with main checked out - 3 pass, 2 fail, the same two test names. After it: 5 pass 0 fail on the repair branch and 5 pass 0 fail on a checkout of main. `tools/push.sh` is unchanged.
 - **Status: FIXED.**
+
+## R-46 - A guard whose test could not fail for it
+
+- **Severity:** High. The guard protected the owner's branch, and the test that named it stayed green with the guard deleted.
+- **Location:** the main guard in `tools/push.sh`, tested by `tests/push-sh-target.test.mjs`.
+- **Problem:** the case ran in a fixture checked out on `repair/fixture-branch`, so `REFSPEC=main` hit the branch-mismatch guard first. The assertion matched `/would move main/`, and the mismatch message - "this push would move main while repair/fixture-branch is checked out" - contains that text too. Replacing the main guard with `if false` left 5 pass. The test could not distinguish "refused because it is main" from "refused because it is not the checked-out branch", which is the exact distinction the guard exists for.
+- **Fix (A296):** the main case runs in a second fixture initialised with `git init -b main`, where main is checked out and the mismatch guard cannot fire, so the only possible refusal is the main guard's. The assertion now checks which guard spoke: it requires `/would move main/` and rejects `/while .* is checked out/`, across all three ways of naming main.
+- **Controls, run not reasoned:** main guard replaced by `if false` - test 3 red, 4 pass. Mismatch guard replaced instead - test 4 red, 3 pass. Restored - 5 pass 0 fail on the repair branch and 5 pass 0 fail on a checkout of main.
+- **The class:** a refusal test that matches text shared by two guards measures neither. The question to ask of every refusal assertion is which guard could have produced this message, and whether a second guard can produce the same words.
+- **Status: FIXED.**
