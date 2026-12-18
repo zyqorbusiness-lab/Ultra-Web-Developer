@@ -6,15 +6,15 @@
   "acked": true
  },
  "taste-skill": {
-  "sha256": "a744e9a56e3f3b6e915fadb729274ae603c4d9698eb382323ae8632af44513a7",
-  "bytes": 31437,
-  "at": "2026-12-12T17:09:05.449Z",
+  "sha256": "16b97d651ab9774259aba3503208524c50f2bf39da6d39bb82f6cc4c04b1fe33",
+  "bytes": 31609,
+  "at": "2026-12-18T11:37:22.315Z",
   "acked": true
  },
  "accessibility-and-reduced-motion": {
-  "sha256": "a25f74390dd2618fa4832e1219f0ad8573a2048b2248ad5ca491b8b41b1bd2f5",
-  "bytes": 12020,
-  "at": "2026-12-12T17:09:05.452Z",
+  "sha256": "9b76c93f5f1fb2b371573c35c180a4d9a65342aac7076bb5b64923a96ccc6de1",
+  "bytes": 12203,
+  "at": "2026-12-18T11:37:22.319Z",
   "acked": true
  },
  "seo-and-meta": {
@@ -24,9 +24,9 @@
   "acked": true
  },
  "web-security": {
-  "sha256": "7b0b2e23c37500f255a9c2efe55bc1b8389578caca262b5e59dbd663b5de7e6a",
-  "bytes": 9598,
-  "at": "2026-12-12T17:09:05.453Z",
+  "sha256": "30ff749fa38ccf4afddcea0fe175a57920b3d1c2a020b7a53dda5681a8be1220",
+  "bytes": 9794,
+  "at": "2026-12-18T11:37:22.319Z",
   "acked": true
  },
  "qa-harness": {
@@ -48,9 +48,9 @@
   "acked": true
  },
  "build-spec-and-storyboard": {
-  "sha256": "f2d088e62112f88c64eae8760b0696ccf7e231285b12c5b1d0ddf66e8865d2ad",
-  "bytes": 10441,
-  "at": "2026-12-12T17:09:05.450Z",
+  "sha256": "87d777146b15c4ef53bc91d3338ca5a47a5f3cb174d4530e767c36d518a2c43f",
+  "bytes": 10557,
+  "at": "2026-12-18T11:37:22.316Z",
   "acked": true
  },
  "award-site-teardown-method": {
@@ -72,9 +72,9 @@
   "acked": true
  },
  "unique-idea-and-concept": {
-  "sha256": "616bc1df29fe2386de12bcb0f82ae845d20c3b65b735f492f961a7cab7c29416",
-  "bytes": 15848,
-  "at": "2026-12-12T17:09:05.447Z",
+  "sha256": "63623874bac721da02c77e4899975594a1ce2f805542aef4a401b46de710f02a",
+  "bytes": 15994,
+  "at": "2026-12-18T11:37:22.313Z",
   "acked": true
  },
  "colour-systems": {
