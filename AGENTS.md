@@ -56,9 +56,9 @@ the bullet pushed alone fails for naming paths its range does not touch; no late
 
 ## Layout
 
-- `skills/`: 43 self-contained design and build skills. Start with
+- `skills/`: 45 self-contained design and build skills. Start with
   `skills/premium-website-playbook/`.
-- `components/`: 16 reusable UI components (plain HTML/CSS/JS, keyboard,
+- `components/`: 20 reusable UI components (plain HTML/CSS/JS, keyboard,
   touch, reduced motion handled). Start from one before writing from scratch.
 - `guidance/`: vendored Modern Web Guidance (Google, Apache-2.0). Query it
   before writing UI code: `npm run guidance -- search "<platform pattern>"`,

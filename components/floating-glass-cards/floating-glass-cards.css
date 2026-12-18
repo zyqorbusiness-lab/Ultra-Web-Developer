@@ -1,0 +1,80 @@
+/* floating-glass-cards: hero overlay stat / feature cards in frosted glass.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. Icons inline SVG.
+   Cards float over a hero stage on desktop and stack below it on a phone. */
+.fgc{--fgc-bg:var(--bg,#E8EDE6);--fgc-ink:var(--ink,#1E3029);--fgc-acc:var(--acc,#C0562F);
+  --fgc-line:color-mix(in srgb,var(--fgc-ink) 16%,transparent);
+  --fgc-soft:color-mix(in srgb,var(--fgc-ink) 64%,var(--fgc-bg));
+  --fgc-surface:color-mix(in srgb,var(--fgc-bg) 62%,#fff 38%);
+  --fgc-glass:color-mix(in srgb,var(--fgc-bg) 34%,transparent);
+  --fgc-glass-solid:color-mix(in srgb,var(--fgc-bg) 86%,#fff 14%);
+  position:relative;color:var(--fgc-ink);font:400 15px/1.45 var(--body,system-ui,sans-serif)}
+.fgc *{box-sizing:border-box}
+.fgc-stage{position:relative;overflow:hidden;border:1px solid var(--fgc-line);border-radius:20px;
+  background:var(--fgc-surface);min-height:clamp(430px,54vw,560px)}
+.fgc-cards{position:absolute;inset:0;z-index:3;pointer-events:none}
+.fgc-card{--fgc-px:0px;--fgc-py:0px;position:absolute;pointer-events:auto;width:min(282px,calc(100% - 40px));
+  padding:16px 18px;border-radius:16px;background:var(--fgc-glass-solid);border:1px solid var(--fgc-line);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 2px 8px color-mix(in srgb,var(--fgc-ink) 14%,transparent);
+  color:inherit;text-decoration:none;
+  transform:translate(var(--fgc-px),var(--fgc-py));
+  animation:fgc-in .6s var(--ease-out,cubic-bezier(.16,1,.3,1)) backwards,fgc-float 7s ease-in-out infinite alternate;
+  animation-delay:var(--fgc-delay,0s),calc(var(--fgc-delay,0s) + .6s);
+  transition:border-color .2s}
+@keyframes fgc-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fgc-float{from{translate:0 -4px}to{translate:0 4px}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .fgc-card{background:var(--fgc-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .fgc-card{background:var(--fgc-glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,var(--fgc-glass-solid)),0 2px 8px color-mix(in srgb,var(--fgc-ink) 14%,var(--fgc-glass-solid))}
+  .fgc-icon{background:color-mix(in srgb,var(--fgc-acc) 16%,var(--fgc-glass-solid))}
+}
+.fgc-card[data-pos="tl"]{top:20px;left:20px}
+.fgc-card[data-pos="tr"]{top:20px;right:20px}
+.fgc-card[data-pos="bl"]{bottom:20px;left:20px}
+.fgc-card[data-pos="br"]{bottom:20px;right:20px}
+.fgc-kicker{font:400 11px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fgc-soft);margin:0 0 6px}
+.fgc-value{font:700 clamp(30px,3.4vw,40px)/1 var(--display,system-ui,sans-serif);letter-spacing:-.03em;margin:0}
+.fgc-value small{font-size:.45em;font-weight:600;letter-spacing:0;color:var(--fgc-soft)}
+.fgc-title{font:600 15px/1.25 var(--body,system-ui,sans-serif);margin:0}
+.fgc-text{font-size:13px;color:var(--fgc-soft);margin:4px 0 0}
+.fgc-row{display:flex;align-items:center;gap:10px}
+.fgc-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;
+  background:color-mix(in srgb,var(--fgc-acc) 16%,var(--fgc-glass-solid));color:var(--fgc-acc)}
+.fgc-icon .icon{width:20px;height:20px}
+.fgc-arrow{margin-left:auto;flex:none;width:18px;height:18px;color:var(--fgc-acc)}
+a.fgc-card{min-height:44px}
+a.fgc-card:focus-visible{outline:2px solid var(--fgc-acc);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+  a.fgc-card:hover{border-color:color-mix(in srgb,var(--fgc-acc) 55%,var(--fgc-line))}
+}
+@media (max-width:680px){
+  .fgc-stage{min-height:300px}
+  .fgc-cards{position:static;display:grid;gap:10px;margin-top:12px;pointer-events:auto}
+  .fgc-card{position:static;width:auto;transform:none;animation:fgc-in .6s var(--ease-out,cubic-bezier(.16,1,.3,1)) backwards;animation-delay:var(--fgc-delay,0s)}
+}
+@media (prefers-reduced-motion:reduce){
+  .fgc-card{animation:none;transition:none;transform:none}
+}
+
+/* demo page only */
+.fgc-demo-scene{position:absolute;inset:0;pointer-events:none}
+.fgc-demo-sky{position:absolute;inset:0;background:linear-gradient(160deg,#DCE8D8 0%,#C9DCCB 46%,#AFCDB4 100%)}
+.fgc-demo-sun{position:absolute;width:clamp(150px,22vw,280px);aspect-ratio:1;border-radius:50%;background:#E8B34B;right:14%;top:12%}
+.fgc-demo-arch{position:absolute;width:clamp(130px,17vw,220px);height:clamp(200px,28vw,340px);border-radius:999px 999px 0 0;background:#3F7A6B;left:9%;bottom:0}
+.fgc-demo-arch2{position:absolute;width:clamp(90px,12vw,160px);height:clamp(140px,20vw,240px);border-radius:999px 999px 0 0;background:#C0562F;right:26%;bottom:0}
+.fgc-demo-hill{position:absolute;left:-10%;right:-10%;bottom:-18%;height:46%;border-radius:50% 50% 0 0;background:#7FA98A}
+.fgc-demo-hero{position:relative;z-index:2;padding:clamp(24px,4vw,48px);max-width:520px}
+.fgc-demo-hero .mono{color:color-mix(in srgb,var(--fgc-ink) 70%,transparent);margin:0 0 10px}
+.fgc-demo-hero h2{font:750 clamp(34px,5vw,58px)/.98 var(--display,system-ui,sans-serif);letter-spacing:-.03em;margin:0 0 12px}
+.fgc-demo-hero p{margin:0;color:color-mix(in srgb,var(--fgc-ink) 78%,transparent);max-width:42ch}
+.fgc-demo-tag{position:absolute;z-index:2;left:clamp(16px,3vw,28px);bottom:clamp(16px,3vw,28px);
+  font:400 11px/1 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+  background:color-mix(in srgb,var(--fgc-bg) 72%,transparent);border:1px solid var(--fgc-line);
+  padding:7px 10px;border-radius:999px;color:var(--fgc-soft)}
+.fgc-demo-note{color:var(--soft);max-width:62ch;margin:18px 0 0}
+@media (max-width:680px){.fgc-demo-tag{display:none}}
+@media (prefers-reduced-transparency:reduce){.fgc-demo-tag{background:var(--fgc-glass-solid)}}

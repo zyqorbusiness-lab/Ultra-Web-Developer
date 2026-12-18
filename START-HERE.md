@@ -23,8 +23,8 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 
 ### Folders
 
-- [skills/](skills/README.md): all 43 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
-- [components/](components/README.md): 16 ready-made animated components (plain HTML/CSS/JS). Use when: you need a new UI piece; start from one of these and customise it instead of writing from scratch.
+- [skills/](skills/README.md): all 45 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
+- [components/](components/README.md): 20 ready-made animated components (plain HTML/CSS/JS). Use when: you need a new UI piece; start from one of these and customise it instead of writing from scratch.
 - [docs/](docs/README.md): all studies, references, QA checklists and notes. Use when: you need a reference, the taste profile, or a quality gate.
 - [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): studies of ten 2026 Awwwards Sites of the Day (each verified with award-refs on 8 Dec 2026). Use when: you want the structure and motion of an award-level site.
 - [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): the house taste profile and 14 reference photos. Use when: choosing 3-5 references for a new project.
@@ -78,6 +78,8 @@ Decide WHY and FOR WHOM the site exists before touching layout or colour. Output
 - [skills/unique-idea-and-concept/SKILL.md](skills/unique-idea-and-concept/SKILL.md): find the ONE big idea the site is built around, then turn it into a story, a metaphor and a chapter storyboard. Use: before any layout.
 - [skills/taste-skill/references/copy.md](skills/taste-skill/references/copy.md): the copy rules: concrete words, voice by register, real proof only, no AI wording (`copy-lint.mjs` checks it). Write the hero sentence here; it drives the structure in Step 3.
 - [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md): client-facing process (first call, brief, scope line, price table, revisions, messages, hand-off).
+- [skills/client-delivery-kit/SKILL.md](skills/client-delivery-kit/SKILL.md): ready-to-send client paperwork (brief form, price tiers, timeline, revision policy, handover checklist).
+- [skills/app-redesign-system/SKILL.md](skills/app-redesign-system/SKILL.md): hierarchy-first mobile app screen redesign (audit, hierarchy map, one primary action, all states).
 
 ## Step 2. Find references (research before designing)
 
@@ -139,7 +141,7 @@ Motion is designed after the static layout reads well, and prototyped before it 
 Design is finished; now implement it. Output of this step: every page built from the Step 3 spec, with licensed real assets, matching the Figma prototype.
 
 - [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-frame-breakdown.
-- [components/README.md](components/README.md): 16 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
+- [components/README.md](components/README.md): 20 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
 - [skills/asset-sources-and-licence-check/SKILL.md](skills/asset-sources-and-licence-check/SKILL.md) and [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts) and the licence check before anything ships.
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
 - `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
