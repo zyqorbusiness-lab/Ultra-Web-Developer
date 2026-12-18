@@ -5,7 +5,7 @@
 //        npm run update-guidance -- 1.0.0   (pinned version)
 // indexGap and buildVendored are exported for tests (tests/update-guidance.test.mjs);
 // the network flow runs only when this file is executed directly.
-import { execSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
@@ -51,14 +51,52 @@ export function buildVendored({ npmVersion, build, tgz, gap }) {
   return vendored;
 }
 
+// The npm version argument reaches a child process, so it is validated rather
+// than interpolated into a command line. Two defects lived here (R-44): both
+// child processes were built as shell strings, so a version like
+// `1.0.0; rm -rf ~` was a shell command, and the tarball name read back from
+// the temp directory was interpolated the same way.
+const SEMVER = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const TARBALL = /^[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/;
+
+export function resolveVersion(raw) {
+  const value = raw === undefined || raw === null || raw === '' ? 'latest' : String(raw);
+  if (value === 'latest') return value;
+  if (!SEMVER.test(value)) {
+    throw new Error(
+      `refusing version ${JSON.stringify(value)}: expected "latest" or a plain semver such as 1.2.3`
+    );
+  }
+  return value;
+}
+
+// Argument arrays, never a command string: nothing in them is re-parsed by a shell.
+export function packArgs(version) {
+  return ['pack', `modern-web-guidance@${resolveVersion(version)}`];
+}
+
+export function extractArgs(files) {
+  const tgz = files.find((f) => typeof f === 'string' && f.endsWith('.tgz'));
+  if (!tgz) throw new Error('npm pack produced no tarball');
+  if (!TARBALL.test(tgz)) {
+    throw new Error(`refusing tarball name ${JSON.stringify(tgz)}: expected a bare <name>.tgz`);
+  }
+  return ['xzf', tgz];
+}
+
 function main() {
-  const version = process.argv[2] || 'latest';
+  const version = resolveVersion(process.argv[2]);
   const tmp = mkdtempSync(join(tmpdir(), 'mwg-'));
   try {
-    execSync(`npm pack modern-web-guidance@${version}`, { cwd: tmp, stdio: 'inherit' });
-    const tgz = readdirSync(tmp).find((f) => f.endsWith('.tgz'));
-    if (!tgz) throw new Error('npm pack produced no tarball');
-    execSync(`tar xzf ${tgz}`, { cwd: tmp });
+    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const pack = spawnSync(npm, packArgs(version), { cwd: tmp, stdio: 'inherit', shell: false });
+    if (pack.error) throw pack.error;
+    if (pack.status !== 0) throw new Error(`npm pack exited ${pack.status}${pack.signal ? ` (${pack.signal})` : ''}`);
+    const args = extractArgs(readdirSync(tmp));
+    const untar = spawnSync('tar', args, { cwd: tmp, stdio: 'inherit', shell: false });
+    if (untar.error) throw untar.error;
+    if (untar.status !== 0) throw new Error(`tar ${args.join(' ')} exited ${untar.status}${untar.signal ? ` (${untar.signal})` : ''}`);
+    const tgz = args[1];
     const pkg = join(tmp, 'package');
     const meta = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
     const build = readFileSync(join(pkg, 'skills/modern-web-guidance/skill-version.txt'), 'utf8').trim();
@@ -74,4 +112,11 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
+    main();
+  } catch (err) {
+    console.error(err && err.message ? err.message : String(err));
+    process.exitCode = 1;
+  }
+}
