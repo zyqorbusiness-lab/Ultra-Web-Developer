@@ -21,7 +21,7 @@
 .fw-btn:active{scale:.97}
 .fw-btn.is-done{background:var(--fw-bg);color:var(--fw-ink)}
 .fw-btn:focus-visible,.fw-up:focus-visible,.fw li a:focus-visible{outline:2px solid var(--fw-acc);outline-offset:3px}
-.fw h3{font:400 11px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.08em;opacity:.74;margin:0 0 14px}
+.fw h3{font:400 12px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.08em;opacity:.74;margin:0 0 14px}
 .fw ul{list-style:none;margin:0;padding:0}
 .fw li a,.fw li span{display:inline-block;padding:6px 0;font:500 16px/1.3 var(--body,system-ui);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.16,1,.3,1)}
 .fw li a:hover,.fw li a:focus-visible{background-size:100% 1px}

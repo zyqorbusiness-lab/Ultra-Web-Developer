@@ -37,7 +37,7 @@ a{color:inherit}
 .cx-intro h1{font:750 clamp(40px,8.4vw,112px)/.92 var(--display);font-stretch:88%;letter-spacing:-.035em;margin:.25em 0 .2em}
 .cx-intro p.lead{max-width:56ch;font-size:clamp(16px,1.6vw,19px);color:var(--soft);margin:0}
 .cx-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.cx-chips span{font:400 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:8px 10px;border-radius:999px}
+.cx-chips span{font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:8px 10px;border-radius:999px}
 /* demo stage */
 .cx-stage{margin:0 auto;max-width:1280px;padding:0 var(--pad)}
 .cx-panel{border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,48px);background:color-mix(in srgb,var(--bg) 70%,#fff 30%)}
@@ -58,7 +58,7 @@ a{color:inherit}
 .cx-code .cx-copy{position:absolute;top:10px;right:10px;font:500 12px/1 var(--body);background:var(--bg);color:var(--ink);border:0;border-radius:999px;padding:9px 12px;cursor:pointer;min-height:34px}
 .cx-table{width:100%;border-collapse:collapse;font-size:14px}
 .cx-table th,.cx-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-.cx-table th{font:400 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.cx-table th{font:400 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 .cx-table td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--ink);overflow-wrap:anywhere;min-width:110px}
 /* footer */
 .cx-foot{border-top:1px solid var(--line);padding:36px var(--pad) 44px;max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;font-size:14px;color:var(--soft)}

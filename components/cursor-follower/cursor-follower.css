@@ -28,7 +28,7 @@ html.cf-native-off input,html.cf-native-off textarea,html.cf-native-off select{c
 .cf-tile img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}
 .cf-tile:hover img,.cf-tile:focus-visible img{transform:scale(1.04)}
 .cf-tile span{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;font:600 15px/1.1 var(--display);background:var(--bg);padding:10px 12px;border-radius:8px}
-.cf-tile span em{font:400 11px/1.3 var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.cf-tile span em{font:400 12px/1.3 var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 .cf-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .cf-links a{font:600 15px/1 var(--body);text-decoration:none;padding:14px 18px;border:1px solid var(--line);border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .cf-field{display:grid;gap:6px;max-width:360px}

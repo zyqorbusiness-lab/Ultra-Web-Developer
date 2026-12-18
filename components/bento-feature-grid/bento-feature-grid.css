@@ -27,7 +27,7 @@
 .bfg-card.is-accent .bfg-text{color:color-mix(in srgb,var(--bfg-bg) 86%,var(--bfg-acc))}
 .bfg-card.is-accent .bfg-kicker{color:color-mix(in srgb,var(--bfg-bg) 78%,var(--bfg-acc))}
 a.bfg-card:focus-visible{outline:2px solid var(--bfg-acc);outline-offset:2px}
-.bfg-kicker{font:400 11px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+.bfg-kicker{font:400 12px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
   color:var(--bfg-soft);margin:0}
 .bfg-title{font:650 18px/1.2 var(--display,system-ui,sans-serif);letter-spacing:-.01em;margin:0}
 .bfg-card.is-hero .bfg-title{font-size:22px}

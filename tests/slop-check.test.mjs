@@ -471,3 +471,20 @@ test('muddy-glass: an @supports fallback does not take a rim away from a bordere
   const hits = muddy('.g{backdrop-filter:blur(8px);background:rgba(255,255,255,.14);border:1px solid #fff}@supports not (backdrop-filter:blur(1px)){.g{background:#1b1a17;border:0}}');
   assert.deepEqual(hits, [], 'the unconditional surface has a tint and a rim; the fallback block is not that surface');
 });
+
+// The label floor has to hold on this repo's own pages. tiny-text fired on the shared chrome of every component demo
+// (`.cx-chips span`, `.cx-table th`) and on ten component selectors, and the two shared hits were being read as expected
+// noise. A rule that fires on our own pages and is written off stops being a rule, so the declarations moved to 12px and
+// this fails if any component page starts warning again. A suppression would not satisfy it: the checker is run as is.
+test('tiny-text: no component demo page carries a tiny-text warning', () => {
+  const pages = readdirSync(join(ROOT, 'components'), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => join(ROOT, 'components', d.name, 'index.html'))
+    .filter(existsSync);
+  assert.ok(pages.length >= 20, `expected at least 20 component pages, found ${pages.length}`);
+  const bad = pages
+    .map((p) => ({ page: p.slice(ROOT.length + 1), out: run(p).stdout }))
+    .filter(({ out }) => out.includes('tiny-text:'))
+    .map(({ page, out }) => `${page}: ${out.split('\n').filter((l) => l.includes('tiny-text:')).join(' | ')}`);
+  assert.deepEqual(bad, [], 'component pages still carrying a tiny-text warning');
+});
