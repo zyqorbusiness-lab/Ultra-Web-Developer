@@ -110,7 +110,7 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
   with a message when it is not installed; they run wherever
   the browser is installed, and the CI workflow installs it).
 - **CI status:** the workflow is at [.github/workflows/ci.yml](.github/workflows/ci.yml). Check the repo's Actions tab for the real result of the latest run; local results come from `npm run validate` and `npm test` (the exact commands are in [AGENTS.md](AGENTS.md) and [WORKFLOW.md](WORKFLOW.md)).
-  A reference copy of the workflow is kept at [tools/ci.yml](tools/ci.yml).
+  There is no second copy of the workflow in this repo: a copy drifts, and the stale one that lived at `tools/ci.yml` was deleted in A299 (R-05).
 
 ## The method in one paragraph
 

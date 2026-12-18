@@ -1912,8 +1912,8 @@ if (typeof document !== 'undefined') {
   </div>
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Clones are aria-hidden and their links get tabindex=&quot;-1&quot;, so keyboard and screen-reader users meet each item once.</dd>
-    <dt>Reduced motion</dt><dd>prefers-reduced-motion: nothing moves; the row is a normal horizontal scroller.</dd>
-    <dt>Weight</dt><dd>3 files, 17.1 KB of source, no framework and no build step</dd>
+    <dt>Reduced motion</dt><dd>Keyboard: the row is focusable (role=&quot;region&quot;, needs an aria-label); ArrowLeft/ArrowRight scrub it, Home resets. Under reduced motion the same focus makes the static row keyboard-scrollable.</dd>
+    <dt>Weight</dt><dd>3 files, 17.7 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Marquee component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/marquee/index.html components/marquee/marquee.css components/marquee/marquee.js your-project/</code></dd>
   </dl>
@@ -2040,6 +2040,11 @@ const reduced = () =&gt; matchMedia('(prefers-reduced-motion:reduce)').matches;
 export function marquee(root, opts = {}) {
   const o = { speed: +root.dataset.speed || 60, dir: root.dataset.direction === 'right' ? 1 : -1, boost: +root.dataset.boost || 0.9, flip: root.hasAttribute('data-scroll-flip'), ...opts };
   const track = root.querySelector('.mq-track');
+  // Keyboard path for the drag gesture (R-26): the row itself is focusable and
+  // labelled, arrows scrub it. Set before the reduced-motion return so the
+  // static scroller is keyboard-scrollable too.
+  if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '0');
+  if (!root.hasAttribute('role')) root.setAttribute('role', 'region');
   if (reduced()) { root.classList.add('mq--static'); return { destroy() {} }; }
   const base = [...track.children];
   const fill = () =&gt; {
@@ -2068,6 +2073,11 @@ export function marquee(root, opts = {}) {
   io.observe(root);
   root.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse' &amp;&amp; !root.hasAttribute('data-no-pause')) st.hover = true; });
   root.addEventListener('pointerleave', () =&gt; { st.hover = false; });
+  root.addEventListener('keydown', (e) =&gt; {
+    if (e.key !== 'ArrowRight' &amp;&amp; e.key !== 'ArrowLeft' &amp;&amp; e.key !== 'Home') return;
+    e.preventDefault(); st.v = 0;
+    st.x = e.key === 'Home' ? 0 : st.x + (e.key === 'ArrowRight' ? -120 : 120);
+  });
   root.addEventListener('focusin', () =&gt; { st.hover = true; });
   root.addEventListener('focusout', () =&gt; { st.hover = false; });
   root.addEventListener('pointerdown', (e) =&gt; {
@@ -3127,7 +3137,7 @@ export async function preloader(opts = {}) {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Autoplay has a visible Pause button, stops for good after any user action, and pauses on hover, focus, off screen and in hidden tabs (WCAG 2.2.2).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no autoplay, no smooth scrolling, no scale.</dd>
-    <dt>Weight</dt><dd>3 files, 17.6 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 18.0 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Quote carousel component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/quote-carousel/index.html components/quote-carousel/quote-carousel.css components/quote-carousel/quote-carousel.js your-project/</code></dd>
   </dl>
@@ -3272,7 +3282,12 @@ export function quoteCarousel(root, opts = {}) {
   let raf = 0; track.addEventListener('scroll', () =&gt; { if (!raf) raf = requestAnimationFrame(() =&gt; { raf = 0; update(); }); }, { passive: true });
   prev &amp;&amp; prev.addEventListener('click', () =&gt; { stop(true); go(active - 1); });
   next &amp;&amp; next.addEventListener('click', () =&gt; { stop(true); go(active + 1); });
-  root.addEventListener('keydown', (e) =&gt; { if (e.key === 'ArrowRight') { e.preventDefault(); stop(true); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stop(true); go(active - 1); } });
+  const onKeys = (e) =&gt; { if (e.key === 'ArrowRight') { e.preventDefault(); stop(true); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stop(true); go(active - 1); } };
+  root.addEventListener('keydown', onKeys);
+  // The drag listener lives on the track, so the keyboard equivalent is
+  // registered on the track too (R-26); stopPropagation keeps one press
+  // from advancing twice through the root handler.
+  track.addEventListener('keydown', (e) =&gt; { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.stopPropagation(); onKeys(e); });
   // mouse drag (touch already scrolls natively)
   let d = null;
   track.addEventListener('pointerdown', (e) =&gt; { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, s: track.scrollLeft, v: 0, lx: e.clientX, lt: performance.now(), moved: false }; track.classList.add('is-drag'); });

@@ -64,7 +64,7 @@ if (refuse.length) { console.error('\nREFUSED (nothing written):\n- ' + refuse.j
 // ---------- io ----------
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 let dracoDeps = {};
-if (O.geometry === 'draco' || true) {
+if (O.geometry === 'draco') {
   try { const d3d = (await import('draco3dgltf')).default; dracoDeps = { 'draco3d.decoder': await d3d.createDecoderModule(), 'draco3d.encoder': await d3d.createEncoderModule() }; } catch (e) { if (O.geometry === 'draco') throw new Error('draco3dgltf is not installed: npm i draco3dgltf'); }
 }
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder, ...dracoDeps });

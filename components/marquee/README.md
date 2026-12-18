@@ -39,6 +39,7 @@ To use it, copy `marquee.js` and `marquee.css`. Everything else is the demo. No 
 ## Behaviour (desktop, phone, keyboard, reduced motion)
 
 - Clones are aria-hidden and their links get tabindex="-1", so keyboard and screen-reader users meet each item once.
+- Keyboard: the row is focusable (role="region", needs an aria-label); ArrowLeft/ArrowRight scrub it, Home resets. Under reduced motion the same focus makes the static row keyboard-scrollable.
 - Drag works with mouse and touch (horizontal only; vertical swipes still scroll the page) and keeps inertia after release. A drag never fires a click on a link inside.
 - Pauses when off-screen (IntersectionObserver), on mouse hover and while something inside has focus.
 - Re-measures after web fonts load and when the width changes.

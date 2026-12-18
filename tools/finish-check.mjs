@@ -109,7 +109,6 @@ function scanHtml(f) {
 }
 function scanCss(ctx, rel, extraForVh = []) {
   const vhCandidates = [];
-  for (const src of ctx) {
     // A declaration is judged at its last value per selector: `p{height:40px;overflow:hidden;line-height:20px}p{height:auto}`
     // renders unclipped, and `p{text-overflow:ellipsis}p{text-overflow:clip}` renders no ellipsis, so the earlier block is
     // not a fault (A223). The files are read in cascade order, so a later stylesheet overrides an earlier one. A later
@@ -141,7 +140,6 @@ function scanCss(ctx, rel, extraForVh = []) {
       }
       if (/(?<![\w-])100vh\b/i.test(b.body) && !(/position\s*:\s*fixed/i.test(b.body) && /inset\s*:\s*0/i.test(b.body))) vhCandidates.push(`${where} ${b.sel}`);
     }
-  }
   if (vhCandidates.length) {
     const all = [...ctx, ...extraForVh].map((s) => s.text).join('\n');
     if (!/\d(svh|dvh|lvh)\b/i.test(all)) add('finish-vh-fallback', `${vhCandidates[0]}: 100vh with no svh/dvh/lvh fallback; the mobile URL bar resizes it`);

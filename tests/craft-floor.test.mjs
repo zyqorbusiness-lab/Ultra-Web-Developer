@@ -11,7 +11,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DOC = readFileSync(join(ROOT, 'docs', 'craft-floor.md'), 'utf8');
 const COPY = readFileSync(join(ROOT, 'skills', 'taste-skill', 'scripts', 'copy-lint.mjs'), 'utf8');
-const SLOP = readFileSync(join(ROOT, 'skills', 'anti-ui-slop', 'scripts', 'slop-rules.mjs'), 'utf8');
 const INDEX = readFileSync(join(ROOT, 'docs', 'README.md'), 'utf8');
 
 test('every checker path the floor names exists', () => {

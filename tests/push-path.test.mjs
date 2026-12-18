@@ -6,10 +6,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');

@@ -65,6 +65,6 @@ test('the wide-gamut oklch accent is the exact same colour as its hex fallback',
   assert.ok(m, 'wide-gamut block not found');
   const [, hex, L, C, H] = m;
   assert.equal(oklchToHex([+L, +C, +H]), hex.toUpperCase(), `oklch(${L} ${C} ${H}) is not ${hex}`);
-  const [l, c, h] = rgbToOklch(hexToRgb(hex));
+  const [, , h] = rgbToOklch(hexToRgb(hex));
   assert.ok(Math.abs(h - +H) < 1, `hue drift: ${h.toFixed(1)} vs ${H}`);
 });

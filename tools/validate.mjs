@@ -45,10 +45,27 @@ const build = readFileSync(join(ROOT, 'guidance', 'skills', 'modern-web-guidance
 if (!existsSync(join(ROOT, 'guidance', 'LICENSE'))) fail('guidance/LICENSE (Apache-2.0) missing');
 if (build !== vendored.skill_content_build) fail(`VENDORED.json build ${vendored.skill_content_build} != vendored ${build}`);
 else ok(`guidance v${vendored.npm_version} content ${build} matches VENDORED.json`);
-const guideCount = execFileSync('find', [join(ROOT, 'guidance/skills/modern-web-guidance/guides'), '-name', '*.md'], { encoding: 'utf8' }).trim().split('\n').length;
-const indexedGuides = JSON.parse(readFileSync(join(ROOT, 'guidance', 'skills', 'modern-web-guidance', 'gen', 'guides.json'), 'utf8')).length;
+const guidesDir = join(ROOT, 'guidance/skills/modern-web-guidance/guides');
+const guideFiles = execFileSync('find', [guidesDir, '-name', '*.md'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+const guideCount = guideFiles.length;
+const indexedIds = new Set(JSON.parse(readFileSync(join(ROOT, 'guidance', 'skills', 'modern-web-guidance', 'gen', 'guides.json'), 'utf8')).map(g => g.id));
+const indexedGuides = indexedIds.size;
+// R-08: a guide file the search index cannot return is a silent hole, so the
+// mismatch fails here and names the ids. One vendored exception is verified,
+// not assumed: prompt-api.md is byte-identical to language-model.md (the
+// indexed copy), so indexing it would return the same guide twice. If either
+// file changes, the exception stops applying and this fails until the index
+// is regenerated upstream.
+const fileIds = new Map(guideFiles.map(p => [p.split('/').pop().replace(/\.md$/, ''), p]));
+const unindexed = [...fileIds.keys()].filter(id => !indexedIds.has(id));
+const phantom = [...indexedIds].filter(id => !fileIds.has(id));
+const aliasOk = unindexed.length === 1 && unindexed[0] === 'prompt-api' && phantom.length === 0
+  && readFileSync(fileIds.get('prompt-api'), 'utf8') === readFileSync(fileIds.get('language-model'), 'utf8');
 if (guideCount < 200) fail(`expected 200+ guides, found ${guideCount}`);
-else ok(`${guideCount} guide files on disk, ${indexedGuides} in the search index`);
+else if (unindexed.length || phantom.length) {
+  if (aliasOk) ok(`${guideCount} guide files on disk, ${indexedGuides} in the search index (prompt-api.md is a byte-identical alias of indexed language-model.md)`);
+  else fail(`guidance index mismatch: unindexed=[${unindexed.join(', ')}] indexed-without-file=[${phantom.join(', ')}]`);
+} else ok(`${guideCount} guide files on disk, ${indexedGuides} in the search index`);
 
 // 5. Component local references resolve
 const refRe = [

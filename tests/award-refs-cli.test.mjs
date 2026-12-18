@@ -18,7 +18,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = join(ROOT, 'skills/award-winning-reference-research/scripts/award-refs.mjs');
 const MOCK_MODULE = join(ROOT, 'tests/fixtures/award-refs-test-fetch.mjs');
 const { runCli } = await import(SCRIPT);
-const { AWW_LISTING, AWW_SITE, AWW_PAGE_MARK_NO_JURY, FWA_FEED, CSSDA_LISTING } = await import(join(ROOT, 'tests/fixtures/award-refs-pages.mjs'));
+const { AWW_LISTING, AWW_SITE, AWW_PAGE_MARK_NO_JURY } = await import(join(ROOT, 'tests/fixtures/award-refs-pages.mjs'));
 
 const AWW_SOTD = 'https://www.awwwards.com/websites/sites_of_the_day/';
 const FWA_WINNERS = 'https://thefwa.com/feed/winners.xml';

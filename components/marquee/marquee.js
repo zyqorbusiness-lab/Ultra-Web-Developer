@@ -9,6 +9,11 @@ const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 export function marquee(root, opts = {}) {
   const o = { speed: +root.dataset.speed || 60, dir: root.dataset.direction === 'right' ? 1 : -1, boost: +root.dataset.boost || 0.9, flip: root.hasAttribute('data-scroll-flip'), ...opts };
   const track = root.querySelector('.mq-track');
+  // Keyboard path for the drag gesture (R-26): the row itself is focusable and
+  // labelled, arrows scrub it. Set before the reduced-motion return so the
+  // static scroller is keyboard-scrollable too.
+  if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '0');
+  if (!root.hasAttribute('role')) root.setAttribute('role', 'region');
   if (reduced()) { root.classList.add('mq--static'); return { destroy() {} }; }
   const base = [...track.children];
   const fill = () => {
@@ -37,6 +42,11 @@ export function marquee(root, opts = {}) {
   io.observe(root);
   root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !root.hasAttribute('data-no-pause')) st.hover = true; });
   root.addEventListener('pointerleave', () => { st.hover = false; });
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home') return;
+    e.preventDefault(); st.v = 0;
+    st.x = e.key === 'Home' ? 0 : st.x + (e.key === 'ArrowRight' ? -120 : 120);
+  });
   root.addEventListener('focusin', () => { st.hover = true; });
   root.addEventListener('focusout', () => { st.hover = false; });
   root.addEventListener('pointerdown', (e) => {
