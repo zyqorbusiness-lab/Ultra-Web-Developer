@@ -4,6 +4,10 @@ Everything in `docs/`, linked so nothing is orphaned.
 
 Agents: start at [../START-HERE.md](../START-HERE.md).
 
+- [ISSUE-REGISTER.md](ISSUE-REGISTER.md): every defect found, its severity, its evidence and its status - the register the changelog refers to by `R`-number.
+- [REPAIR-PLAN.md](REPAIR-PLAN.md): the order of work for turning the audit into a repair.
+- [REPOSITORY-AUDIT.md](REPOSITORY-AUDIT.md): the independent audit the repair plan is built on.
+- [ROADMAP.md](ROADMAP.md): what is planned and what is deliberately not.
 - [owner-rules.md](owner-rules.md): the studio's standing rules (quality rule, senior-level standard, no AI slop on sites, taste references, repo stays public).
 - [quality-gate.md](quality-gate.md): the four-area checklist (structure, colour theory, UI/UX, animation); iterate until no item fails.
 - [critique-rubric.md](critique-rubric.md): scored review, 10 criteria 0-4 with evidence and ranked fixes; checked by `tools/critique-score.mjs`.

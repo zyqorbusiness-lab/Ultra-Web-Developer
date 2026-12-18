@@ -4,7 +4,7 @@
    The report is the markdown template in docs/DEVICE-REPORT-TEMPLATE.md: one table of `| Field | Value |` rows. A report
    that says the physical device is yes must fill every field the protocol asks for; a report that says no - or leaves the
    field out - is NOT RUN, which is the status this repo uses instead of a guess (docs/DEVICE-TESTING-PROTOCOL.md,
-   R-28 in ISSUE-REGISTER.md). A placeholder is not a measurement: empty, `-`, `TBD`, `TODO`, and anything in angle
+   R-28 in docs/ISSUE-REGISTER.md). A placeholder is not a measurement: empty, `-`, `TBD`, `TODO`, and anything in angle
    brackets all count as unfilled, and "not measurable" is an answer only for the fields the protocol says are measured
    where possible (memory, battery).
    Exit 0 PASS (a complete physical report), 1 FAIL (it claims a physical measurement it cannot show), 2 bad input,

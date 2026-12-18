@@ -37,4 +37,4 @@ Files touched: `ui/cards.html`, `ui/index.html`, `ui/_lab/loops.html`, `effects/
 `components/fx-globe/component.css`, `motion/demo.html`, `objects/index.html`, `objects/_scenes/demo.css`,
 `objects/_print-core/cards.html`, `objects/_print-core/demo.css`, `scenes/_demo/demo.css`. Nothing else in those files
 changed; this note and the counts above are the record of it. Reason: a missing fallback is a defect, not a style
-preference (R-21 in `ISSUE-REGISTER.md`).
+preference (R-21 in `docs/ISSUE-REGISTER.md`).

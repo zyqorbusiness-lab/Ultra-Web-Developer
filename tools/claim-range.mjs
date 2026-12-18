@@ -2,7 +2,7 @@
 //
 // CI runs `changelog-claim.mjs --range <before>..<after>`, where before is the tip the branch had before the push. The local
 // gate used to run the tool with no range at all, which falls back to origin/main..HEAD: a wider range, because it includes
-// every bullet ever added on the branch (R-20 in ISSUE-REGISTER.md).
+// every bullet ever added on the branch (R-20 in docs/ISSUE-REGISTER.md).
 //
 // Two ways the wide range comes back, both found the hard way:
 //   1. A branch with no upstream. Every branch starts that way, so a missing upstream is treated as origin/main rather than

@@ -1,6 +1,6 @@
 # Numbering
 
-`CHANGELOG.md` bullets carry an `A`-number and `ISSUE-REGISTER.md` entries carry an `R`-number. Three workstreams
+`CHANGELOG.md` bullets carry an `A`-number and `docs/ISSUE-REGISTER.md` entries carry an `R`-number. Three workstreams
 have written into both files at once, and three times now two branches have produced the same number for different
 changes - which is not bad luck, it is an allocator that did not exist.
 
@@ -13,7 +13,7 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 341,
+  "nextA": 342,
   "nextR": 60,
   "reservations": [
     {

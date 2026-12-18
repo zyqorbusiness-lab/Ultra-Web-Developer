@@ -1,4 +1,4 @@
-// R-01 and R-03 in ISSUE-REGISTER.md, and phases 1 and 2 of the owner's spec.
+// R-01 and R-03 in docs/ISSUE-REGISTER.md, and phases 1 and 2 of the owner's spec.
 // Two normative documents disagreed: docs/owner-rules.md said "Every element animates", docs/quality-gate.md said motion
 // lives in ONE loud layer. owner-rules.md ranks itself above everything, so the quality gate's motion item could not be
 // passed by a page that followed the house rules. The repair is one authoritative text plus these tests: they fail if the
@@ -11,9 +11,14 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+// The register, the audit and the repair plan record this defect rather than mandate it: they quote the old "every
+// element animates" line as evidence while ordering the repair. They live in docs/ since the root cleanup, which is
+// why they are excluded by name here - being outside the folder used to do that job by accident.
+const EVIDENCE = ['docs/ISSUE-REGISTER.md', 'docs/REPAIR-PLAN.md', 'docs/REPOSITORY-AUDIT.md'];
 const docs = readdirSync(join(ROOT, 'docs'), { withFileTypes: true })
   .filter((e) => e.isFile() && e.name.endsWith('.md'))
-  .map((e) => 'docs/' + e.name);
+  .map((e) => 'docs/' + e.name)
+  .filter((p) => !EVIDENCE.includes(p));
 
 const QG = 'docs/quality-gate.md', OR = 'docs/owner-rules.md';
 

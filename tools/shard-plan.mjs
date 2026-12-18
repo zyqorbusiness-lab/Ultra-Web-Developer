@@ -1,7 +1,7 @@
 // shard-plan.mjs: how the test suite is split across the gate's windows. The split used to be a round-robin over an
 // alphabetical list of files, which is a count, not a cost: adding two test files moved browser-heavy files into one
 // shard, that shard then needed more time than the window the gate is given, and the step could not finish (R-25 in
-// ISSUE-REGISTER.md). The rule now is structural and checkable: every test file that starts a browser gets a window of
+// docs/ISSUE-REGISTER.md). The rule now is structural and checkable: every test file that starts a browser gets a window of
 // its own, and the rest are spread over shards capped at SHARD_FILE_CAP files, so the heaviest shard has a bound
 // instead of a hope. The browser-heavy list is the output of
 //   grep -lE "playwright|chromium|puppeteer|launchBrowser|browser\.mjs|parity-site|qa\.mjs|consistency\.mjs" tests/*.test.mjs
