@@ -481,3 +481,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Why per session, not per page load:** a page load re-measures the device from scratch, and the exclusion exists to stop a session oscillating, not to punish a device. Reloading is a fresh measurement and a fresh decision.
 - **What a user sees when a ratio is excluded:** nothing at the moment of exclusion. The sampler simply stops offering that ratio; the page keeps rendering at the ratio it settled on. The only visible effect is that resolution does not go back up if the device later becomes capable, which is the deliberate conservative direction recorded in R-40.
 - **Status: FIXED.**
+
+## R-42 - gpu-frame-allocation cannot see a per-frame allocation reached through another file
+
+- **Severity:** Medium
+- **Location:** `skills/anti-ui-slop/scripts/gpu-check.mjs` (the rule), `showcase/humdinger/js/story.js` and `scene.js` (the site).
+- **Problem:** the rule reads the body of a `requestAnimationFrame` or `setAnimationLoop` callback and resolves named callbacks in the same file. In humdinger the frame loop calls `drawLeaders(w)`, which calls `dev.anchors()` - five `THREE.Vector3` plus an object literal - and `stage.project()` per leader anchor, which cloned a vector. Seven allocations per frame while the "inside" section is pinned, and the rule reported 0 warnings for it because both allocations are in `scene.js`.
+- **Fix (A289):** `anchors()` fills five vectors allocated once, `project()` reuses one scratch vector. Pixel-identical at the pinned section: md5 `5c2bdbf5fdcb6a6790aa6889c87048ad` before and after, at scrollY 5000 with five leader lines, and the same md5 twice on the unchanged code first, so the render is deterministic and the comparison means something.
+- **Measurement attempted and inconclusive:** heap sampling via CDP at a 1024-byte interval over four-second windows gave 18KB and 8KB before the change and 8KB and 7KB after, which swings both ways. At this size the sampler cannot resolve it, and the register says so rather than quoting the run that agreed with the fix.
+- **What the rule would need:** to follow a call into another module, which is a whole-program question rather than a text one. Until then the honest statement is that the rule covers allocations written in the animation callback's own file and nothing else, and this entry is the list of the ones it does not cover - one site, now fixed.
+- **Status: FIXED** for this site; **RECORDED** as a limit of the rule.

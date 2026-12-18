@@ -207,7 +207,20 @@ export class Device {
   }
   setKnob(i, a) { this.knobs[i].rotation.z = a; }
   // anchor points (local) of each layer, for leader lines
-  anchors() { return { face: new THREE.Vector3(0.42, 0.66, this.layers.face.position.z + 0.02), pads: new THREE.Vector3(-0.36, PAD_Y + 0.2, this.layers.pads.position.z + 0.03), board: new THREE.Vector3(0.36, 0.25, this.layers.board.position.z + 0.02), battery: new THREE.Vector3(-0.26, -0.4, this.layers.battery.position.z + 0.03), shell: new THREE.Vector3(0.44, -0.6, this.layers.shell.position.z - 0.02) }; }
+  // Anchor points (local) of each layer, for the leader lines. The vectors are allocated once and mutated here, because
+  // story.js calls this on every frame while the "inside" section is pinned: five Vector3 allocations plus the object
+  // literal, sixty times a second, is exactly the per-frame allocation phase 7 asks to remove. gpu-check cannot see it -
+  // the rule reads the rAF callback and the functions in its own file, and this is another file - so it is recorded in
+  // R-42 rather than left for the rule to find.
+  anchors() {
+    const a = this._anchors || (this._anchors = { face: new THREE.Vector3(), pads: new THREE.Vector3(), board: new THREE.Vector3(), battery: new THREE.Vector3(), shell: new THREE.Vector3() });
+    a.face.set(0.42, 0.66, this.layers.face.position.z + 0.02);
+    a.pads.set(-0.36, PAD_Y + 0.2, this.layers.pads.position.z + 0.03);
+    a.board.set(0.36, 0.25, this.layers.board.position.z + 0.02);
+    a.battery.set(-0.26, -0.4, this.layers.battery.position.z + 0.03);
+    a.shell.set(0.44, -0.6, this.layers.shell.position.z - 0.02);
+    return a;
+  }
 }
 
 export class Stage {
@@ -254,7 +267,9 @@ export class Stage {
     const sh = d.shadow; sh.position.set(g.position.x + 0.05 * sc, g.position.y - 0.82 * sc, -1.2);
     sh.scale.set(sc * 1.5, sc * 0.5, 1); sh.material.opacity = (p.shadow ?? 1);
   }
-  project(v) { const w = v.clone(); this.device.group.updateMatrixWorld(); w.applyMatrix4(this.device.group.matrixWorld); w.project(this.camera); return { x: (w.x + 1) / 2 * this.w, y: (1 - w.y) / 2 * this.h }; }
+  // The clone is per call, and project() runs once per leader anchor per frame while the inside section is pinned;
+  // the scratch vector is reused for the same reason as anchors() above (R-42).
+  project(v) { const w = this._proj || (this._proj = new THREE.Vector3()); w.copy(v); this.device.group.updateMatrixWorld(); w.applyMatrix4(this.device.group.matrixWorld); w.project(this.camera); return { x: (w.x + 1) / 2 * this.w, y: (1 - w.y) / 2 * this.h }; }
   hit(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect(); this.v2.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.ray.setFromCamera(this.v2, this.camera);
