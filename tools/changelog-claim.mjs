@@ -15,7 +15,7 @@
 // Root dotfiles (.gitignore and friends) are claimable by name: they have no extension the pattern above would catch, and a
 // commit that edits one is a real change that a bullet has to mention.
 // Change set: the staged diff when present (pre-commit), else origin/main..HEAD when it exists (multi-commit push),
-// else HEAD~1..HEAD. Prints "changelog-claim: SKIP <reason>" and exits 0 when no base exists (shallow CI checkout).
+// else the merge base with the default branch. Prints "changelog-claim: SKIP <reason>" and exits 0 when no base exists.
 // Exit 0 PASS/SKIP, 1 FAIL. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import { spawnSync } from 'node:child_process';
 const run = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8' });
@@ -40,7 +40,23 @@ if (argRange) {
   const [from, to] = argRange.split('..');
   const zeros = /^0+$/.test(from || '');
   if (!to || zeros || run('git', ['rev-parse', '--verify', '-q', from]).status !== 0) {
-    mode = 'HEAD~1..HEAD (the pushed range had no usable base)'; spans = [span('HEAD~1..HEAD', ['HEAD~1', 'HEAD'])];
+    // A force push reports before as all zeros, and a new branch does too. Falling back to HEAD~1..HEAD examined one
+    // commit - which is the weakest possible view on the one push that can delete a claim outright (C327, R-57). The
+    // merge base with the default branch is the widest base that still excludes history this branch did not write.
+    const mb = (() => {
+      for (const b of ['origin/main', 'origin/master', 'main', 'master']) {
+        const r = run('git', ['merge-base', b, 'HEAD']);
+        if (r.status === 0 && out(r).trim()) return { base: b, sha: out(r).trim() };
+      }
+      return null;
+    })();
+    if (mb) {
+      mode = `${mb.base} merge-base (${mb.sha.slice(0, 7)})..${String(to || 'HEAD').slice(0, 7)} - the pushed range had no usable base`;
+      spans = [span(mode, [mb.sha, to || 'HEAD'])];
+    } else {
+      mode = 'HEAD~1..HEAD (the pushed range had no usable base and no default branch to merge-base against)';
+      spans = [span('HEAD~1..HEAD', ['HEAD~1', 'HEAD'])];
+    }
   } else {
     mode = `${from.slice(0, 7)}..${to.slice(0, 7)}`; spans = [span(mode, [from, to])];
   }

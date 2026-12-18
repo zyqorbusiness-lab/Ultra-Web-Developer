@@ -576,3 +576,31 @@ id and names files the renumber commit does not touch. Old to new, with the SHA 
 
 The old SHAs are not reachable from any branch any more; they are recorded here because the review record of
 C324, C325 and C326 names them. Nothing on the upgrade branch was touched.
+
+## R-57 - the claim check was blind on a force push
+
+- **Severity:** Medium. The gate that exists to stop a claim disappearing examined one commit on the only push that can delete a claim outright.
+- **Location:** `tools/changelog-claim.mjs`, the `--range` branch that handles an unusable base.
+- **Problem:** GitHub reports `before` as all zeros on a force push and on a new branch. The tool read that as "no usable base" and fell back to `HEAD~1..HEAD`, judging a single commit. A bullet deleted two commits back was invisible, and the run reported PASS.
+- **Fix (A315):** widen to the merge base with the default branch - `origin/main`, `origin/master`, `main`, `master`, the first that resolves - and print that base in the mode line so the judged range is visible. `HEAD~1..HEAD` remains only as the last resort when no default branch resolves, which is the shallow-checkout case.
+- **Evidence:** a fixture with the exact shape - a bullet on the base branch, deleted on the feature branch's first commit, then an unrelated commit - exits 1 on the new tool naming the dropped bullet and the widened range, and exits 0 on the old one. 43 tests in `tests/changelog-claim.test.mjs`, 0 fail.
+- **Status: FIXED.**
+
+### R-56 addendum - the reading was wrong in both directions (C328, A316)
+
+`muddy-glass` first took the first `background` in a block and ran one `.test()` for a border anywhere in it. CSS
+applies the last declaration, so the rule was wrong on the ordinary reset-then-override pattern: a tint after
+`background:transparent` was reported as "no tint" (false positive), and a `background:transparent` or a `border:0`
+declared last was reported as glass (two false negatives). Both halves now resolve last-declaration-wins per
+selector, through the same `effective` machinery the rule's trigger already used. The three vendored findings
+survive and are now specific - all three are "blur with no rim". R-56's promotion criterion stands unchanged and is
+now measured by a rule that reads CSS the way the browser does.
+
+## R-58 - content taken from upgrade/2026-12-18-muse instead of merging it
+
+- **What it is:** a branch under the owner's GitHub identity carrying six A-numbers (A298-A303) in two commits, pushed by an agent that cannot be reached and that has since pushed again.
+- **Why it was not merged:** the six-bullets-in-one-commit shape makes the claim check red commit-against-parent by construction, which is a red branch; its latest subject claims a rebase onto main `7374173` that git denies (`7374173` is not an ancestor of that tip); and nobody can ask its author to fix either.
+- **What was taken, as our own commits with our own tests:** the Node 24 spec-reporter summary parser with absence-is-failure (A320), the guidance-index gate with the byte-verified `prompt-api` exception (A321), and the marquee and quote-carousel keyboard paths with `gallery.html` regenerated from its generator (A322). The marquee `role="region"` was shipped there without an accessible name, noted in that branch's own README; here it is only set when the row has a name to carry.
+- **What was not taken:** that branch's lint triage - the 21 unused imports and variables it removed, and its counts (424 findings, no-undef 229, no-unused-vars 185). Those counts are its report, not a measurement this repo reproduces, and the removals are mechanical churn that belongs with the lint work in R-43 rather than in this rebuild. One line in it is a real defect and is left available as its own commit: `if (o.geometry === 'draco' || true)` in `skills/model-optimisation-phone/starter/optimise.mjs` always tried to import the Draco decoder.
+- **Their branch was left exactly as it is:** no merge, no force-push, no comment, PR 4 still open.
+- **Status: RECORDED.**

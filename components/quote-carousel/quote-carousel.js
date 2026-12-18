@@ -21,7 +21,12 @@ export function quoteCarousel(root, opts = {}) {
   let raf = 0; track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
   prev && prev.addEventListener('click', () => { stop(true); go(active - 1); });
   next && next.addEventListener('click', () => { stop(true); go(active + 1); });
-  root.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); stop(true); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stop(true); go(active - 1); } });
+  const onKeys = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); stop(true); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stop(true); go(active - 1); } };
+  root.addEventListener('keydown', onKeys);
+  // The drag listener lives on the track, so the keyboard equivalent is
+  // registered on the track too (R-26); stopPropagation keeps one press
+  // from advancing twice through the root handler.
+  track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.stopPropagation(); onKeys(e); });
   // mouse drag (touch already scrolls natively)
   let d = null;
   track.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, s: track.scrollLeft, v: 0, lx: e.clientX, lt: performance.now(), moved: false }; track.classList.add('is-drag'); });

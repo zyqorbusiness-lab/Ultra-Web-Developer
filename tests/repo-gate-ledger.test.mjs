@@ -31,6 +31,7 @@ const fixture = () => {
   // The gate imports its shard plan as well, and a fixture carrying the gate without its imports tests a gate that
   // does not exist (A245 learned this for claim-range).
   fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
+  fs.writeFileSync(path.join(dir, 'tools', 'test-summary.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'test-summary.mjs')));
   // The type check step runs `npm run typecheck`, so the fixture carries a stub script for it: the step fails rather
   // than skipping when the tooling is missing, which is the behaviour the real gate wants and the fixture must mirror.
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"', typecheck: 'node -e "0"' } }, null, 1));

@@ -491,3 +491,22 @@ test('a heading line that looks like a bullet is not a claim and cannot go missi
   const r = runTool(d);
   assert.equal(r.status, 0, 'neither the old nor the new heading is treated as a bullet: ' + (r.stdout || '') + (r.stderr || ''));
 });
+
+// C327: github.event.before is all zeros on a force push and on a new branch. The tool used to fall back to
+// HEAD~1..HEAD there, so it examined one commit - the weakest view on the one push that can delete a claim.
+test('a force push (before all zeros) is judged from the merge base, so a claim dropped earlier in the branch is caught', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 a.txt: the first claim\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'A1']).status, 0);
+  g(['checkout', '-q', '-b', 'feature']);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'drops A1']).status, 0);
+  writeFileSync(join(d, 'b.txt'), 'y\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A2 b.txt: another claim\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'A2']).status, 0);
+  const r = spawnSync('node', [TOOL, '--range', `${'0'.repeat(40)}..HEAD`], { cwd: d, encoding: 'utf8' });
+  const all = (r.stdout || '') + (r.stderr || '');
+  assert.equal(r.status, 1, all);
+  assert.match(all, /A1 a\.txt/, 'the dropped bullet is named');
+  assert.match(all, /merge-base/, 'the widened range is named, so a reader knows what was judged');
+});
