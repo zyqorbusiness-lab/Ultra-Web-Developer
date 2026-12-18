@@ -1,6 +1,6 @@
 # Zyqor Components
 
-16 reusable UI components, each with a live demo page that works the same on desktop and phone: plain HTML/CSS/JS (no framework, no build step), keyboard and touch support, `prefers-reduced-motion` handling and credits.
+20 reusable UI components, each with a live demo page that works the same on desktop and phone: plain HTML/CSS/JS (no framework, no build step), keyboard and touch support, `prefers-reduced-motion` handling and credits.
 
 **Gallery:** [`gallery.html`](gallery.html) is the whole set in one page - every component's own demo in an iframe at desktop or phone width, its source with a copy button, its weight, its licence and the one line that installs it. It is generated from these folders by `node tools/gallery.mjs`, so it cannot describe a component that no longer exists. Run `npx serve components` and open `/gallery.html`, or open any component folder's `index.html` directly.
 
@@ -26,6 +26,10 @@ Every component is written from scratch; no code, layout or screenshots of anoth
 | 14 | [Split text reveal](split-text/) | Line-mask rise, letter flip and scroll-scrub reading highlight; re-measures lines, screen-reader safe. |
 | 15 | [Sticky storytelling](sticky-story/) | Pinned media with chapter wipes, progress line, numbered rail; same on phone. |
 | 16 | [Travelling product](travelling-product/) | One product pinned while hero/stats/collection/detail chapters rearrange around it; numbered rail. |
+| 17 | [Bento feature grid](bento-feature-grid/) | Bento section, one focal cell, staggered reveal. |
+| 18 | [Floating glass cards](floating-glass-cards/) | Glass stat/feature cards floating over the hero. |
+| 19 | [Bottom nav](bottom-nav/) | Phone bottom navigation, thumb-first. |
+| 20 | [Stat chips row](stat-chips-row/) | Social-proof stat chips, real numbers only. |
 
 ## Rules every component follows
 

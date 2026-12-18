@@ -8,6 +8,7 @@ sfx/beat density (spectral-flux onsets per second), then labels it with the clos
 The mapping rules are plain if/else below — read them, they are the decision table in make_video.py.
 """
 import sys, os, json, subprocess, re, math
+from fractions import Fraction
 import numpy as np
 from PIL import Image
 KIT = os.path.dirname(os.path.abspath(__file__))
@@ -15,7 +16,7 @@ src = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(o
 def sh(cmd, t=300): return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=t)
 pr = json.loads(sh(f'ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of json "{src}"').stdout)
 dur = float(pr["format"]["duration"]); vs = [s for s in pr["streams"] if s["codec_type"] == "video"][0]
-fps = eval(vs["r_frame_rate"]); W, H = vs["width"], vs["height"]
+fps = float(Fraction(vs["r_frame_rate"]))  # ffprobe rate string like "30000/1001"; never eval file metadata; W, H = vs["width"], vs["height"]
 cuts = [float(x) for x in re.findall(r"pts_time:([\d.]+)", sh(f'ffmpeg -hide_banner -i "{src}" -vf "select=\'gt(scene,0.3)\',showinfo" -an -f null - ', 600).stderr)]
 # 6 fps grey frames for motion / flashes; 2 fps colour frames for palette / faces / strip
 g = np.frombuffer(subprocess.run(f'ffmpeg -v error -i "{src}" -vf "fps=6,scale=90:160,format=gray" -f rawvideo -', shell=True, capture_output=True, timeout=600).stdout, np.uint8)

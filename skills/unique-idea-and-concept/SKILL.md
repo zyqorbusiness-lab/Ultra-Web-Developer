@@ -6,6 +6,8 @@ license: MIT (text and code). Sources in CREDITS.md.
 version: 1.0.0
 ---
 
+Boundary: this skill owns the concept (idea, story, storyboard direction). The buildable spec with numbers belongs to build-spec-and-storyboard.
+
 # The one big idea
 
 > **Scope:** this skill finds the ONE idea a single site is built around and storyboards it. For pitch options, write 5 sentences with the sentence test (section 1) and keep the best.

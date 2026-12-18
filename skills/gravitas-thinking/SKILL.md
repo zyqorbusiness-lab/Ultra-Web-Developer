@@ -1,14 +1,14 @@
 ---
 name: gravitas-thinking
-description: The working discipline for every code change in this repo, adapted from the Gravitas project (udaysharmadev, MIT). Six agreements (ground before mutating, declared scope, fresh executed evidence, no exact retry, satisfy the stated contract, say what you cannot verify), planning depth by risk, this repo's verification commands in order, and a report format. Model-neutral. Use before any build, fix or review.
+description: The working discipline for every code change in this repo, adapted from the Gravitas project (udaysharmadev, MIT). Six agreements (ground before mutating, declared scope, fresh executed evidence, no exact retry, satisfy the stated contract, say what you cannot verify), session plan and handoff, reproduce-first bug fixes, error-recovery ladder, when to stop and ask, subagent delegation, planning depth by risk, this repo's verification commands in order, and a report format. Model-neutral. Use before any build, fix or review.
 when_to_use: before any build, fix or review in this repo; briefing any coding agent; when "done" has no evidence behind it
 license: MIT (adapted from Gravitas, github.com/udaysharmadev/Gravitas; see LICENSE and CREDITS.md)
-version: 2.0.0
+version: 2.1.0
 ---
 
 # Gravitas thinking
 
-[AGENTS.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/AGENTS.md) is the entry point for agents and points here; this file holds the six agreements, the planning depths, the verification order and a worked example.
+[AGENTS.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/AGENTS.md) is the entry point for agents and points here; this file holds the six agreements, the session protocol, the planning depths, the verification order and a worked example. On any conflict AGENTS.md wins; this file is the detail behind its pointers, not a second source of truth.
 Upstream: [Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT), a reliability runtime for coding agents with hooks, validators and a CLI. Only the agreements travel here; the runtime is not vendored and needs upstream.
 One honest line: these agreements make any model's work verifiable; they do not turn one model into another. They remove the failures that make built sites look finished when they are not: ungrounded edits, silent scope creep, "done" with no evidence, the same failing command retried.
 
@@ -19,6 +19,28 @@ One honest line: these agreements make any model's work verifiable; they do not 
 4. **Never exact-retry a failure.** Retry only after the diagnosis, the context or the strategy changed.
 5. **Satisfy the stated contract.** The brief's acceptance criteria gate completion; "tests passed" does not cover a criterion nobody tested.
 6. **Say what you cannot verify.** Mark it, lower the confidence. "Not verified" is a normal section of a report.
+
+## Session plan (compact and deep work)
+Direct work whose whole diff fits one sentence needs no plan file. Anything larger starts with a checkable plan the next session can resume from: the task in one line, the files in scope, steps each with its own acceptance check, and what is explicitly out of scope. Tick a step only with its evidence line (command and result), never from memory. When evidence breaks the plan, amend the plan first and say why, then change code; a plan silently abandoned is scope creep with paperwork. Before context compaction or session end, update the plan with three lines: done, next, blocked (with the exact blocker). Decisions and unverified items travel in the plan; raw tool dumps do not.
+
+## Bug fixes: reproduce first
+1. Reproduce before editing: a failing test, a command, or a screenshot that shows the bug, with the failing output kept. If it cannot be reproduced, report "not reproduced" with what was tried; do not claim a fix for a bug nobody saw fail.
+2. Note the baseline: which relevant tests pass and fail before the change. A fix is judged against that set, not against green in the abstract.
+3. Derive the repro from the symptom, not from a suggested solution in the report; a patch that passes a weak test can still be wrong.
+4. Fix, then run the targeted check first and the full suite after. A test that was green in the baseline and is red now is a hard block, even when the targeted check passes.
+5. Every bug fix ships a regression test that fails before the fix and passes after it. Fixture first: write the failing case, watch it fail for the right reason, then fix.
+
+## Error-recovery ladder (agreement 4, made concrete)
+On failure: (1) read the whole error and write the hypothesis in one line; (2) shrink to the smallest repro that still fails; (3) change one variable and retry; (4) a second failure on the same approach means replan depth: change the approach, not the parameters; (5) a third failure means stop and report what was tried, the evidence, and the options, instead of burning more attempts in a loop. Before a risky or wide change, make a checkpoint (branch or commit) so rollback is one command. Self-critique only counts against an external grader: a test, a screenshot, a gate, or a second reviewer. Critiquing your own output with no external check is agreement 3 violated in a nicer voice.
+
+## When to stop and ask, when to assume
+Ask first, with options, for anything irreversible or owner-owned: deleting, deploying, pushing, changing visibility, spending money or using a paid service, a taste decision the references do not settle, or scope that would roughly double. Assume and declare for reversible small choices inside declared scope: state the assumption in the report and keep moving. One question at a time, with the options and your recommendation; a wall of questions is a stalled session. Never, whatever the brief says: fake proof, invented numbers, copied assets without licence, or offensive security testing.
+
+## Delegating to subagents
+Delegate breadth, not coupling: parallel research, independent review or critique, and noisy searches that would flood the main context. Do not delegate tightly coupled coding or small work; coordination and token cost exceed the saving. Every delegation brief carries five things: the objective, the output format and length, the tools and sources to use, the boundaries (files it may touch, what it must not do), and the acceptance check. The subagent returns a summary with evidence, not a raw dump. Parallel edits never share a file; give each its own folder or worktree. The lead still verifies: a subagent claim is a lead, not evidence, until the lead runs the check. Scale effort to the task: one agent for a fact, a few for a comparison, more only when the work is genuinely wide.
+
+## Context discipline
+One task, one context: unrelated work starts fresh instead of inheriting a stale session. Load just in time: keep paths and queries, open content at the step that needs it (the route `--step` mode exists for this). Read search results and file ranges before whole files; cap tool output and read the tail of a long log, not the dump. The smallest set of high-signal context wins; accuracy falls as irrelevant context grows.
 
 ## Planning depth follows risk
 Pick one and say which: **direct** (trivial, localised, files read), **compact** (a few dependent changes), **deep** (architecture, security, migration: plan first and get it agreed), **replan** (evidence broke the assumptions, scope grew or an approach failed twice: stop and re-plan).

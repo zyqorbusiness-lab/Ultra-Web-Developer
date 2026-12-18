@@ -4,6 +4,8 @@
 ::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .pt-cover{position:fixed;inset:0;z-index:9000;background:var(--acc,#E46C4A);clip-path:circle(0px at 50% 50%);pointer-events:none}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .pt-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
 .pt-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(240px,30vw,360px);border-radius:12px;padding:clamp(18px,2.4vw,28px);text-decoration:none;color:var(--bg);background:var(--ink);overflow:hidden}

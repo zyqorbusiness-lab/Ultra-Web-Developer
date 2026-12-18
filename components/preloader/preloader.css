@@ -18,6 +18,8 @@
 .pl-done .pl-rise{transform:none;opacity:1}
 html:not(.js) .pl-rise{transform:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.pl-panel{transition:opacity .3s}.pl.is-leaving .pl-panel{clip-path:inset(0 0 0 0);opacity:0}.pl-rise{transform:none;transition:opacity .3s}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .pl-demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .pl-demo h2{font:740 clamp(34px,5vw,72px)/.95 var(--display);letter-spacing:-.035em;margin:0 0 .3em}

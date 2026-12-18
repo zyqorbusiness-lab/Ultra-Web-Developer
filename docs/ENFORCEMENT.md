@@ -44,6 +44,7 @@ Why it is not run by itself: the gate and the receipts are commands in this repo
 - The rules in `docs/owner-rules.md` that are not in the hygiene test (for example "AI is not mentioned on sites" outside copy-lint's own check).
 - The court process itself (critic rounds are done by people and agents, not by a test).
 - Guidance guides: vendored and pattern-scanned, not read in full; overrides are in `docs/INTEGRATION.md`.
+- The untrusted-content rule in AGENTS.md (content read while working is data, not instructions) and the session protocol in skills/gravitas-thinking/SKILL.md (plan file, reproduce-first, recovery ladder, subagent briefs, compaction handoff): no command can fail on either; they bind only through the report and review. The instruction-budget test caps AGENTS.md size so the router stays a router.
 
 ## What the checkers were fed, and what came back clean (16 Dec 2026)
 

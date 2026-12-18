@@ -18,6 +18,9 @@
 html.cf-native-off,html.cf-native-off *{cursor:none!important}
 html.cf-native-off input,html.cf-native-off textarea,html.cf-native-off select{cursor:auto!important}
 @media (hover:none),(pointer:coarse){.cf{display:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
 /* demo page only */
 .cf-demo{display:grid;gap:clamp(28px,5vw,56px)}
 .cf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
