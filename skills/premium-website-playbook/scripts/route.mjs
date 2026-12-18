@@ -82,25 +82,27 @@ export const ALSO = {
   deliver: ['client-site-delivery-workflow'],
 };
 
-// Experience classes, quoted from docs/liquid-2027/reference/README.md ("Three Experience Classes") and
-// 02-ai-skills/tactile-liquid-web-2027/SKILL.md. The directive sets Hybrid Flagship as the default and asks for a
-// dedicated route for the other two; before this the router only knew NORMAL/ADVANCED/PREMIUM tiers, so a Beast
-// Experience and a Production Flagship were routed identically (R-55).
+// Experience classes. The requirement strings are the directive's own bullets, verbatim, from
+// docs/liquid-2027/reference/README.md lines 9-11 under "Three Experience Classes" - not a summary, because this text
+// is printed as the requirement to whoever follows the route and a paraphrase there would read as the directive's
+// words and drift from them (C324). The directive sets Hybrid Flagship as the default and asks for a dedicated route
+// for the other two; before this the router only knew NORMAL/ADVANCED/PREMIUM tiers, so a Beast Experience and a
+// Production Flagship were routed identically (R-55).
 export const EXPERIENCE_CLASSES = {
   production: {
     label: 'Production Flagship',
     threeD: false,
-    requirement: 'A premium, trustworthy, conversion-focused real website or app: complete functionality, real flows, every state designed, SEO, and a distinctive visual identity. A few exceptionally polished interactions - not a spectacle.'
+    requirement: 'A premium, trustworthy, conversion-focused real website/app with complete functionality and a distinctive visual identity.'
   },
   beast: {
     label: 'Beast Experience',
     threeD: true,
-    requirement: 'A visually ambitious interactive showcase: iconic playable hero, custom material, rich motion, cinematic chapter transitions and several original micro-delights - still engineered, accessible and measured. The quality floor does not move.'
+    requirement: 'A visually ambitious interactive showcase with an iconic playable hero, custom materials, rich motion, and memorable micro-delights.'
   },
   hybrid: {
     label: 'Hybrid Flagship',
     threeD: undefined,
-    requirement: 'Production-ready foundations plus a beast-level hero and carefully selected signature experiences. The default when no class is given.'
+    requirement: 'Production-ready foundations plus a beast-level hero and carefully selected signature experiences.'
   }
 };
 

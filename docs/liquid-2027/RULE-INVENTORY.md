@@ -35,7 +35,7 @@ and `skills/taste-skill/scripts/copy-lint.mjs`, so the kit adds tests rather tha
 | 12 | No performance theatre | **HUMAN** | Downgraded from a mechanical rule. A static checker can see a number in copy but cannot know whether the claim behind it was measured, and there is no measurement-record convention in this repo to point at (`tools/measure-bundle.mjs` measures a bundle, not a claim). Inventing one at implementation time is the thing this intake is supposed to prevent, so the line is human: audit checklist section 5. If the repo later adopts a measurement record, the rule becomes mechanical and this row changes. |
 | 13 | No AI-looking asset soup | **HUMAN** | Plastic faces, inconsistent lighting and mismatched 3D are visual judgements. Audit checklist section 2, plus the existing asset credit rule. |
 | 14 | No invented proof | **EXTEND tier-check proof claim** + **HUMAN** | `proof claim (trusted by / star rating / +NN%)` exists and is a red flag. Extend it to named testimonials and customer logos, which are the same claim in another shape. Whether the proof is real: audit checklist section 6. |
-| 15 | No inaccessible spectacle | **exists** | tier-check's `infinite animation without prefers-reduced-motion` flag, the `skills/accessibility-and-reduced-motion` skill, and `skills/qa-harness` on real viewports. There is no script called `a11y-check`; an earlier draft named one (C300). The kit adds the requirement that reduced motion preserves meaning, which is a human line in audit checklist section 4. |
+| 15 | No inaccessible spectacle | **exists** | tier-check's `infinite animation without a reduced-motion stop` flag, the `skills/accessibility-and-reduced-motion` skill, and `skills/qa-harness` on real viewports. There is no script called `a11y-check`; an earlier draft named one (C300). The kit adds the requirement that reduced motion preserves meaning, which is a human line in audit checklist section 4. |
 
 ## Part 2 - the audit checklist (six sections, 25 boxes)
 
@@ -261,7 +261,8 @@ would wrongly call them missing:
   inventory asked for is therefore done except for one word, listed under C.
 - Guardrail 9's report-only half - `skills/taste-skill/scripts/consistency.mjs` reads `href="#"` and empty
   hrefs; it is not in the ship gate, which is why `dead-control` is still needed for the gate half.
-- Guardrail 15's mechanical edge - `tier-check.mjs`, `infinite animation without prefers-reduced-motion`.
+- Guardrail 15's mechanical edge - `tier-check.mjs`, `infinite animation without a reduced-motion stop`
+  (line 106).
 - Part 8's tap target and overflow points - `consistency.mjs` `tap-size` (44x44) and `qa-harness`
   (horizontal overflow, clipped text).
 

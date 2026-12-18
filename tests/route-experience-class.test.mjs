@@ -22,7 +22,8 @@ test('with no class the route is Hybrid Flagship, and that is said in the JSON',
   assert.equal(out.brief.experienceClass, 'hybrid');
   assert.equal(out.experienceClass.id, 'hybrid');
   assert.equal(out.experienceClass.label, 'Hybrid Flagship');
-  assert.match(out.experienceClass.requirement, /default/i);
+  // the requirement is the directive's bullet verbatim, so the test reads the bullet, not a paraphrase
+  assert.equal(out.experienceClass.requirement, 'Production-ready foundations plus a beast-level hero and carefully selected signature experiences.');
 });
 
 test('a Beast Experience routes the 3D hero without being asked, a Production Flagship never gains one', () => {
