@@ -41,8 +41,10 @@ for (const [w, h] of SIZES) {
     }
     // A client-side redirect cancels the document request it replaces, and Chromium reports that cancel on the document
     // itself. Decide once the navigation settles: landed elsewhere means the cancel was the redirect working.
-    if (kind === 'network' && reason === 'net::ERR_ABORTED' && type === 'document') { documentAborts.push({ kind, reason, url }); return; }
-    resources.set(`${kind} ${reason} ${url}`, { kind, reason, url });
+    if (kind === 'network' && reason === 'net::ERR_ABORTED' && type === 'document') { documentAborts.push({ kind, reason, url, type }); return; }
+    // The resource type is kept with the error: a tablet parity run reported this list red once in the field and did not
+    // reproduce, and a failure that says only kind/reason/url cannot tell a stylesheet 404 from a cancelled image.
+    resources.set(`${kind} ${reason} ${url}`, { kind, reason, url, type: type || 'unknown' });
   };
   page.on('response', r => { if (r.status() >= 400) note('http', String(r.status()), r.url(), r.request().resourceType()); });
   page.on('requestfailed', r => note('network', r.failure()?.errorText || 'request failed', r.url(), r.resourceType()));

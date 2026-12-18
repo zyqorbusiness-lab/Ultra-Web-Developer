@@ -55,7 +55,7 @@ Pick one and say which: **direct** (trivial, localised, files read), **compact**
 End every verification with exactly `VERDICT: PASS` or `VERDICT: FAIL - <reason> with the failing output`.
 
 ## Thinking loop
-The full loop (understand, plan, act, observe, correct, stop), verify-before-write anti-fabrication, tool discipline, independent review and the lessons loop live in [docs/AGENT-THINKING.md](../../docs/AGENT-THINKING.md). Read it before deep work; this skill holds the agreements, that file holds the reasoning behind them.
+The full loop (understand, plan, act, observe, correct, stop), verify-before-write anti-fabrication, tool discipline, independent review and the lessons loop live in `docs/AGENT-THINKING.md` in the repo. Read it before deep work; this skill holds the agreements, that file holds the reasoning behind them.
 
 ## Report format
 Every non-trivial answer ends with **What changed** (files, behaviour), **Evidence** (the actual command output), **Why** (the key decision) and **Not verified** (what you did not or could not check).
