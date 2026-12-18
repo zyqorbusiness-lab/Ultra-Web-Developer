@@ -24,3 +24,18 @@ test('the pack contains no local test artifacts (__pycache__, .taste-skill scree
   const junk = paths.filter((p) => p.includes('__pycache__') || p.includes('/.taste-skill/'));
   assert.deepEqual(junk, [], `local artifacts would be packed: ${junk.join(', ')}`);
 });
+
+// A number in prose has no owner, which is how the register drifted three times while README and the bullets moved
+// with the tree. Any thousands-separated file count in the register is a package count, so it is checked the same way
+// the README's is - against npm pack's own output (C331).
+test('every thousands-separated file count in ISSUE-REGISTER.md is the pack count', () => {
+  const pack = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(pack.status, 0, pack.stderr);
+  const j = JSON.parse(pack.stdout)[0];
+  const register = readFileSync(join(ROOT, 'ISSUE-REGISTER.md'), 'utf8');
+  const quoted = [...register.matchAll(/(\d{1,3}(?:,\d{3})+) files/g)].map((m) => m[1]);
+  assert.ok(quoted.length > 0, 'the register quotes the pack count somewhere');
+  for (const q of quoted) {
+    assert.equal(Number(q.replace(/,/g, '')), j.files.length, `ISSUE-REGISTER.md says ${q} files; npm pack reports ${j.files.length}`);
+  }
+});
