@@ -1,3 +1,7 @@
+// A fixed wait in a browser test measures the machine, and this repo has lost two CI runs to it: waitForFunction on the
+// state being asserted is the pattern, because a timeout there is a real failure whereas a fixed wait that expires is a
+// maybe. Every wait below is on the state its assertion then reads.
+//
 // A322 shipped a keyboard path for a drag gesture with no test, which is the one thing this repo does not accept: a
 // check that cannot fail is not a check, and a behaviour that depends on a browser needs a browser to prove it. This
 // drives the real component in Chromium through qa-harness's Playwright, the same machinery the other browser tests
@@ -38,6 +42,12 @@ const tx = async (page, sel) => page.evaluate((s) => {
   const m = getComputedStyle(document.querySelector(`${s} .mq-track`)).transform;
   return m === 'none' ? 0 : Number(m.split(',')[4]);
 }, sel);
+// Wait on the state, not on a clock: 'lt'/'gt' against a transform-x bound, bounded at 5s.
+const waitTx = (page, sel, cmp, bound) => page.waitForFunction(([s, c, b]) => {
+  const m = getComputedStyle(document.querySelector(`${s} .mq-track`)).transform;
+  const x = m === 'none' ? 0 : Number(m.split(',')[4]);
+  return c === 'lt' ? x < b : x > b;
+}, [sel, cmp, bound], { timeout: 5000 }).then(() => true).catch(() => false);
 
 test('the marquee keyboard path: labels, arrows, Home, and the reduced-motion row', { skip }, async () => {
   const { chromium } = await import(path.join(ROOT, 'skills', 'qa-harness', 'node_modules', 'playwright-core', 'index.mjs'));
@@ -64,19 +74,15 @@ test('the marquee keyboard path: labels, arrows, Home, and the reduced-motion ro
     // arrows scrub, Home resets: measured against the track's own transform
     await page.focus('#labelled');
     await page.keyboard.press('Home');
-    await page.waitForTimeout(120);
+    assert.ok(await waitTx(page, '#labelled', 'gt', -30), `Home should return the row to its start, x is ${await tx(page, '#labelled')}`);
     const home = await tx(page, '#labelled');
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(120);
+    assert.ok(await waitTx(page, '#labelled', 'lt', home - 60), `ArrowRight should move the track left by about 120px, x stayed at ${await tx(page, '#labelled')}`);
     const right = await tx(page, '#labelled');
-    assert.ok(home - right > 60, `ArrowRight should move the track left by about 120px, got ${home} -> ${right}`);
     await page.keyboard.press('ArrowLeft');
-    await page.waitForTimeout(120);
-    const back = await tx(page, '#labelled');
-    assert.ok(back - right > 60, `ArrowLeft should move it back, got ${right} -> ${back}`);
+    assert.ok(await waitTx(page, '#labelled', 'gt', right + 60), `ArrowLeft should move it back, x stayed at ${await tx(page, '#labelled')}`);
     await page.keyboard.press('Home');
-    await page.waitForTimeout(120);
-    assert.ok(Math.abs(await tx(page, '#labelled')) < 30, 'Home returns the row to its start');
+    assert.ok(await waitTx(page, '#labelled', 'gt', -30), `Home returns the row to its start, x is ${await tx(page, '#labelled')}`);
 
     // reduced motion: still focusable, static class, and the arrows scroll it natively
     const still = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce' });
@@ -87,9 +93,9 @@ test('the marquee keyboard path: labels, arrows, Home, and the reduced-motion ro
     await still.focus('#labelled');
     const before = await still.evaluate(() => document.getElementById('labelled').scrollLeft);
     await still.keyboard.press('ArrowRight');
-    await still.waitForTimeout(150);
+    const scrolled = await still.waitForFunction((b) => document.getElementById('labelled').scrollLeft > b, before, { timeout: 5000 }).then(() => true).catch(() => false);
     const after = await still.evaluate(() => document.getElementById('labelled').scrollLeft);
-    assert.ok(after > before, `the arrows scroll the static row natively, got scrollLeft ${before} -> ${after}`);
+    assert.ok(scrolled, `the arrows scroll the static row natively, got scrollLeft ${before} -> ${after}`);
 
     assert.deepEqual(errors, [], 'no page errors in either mode');
   } finally {
@@ -113,15 +119,18 @@ test('the quote-carousel track advances exactly one slide per arrow press', { sk
     await page.goto(`${base}/quote-carousel/index.html`);
     await page.waitForFunction(() => document.querySelector('.qc-track') && document.querySelector('.qc-slide.is-active'));
     const activeIndex = () => page.evaluate(() => [...document.querySelectorAll('.qc-slide')].findIndex((s) => s.classList.contains('is-active')));
-    await page.evaluate(() => { const t = document.querySelector('.qc-track'); t.setAttribute('tabindex', '0'); t.focus(); });
+    await page.evaluate(() => { const t = document.querySelector('.qc-track'); window.__keys = 0; t.addEventListener('keydown', () => { window.__keys++; }, true); t.setAttribute('tabindex', '0'); t.focus(); });
     const before = await activeIndex();
+    // The active slide is recomputed from the scroll position, so it settles a frame or two after the key - and on a
+    // CI runner that is longer than a fixed sleep. Poll for the state instead of guessing how long it takes.
+    const settle = async (want) => page.waitForFunction(
+      (w) => [...document.querySelectorAll('.qc-slide')].findIndex((s) => s.classList.contains('is-active')) === w,
+      want, { timeout: 5000 }
+    ).then(() => true).catch(() => false);
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(150);
-    const after = await activeIndex();
-    assert.equal(after, before + 1, `one press should advance one slide, went ${before} -> ${after}`);
+    assert.ok(await settle(before + 1), `one press should advance one slide, went ${before} -> ${await activeIndex()} (keydown events the track saw: ${await page.evaluate(() => window.__keys)})`);
     await page.keyboard.press('ArrowLeft');
-    await page.waitForTimeout(150);
-    assert.equal(await activeIndex(), before, 'and the other arrow returns to where it was');
+    assert.ok(await settle(before), `and the other arrow returns to where it was, got ${await activeIndex()}`);
     assert.deepEqual(errors, [], 'no page errors');
   } finally {
     await browser.close();
