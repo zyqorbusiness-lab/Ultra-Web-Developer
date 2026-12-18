@@ -37,8 +37,10 @@ test('parity names HTTP asset failures and transport failures without logging UR
     // The mapping keeps kind and pathname only, so a failure here says which pair was wrong and nothing about why.
     // A tablet parity run once reported this assertion red; it did not reproduce in eight consecutive local runs, so
     // the message carries the whole payload and the next red run shows the exact kind, reason and url instead of a rerun.
-    const seen = row.resourceErrors.map(({ kind, url }) => [kind, new URL(url).pathname]).sort();
-    assert.deepEqual(seen, [['http', '/missing.css'], ['network', '/dropped.png']], `resourceErrors was ${JSON.stringify(row.resourceErrors)}`);
+    const seen = row.resourceErrors.map(({ kind, type, url }) => [kind, type, new URL(url).pathname]).sort();
+    // The type is part of the assertion because it is what makes the next red run diagnosable: the tablet run that
+    // reported this list once in the field left no way to tell a stylesheet from an image in the payload.
+    assert.deepEqual(seen, [['http', 'stylesheet', '/missing.css'], ['network', 'image', '/dropped.png']], `resourceErrors was ${JSON.stringify(row.resourceErrors)}`);
     assert.ok(row.resourceErrors.every(({ url }) => !new URL(url).search));
     assert.ok(row.warns.some(w => w.includes('favicon.ico 404')));
   } finally { await new Promise(done => server.close(done)); rmSync(dir, { recursive: true, force: true }); }
