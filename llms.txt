@@ -1,6 +1,6 @@
 # Ultra Web Developer
 
-> A free toolkit for AI coding agents that build premium websites: 43 skills, 16 UI components, an ordered build workflow, and checks that fail when a rule is skipped. Start with START-HERE.md. Everything below is a link into this repo.
+> A free toolkit for AI coding agents that build premium websites: 45 skills, 20 UI components, an ordered build workflow, and checks that fail when a rule is skipped. Start with START-HERE.md. Everything below is a link into this repo.
 
 ## Read first, in this order
 
@@ -9,15 +9,17 @@
 - [WORKFLOW.md](WORKFLOW.md)
 - [DESIGN.md](DESIGN.md)
 
-## Skills (43)
+## Skills (45)
 
 - [accessibility-and-reduced-motion](skills/accessibility-and-reduced-motion/SKILL.md): Accessibility for premium, motion-heavy websites without dumbing them down - WCAG 2.2 AA as numbers (contrast 4.5/3:1, focus, 24/44 px targets, reflow at 320 p...
 - [anti-ui-slop](skills/anti-ui-slop/SKILL.md): A countable checklist that catches generic AI-default design before it ships - structural tells (template hero, identical three-card rows, the same section ske...
+- [app-redesign-system](skills/app-redesign-system/SKILL.md): Redesign a mobile app screen the hierarchy-first way - audit a screenshot, map what matters in order, rebuild with one primary action, card discipline and clea...
 - [asset-sources-and-licence-check](skills/asset-sources-and-licence-check/SKILL.md): Where to get real, free photos, textures, HDRIs and 3D models for premium sites (Wikimedia Commons, Poly Haven, ambientCG, Smithsonian Open Access, Sketchfab w...
 - [award-site-teardown-method](skills/award-site-teardown-method/SKILL.md): How to study award-winning websites and extract techniques, not content - the teardown card, a measuring script (stack, fonts, palette, page shape, weight by t...
 - [award-winning-reference-research](skills/award-winning-reference-research/SKILL.md): Collect and verify award-winning website references from the top award galleries - Awwwards first, then FWA, CSS Design Awards and the Webby Awards, with curat...
 - [backend-security-gate](skills/backend-security-gate/SKILL.md): Defensive security gate for apps and websites with a backend. Server-side authorisation first, then source and config review in phases, an expected-access regr...
 - [build-spec-and-storyboard](skills/build-spec-and-storyboard/SKILL.md): Write one build spec and render a storyboard BEFORE any site code. The spec (one template, filled in two passes) fixes the story beat by beat, stack, every des...
+- [client-delivery-kit](skills/client-delivery-kit/SKILL.md): The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (website...
 - [client-site-delivery-workflow](skills/client-site-delivery-workflow/SKILL.md): Everything for delivering a website to a client, from lead to handover - first call, brief and scope line with a written yes, price table and payment structure...
 - [colour-systems](skills/colour-systems/SKILL.md): Build a premium 3-colour palette (canvas, ink, accent) that never reads as "AI": one seed hue, OKLCH maths, fixed jobs for every colour, WCAG contrast checked...
 - [effectcraft-compositing](skills/effectcraft-compositing/SKILL.md): Reels only, not for website builds. Compositing and effects for reels: glow, RGB split, grain, vignette, whip blur, flash cuts, light leaks, zoom transitions a...
@@ -55,11 +57,14 @@
 - [video-editing-reels](skills/video-editing-reels/SKILL.md): How to plan and judge a short vertical reel or promo so it does not look like a template - reference-first workflow, pacing and caption numbers, honesty rules,...
 - [web-security](skills/web-security/SKILL.md): Build security into a website from the first file, the way a senior web developer would, and check it with one command. Covers secrets, security headers, a Con...
 
-## Components (16)
+## Components (20)
 
+- [bento-feature-grid](components/bento-feature-grid/index.html)
+- [bottom-nav](components/bottom-nav/index.html)
 - [colourway-morph](components/colourway-morph/index.html)
 - [cursor-follower](components/cursor-follower/index.html)
 - [exploded-callouts](components/exploded-callouts/index.html)
+- [floating-glass-cards](components/floating-glass-cards/index.html)
 - [footer-wordmark](components/footer-wordmark/index.html)
 - [giant-type-hero](components/giant-type-hero/index.html)
 - [image-trail](components/image-trail/index.html)
@@ -71,6 +76,7 @@
 - [preloader](components/preloader/index.html)
 - [quote-carousel](components/quote-carousel/index.html)
 - [split-text](components/split-text/index.html)
+- [stat-chips-row](components/stat-chips-row/index.html)
 - [sticky-story](components/sticky-story/index.html)
 - [travelling-product](components/travelling-product/index.html)
 

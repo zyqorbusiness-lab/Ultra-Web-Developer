@@ -6,7 +6,7 @@
 // every local file reference inside components resolves on disk, and no
 // leftover references to the source repo's site/ layout remain.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, dirname, resolve, relative } from 'node:path';
+import { join, dirname, resolve, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -56,7 +56,7 @@ const indexedGuides = indexedIds.size;
 // indexed copy), so indexing it would return the same guide twice. If either
 // file changes, the exception stops applying and this fails until the index
 // is regenerated upstream.
-const fileIds = new Map(guideFiles.map(p => [p.split('/').pop().replace(/\.md$/, ''), p]));
+const fileIds = new Map(guideFiles.map(p => [basename(p).replace(/\.md$/, ''), p]));
 const unindexed = [...fileIds.keys()].filter(id => !indexedIds.has(id));
 const phantom = [...indexedIds].filter(id => !fileIds.has(id));
 const aliasOk = unindexed.length === 1 && unindexed[0] === 'prompt-api' && phantom.length === 0
@@ -100,7 +100,11 @@ for (const p of walk(join(ROOT, 'components'))) {
     if (!r || r.includes('${')) continue;
     if (/^(https?:|mailto:|tel:|data:|#|\/\/)/.test(r)) continue;
     r = decodeURIComponent(r.split('#')[0].split('?')[0]);
-    if (!r || !r.startsWith('.')) continue;
+    // Bare relative refs (bento-feature-grid/preview.webp) resolve against the
+    // file's folder exactly like ./ ones; skipping them let four missing
+    // preview images ship green (A361). Absolute paths are server-rooted and
+    // cannot be resolved on disk here, so they stay out of scope.
+    if (!r || r.startsWith('/')) continue;
     checked++;
     const target = resolve(dirname(p), r);
     if (!target.startsWith(resolve(ROOT, 'components'))) fail(`${relative(ROOT, p)}: escapes components/ -> ${r}`);

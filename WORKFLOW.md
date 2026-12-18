@@ -134,6 +134,8 @@ prototyped.
 
 ## Phase 8 - Build, guidance-checked (scope the work first)
 
+Bug fix inside a build? Reproduce it first (failing test, command or screenshot kept), note the passing baseline, and ship a regression test with the fix; the full protocol is in skills/gravitas-thinking/SKILL.md.
+
 **Gravitas invariants 1-2.** Declare what will be written: pages, components
 from `components/`, new code. Read every file you will touch first. Planning
 effort follows risk: a one-section page is `direct`, a multi-page premium
@@ -176,6 +178,8 @@ approach.
 active, loading, empty, error, success, disabled) is designed.
 
 ## Phase 9 - Quality gate (measured, not vibes)
+
+A test green before your change and red after it is a hard block, even when the targeted check passes; compare against the baseline, not against hope.
 
 Run `npm run ship-gate -- <site-dir> --tier <t>` first: it runs the read-receipt check,
 SEO, copy-lint, tier, security, accessibility and QA in one go and ends `GATE: PASS`,
