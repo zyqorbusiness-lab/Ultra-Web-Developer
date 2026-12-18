@@ -514,3 +514,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Regression test:** `tests/update-guidance.test.mjs` runs the script with a hostile version and a shim `npm` first on PATH, and requires a non-zero exit, no marker from the payload, no invocation of the shim, and `refusing version` on stderr. It fails on the pre-fix code on the marker assertion. 6 tests in the file, 0 fail.
 - **Sweep:** four remaining `execSync` call sites in three files, all literal command strings with no interpolation (`skills/model-optimisation-phone/starter/verify.mjs` twice, `tests/no-duplicate-files.test.mjs`, `tests/playbook-skill.test.mjs`), and all `execFileSync` sites pass argument arrays. Nothing in the repository now interpolates a variable into a shell string. The literals are left as they are: there is no value flowing into them, and rewriting them would be churn in a different change.
 - **Status: FIXED.**
+
+## R-45 - A test whose expectation was the branch it happened to run on
+
+- **Severity:** Medium (it reddened main on the merge commit, and it hid behind a green local gate).
+- **Location:** `tests/push-sh-target.test.mjs`, the first two tests.
+- **Problem:** both ran `tools/push.sh` in this clone and derived the expected target branch from `git rev-parse --abbrev-ref HEAD`. Locally that is `repair/2026-12-17` and the script agrees. On a runner that checks out `main` the expectation became `main`, the script correctly refused to move the owner's branch, and both tests failed with the script's own refusal text as the error. CI on merge commit `21c8164`: 691 tests, 689 pass, 2 fail, these two.
+- **Why the gate could not see it:** the local gate runs in a clone that sits on the repair branch, so the fixture's assumption held there. A check that reads its own environment is not portable by construction, and the gate has no second environment to run it in. This is the second entry in this register where a green gate said nothing about the behaviour that mattered (see R-39, R-42).
+- **Fix (A294):** each run builds a throwaway repository with `git init -b repair/fixture-branch`, one commit and `tools/push.sh` copied in, and clears `REFSPEC` in the child's environment so an ambient value cannot decide what is measured. All five tests ask their question of a branch the fixture names.
+- **Evidence:** reproduced before the fix in a worktree with main checked out - 3 pass, 2 fail, the same two test names. After it: 5 pass 0 fail on the repair branch and 5 pass 0 fail on a checkout of main. `tools/push.sh` is unchanged.
+- **Status: FIXED.**
