@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* measure-table.mjs: prints the markdown table a register entry pastes when it says what a checker reports, with the
-   command it ran, so a measured-scope line comes from a command instead of a hand count (R-23 in ISSUE-REGISTER.md).
+   command it ran, so a measured-scope line comes from a command instead of a hand count (R-23 in docs/ISSUE-REGISTER.md).
    Usage: node tools/measure-table.mjs [--script <checker.mjs>] [--rule <rule-id>] <target...>
    One run of `<checker> <target> --json` per target, read through the contract slop-check and gpu-check both emit:
    {files, results: [{sev, rule, detail}], fails}. Exit 1 when a target cannot be read or its output does not carry that

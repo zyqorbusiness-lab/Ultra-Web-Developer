@@ -94,11 +94,14 @@ const parseBullets = (text) => {
 };
 const bulletsOfRaw = (rev) => parseBullets((run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '')).map((l) => l.trim().replace(/\s+/g, ' '));
 const bulletsOf = (rev) => parseBullets((run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '')).map(bulletKey);
+// The archive is part of the record: a bullet moved to docs/CHANGELOG-ARCHIVE.md survives, it is not dropped.
+// Read at the child rev only, so archiving in this range counts and deleting from both still fails.
+const archiveBulletsOf = (rev) => parseBullets((run('git', ['show', `${rev}:docs/CHANGELOG-ARCHIVE.md`]).stdout || '')).map(bulletKey);
 const baseBullets = new Set(bulletsOf(spanFrom));
 // Every bullet the parent carried must still be in the child. Without this the check was right about what it measured
 // and blind to the thing that mattered: a bullet joined onto the end of the previous line reads as one bullet that
 // starts with the newest id, so the older one was never looked for and eight of them were missing by A280 (R-38).
-const childBullets = new Set(bulletsOf(spanTo));
+const childBullets = new Set([...bulletsOf(spanTo), ...archiveBulletsOf(spanTo)]);
 const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w.-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below

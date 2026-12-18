@@ -39,7 +39,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 ### Root files
 
 - [README.md](README.md): the public face of the repo: what it is and how to use it. Use when: first visit on GitHub.
-- [ROADMAP.md](ROADMAP.md): done, next, waiting for the owner, not planned. Use when: choosing what to work on.
+- [docs/ROADMAP.md](docs/ROADMAP.md): done, next, waiting for the owner, not planned. Use when: choosing what to work on.
 - [BUILD-RULES.md](BUILD-RULES.md): short rules for text, font, colour, size, UI/UX and animation, each pointing to the skill that holds the numbers. Use when: before any build step.
 - [AGENTS.md](AGENTS.md): rules for agents working in this repo. Use when: any agent starts work here.
 - [DESIGN.md](DESIGN.md): the house taste in one file (drop-in: copy to the root of any project). Use when: a new project needs the taste at once.
@@ -58,7 +58,7 @@ Studies (only the 10 winners from 2026; files in `docs/featured-site-coverage/aw
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Short version: audit of every file, test and rule is next; npm publish, pull requests and promotion wait for the owner's separate yes after CI and audit.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Short version: audit of every file, test and rule is next; npm publish, pull requests and promotion wait for the owner's separate yes after CI and audit.
 
 ## Step 0. Read the rules and the discipline (always)
 

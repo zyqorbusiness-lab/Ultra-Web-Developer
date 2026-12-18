@@ -68,4 +68,4 @@ that does not is `NOT RUN` with exit code 3.
 **NOT RUN.** No physical device is available in the environment this repo is built in, so every category B row for the
 showcase pages is `NOT RUN`. What has run is category A: the ship gate's browser checks, `budget-check.mjs`'s delivered
 bytes and timings, and the qa-harness passes. Those are recorded as what they are. R-28 in
-[ISSUE-REGISTER.md](../ISSUE-REGISTER.md) carries this status and the manual steps a person with a device would follow.
+[ISSUE-REGISTER.md](ISSUE-REGISTER.md) carries this status and the manual steps a person with a device would follow.

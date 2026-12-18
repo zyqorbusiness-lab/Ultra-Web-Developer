@@ -99,7 +99,7 @@ test('the gate writes into .build, and git ignores that folder so a run leaves t
   assert.match(gate, /\.build\/gate-report\.json/, 'the gate header should say where its report goes');
 });
 
-// R-02 in ISSUE-REGISTER.md: slop-check was the one checker the README sold that the ship gate never ran. These two
+// R-02 in docs/ISSUE-REGISTER.md: slop-check was the one checker the README sold that the ship gate never ran. These two
 // tests are the pair that proves it is in the gate and that it is reading the page rather than a list: the same site,
 // once with a video that autoplays and a control that transitions everything, once with the video muted and a real
 // easing curve. The first must fail the gate, the second must leave the slop-check line PASS.
