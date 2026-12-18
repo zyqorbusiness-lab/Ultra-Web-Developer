@@ -1,4 +1,4 @@
-// R-01 and R-03 in ISSUE-REGISTER.md, and phases 1 and 2 of the owner's spec.
+// R-01 and R-03 in docs/ISSUE-REGISTER.md, and phases 1 and 2 of the owner's spec.
 // Two normative documents disagreed: docs/owner-rules.md said "Every element animates", docs/quality-gate.md said motion
 // lives in ONE loud layer. owner-rules.md ranks itself above everything, so the quality gate's motion item could not be
 // passed by a page that followed the house rules. The repair is one authoritative text plus these tests: they fail if the
@@ -11,8 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+// The audit, register, repair plan and changelog archive are dated records that quote the old
+// mandate as evidence; they are not normative documents and do not state policy.
+const RECORDS = new Set(['ISSUE-REGISTER.md', 'REPAIR-PLAN.md', 'REPOSITORY-AUDIT.md', 'CHANGELOG-ARCHIVE.md', 'ROADMAP.md']);
 const docs = readdirSync(join(ROOT, 'docs'), { withFileTypes: true })
-  .filter((e) => e.isFile() && e.name.endsWith('.md'))
+  .filter((e) => e.isFile() && e.name.endsWith('.md') && !RECORDS.has(e.name))
   .map((e) => 'docs/' + e.name);
 
 const QG = 'docs/quality-gate.md', OR = 'docs/owner-rules.md';

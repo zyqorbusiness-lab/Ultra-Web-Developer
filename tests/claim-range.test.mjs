@@ -1,4 +1,4 @@
-// R-20 in ISSUE-REGISTER.md. The local claim check must judge the range CI will judge, and the case that used to slip
+// R-20 in docs/ISSUE-REGISTER.md. The local claim check must judge the range CI will judge, and the case that used to slip
 // through is the branch with no upstream yet: that is the state every new branch is in, and a local branch carrying several
 // commits is exactly where the wide origin/main..HEAD range hides a bullet that does not name the files it changed.
 import test from 'node:test';

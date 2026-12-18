@@ -17,4 +17,8 @@ Agents: start at [../START-HERE.md](../START-HERE.md).
 - [INTEGRATION.md](INTEGRATION.md): which vendored web-platform guides to read for each skill.
 - [templates/PRODUCT.md](templates/PRODUCT.md): the brief every site starts from, filled before design or copy; checked by `tools/product-check.mjs`.
 - Legal templates: [privacy](legal-templates/privacy-template.md), [terms](legal-templates/terms-template.md), [contact](legal-templates/contact-template.md). Not legal advice.
+- [ROADMAP.md](ROADMAP.md): done, next, waiting for the owner, not planned.
+- [ISSUE-REGISTER.md](ISSUE-REGISTER.md): every audited issue, its status and resolution.
+- [REPOSITORY-AUDIT.md](REPOSITORY-AUDIT.md) and [REPAIR-PLAN.md](REPAIR-PLAN.md): the 17 Dec 2026 audit and its repair order.
+- [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md): changelog entries for 2.0.1 and before.
 - [court/](court/): the verdict file for every skill, component and doc set that went through the review.

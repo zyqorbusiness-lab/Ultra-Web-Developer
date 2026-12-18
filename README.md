@@ -4,6 +4,10 @@ MIT licensed. Free. Static files plus Node scripts, no paid services. Built by [
 
 **AI agent? Start at [START-HERE.md](START-HERE.md).**
 
+![Humdinger H-1 pocket groovebox, a showcase build made with this toolkit](showcase/humdinger/og.jpg)
+
+*Built with this toolkit: [Humdinger](showcase/humdinger/index.html) (three.js pocket groovebox), [Neel](showcase/neel/index.html) (ink house, SVG bottle, scrolling chapters) and [Tidepool](showcase/tidepool/index.html) (tide clock, one accent). Open any `index.html`, or serve the folder.*
+
 *Also known as:* Ultra Web Developer, Ultra-Web-Developer, an AI web design skill pack, agent skills for Claude Code, Codex and Cursor, a free website builder toolkit, premium and award-level (Awwwards-style) web design, anti-AI-slop design rules, Framer Motion and GSAP animation, UI component library, website QA and security checklist.
 
 One free toolkit for designing and building premium websites with an AI coding
@@ -65,7 +69,7 @@ Third-party Google guidance, vendored unmodified, pattern-scanned for house-rule
 
 - **Language and runtime:** plain HTML, CSS and JavaScript for components and builds; Node.js 22 or newer (ES modules) for every script. No framework and no build step for the static components.
 - **Animation and 3D (vendored locally in `vendor/`):** GSAP with ScrollTrigger, Lenis smooth scroll, three.js.
-- **React:** one starter, [examples/react-framer-motion/](examples/react-framer-motion/README.md), uses framer-motion, installed by that example's own `npm install`. The repo root has no runtime dependencies; static builds stay dependency-free. Its only devDependencies are TypeScript and @types/node, for the dev-only type check over `tools/` and `bin/` (`npm run typecheck`, R-17 in [ISSUE-REGISTER.md](ISSUE-REGISTER.md)), and the package's files list does not carry them.
+- **React:** one starter, [examples/react-framer-motion/](examples/react-framer-motion/README.md), uses framer-motion, installed by that example's own `npm install`. The repo root has no runtime dependencies; static builds stay dependency-free. Its only devDependencies are TypeScript and @types/node, for the dev-only type check over `tools/` and `bin/` (`npm run typecheck`, R-17 in [docs/ISSUE-REGISTER.md](docs/ISSUE-REGISTER.md)), and the package's files list does not carry them.
 - **Checks:** `tools/validate.mjs`, `node:test` tests (`npm test`), and the QA harness in [skills/qa-harness/](skills/qa-harness/SKILL.md), which drives a browser through Playwright.
 - **Guidance:** Google's Modern Web Guidance, vendored in `guidance/` (Apache-2.0).
 

@@ -32,7 +32,7 @@ test('every thousands-separated file count in ISSUE-REGISTER.md is the pack coun
   const pack = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   assert.equal(pack.status, 0, pack.stderr);
   const j = JSON.parse(pack.stdout)[0];
-  const register = readFileSync(join(ROOT, 'ISSUE-REGISTER.md'), 'utf8');
+  const register = readFileSync(join(ROOT, 'docs/ISSUE-REGISTER.md'), 'utf8');
   const quoted = [...register.matchAll(/(\d{1,3}(?:,\d{3})+) files/g)].map((m) => m[1]);
   assert.ok(quoted.length > 0, 'the register quotes the pack count somewhere');
   for (const q of quoted) {

@@ -26,7 +26,7 @@ test('no two changelog bullets carry the same A-number, beyond the four that pre
 });
 
 test('no two register entries carry the same R-number', () => {
-  const ids = [...read('ISSUE-REGISTER.md').matchAll(/^## (R-\d+) /gm)].map((m) => m[1]);
+  const ids = [...read('docs/ISSUE-REGISTER.md').matchAll(/^## (R-\d+) /gm)].map((m) => m[1]);
   const seen = new Map();
   for (const id of ids) seen.set(id, (seen.get(id) || 0) + 1);
   assert.deepEqual([...seen].filter(([, n]) => n > 1).map(([id]) => id), []);
@@ -35,7 +35,7 @@ test('no two register entries carry the same R-number', () => {
 test('the allocator points above everything already used', () => {
   const n = numbering();
   const maxA = Math.max(...[...read('CHANGELOG.md').matchAll(/^- A(\d+) /gm)].map((m) => Number(m[1])));
-  const maxR = Math.max(...[...read('ISSUE-REGISTER.md').matchAll(/^## R-(\d+) /gm)].map((m) => Number(m[1])));
+  const maxR = Math.max(...[...read('docs/ISSUE-REGISTER.md').matchAll(/^## R-(\d+) /gm)].map((m) => Number(m[1])));
   assert.ok(n.nextA > maxA, `nextA is ${n.nextA} but CHANGELOG already reaches A${maxA}`);
   assert.ok(n.nextR > maxR, `nextR is ${n.nextR} but the register already reaches R-${maxR}`);
 });
