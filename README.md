@@ -11,7 +11,7 @@ MIT licensed. Free. Static files plus Node scripts, no paid services. Built by [
 *Also known as:* Ultra Web Developer, Ultra-Web-Developer, an AI web design skill pack, agent skills for Claude Code, Codex and Cursor, a free website builder toolkit, premium and award-level (Awwwards-style) web design, anti-AI-slop design rules, Framer Motion and GSAP animation, UI component library, website QA and security checklist.
 
 One free toolkit for designing and building premium websites with an AI coding
-agent: **43 skills** that teach the craft (design, build and tool skills), **16 production UI
+agent: **45 skills** that teach the craft (design, build and tool skills), **20 production UI
 components** you can drop in, **214 modern-web guides with a search
 CLI** that keep the code current, and a **workflow** that ties them together
 with an evidence gate before anything ships.
@@ -28,7 +28,7 @@ No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
 
 ## CLI
 
-The repo doubles as an npm package with a small zero-dependency CLI (Node 22+) that puts the skills into any project:
+The repo doubles as an npm package (`ultra-web-developer`, published; the package ships the 45 skills and the CLI, the components and guidance live in this repo) with a small zero-dependency CLI (Node 22+) that puts the skills into any project:
 
 ```bash
 npx ultra-web-developer list                                # every skill, with its one-line description
@@ -37,7 +37,7 @@ npx ultra-web-developer install --all --to .                # copy all skills
 npx ultra-web-developer doctor --to .                       # flag drifted, missing, extra or unknown files
 ```
 
-`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,137 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
+`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,160 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
 
 ## Quickstart
 
@@ -79,7 +79,7 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
 
 ## What's inside
 
-- **[skills/](skills/README.md)** - 43 self-contained skills. Each skill is a folder
+- **[skills/](skills/README.md)** - 45 self-contained skills. Each skill is a folder
   an agent (or a person) can read: `SKILL.md` with rules, numbers and reasons,
   runnable scripts, a working example and a pre-ship checklist. Start with
   [premium-website-playbook](skills/premium-website-playbook/) - it names the
@@ -87,11 +87,11 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
   agent? [AGENTS.md](AGENTS.md) is your entry point, and
   [gravitas-thinking](skills/gravitas-thinking/) carries the working
   discipline: six agreements, planning depth, the verification order.
-- **[components/](components/README.md)** - 16 reusable UI components
+- **[components/](components/README.md)** - 20 reusable UI components
   (magnetic button, colourway morph, cursor follower, exploded callouts,
   footer wordmark, giant type hero, image trail, marquee, mega menu,
   orbit fan, page transition, preloader, quote carousel, split text,
-  sticky story, travelling product). Plain
+  sticky story, travelling product, bento feature grid, floating glass cards, bottom nav, stat chips row). Plain
   HTML/CSS/JS, no framework, no build step; keyboard and touch support,
   reduced-motion handling, own README and credits each. Self-contained: shared
   fonts, and demo assets live in `components/_shared/`.
@@ -127,7 +127,7 @@ was *not* tested. The full loop: [WORKFLOW.md](WORKFLOW.md).
 
 ## Honest scope
 
-- The 16 component demos are self-contained, with shared fonts and demo
+- The 20 component demos are self-contained, with shared fonts and demo
   assets in `_shared/`; run them locally with any static server
   (`npx serve components`).
 - This repo is the **toolkit**. The owner's portfolio website lives in its own repo,

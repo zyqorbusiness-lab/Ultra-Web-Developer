@@ -52,6 +52,8 @@
   .tp-chapter{min-height:0;padding:24px 0}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .tp-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .tp-note{color:var(--soft);max-width:62ch;margin:0}

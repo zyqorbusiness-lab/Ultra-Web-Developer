@@ -8,3 +8,11 @@
 *.webp binary
 *.woff2 binary
 *.glb binary
+*.gif binary
+*.avif binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.hdr binary
+*.exr binary
+*.ktx2 binary

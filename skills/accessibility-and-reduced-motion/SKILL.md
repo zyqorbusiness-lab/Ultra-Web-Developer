@@ -6,6 +6,8 @@ license: MIT (text and code). Sources in CREDITS.md.
 version: 1.0.0
 ---
 
+Review appendix: the vendored interface checklist in vercel-web-design-guidelines is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
+
 # Accessibility and reduced motion
 
 Premium and accessible are the same job: the motion stays, and every link, control and fact stays reachable by

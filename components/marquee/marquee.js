@@ -7,21 +7,23 @@
 const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export function marquee(root, opts = {}) {
+  if (root.__mq) return root.__mq;
   const o = { speed: +root.dataset.speed || 60, dir: root.dataset.direction === 'right' ? 1 : -1, boost: +root.dataset.boost || 0.9, flip: root.hasAttribute('data-scroll-flip'), ...opts };
   const track = root.querySelector('.mq-track');
   // Keyboard path for the drag gesture (R-26): the row itself is focusable and
   // labelled, arrows scrub it. Set before the reduced-motion return so the
   // static scroller is keyboard-scrollable too.
-  if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '0');
+  const added = [];
+  if (!root.hasAttribute('tabindex')) { root.setAttribute('tabindex', '0'); added.push('tabindex'); }
   // A focusable row is useful on its own; role="region" is a landmark, and a landmark with no accessible name is
   // announced as "region" and nothing else. Name it when the markup gives a name, and otherwise do not claim the role.
   if (!root.hasAttribute('role')) {
     const named = root.hasAttribute('aria-label') || root.hasAttribute('aria-labelledby');
     const label = root.getAttribute('data-label') || (root.querySelector('h1,h2,h3,h4') || {}).textContent || '';
-    if (!named && label.trim()) root.setAttribute('aria-label', label.trim());
-    if (named || label.trim()) root.setAttribute('role', 'region');
+    if (!named && label.trim()) { root.setAttribute('aria-label', label.trim()); added.push('aria-label'); }
+    if (named || label.trim()) { root.setAttribute('role', 'region'); added.push('role'); }
   }
-  if (reduced()) { root.classList.add('mq--static'); return { destroy() {} }; }
+  if (reduced()) { root.classList.add('mq--static'); const api = { destroy() { root.classList.remove('mq--static'); added.forEach((a) => root.removeAttribute(a)); delete root.__mq; } }; root.__mq = api; return api; }
   const base = [...track.children];
   const fill = () => {
     [...track.querySelectorAll('[data-mq-clone]')].forEach((n) => n.remove());
@@ -45,36 +47,38 @@ export function marquee(root, opts = {}) {
   };
   const start = () => { if (!st.raf) { st.on = true; st.last = performance.now(); st.raf = requestAnimationFrame(frame); } };
   const stop = () => { st.on = false; };
+  const ac = new AbortController(), sig = { signal: ac.signal };   // every listener below uses it, so destroy() removes them all
   const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()));
   io.observe(root);
-  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !root.hasAttribute('data-no-pause')) st.hover = true; });
-  root.addEventListener('pointerleave', () => { st.hover = false; });
+  root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !root.hasAttribute('data-no-pause')) st.hover = true; }, sig);
+  root.addEventListener('pointerleave', () => { st.hover = false; }, sig);
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home') return;
     e.preventDefault(); st.v = 0;
     st.x = e.key === 'Home' ? 0 : st.x + (e.key === 'ArrowRight' ? -120 : 120);
-  });
-  root.addEventListener('focusin', () => { st.hover = true; });
-  root.addEventListener('focusout', () => { st.hover = false; });
+  }, sig);
+  root.addEventListener('focusin', () => { st.hover = true; }, sig);
+  root.addEventListener('focusout', () => { st.hover = false; }, sig);
   root.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     st.drag = { x0: e.clientX, sx: st.x, lx: e.clientX, lt: performance.now(), v: 0, moved: false, id: e.pointerId };
     root.classList.add('is-drag');
-  });
+  }, sig);
   const onMove = (e) => {
     const d = st.drag; if (!d || e.pointerId !== d.id) return;
     const dx = e.clientX - d.x0; if (Math.abs(dx) > 4 && !d.moved) { d.moved = true; try { root.setPointerCapture(e.pointerId); } catch (_) {} }
     if (!d.moved) return;
     st.x = d.sx + dx; const now = performance.now(); d.v = ((e.clientX - d.lx) / Math.max(1, now - d.lt)) * 1000; d.lx = e.clientX; d.lt = now;
   };
-  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointermove', onMove, { passive: true, signal: ac.signal });
   const end = (e) => { const d = st.drag; if (!d) return; if (d.moved) { st.v = Math.max(-3000, Math.min(3000, d.v)); root.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true }); } st.drag = null; root.classList.remove('is-drag'); };
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('pointerup', end, sig); addEventListener('pointercancel', end, sig);
+  addEventListener('scroll', onScroll, { passive: true, signal: ac.signal });
   let w = innerWidth; const onResize = () => { if (Math.abs(innerWidth - w) < 2) return; w = innerWidth; unit = fill(); };
-  addEventListener('resize', onResize);
+  addEventListener('resize', onResize, sig);
   root.classList.add('mq--on');
-  return { destroy() { io.disconnect(); stop(); removeEventListener('scroll', onScroll); removeEventListener('pointermove', onMove); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); removeEventListener('resize', onResize); } };
+  const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) => n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) => root.removeAttribute(a)); delete root.__mq; } };
+  root.__mq = api; return api;
 }
 
 if (typeof document !== 'undefined') {

@@ -6,6 +6,8 @@ license: MIT
 version: 1.0.0
 ---
 
+Boundary: this skill owns site-level security (headers, secrets, CSP, forms). Server-side authorisation belongs to backend-security-gate; the final launch checklist belongs to pre-launch-checks.
+
 # Web security for creative websites
 
 Most brand, studio and 3D sites are static: HTML, CSS, JS and assets on a CDN. They have no database to steal, so the real risks are different from an app's: **a secret shipped to the browser, a script from somewhere else that turns hostile, a form that becomes a spam cannon, a page framed by a phishing site, and a link that lets another tab take over yours.** This skill fixes those first, then covers what changes when a site gets a backend (forms, payments, logins).

@@ -7,6 +7,8 @@ license: MIT (text). The two free Uizze pages credited in Sources are linked, ne
 version: 3.0.0
 ---
 
+Boundary: this skill detects (countable tells, fixtures). Constructing to taste belongs to taste-skill.
+
 # Anti UI slop
 
 Slop is the generic look a model produces when nothing tells it otherwise: defaults nobody chose. A brand can use any tell on purpose; it is slop when it arrives as a default. The test: **can someone explain why this product does it this way?** Deliberate choices stay (section 5); unexplained defaults go. Score every item PASS/FAIL with evidence (screenshot, command output, file and line) per [`docs/quality-gate.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/quality-gate.md); any FAIL means another iteration.

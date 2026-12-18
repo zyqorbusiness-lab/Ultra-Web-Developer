@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 360,
-  "nextR": 80,
+  "nextA": 390,
+  "nextR": 100,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -29,6 +29,20 @@ used, or if two reservations overlap.
       "R": "R-70-R-79",
       "since": "2026-12-18",
       "note": "root cleanup renumbered A325-A328 -> A350-A353 after PR 6 took A325-A327 and the allocator landed as A340"
+    },
+    {
+      "by": "upgrade/2026-12-18-ecosystem",
+      "A": "A360-A369",
+      "R": "R-80-R-89",
+      "since": "2026-12-18",
+      "note": "ecosystem consolidation renumbered A329 -> A360 after root cleanup took A350-A354"
+    },
+    {
+      "by": "upgrade/2026-12-18-beast",
+      "A": "A370-A389",
+      "R": "R-90-R-99",
+      "since": "2026-12-18",
+      "note": "beast integration: agent session protocol, component routing and destroy, distribution truth, gate strengthening, safe skill routing"
     }
   ]
 }

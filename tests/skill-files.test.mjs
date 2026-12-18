@@ -8,7 +8,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS = readdirSync(join(ROOT, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 
 // Skills with no third-party sources of their own; a skill leaves this set only by adding a real CREDITS.md.
-const NO_CREDITS = new Set(['qa-harness', 'reference-frame-breakdown', 'web-security']);
+// Empty since A375: qa-harness, reference-frame-breakdown and web-security gained real CREDITS.md files, so every skill now carries one.
+const NO_CREDITS = new Set([]);
 
 test('every skill has a non-empty LICENSE', () => {
   for (const s of SKILLS) {

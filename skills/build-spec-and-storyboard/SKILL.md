@@ -6,6 +6,8 @@ license: MIT (text and code)
 version: 1.1.0
 ---
 
+Boundary: this skill owns the buildable spec. Where the idea itself comes from belongs to unique-idea-and-concept.
+
 # Build spec and storyboard (before any code)
 
 House rule: before any website, a full detailed structure (fonts, colours, design, each chosen as the best of a few options), a storyboard, everything imagined; then start the work. Every redo in this repo came from a decision made while coding instead of before it. A pizza builder rebuilt three times because "real pizza" was never defined is the usual shape of it. A spec is cheap to change; a built page is not, and the storyboard lets the client say "no" to a picture instead of to a finished site.
