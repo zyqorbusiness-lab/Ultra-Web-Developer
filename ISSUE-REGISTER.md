@@ -595,3 +595,12 @@ declared last was reported as glass (two false negatives). Both halves now resol
 selector, through the same `effective` machinery the rule's trigger already used. The three vendored findings
 survive and are now specific - all three are "blur with no rim". R-56's promotion criterion stands unchanged and is
 now measured by a rule that reads CSS the way the browser does.
+
+## R-58 - content taken from upgrade/2026-12-18-muse instead of merging it
+
+- **What it is:** a branch under the owner's GitHub identity carrying six A-numbers (A298-A303) in two commits, pushed by an agent that cannot be reached and that has since pushed again.
+- **Why it was not merged:** the six-bullets-in-one-commit shape makes the claim check red commit-against-parent by construction, which is a red branch; its latest subject claims a rebase onto main `7374173` that git denies (`7374173` is not an ancestor of that tip); and nobody can ask its author to fix either.
+- **What was taken, as our own commits with our own tests:** the Node 24 spec-reporter summary parser with absence-is-failure (A320), the guidance-index gate with the byte-verified `prompt-api` exception (A321), and the marquee and quote-carousel keyboard paths with `gallery.html` regenerated from its generator (A322). The marquee `role="region"` was shipped there without an accessible name, noted in that branch's own README; here it is only set when the row has a name to carry.
+- **What was not taken:** that branch's lint triage - the 21 unused imports and variables it removed, and its counts (424 findings, no-undef 229, no-unused-vars 185). Those counts are its report, not a measurement this repo reproduces, and the removals are mechanical churn that belongs with the lint work in R-43 rather than in this rebuild. One line in it is a real defect and is left available as its own commit: `if (o.geometry === 'draco' || true)` in `skills/model-optimisation-phone/starter/optimise.mjs` always tried to import the Draco decoder.
+- **Their branch was left exactly as it is:** no merge, no force-push, no comment, PR 4 still open.
+- **Status: RECORDED.**
