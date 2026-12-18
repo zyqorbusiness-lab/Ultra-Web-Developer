@@ -1,5 +1,7 @@
 # Changelog
 
+- A344 docs/ISSUE-REGISTER.md: record that upgrade/2026-12-18-beast (PR 13) is superseded by the ecosystem content now on main (PR 15, merge 984eddd), so the stale branch is not merged later. One entry, no code change.
+
 - A343 components/bottom-nav/bottom-nav.js, components/bottom-nav/README.md, components/bottom-nav/bottom-nav.css, components/gallery.html, tests/components-smoke.test.mjs: resolve same-document tab links even when the href includes index.html, so clicks and keyboard navigation switch the visible panel (C337). A CSS-only target style reveals the linked panel when scripting is disabled. The component documents that the tab bar itself does not track selection without JavaScript. The demo markup is unchanged, the gallery is regenerated, and browser regressions assert the visible panel in both modes.
 
 - A342 START-HERE.md, tests/numbering.test.mjs: check the actual push range before the full gate; a PASS for the whole branch cannot stand in for a PASS on the remote destination tip to the candidate tip. Also correct the test description to match the three historical exceptions in its fixture: A118, A120 and A234.

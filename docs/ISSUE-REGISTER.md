@@ -605,6 +605,12 @@ now measured by a rule that reads CSS the way the browser does.
 - **Their branch was left exactly as it is:** no merge, no force-push, no comment, PR 4 still open.
 - **Status: RECORDED.**
 
+## R-60 - upgrade/2026-12-18-beast is superseded, not merged (A344)
+
+- **What it is:** PR 13 at `0ddb34e` and PR 12 at `fe3aff8` carried the same tree apart from one CHANGELOG sentence; the fuller sentence was PR 12's.
+- **What landed instead:** the ecosystem content was integrated on current main as its own change (PR 15, merge `984eddd`), with C337 fixed as A343 in the same integration. Both branch heads are now behind main and no longer merge cleanly.
+- **Status: SUPERSEDED.** PR 13 stays open and unmerged on purpose, and nothing in it is lost: its content is on main. Do not merge it later; take any further change from main.
+
 ## R-90 - skill merges planned, not done in the beast round (A375)
 
 - **Severity:** Medium. Six duplicate-ownership clusters make routing guesswork: asset/licence (asset-sources-and-licence-check into imagery-assets-licensing), award research (award-winning-reference-research into reference-research), client paperwork (kit-packaging-and-handoff into client-delivery-kit; client-delivery-kit vs client-site-delivery-workflow price duplication), structure (landing-page-structure into premium-website-playbook), vendored review (vercel-web-design-guidelines into accessibility-and-reduced-motion as an appendix), frame breakdown (reference-frame-breakdown into reference-to-video).
