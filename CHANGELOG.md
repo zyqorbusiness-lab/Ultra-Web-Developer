@@ -1,5 +1,7 @@
 # Changelog
 
+- A342 START-HERE.md, tests/numbering.test.mjs: check the actual push range before the full gate; a PASS for the whole branch cannot stand in for a PASS on the remote destination tip to the candidate tip. Also correct the test description to match the three historical exceptions in its fixture: A118, A120 and A234.
+
 Recent entries only. Older entries (2.0.1 and before): [docs/CHANGELOG-ARCHIVE.md](docs/CHANGELOG-ARCHIVE.md).
 
 - A354 NUMBERING.md, CHANGELOG.md, START-HERE.md, tests/numbering.test.mjs, tests/pack-readme.test.mjs, llms-full.txt: this branch renumbered and rebased onto main 0062522. PR 6 took A325-A327 and the allocator landed as A340 while this branch sat open, so the root-cleanup bullets moved A325-A328 to A350-A353 and the block A350-A359 / R-70-R-79 is reserved in NUMBERING.md with nextA/nextR raised past it. The two tests main added after this branch forked read the register at its old root path; both now read docs/ISSUE-REGISTER.md, and the allocator and START-HERE name the register where it lives now.
