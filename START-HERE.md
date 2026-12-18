@@ -25,6 +25,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 
 - [skills/](skills/README.md): all 43 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
 - [components/](components/README.md): 16 ready-made animated components (plain HTML/CSS/JS). Use when: you need a new UI piece; start from one of these and customise it instead of writing from scratch.
+- [NUMBERING.md](NUMBERING.md): the A-number and R-number allocator. Use when: before your first commit on a branch - reserve a block there, because `CHANGELOG.md` and `ISSUE-REGISTER.md` are written by more than one workstream at a time and `tests/numbering.test.mjs` fails on a collision.
 - [docs/](docs/README.md): all studies, references, QA checklists and notes. Use when: you need a reference, the taste profile, or a quality gate.
 - [docs/featured-site-coverage/](docs/featured-site-coverage/INDEX.md): studies of ten 2026 Awwwards Sites of the Day (each verified with award-refs on 8 Dec 2026). Use when: you want the structure and motion of an award-level site.
 - [docs/taste-profile/](docs/taste-profile/TASTE-PROFILE.md): the house taste profile and 14 reference photos. Use when: choosing 3-5 references for a new project.
