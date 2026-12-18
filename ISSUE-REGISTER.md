@@ -576,3 +576,12 @@ id and names files the renumber commit does not touch. Old to new, with the SHA 
 
 The old SHAs are not reachable from any branch any more; they are recorded here because the review record of
 C324, C325 and C326 names them. Nothing on the upgrade branch was touched.
+
+## R-57 - the claim check was blind on a force push
+
+- **Severity:** Medium. The gate that exists to stop a claim disappearing examined one commit on the only push that can delete a claim outright.
+- **Location:** `tools/changelog-claim.mjs`, the `--range` branch that handles an unusable base.
+- **Problem:** GitHub reports `before` as all zeros on a force push and on a new branch. The tool read that as "no usable base" and fell back to `HEAD~1..HEAD`, judging a single commit. A bullet deleted two commits back was invisible, and the run reported PASS.
+- **Fix (A315):** widen to the merge base with the default branch - `origin/main`, `origin/master`, `main`, `master`, the first that resolves - and print that base in the mode line so the judged range is visible. `HEAD~1..HEAD` remains only as the last resort when no default branch resolves, which is the shallow-checkout case.
+- **Evidence:** a fixture with the exact shape - a bullet on the base branch, deleted on the feature branch's first commit, then an unrelated commit - exits 1 on the new tool naming the dropped bullet and the widened range, and exits 0 on the old one. 43 tests in `tests/changelog-claim.test.mjs`, 0 fail.
+- **Status: FIXED.**

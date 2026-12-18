@@ -26,7 +26,8 @@ jobs:
         run: npm run typecheck
       - name: CHANGELOG claim check
         # The pushed range, not the last commit: a change split across two commits is claimed by one bullet, and the
-        # check has to see both. github.event.before is all zeros on a new branch, and the tool falls back to HEAD~1.
+        # check has to see both. github.event.before is all zeros on a new branch and on a force push; there the tool
+        # widens to the merge base with the default branch rather than examining one commit (C327, R-57).
         run: node tools/changelog-claim.mjs --range "${{ github.event.before }}..${{ github.event.after || github.sha }}"
       - name: Install qa-harness browser (for the collision regression tests)
         working-directory: skills/qa-harness
