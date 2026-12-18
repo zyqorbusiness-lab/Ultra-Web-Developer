@@ -220,7 +220,7 @@ shipped; it is recorded, and promoted when the count reaches zero. That happened
 
 ## Part 12 - the rule-by-rule status pass, verified against the code
 
-The owner said this file records that several mechanical rules are not implemented. This pass checks every
+This file records that several of the proposed mechanical rules are not implemented. This pass checks every
 row against the checkers rather than the prose, and it separates three things that were being read as one.
 Every claim below is a command whose output is quoted.
 
