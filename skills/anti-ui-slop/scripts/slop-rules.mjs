@@ -91,6 +91,18 @@ const effective = (blocks, css, prop) => {
   for (const b of [...last.values(), ...extra]) { const k = b.sel + '\u0000' + b.body; if (seen.has(k)) continue; seen.add(k); out.push(b); }
   return out;
 };
+// Glass is tint plus rim plus blur. This reads the two halves a stylesheet can show: a background with any alpha
+// above zero is a tint, a border or an inset highlight is a rim. Returns '' when both are there.
+const glassDefect = (body) => {
+  const bg = /(?:^|[;\s])background(?:-color)?\s*:\s*([^;}]+)/i.exec(body);
+  const v = bg ? bg[1].trim() : '';
+  const tinted = !!v && !/^(transparent|none|inherit|unset|initial)$/i.test(v) && !/^rgba?\([^)]*,\s*0*(?:\.0+)?\s*\)$/i.test(v);
+  const rim = /(?:^|[;\s])border(?:-(?:top|right|bottom|left))?\s*:[^;}]*\b(?:solid|dashed|dotted|double|groove|ridge|inset|outset)\b/i.test(body)
+    || /(?:^|[;\s])box-shadow\s*:[^;}]*\binset\b/i.test(body);
+  if (tinted && rim) return '';
+  if (!tinted && !rim) return 'blur with neither tint nor rim';
+  return tinted ? 'blur with no rim' : 'blur with no tint';
+};
 // A colour is read in every spelling that names the same RGB triple: hex with 3, 4, 6 or 8 digits (4 and 8 carry an alpha
 // byte), rgb()/rgba() and hsl()/hsla(), comma or space separated, with percentages and a slash alpha. A translucent colour
 // returns null, because contrast against it depends on what shows through, which is the same skip rgba() always had.
@@ -312,6 +324,8 @@ export const RULES = [
     check: ({ visible }) => { const n = (visible.match(/\p{Extended_Pictographic}/gu) || []).filter((c) => !/[\u00a9\u00ae\u2122\u2190-\u21ff\u2600-\u2612\u2713\u2714]/.test(c)).length; return n >= 3 ? [{ detail: `${n} emoji in the text: emoji used as icons look unfinished; draw or pick a real icon set` }] : []; } },
   { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns of three equal tracks, written as repeat(3, <track>) for any track except auto, or as three identical track values in any length unit or percent, on a selector containing card, feature or tile; auto tracks are not equal columns',
     check: ({ blocks, css }) => effective(blocks, css, 'grid-template-columns').filter((b) => /card|feature|tile/i.test(b.sel) && threeEqualTracks(b.body)).map((b) => ({ detail: `"${b.sel}": three identical columns of cards, the default feature row; vary size or rhythm` })) },
+  { id: 'muddy-glass', sev: 'WARN', threshold: 'a backdrop-filter on a surface with no tint (no background, or a fully transparent one) or no rim (no border and no inset highlight). The kit defines glass by tint, specular rim, depth and a fallback (docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md); blur with either half missing is the "muddy glass" the guardrail names, and the text over it has no edge to sit on. A scoped surface that is deliberately blurred with nothing behind it, such as a mask, is out of scope: this rule reads a backdrop-filter and asks for the two things that make it glass. WARN, not FAIL, because it fires on three surfaces in the vendored taste-skill assets (R-56): the inventory ships a FAIL only where the corpus is clean, and a vendored file is not a file this repo fixes. Promotion needs those three gone, either fixed upstream or recorded as deliberate',
+    check: ({ blocks, css }) => effective(blocks, css, 'backdrop-filter').map((b) => ({ b, defect: glassDefect(b.body) })).filter((x) => x.defect).map(({ b, defect }) => ({ detail: `"${b.sel}": ${defect} - blur alone is not glass; give it a tint and a rim` })) },
   { id: 'default-font', sev: 'WARN', threshold: 'every declared first font family is a default (Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, Segoe UI, Poppins, Lato, Montserrat) and there is no @font-face',
     check: ({ css }) => { const f = FAMILIES(css); return f.length && f.every((x) => GENERIC.has(x)) && !/@font-face/i.test(css) ? [{ detail: `only default fonts (${[...new Set(f)].join(', ')}): the page has no typographic voice of its own` }] : []; } },
   { id: 'too-many-fonts', sev: 'WARN', threshold: 'more than 3 distinct first font families (monospace and generic keywords excluded)',

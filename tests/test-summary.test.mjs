@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseTestSummary } from '../tools/test-summary.mjs';
 
-// A303: the gate parsed only TAP summaries, so Node 24's spec reporter made
+// A320: the gate parsed only TAP summaries, so Node 24's spec reporter made
 // every shard NaN and a green suite failed the gate.
 test('parses the TAP summary shape', () => {
   const out = 'ok 1 - x\n# tests 43\n# pass 43\n# fail 0\n# skipped 0\n';

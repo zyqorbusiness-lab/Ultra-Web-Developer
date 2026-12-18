@@ -121,7 +121,7 @@ const steps = [
       say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
       if (fail !== 0 || skipped !== 0 || Number.isNaN(tests)) {
-        // Name the failures and skips in either reporter shape (TAP and spec, A303);
+        // Name the failures and skips in either reporter shape (TAP and spec, A320);
         // the spec shape repeats a failure in its summary block, so dedupe by name.
         const skips = [...new Set([
           ...[...out.matchAll(/^ok \d+ - (.*?) # SKIP (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),

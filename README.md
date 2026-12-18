@@ -33,7 +33,7 @@ npx ultra-web-developer install --all --to .                # copy all skills
 npx ultra-web-developer doctor --to .                       # flag drifted, missing, extra or unknown files
 ```
 
-`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,135 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
+`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,137 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
 
 ## Quickstart
 
@@ -110,7 +110,7 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
   with a message when it is not installed; they run wherever
   the browser is installed, and the CI workflow installs it).
 - **CI status:** the workflow is at [.github/workflows/ci.yml](.github/workflows/ci.yml). Check the repo's Actions tab for the real result of the latest run; local results come from `npm run validate` and `npm test` (the exact commands are in [AGENTS.md](AGENTS.md) and [WORKFLOW.md](WORKFLOW.md)).
-  There is no second copy of the workflow in this repo: a copy drifts, and the stale one that lived at `tools/ci.yml` was deleted in A299 (R-05).
+  There is no second copy of the workflow in this repo: a copy drifts, and the stale one that lived at `tools/ci.yml` was deleted in A316 (R-05).
 
 ## The method in one paragraph
 
