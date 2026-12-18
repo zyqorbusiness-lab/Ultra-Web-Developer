@@ -98,14 +98,24 @@ const effective = (blocks, css, prop) => {
 // the ordinary reset-then-override pattern (C328): a tint declared after `background:transparent` is a tint, and a
 // `border:0` after a border is no rim at all.
 const GLASS_PROPS = ['background', 'background-color', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'box-shadow'];
-const lastGlassDecls = (blocks) => {
+const lastGlassDecls = (blocks, css) => {
   const bySel = new Map();
+  const prevEnd = new Map();
   for (const b of blocks) {
+    // A block separated from the previous one for the same selector by an at-rule is conditional - the same reading
+    // effective() uses. A @supports fallback must not answer for the unconditional surface: the page it describes is
+    // the one without the filter, and judging that instead of the real surface is how the rule went silent on exactly
+    // the pattern the kit mandates (C330).
+    const conditional = prevEnd.has(b.sel) && /@/.test(css.slice(prevEnd.get(b.sel), b.index));
+    prevEnd.set(b.sel, b.end);
     if (!bySel.has(b.sel)) bySel.set(b.sel, {});
     const rec = bySel.get(b.sel);
     for (const prop of GLASS_PROPS) {
       const v = decl(b.body, prop);
-      if (v !== null && v !== undefined) rec[prop] = { value: String(v).trim(), index: b.index };
+      if (v === null || v === undefined) continue;
+      const prev = rec[prop];
+      // an unconditional declaration always wins; between two of the same kind the last one wins
+      if (!prev || !conditional) rec[prop] = { value: String(v).trim(), index: b.index, conditional };
     }
   }
   return bySel;
@@ -345,7 +355,7 @@ export const RULES = [
   { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns of three equal tracks, written as repeat(3, <track>) for any track except auto, or as three identical track values in any length unit or percent, on a selector containing card, feature or tile; auto tracks are not equal columns',
     check: ({ blocks, css }) => effective(blocks, css, 'grid-template-columns').filter((b) => /card|feature|tile/i.test(b.sel) && threeEqualTracks(b.body)).map((b) => ({ detail: `"${b.sel}": three identical columns of cards, the default feature row; vary size or rhythm` })) },
   { id: 'muddy-glass', sev: 'WARN', threshold: 'a backdrop-filter on a surface with no tint (no background, or a fully transparent one) or no rim (no border and no inset highlight). The kit defines glass by tint, specular rim, depth and a fallback (docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md); blur with either half missing is the "muddy glass" the guardrail names, and the text over it has no edge to sit on. A scoped surface that is deliberately blurred with nothing behind it, such as a mask, is out of scope: this rule reads a backdrop-filter and asks for the two things that make it glass. WARN, not FAIL, because it fires on three surfaces in the vendored taste-skill assets (R-56): the inventory ships a FAIL only where the corpus is clean, and a vendored file is not a file this repo fixes. Promotion needs those three gone, either fixed upstream or recorded as deliberate',
-    check: ({ blocks, css }) => { const decls = lastGlassDecls(blocks); return effective(blocks, css, 'backdrop-filter').map((b) => ({ b, defect: glassDefect(decls.get(b.sel) || {}) })).filter((x) => x.defect).map(({ b, defect }) => ({ detail: `"${b.sel}": ${defect} - blur alone is not glass; give it a tint and a rim` })); } },
+    check: ({ blocks, css }) => { const decls = lastGlassDecls(blocks, css); return effective(blocks, css, 'backdrop-filter').map((b) => ({ b, defect: glassDefect(decls.get(b.sel) || {}) })).filter((x) => x.defect).map(({ b, defect }) => ({ detail: `"${b.sel}": ${defect} - blur alone is not glass; give it a tint and a rim` })); } },
   { id: 'default-font', sev: 'WARN', threshold: 'every declared first font family is a default (Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, Segoe UI, Poppins, Lato, Montserrat) and there is no @font-face',
     check: ({ css }) => { const f = FAMILIES(css); return f.length && f.every((x) => GENERIC.has(x)) && !/@font-face/i.test(css) ? [{ detail: `only default fonts (${[...new Set(f)].join(', ')}): the page has no typographic voice of its own` }] : []; } },
   { id: 'too-many-fonts', sev: 'WARN', threshold: 'more than 3 distinct first font families (monospace and generic keywords excluded)',
