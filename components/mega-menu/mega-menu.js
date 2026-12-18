@@ -8,6 +8,7 @@ const fine = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 const mobile = () => matchMedia('(max-width:899px)').matches;
 
 export function megaMenu(nav) {
+  if (nav.__mm) return nav.__mm;
   const triggers = [...nav.querySelectorAll('.mm-trigger')];
   const burger = nav.querySelector('.mm-burger'), sheet = nav.querySelector('.mm-list');
   let open = null, tIn = 0, tOut = 0;
@@ -46,9 +47,10 @@ export function megaMenu(nav) {
   };
   burger && burger.addEventListener('click', () => toggleSheet(!nav.classList.contains('is-sheet')), sig);
   matchMedia('(max-width:899px)').addEventListener('change', () => { close(); if (nav.classList.contains('is-sheet')) toggleSheet(false); triggers.forEach((t) => { t.setAttribute('aria-expanded', 'false'); panelOf(t).classList.remove('is-open'); }); }, sig);
-  return { close, destroy() { clearTimeout(tIn); clearTimeout(tOut); ac.abort(); document.removeEventListener('keydown', trap); document.documentElement.classList.remove('mm-lock'); close(); } };
+  const api = { close, destroy() { clearTimeout(tIn); clearTimeout(tOut); ac.abort(); document.removeEventListener('keydown', trap); document.documentElement.classList.remove('mm-lock'); nav.classList.remove('is-sheet'); close(); delete nav.__mm; } };
+  nav.__mm = api; return api;
 }
 if (typeof document !== 'undefined') {
-  const init = () => document.querySelectorAll('[data-mega-menu]').forEach((el) => megaMenu(el));
+  const init = () => document.querySelectorAll('[data-mega-menu]').forEach((el) => { if (!el.__mm) el.__mm = megaMenu(el); });
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 }
