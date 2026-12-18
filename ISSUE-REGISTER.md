@@ -585,3 +585,13 @@ C324, C325 and C326 names them. Nothing on the upgrade branch was touched.
 - **Fix (A315):** widen to the merge base with the default branch - `origin/main`, `origin/master`, `main`, `master`, the first that resolves - and print that base in the mode line so the judged range is visible. `HEAD~1..HEAD` remains only as the last resort when no default branch resolves, which is the shallow-checkout case.
 - **Evidence:** a fixture with the exact shape - a bullet on the base branch, deleted on the feature branch's first commit, then an unrelated commit - exits 1 on the new tool naming the dropped bullet and the widened range, and exits 0 on the old one. 43 tests in `tests/changelog-claim.test.mjs`, 0 fail.
 - **Status: FIXED.**
+
+### R-56 addendum - the reading was wrong in both directions (C328, A316)
+
+`muddy-glass` first took the first `background` in a block and ran one `.test()` for a border anywhere in it. CSS
+applies the last declaration, so the rule was wrong on the ordinary reset-then-override pattern: a tint after
+`background:transparent` was reported as "no tint" (false positive), and a `background:transparent` or a `border:0`
+declared last was reported as glass (two false negatives). Both halves now resolve last-declaration-wins per
+selector, through the same `effective` machinery the rule's trigger already used. The three vendored findings
+survive and are now specific - all three are "blur with no rim". R-56's promotion criterion stands unchanged and is
+now measured by a rule that reads CSS the way the browser does.

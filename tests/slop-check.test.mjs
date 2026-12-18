@@ -425,3 +425,36 @@ test('canvas-without-fallback treats aria-hidden as an answer, not a miss (C303)
   assert.equal(run('<canvas id="a"><p>fallback</p></canvas>'), 0);
   assert.equal(run('<canvas id="a"></canvas>'), 1, 'a bare canvas is the case the rule exists for');
 });
+
+// C328: muddy-glass read the first background in a block and any border anywhere in it, so it got the ordinary
+// reset-then-override pattern backwards in both directions. These are the four cases that showed it, kept as the
+// rule's own proof: two of them (a and c) are wrong on the pre-fix rule.
+const muddy = (css) => {
+  const d = mkdtempSync(join(tmpdir(), 'muddy-'));
+  writeFileSync(join(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title><style>${css}</style></head><body><div class="g">x</div></body></html>`);
+  const r = spawnSync(process.execPath, [SC, d, '--json'], { encoding: 'utf8' });
+  const j = JSON.parse(r.stdout);
+  return j.results.filter((x) => x.rule === 'muddy-glass');
+};
+
+test('muddy-glass: a tint declared after background:transparent is a tint, so the surface is glass', () => {
+  const hits = muddy('.g{backdrop-filter:blur(8px);background:transparent}.g{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)}');
+  assert.deepEqual(hits, [], 'the last background wins, and it is a tint');
+});
+
+test('muddy-glass: a transparent background declared last is no tint, whatever came before it', () => {
+  const hits = muddy('.g{backdrop-filter:blur(8px);background:rgba(255,255,255,.14);border:1px solid #fff}.g{background:transparent}');
+  assert.equal(hits.length, 1, 'the effective background is transparent, so this surface is muddy');
+  assert.match(hits[0].detail, /no tint/);
+});
+
+test('muddy-glass: border:0 after a border is no rim, whatever came before it', () => {
+  const hits = muddy('.g{backdrop-filter:blur(8px);background:rgba(255,255,255,.14);border:1px solid #fff}.g{border:0}');
+  assert.equal(hits.length, 1, 'the effective border is none, so this surface has no rim');
+  assert.match(hits[0].detail, /no rim/);
+});
+
+test('muddy-glass: an inset highlight is a rim on its own', () => {
+  const hits = muddy('.g{backdrop-filter:blur(8px);background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 #fff}');
+  assert.deepEqual(hits, [], 'a tint plus an inset highlight is glass');
+});

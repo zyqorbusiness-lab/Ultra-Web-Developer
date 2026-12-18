@@ -93,12 +93,32 @@ const effective = (blocks, css, prop) => {
 };
 // Glass is tint plus rim plus blur. This reads the two halves a stylesheet can show: a background with any alpha
 // above zero is a tint, a border or an inset highlight is a rim. Returns '' when both are there.
-const glassDefect = (body) => {
-  const bg = /(?:^|[;\s])background(?:-color)?\s*:\s*([^;}]+)/i.exec(body);
-  const v = bg ? bg[1].trim() : '';
-  const tinted = !!v && !/^(transparent|none|inherit|unset|initial)$/i.test(v) && !/^rgba?\([^)]*,\s*0*(?:\.0+)?\s*\)$/i.test(v);
-  const rim = /(?:^|[;\s])border(?:-(?:top|right|bottom|left))?\s*:[^;}]*\b(?:solid|dashed|dotted|double|groove|ridge|inset|outset)\b/i.test(body)
-    || /(?:^|[;\s])box-shadow\s*:[^;}]*\binset\b/i.test(body);
+// Glass is tint plus rim plus blur. Both halves are read the way CSS resolves them - the last declaration for a
+// selector wins - because reading the first `background` or the first `border` in a block gets the answer backwards on
+// the ordinary reset-then-override pattern (C328): a tint declared after `background:transparent` is a tint, and a
+// `border:0` after a border is no rim at all.
+const GLASS_PROPS = ['background', 'background-color', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'box-shadow'];
+const lastGlassDecls = (blocks) => {
+  const bySel = new Map();
+  for (const b of blocks) {
+    if (!bySel.has(b.sel)) bySel.set(b.sel, {});
+    const rec = bySel.get(b.sel);
+    for (const prop of GLASS_PROPS) {
+      const v = decl(b.body, prop);
+      if (v !== null && v !== undefined) rec[prop] = { value: String(v).trim(), index: b.index };
+    }
+  }
+  return bySel;
+};
+const laterOf = (...ds) => ds.filter(Boolean).sort((a, b) => a.index - b.index).pop() || null;
+const visibleBorder = (v) => !!v && !/^(?:0|none|initial|unset|inherit)\b/i.test(v) && /\b(?:solid|dashed|dotted|double|groove|ridge|inset|outset)\b/i.test(v);
+const glassDefect = (rec = {}) => {
+  const bg = laterOf(rec.background, rec['background-color']);
+  const v = bg ? bg.value : '';
+  const tinted = !!v && !/^(?:transparent|none|inherit|unset|initial)$/i.test(v) && !/^rgba?\([^)]*,\s*0*(?:\.0+)?\s*\)$/i.test(v);
+  const rimBorder = ['top', 'right', 'bottom', 'left'].some((side) => { const d = laterOf(rec.border, rec[`border-${side}`]); return d && visibleBorder(d.value); });
+  const rimShadow = !!(rec['box-shadow'] && /\binset\b/i.test(rec['box-shadow'].value));
+  const rim = rimBorder || rimShadow;
   if (tinted && rim) return '';
   if (!tinted && !rim) return 'blur with neither tint nor rim';
   return tinted ? 'blur with no rim' : 'blur with no tint';
@@ -325,7 +345,7 @@ export const RULES = [
   { id: 'three-equal-cards', sev: 'WARN', threshold: 'grid-template-columns of three equal tracks, written as repeat(3, <track>) for any track except auto, or as three identical track values in any length unit or percent, on a selector containing card, feature or tile; auto tracks are not equal columns',
     check: ({ blocks, css }) => effective(blocks, css, 'grid-template-columns').filter((b) => /card|feature|tile/i.test(b.sel) && threeEqualTracks(b.body)).map((b) => ({ detail: `"${b.sel}": three identical columns of cards, the default feature row; vary size or rhythm` })) },
   { id: 'muddy-glass', sev: 'WARN', threshold: 'a backdrop-filter on a surface with no tint (no background, or a fully transparent one) or no rim (no border and no inset highlight). The kit defines glass by tint, specular rim, depth and a fallback (docs/liquid-2027/reference/02-ai-skills/liquid-glass-ui-system/SKILL.md); blur with either half missing is the "muddy glass" the guardrail names, and the text over it has no edge to sit on. A scoped surface that is deliberately blurred with nothing behind it, such as a mask, is out of scope: this rule reads a backdrop-filter and asks for the two things that make it glass. WARN, not FAIL, because it fires on three surfaces in the vendored taste-skill assets (R-56): the inventory ships a FAIL only where the corpus is clean, and a vendored file is not a file this repo fixes. Promotion needs those three gone, either fixed upstream or recorded as deliberate',
-    check: ({ blocks, css }) => effective(blocks, css, 'backdrop-filter').map((b) => ({ b, defect: glassDefect(b.body) })).filter((x) => x.defect).map(({ b, defect }) => ({ detail: `"${b.sel}": ${defect} - blur alone is not glass; give it a tint and a rim` })) },
+    check: ({ blocks, css }) => { const decls = lastGlassDecls(blocks); return effective(blocks, css, 'backdrop-filter').map((b) => ({ b, defect: glassDefect(decls.get(b.sel) || {}) })).filter((x) => x.defect).map(({ b, defect }) => ({ detail: `"${b.sel}": ${defect} - blur alone is not glass; give it a tint and a rim` })); } },
   { id: 'default-font', sev: 'WARN', threshold: 'every declared first font family is a default (Inter, Roboto, Open Sans, Arial, Helvetica, system-ui, Segoe UI, Poppins, Lato, Montserrat) and there is no @font-face',
     check: ({ css }) => { const f = FAMILIES(css); return f.length && f.every((x) => GENERIC.has(x)) && !/@font-face/i.test(css) ? [{ detail: `only default fonts (${[...new Set(f)].join(', ')}): the page has no typographic voice of its own` }] : []; } },
   { id: 'too-many-fonts', sev: 'WARN', threshold: 'more than 3 distinct first font families (monospace and generic keywords excluded)',
