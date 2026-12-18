@@ -87,7 +87,7 @@ if [ "$PUSH_ONLY" = 0 ]; then
 MSG="$1"; shift
 node tools/build-llms.mjs > /dev/null || { echo "ABORT: build-llms failed (stderr above)" >&2; exit 1; }
 echo "=== git status --short ==="; git status --short
-BAD=$(git status --short | grep '^??' | sed 's/^?? //' | grep -vxE '(skills|tools|tests|docs|showcase|components|guidance|vendor|examples|\.github|\.githooks)/.*' | grep -vxE '(AGENTS|BUILD-RULES|CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|CREDITS|DESIGN|NOTICE|README|ROADMAP|SECURITY|SKILL|START-HERE|WORKFLOW)\.md|LICENSE|package(-lock)?\.json|llms(-full)?\.txt|favicon\.svg(\.credit\.json)?|\.gitignore' || true)
+BAD=$(git status --short | grep '^??' | sed 's/^?? //' | grep -vxE '(skills|tools|tests|docs|showcase|components|guidance|vendor|examples|\.github|\.githooks)/.*' | grep -vxE '(AGENTS|BUILD-RULES|CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|CREDITS|DESIGN|NOTICE|README|SECURITY|SKILL|START-HERE|WORKFLOW)\.md|LICENSE|package(-lock)?\.json|llms(-full)?\.txt|favicon\.svg(\.credit\.json)?|\.gitignore' || true)
 [ -z "$BAD" ] || { echo "ABORT: untracked paths outside the known set:" >&2; echo "$BAD" >&2; exit 1; }
 git add -A
 echo "=== staged diff ==="; git diff --cached --stat | tail -15

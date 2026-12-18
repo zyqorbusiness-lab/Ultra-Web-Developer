@@ -1,6 +1,6 @@
 # Numbering
 
-`CHANGELOG.md` bullets carry an `A`-number and `ISSUE-REGISTER.md` entries carry an `R`-number. Three workstreams
+`CHANGELOG.md` bullets carry an `A`-number and `docs/ISSUE-REGISTER.md` entries carry an `R`-number. Three workstreams
 have written into both files at once, and three times now two branches have produced the same number for different
 changes - which is not bad luck, it is an allocator that did not exist.
 
@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 341,
-  "nextR": 60,
+  "nextA": 360,
+  "nextR": 80,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -22,6 +22,13 @@ used, or if two reservations overlap.
       "R": "R-60-R-69",
       "since": "2026-12-18",
       "note": "takes A340 for the allocator itself"
+    },
+    {
+      "by": "upgrade/2026-12-18-root-cleanup",
+      "A": "A350-A359",
+      "R": "R-70-R-79",
+      "since": "2026-12-18",
+      "note": "root cleanup renumbered A325-A328 -> A350-A353 after PR 6 took A325-A327 and the allocator landed as A340"
     }
   ]
 }

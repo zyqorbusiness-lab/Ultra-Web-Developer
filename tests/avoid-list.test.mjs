@@ -40,7 +40,7 @@ test('every named checker id exists in its checker', () => {
 
 test('hygiene: every "avoid list" mention links docs/avoid-list.md (court records and the CHANGELOG are history)', () => {
   const SKIP_DIRS = new Set(['node_modules', '.git', 'court']);
-  const SKIP_FILES = new Set(['CHANGELOG.md', 'llms.txt', 'llms-full.txt', 'avoid-list.md', 'avoid-list.test.mjs', 'skill-text-hygiene.test.mjs']); // skill-text-hygiene checks for the phrase "his avoid list", so it names it
+  const SKIP_FILES = new Set(['CHANGELOG.md', 'llms.txt', 'llms-full.txt', 'avoid-list.md', 'avoid-list.test.mjs', 'skill-text-hygiene.test.mjs', 'ISSUE-REGISTER.md', 'REPAIR-PLAN.md', 'REPOSITORY-AUDIT.md', 'CHANGELOG-ARCHIVE.md']); // dated records, like the CHANGELOG // skill-text-hygiene checks for the phrase "his avoid list", so it names it
   const walk = (d, out = []) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       if (SKIP_DIRS.has(e.name)) continue;

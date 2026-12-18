@@ -58,7 +58,7 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 
 // The suite is one step only if it fits in the time a push is given; here it does not, and a step that cannot finish
 // cannot be a gate. The split lives in tools/shard-plan.mjs so the rule is testable: browser-heavy files get a window of
-// their own and the rest stay under a file cap (R-25 in ISSUE-REGISTER.md - a count-balanced split let one shard grow
+// their own and the rest stay under a file cap (R-25 in docs/ISSUE-REGISTER.md - a count-balanced split let one shard grow
 // past the window the gate is given, and the gate then could not finish a step). Each shard is recorded separately, so a
 // run that is cut short resumes with the shards it has not done.
 const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
@@ -142,7 +142,7 @@ const steps = [
     id: 'claim',
     run: () => {
       // Judge the range this push will be judged on, not the whole branch. See tools/claim-range.mjs for the two ways the
-      // old no-range call disagreed with CI, including the branch that has never been pushed (R-20 in ISSUE-REGISTER.md).
+      // old no-range call disagreed with CI, including the branch that has never been pushed (R-20 in docs/ISSUE-REGISTER.md).
       const pick = claimRange({ run });
       const c = run('node', ['tools/changelog-claim.mjs', ...(pick.range ? ['--range', pick.range] : [])]);
       if (pick.range) say(`claim range: ${pick.range} (${pick.why})`);

@@ -4,7 +4,7 @@ Copy this file to the build's own folder, fill the table, then run `node tools/d
 refuses a report that says a physical device was used and does not carry the numbers: `PASS` means every field the
 protocol asks for is filled, `FAIL` lists the ones that are empty or a placeholder, and `NOT RUN` means there is no
 physical device evidence at all. The protocol is [DEVICE-TESTING-PROTOCOL.md](DEVICE-TESTING-PROTOCOL.md); R-28 in
-[ISSUE-REGISTER.md](../ISSUE-REGISTER.md) records the state of this repo's own device verification.
+[ISSUE-REGISTER.md](ISSUE-REGISTER.md) records the state of this repo's own device verification.
 
 Do not fill a row you did not measure. "Not measurable" is an honest answer for memory and battery only, because the
 browser or the platform may not expose them; for every other row it is a missing measurement.

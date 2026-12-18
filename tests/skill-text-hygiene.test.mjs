@@ -75,7 +75,9 @@ test('docs/ (excluding docs/court, which quotes banned phrases as evidence) carr
   for (const f of walkDocs(path.join(repo, 'docs'))) {
     const rel = path.relative(repo, f).split(path.sep).join('/');
     fs.readFileSync(f, 'utf8').split('\n').forEach((line, n) => {
-      for (const re of [...PRIVATE, ...SKILL_ONLY, ...OWNER_ATTR, HINGLISH]) {
+      // The changelog archive is the dated work record, like CHANGELOG.md at the root: owner attributions stay there.
+      const res = rel === 'docs/CHANGELOG-ARCHIVE.md' ? [...PRIVATE, HINGLISH] : [...PRIVATE, ...SKILL_ONLY, ...OWNER_ATTR, HINGLISH];
+      for (const re of res) {
         if (!re.test(line)) continue;
         const allowed = DOCS_ALLOWED.find(([af, sub]) => af === rel && line.includes(sub));
         if (allowed) { usedAllowed.add(allowed.join('|')); continue; }

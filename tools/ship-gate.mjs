@@ -62,13 +62,13 @@ run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
 run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
 // slop-check: three rules are FAIL by severity (all-caps-body, blinking, autoplay-media), two more fail at their own
 // hard thresholds (tiny-text under 9px, low-contrast under 3:1), and its no-input error blocks a folder with no HTML or
-// CSS. A WARN never blocks a site. R-02 in ISSUE-REGISTER.md: before this line existed, a page with <video autoplay>
+// CSS. A WARN never blocks a site. R-02 in docs/ISSUE-REGISTER.md: before this line existed, a page with <video autoplay>
 // and transition: all reached GATE: PASS.
 run('slop-check', 'skills/anti-ui-slop/scripts/slop-check.mjs', [dir]);
 // gpu-check: the JavaScript half of a page - a WebGL entry point with no fallback, work allocated inside a render loop,
 // and GPU resources with no disposal path. All three rules are WARN, so nothing here blocks a site: each is a reading of
 // source text, and the limit of each reading is in its own threshold (node skills/anti-ui-slop/scripts/gpu-check.mjs
-// --rules). A site with no script passes and the line says how many sources it read. R-24 in ISSUE-REGISTER.md.
+// --rules). A site with no script passes and the line says how many sources it read. R-24 in docs/ISSUE-REGISTER.md.
 run('gpu-check', 'skills/anti-ui-slop/scripts/gpu-check.mjs', [dir]);
 run('web-security', 'skills/web-security/check.mjs', [dir]);
 run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
