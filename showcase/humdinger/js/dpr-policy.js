@@ -25,14 +25,22 @@ export function nextDpr(state, sampleMs, opts = {}) {
   const floor = opts.floor ?? 1;
   const ceiling = opts.ceiling ?? 2;
   let { dpr = ceiling, good = 0, miss = 0, dwell = 0, abandoned = {} } = state || {};
+  // abandoned[ratio] counts how many times this ratio has been left for being too slow. One means it may be tried
+  // once more; two means it is excluded for the session. Without that bound a cost cliff between two adjacent notches
+  // - 10ms at 1.25 and 34ms at 1.5, the device sitting on a fill-rate boundary that this sampler exists for - cycles
+  // forever at gaps of 360 and 13 frames, because multiplying the climb requirement only lengthens the period (C318).
+  const excluded = (r) => (abandoned[r] || 0) >= 2;
   const at = (v) => STEPS.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), STEPS[0]);
   dpr = at(Math.min(ceiling, Math.max(floor, dpr)));
   // A move that does not move is not a change: scene.js pays for changed with setPixelRatio plus a full resize, so at the
   // floor a device that is always slow was resizing every third frame while sitting still (C316).
   const move = (to, mark) => {
-    const target = at(Math.min(ceiling, Math.max(floor, to)));
+    let target = at(Math.min(ceiling, Math.max(floor, to)));
+    // Never offer a ratio that has already been abandoned twice.
+    if (target > dpr) while (target > dpr && excluded(target)) target = at(target - 0.25);
     if (target === dpr) return { dpr, good: 0, miss: 0, dwell: dwell + 1, abandoned, changed: false };
-    return { dpr: target, good: 0, miss: 0, dwell: 0, abandoned: mark ? { ...abandoned, [dpr]: true } : abandoned, changed: true };
+    const nextAbandoned = mark ? { ...abandoned, [dpr]: (abandoned[dpr] || 0) + 1 } : abandoned;
+    return { dpr: target, good: 0, miss: 0, dwell: 0, abandoned: nextAbandoned, changed: true };
   };
   // A device hovering at a threshold must not flap. Down needs consecutive misses; up needs a good run AND a dwell
   // since the last change, so the shortest possible flap period is the dwell plus the good run, not one frame.

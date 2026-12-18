@@ -127,3 +127,33 @@ test('all five cost models settle, and none of them cycles', () => {
     assert.ok(changes.length <= 8, `${name}: bounded, got ${changes.length}`);
   }
 });
+
+// C318, the reviewer's model: a cost cliff between two adjacent notches - 10ms at 1.25, 34ms at 1.5 - which is the
+// device sitting on a fill-rate boundary. Multiplying the climb requirement only lengthened the period; the abandoned
+// ratio is now re-enterable once and excluded after a second abandonment, so the whole thing is bounded.
+test('a cost cliff between adjacent notches is bounded, not periodic', () => {
+  const cost = (d) => (d >= 1.5 ? 34 : 10);
+  const drive = (start, frames = 6000) => {
+    let s = { dpr: start, good: 0, dwell: 500 };
+    const at = [];
+    for (let i = 0; i < frames; i++) { const b = s.dpr; s = nextDpr(s, cost(s.dpr)); if (s.dpr !== b) at.push(i); }
+    return { at, dpr: s.dpr };
+  };
+  const from15 = drive(1.5);
+  assert.equal(from15.at.length, 3, `from 1.5 it is 3 changes, got ${from15.at.length}: ${from15.at.join(',')}`);
+  assert.equal(from15.dpr, 1.25);
+  const from2 = drive(2);
+  assert.ok(from2.at.length <= 5, `from the ceiling it is the descent plus one climb-back, got ${from2.at.length}: ${from2.at.join(',')}`);
+  assert.equal(from2.dpr, 1.25);
+  const late = from2.at.filter((i) => i >= 3000);
+  assert.equal(late.length, 0, `nothing after frame 3000, got ${late.join(',')}`);
+});
+
+test('the 12ms/40ms cliff behaves the same as 10ms/34ms', () => {
+  const cost = (d) => (d >= 1.5 ? 40 : 12);
+  let s = { dpr: 1.5, good: 0, dwell: 500 };
+  const at = [];
+  for (let i = 0; i < 6000; i++) { const b = s.dpr; s = nextDpr(s, cost(s.dpr)); if (s.dpr !== b) at.push(i); }
+  assert.equal(at.length, 3, `3 changes, got ${at.length}: ${at.join(',')}`);
+  assert.equal(s.dpr, 1.25);
+});

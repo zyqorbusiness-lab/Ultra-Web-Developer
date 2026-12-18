@@ -468,3 +468,14 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Five models, 4000 frames each, all bounded and settled (no change in the last thousand):** always-slow 40ms - 4 changes at frames 2, 15, 28, 41, final 1; slow at the floor - 3 changes at 2, 15, 28, final 1.25; fast at the ceiling - 0 changes, final 2; the 1.75/1.5 limit cycle - 2 changes at 2 and 15, final 1.5; jank every 150 frames - 4 changes at 2, 152, 302, 452, final 1.
 - **Deliberate, recorded rather than fixed:** a mildly janky device settles at the lowest ratio it reached, because climbing back to a ratio the policy abandoned needs four times the good run (360 frames). That is the conservative direction, and without a device to measure against, loosening it would be a guess.
 - **Status: FIXED** for the down dwell; the conservative climb is **recorded behaviour**.
+
+## R-41 - A ratio abandoned twice is excluded for the session
+
+- **Severity:** Medium
+- **Location:** `showcase/humdinger/js/dpr-policy.js`.
+- **Problem (C318):** the abandoned map multiplied the climb requirement by four, which lengthened the period of a cycle without bounding it. A cost cliff between adjacent notches - 10ms at 1.25, 34ms at 1.5 - gave 33 changes in 6000 frames at gaps of 360 and 13: climb, drop thirteen frames later, repeat. Two renderer resizes every 373 frames on exactly the device the sampler exists for.
+- **Fix:** structural, not temporal. A ratio may be abandoned once and re-entered once; a second abandonment excludes it for the session, and the up path skips any excluded ratio. No cost model can buy more than one climb-back per ratio.
+- **Measured (6000 frames each):** 10ms/34ms cliff from 1.5 - 3 changes at frames 2, 362, 375, final 1.25; from the ceiling - 5 changes (descent at 2, 15, 28, climb-back at 388, drop at 401), nothing after frame 3000. 12ms/40ms - 3 changes from 1.5. Always-slow 40ms - 4 at 2, 15, 28, 41, final 1. Slow at the floor - 3 at 2, 15, 28, final 1.25. Fast at the ceiling - 0. 1.75/1.5 limit cycle - 2 at 2, 15, final 1.5. Jank every 150 - 4 at 2, 152, 302, 452, final 1.
+- **Why per session, not per page load:** a page load re-measures the device from scratch, and the exclusion exists to stop a session oscillating, not to punish a device. Reloading is a fresh measurement and a fresh decision.
+- **What a user sees when a ratio is excluded:** nothing at the moment of exclusion. The sampler simply stops offering that ratio; the page keeps rendering at the ratio it settled on. The only visible effect is that resolution does not go back up if the device later becomes capable, which is the deliberate conservative direction recorded in R-40.
+- **Status: FIXED.**
