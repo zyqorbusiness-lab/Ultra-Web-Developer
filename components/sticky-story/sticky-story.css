@@ -29,6 +29,8 @@
   .ss-line{top:6vh;bottom:20vh}
 }
 @media (prefers-reduced-motion:reduce){.ss-frame{transition:none}.ss-frame img{transition:none;transform:none}.ss-step{transition:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .ss-step .mono{color:var(--acc)}
 .ss-step h3{font:720 clamp(30px,4.4vw,60px)/.98 var(--display);letter-spacing:-.035em;font-stretch:88%;margin:.25em 0 .35em}
