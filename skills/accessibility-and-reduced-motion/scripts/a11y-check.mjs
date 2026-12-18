@@ -113,18 +113,34 @@ function inPage({ max, touch, pointerAudit }) {
   if (/user-scalable\s*=\s*(no|0)/i.test(vp) || (/maximum-scale\s*=\s*([\d.]+)/i.exec(vp) || [0, 9])[1] < 2) F('zoom', 'viewport blocks zoom: ' + vp);
   // contrast
   const seen = new Set(); let cfail = 0, cunknown = 0;
+  // Text the check could not measure is not a pass, and a bare count is not something a person can check by eye (C313).
+  // Every one is recorded with what it says, where it is and why it could not be measured, so a PASS on a media-heavy
+  // page names the parts of it that were not measured instead of leaving a number nobody can open.
+  const unmeasured = [];
+  const selOf = (el) => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && parts.length < 4; n = n.parentElement) {
+      let p = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(p + '#' + n.id); break; }
+      const c = (n.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+      if (c.length) p += '.' + c.join('.');
+      parts.unshift(p);
+    }
+    return parts.join(' > ');
+  };
+  const noteUnmeasured = (el, t, why) => { cunknown++; if (unmeasured.length < 40) unmeasured.push({ text: t.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 60), selector: selOf(el), why }); };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const t = walker.currentNode; if (!t.nodeValue.trim()) continue; const el = t.parentElement; if (!el || seen.has(el)) continue; seen.add(el);
     if (!vis(el) || srOnly(el) || el.closest('[aria-hidden=true]')) continue;
     const s = getComputedStyle(el); const fg = parse(s.color); if (!fg || parseFloat(s.fontSize) < 1) continue;
-    if (fg.a === 0 || (s.webkitTextFillColor && /rgba\(0, 0, 0, 0\)|transparent/.test(s.webkitTextFillColor))) { cunknown++; continue; }
-    const bg = bgOf(el); if (!bg) { cunknown++; continue; }
+    if (fg.a === 0 || (s.webkitTextFillColor && /rgba\(0, 0, 0, 0\)|transparent/.test(s.webkitTextFillColor))) { noteUnmeasured(el, t, 'transparent text fill: nothing to measure'); continue; }
+    const bg = bgOf(el); if (!bg) { noteUnmeasured(el, t, 'sits on an image, glass or media: no background colour to measure against'); continue; }
     const size = parseFloat(s.fontSize), bold = +s.fontWeight >= 700; const large = size >= 24 || (bold && size >= 18.66);
     // Cumulative opacity, the element's own times every ancestor's, belongs in the blend: rgba(35,58,53,.7) and
     // rgb(35,58,53) at opacity .7 paint the same pixels, so they must get the same verdict (C282).
     let op = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const o = parseFloat(getComputedStyle(n).opacity); if (!Number.isNaN(o)) op *= o; }
-    if (op < 0.05) { cunknown++; continue; } // invisible at measure time, a reveal that has not run: unmeasured, not a pass
+    if (op < 0.05) { noteUnmeasured(el, t, 'opacity under 0.05 at measure time: a reveal that has not run'); continue; }
     const eff = op < 1 ? { ...fg, a: fg.a * op } : fg;
     const r = ratio(blend(eff, bg), bg); const need = large ? 3 : 4.5;
     if (r + 0.005 < need) { cfail++; if (cfail <= max) F('contrast', `${r.toFixed(2)}:1 < ${need} "${t.nodeValue.trim().slice(0, 40)}" (${s.color}${op < 1 ? ` at opacity ${op.toFixed(2)}` : ''} on rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)}), ${size}px)`); }
@@ -195,6 +211,7 @@ function inPage({ max, touch, pointerAudit }) {
     }
   }
   out.unknown = cunknown;   // text whose background could not be resolved: the caller counts it, so a PASS cannot hide it
+  out.unknownDetail = unmeasured;   // and names each one, so the count is checkable
   return out;
 }
 
@@ -208,7 +225,7 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
       const inf = await page.evaluate(() => (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => (a.effect.target && (a.effect.target.id || a.effect.target.className || a.effect.target.tagName)) + ' ' + (a.animationName || '')).slice(0, 8));
       for (const x of inf) res.warn.push('reduced-motion: infinite animation still running: ' + String(x).slice(0, 80));
     } else {
-      const r = await page.evaluate(inPage, { max: MAX, touch, pointerAudit: label === 'desktop' }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0);
+      const r = await page.evaluate(inPage, { max: MAX, touch, pointerAudit: label === 'desktop' }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0); res.unknownDetail = (res.unknownDetail || []).concat(r.unknownDetail || []);
       // focus ring: real Tab presses on the first focusables
       let noRing = 0; const seenF = new Set();
       for (let i = 0; i < 14; i++) {
@@ -234,6 +251,7 @@ for (const r of report) {
   console.log(`\n${r.url} @ ${r.size}${r.motion === 'reduce' ? ' (reduced motion)' : ''}: ${r.fail.length} FAIL, ${r.warn.length} warn${r.unknown ? `, ${r.unknown} to check by eye` : ''}`);
   for (const f of r.fail) console.log('  FAIL ' + f);
   for (const w of r.warn.slice(0, 8)) console.log('  warn ' + w);
+  for (const u of (r.unknownDetail || []).slice(0, 12)) console.log(`  unmeasured ${u.selector} "${u.text}" - ${u.why}`);
 }
 const unknown = report.reduce((n, r) => n + (r.unknown || 0), 0);
 console.log(fails ? `\nVERDICT: FAIL (${fails} runs with failures)${unknown ? `; ${unknown} text blocks still to check by eye` : ''}` : `\nVERDICT: PASS${unknown ? ` (${unknown} text blocks to check by eye: an unknown background is not a pass)` : ''}`);

@@ -57,7 +57,32 @@ const allFails = [];
 for (const { label: spanLabel, range: spanRange, changed: spanChanged, bullets: spanBullets } of spans) {
 const [spanFrom, spanTo] = spanRange;
 const existsAtTo = (p) => run('git', ['cat-file', '-e', `${spanTo}:${p}`]).status === 0;
-const baseBullets = new Set((run('git', ['show', `${spanFrom}:CHANGELOG.md`]).stdout || '').split('\n').filter((l) => l.startsWith('- ')).map((l) => (l.indexOf(':') === -1 ? l : l.slice(0, l.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim()));
+const bulletKey = (l) => (l.indexOf(':') === -1 ? l : l.slice(0, l.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim();
+// Split on the "- A<number> " boundary rather than on newlines. A bullet that lost its newline is still the bullet it
+// is - joining eight of them onto one line is what made this check blind (R-38) - and splitting this way catches a
+// joined, a deleted and a duplicated bullet with one comparison instead of three.
+// Bullets are parsed by position, not by pattern alone: a heading line is a heading and never a bullet, so
+// "## Notes - A902 skills/foo/SKILL.md" cannot be policed as a claim and a deleted heading cannot read as a missing
+// bullet. Within a bullet, the "- A<number> " boundary still splits text that lost its newline.
+const parseBullets = (text) => {
+  const bullets = [];
+  let cur = null;
+  const flush = () => { if (cur) { bullets.push(cur); cur = null; } };
+  for (const line of text.split('\n')) {
+    if (/^#{1,6} /.test(line)) { flush(); continue; }
+    if (line.startsWith('- ')) { flush(); cur = line; continue; }
+    if (cur && line.trim()) cur += ' ' + line.trim();
+  }
+  flush();
+  return bullets.flatMap((b) => b.split(/(?=- A\d{2,4} )/).filter((x) => x.trim()));
+};
+const bulletsOfRaw = (rev) => parseBullets((run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '')).map((l) => l.trim().replace(/\s+/g, ' '));
+const bulletsOf = (rev) => parseBullets((run('git', ['show', `${rev}:CHANGELOG.md`]).stdout || '')).map(bulletKey);
+const baseBullets = new Set(bulletsOf(spanFrom));
+// Every bullet the parent carried must still be in the child. Without this the check was right about what it measured
+// and blind to the thing that mattered: a bullet joined onto the end of the previous line reads as one bullet that
+// starts with the newest id, so the older one was never looked for and eight of them were missing by A280 (R-38).
+const childBullets = new Set(bulletsOf(spanTo));
 const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w.-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
@@ -65,14 +90,23 @@ const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);
 const namedIn = (b) => b.includes('(record only)') ? [] : [...b.matchAll(PATHRE)].map((m) => m[0].replace(/[.,;:)`'"\]]+$/, '').replace(/\/$/, ''));
 // the declared list is the part before the first colon; the rest is the explanation
 const declaredPart = (b) => { const i = b.indexOf(':'); return i === -1 ? b : b.slice(0, i); };
-const named = [...new Set(spanBullets.flatMap(namedIn))];
+// A bullet whose text is unchanged from the parent is not a new bullet, even when the diff shows it as added: repairing
+// a joined line re-adds every bullet on it, and treating those as new makes their paths look falsely claimed. Compared on
+// the raw text, not the normalised key, because a reworded "(wording only)" bullet must still count as this change's claim.
+const baseRaw = new Set(bulletsOfRaw(spanFrom));
+const newBullets = spanBullets.filter((b) => !baseRaw.has(b.trim().replace(/\s+/g, ' ')));
+const named = [...new Set(newBullets.flatMap(namedIn))];
 const covers = (p, f) => p.includes('/') ? (f === p || f.startsWith(p + '/')) : f === p; // a bare name covers only the root file of that name (C251)
 const pkgLockOk = named.some((p) => p === 'package.json' || p.endsWith('/package.json'));
 const uncovered = spanChanged.filter((f) => !ALLOW.has(f) && !(f === 'package-lock.json' && pkgLockOk)
   && !named.some((p) => covers(p, f)));
-const fails = uncovered.map((f) => `[${spanLabel}] change touches ${f} but no new bullet names it or its parent folder`);
+const dropped = [...baseBullets].filter((b) => !childBullets.has(b));
+const fails = [
+  ...uncovered.map((f) => `[${spanLabel}] change touches ${f} but no new bullet names it or its parent folder`),
+  ...dropped.map((b) => `[${spanLabel}] a bullet present in the parent is missing from this commit: "${b.slice(0, 120)}${b.length > 120 ? '...' : ''}"`),
+];
 
-  const bullets = spanBullets, changed = spanChanged;
+  const bullets = newBullets, changed = spanChanged;
   if (!bullets.length) {
     if (fails.length) allFails.push(...fails);
     continue;

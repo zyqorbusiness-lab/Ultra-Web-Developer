@@ -34,7 +34,7 @@ test('change touching the named path exits 0', () => {
   mkdirSync(join(d, 'skills/foo-bar'), { recursive: true });
   writeFileSync(join(d, 'skills/foo-bar/SKILL.md'), 'x\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes skills/foo-bar/SKILL.md typos\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -42,7 +42,7 @@ test('change touching the named path exits 0', () => {
 test('record-only bullet on a CHANGELOG-only change exits 0', () => {
   const { d, g } = repo();
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- (record only) b919467 was CHANGELOG-only; edits landed in 24a5ca4\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -74,7 +74,7 @@ test('guard: a named parent folder covers its tree', () => {
   mkdirSync(join(d, 'docs/court'), { recursive: true });
   writeFileSync(join(d, 'docs/court/verdict-x.md'), 'x\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- court verdict under docs/court/\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -93,7 +93,7 @@ test('guard: the allow list passes unnamed (llms-full.txt, llms.txt, CHANGELOG.m
   const { d, g } = repo();
   writeFileSync(join(d, 'llms-full.txt'), 'x\n');
   writeFileSync(join(d, 'llms.txt'), 'x\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -130,7 +130,7 @@ test('guard: an examples/ change whose bullet names it exits 0', () => {
   mkdirSync(join(d, 'examples/demo-x'), { recursive: true });
   writeFileSync(join(d, 'examples/demo-x/file.js'), 'x\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- updates examples/demo-x/file.js\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -139,7 +139,7 @@ test('guard: a root-doc-only change whose bullet names it exits 0', () => {
   const { d, g } = repo();
   writeFileSync(join(d, 'START-HERE.md'), 'x\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- fixes START-HERE.md wording\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -172,7 +172,7 @@ test('guard: a SECURITY.md change whose bullet names it exits 0', () => {
   const { d, g } = repo();
   writeFileSync(join(d, 'SECURITY.md'), 'x\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- updates SECURITY.md contact info\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -195,7 +195,7 @@ test('guard: a .github/ workflow change whose bullet names it exits 0', () => {
   mkdirSync(join(d, '.github/workflows'), { recursive: true });
   writeFileSync(join(d, '.github/workflows/ci.yml'), 'name: ci\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- updates .github/workflows/ci.yml to install Pillow\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -231,7 +231,7 @@ test('guard: a root file with two dots in its name is named as one path', () => 
   const { d, g } = repo();
   writeFileSync(join(d, 'tsconfig.check.json'), '{}\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds tsconfig.check.json (a config)\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
   assert.doesNotMatch(r.stderr, /check\.json/, 'the stem is not split at the second dot');
@@ -242,7 +242,7 @@ test('guard: package-lock.json is covered when a bullet names package.json', () 
   writeFileSync(join(d, 'package.json'), '{}\n');
   writeFileSync(join(d, 'package-lock.json'), '{}\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- package.json gains a script\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -361,7 +361,7 @@ test('a path named only in the explanation is prose, not a claim: the declared l
   mkdirSync(join(d, 'docs'), { recursive: true });
   writeFileSync(join(d, 'docs/a.md'), 'x\n');
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- adds docs/a.md: the wording follows docs/other.md, which this change does not touch\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -398,7 +398,7 @@ function repoWithBullet() {
 test('a (wording only) bullet naming an untouched path that exists exits 0', () => {
   const { d, g } = repoWithBullet();
   writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 (wording only) skills/foo-bar/SKILL.md: says the same thing in clearer words\n');
-  g(['add', '-A']);
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
 });
@@ -438,4 +438,56 @@ test('a (wording only) bullet cannot cover a change to a real file (court reprod
   const r = runTool(d);
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
   assert.match(r.stderr, /it is not a reword/);
+});
+
+// The blindness that cost eight bullets (R-38): a bullet joined onto the previous line reads as one bullet starting with
+// the newest id, so the older one was never looked for. The check now compares the whole bullet set against the parent.
+test('a commit that drops a bullet the parent carried exits 1 and quotes the missing bullet', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 first bullet naming a.txt\n- A899 second bullet naming a.txt\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'two bullets']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A901 third bullet naming a.txt\n- A900 first bullet naming a.txt\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'drop one']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /a bullet present in the parent is missing from this commit: "- A899 second bullet naming a\.txt"/);
+});
+
+test('a commit that keeps every parent bullet and adds one exits 0', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 first bullet naming a.txt\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'one bullet']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A901 second bullet naming a.txt\n- A900 first bullet naming a.txt\n');
+  writeFileSync(join(d, 'a.txt'), 'y\n'); // the bullet names a.txt, so the change has to touch it
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add one']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+// Repairing a joined line re-adds every bullet on it, and the diff cannot tell those from genuinely new ones. A bullet
+// already present in the parent is not a new bullet, so its paths are not claims this change makes.
+test('bullets that were only un-joined from the parent line are not treated as new claims', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 first bullet naming b.txt- A899 second bullet naming c.txt\n');
+  writeFileSync(join(d, 'a.txt'), 'x\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'joined line']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A901 new bullet naming a.txt\n- A900 first bullet naming b.txt\n- A899 second bullet naming c.txt\n');
+  writeFileSync(join(d, 'a.txt'), 'y\n'); // the new bullet names a.txt, so this commit has to touch it
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'un-joined and one new']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, 'the two un-joined bullets are not new claims: ' + (r.stdout || '') + (r.stderr || ''));
+});
+
+// A heading is a heading, never a bullet: the id-boundary split used to cut inside a heading line, so a heading that
+// mentioned a path was policed as a claim and a deleted heading read as a missing bullet.
+test('a heading line that looks like a bullet is not a claim and cannot go missing', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 first bullet naming a.txt\n\n## Notes - A902 skills/foo/SKILL.md\n');
+  writeFileSync(join(d, 'a.txt'), 'x\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'heading']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A901 new bullet naming a.txt\n- A900 first bullet naming a.txt\n\n## Other - A903 skills/bar/SKILL.md\n');
+  writeFileSync(join(d, 'a.txt'), 'y\n'); // the new bullet names a.txt
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'heading changed']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, 'neither the old nor the new heading is treated as a bullet: ' + (r.stdout || '') + (r.stderr || ''));
 });

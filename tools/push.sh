@@ -24,11 +24,44 @@ else
   echo "  outranks it (GIT_CONFIG_PARAMETERS or GIT_CONFIG_COUNT in this environment). No pre-push hook will run, so a" >&2
   echo "  bare git push in this clone is NOT gated. Push through this script only." >&2
 fi
+# --- which branch actually moves ----------------------------------------------------------------------
+# A default must not be able to move a branch nobody named. REFSPEC is <src> or <src>:<dst>; the destination is
+# the branch that moves, and that is what these guards judge. Without a REFSPEC the destination is the branch
+# checked out here, never main.
+ALLOW_MAIN=0; ALLOW_MISMATCH=0; DRY_RUN=0
+for a in "$@"; do
+  case "$a" in
+    --allow-main) ALLOW_MAIN=1 ;;
+    --allow-branch-mismatch) ALLOW_MISMATCH=1 ;;
+    --dry-run) DRY_RUN=1 ;;
+  esac
+done
+CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+TARGET_REF="${REFSPEC:-$CURRENT_BRANCH}"
+TARGET_BRANCH="${TARGET_REF##*:}"; TARGET_BRANCH="${TARGET_BRANCH#refs/heads/}"
+if [ "$TARGET_BRANCH" = main ] && [ "$ALLOW_MAIN" != 1 ]; then
+  echo "ABORT: this push would move main, which is the owner's branch. Nothing pushes there by default; pass" >&2
+  echo "  --allow-main only when the owner has asked for it." >&2; exit 1
+fi
+if [ "$TARGET_BRANCH" != "$CURRENT_BRANCH" ] && [ "$ALLOW_MISMATCH" != 1 ]; then
+  echo "ABORT: this push would move $TARGET_BRANCH while $CURRENT_BRANCH is checked out. Pass" >&2
+  echo "  --allow-branch-mismatch only when that is deliberate." >&2; exit 1
+fi
+echo "push target: refs/heads/$TARGET_BRANCH (checked out here: $CURRENT_BRANCH)"
+if [ "$DRY_RUN" = 1 ]; then
+  BEFORE_DRY=$(git rev-parse --short "origin/$TARGET_BRANCH" 2>/dev/null || echo absent)
+  echo "dry run: would push $(git rev-parse --short HEAD) -> refs/heads/$TARGET_BRANCH (origin/$TARGET_BRANCH now $BEFORE_DRY); nothing was pushed"
+  exit 0
+fi
+
 # --push-only: push a batch that was committed and gated in earlier runs. A hand-replicated push is a step nobody can
 # review, so this path exists, and it refuses unless the tree is clean and the gate log on disk is a PASS for the exact
 # tree HEAD holds - the gate log is the whole point of it.
 PUSH_ONLY=0
 if [ "${1:-}" = "--push-only" ]; then
+  # Resolved before anything reads it: the banner below names the source, and under `set -u` an unset REFSPEC there is
+  # an unbound variable rather than a default (found by running it, not by reading it).
+  REFSPEC="${REFSPEC:-$CURRENT_BRANCH}"
   DIRTY=$(git status --porcelain)
   [ -z "$DIRTY" ] || { printf 'ABORT: --push-only pushes commits and does not make them; the tree is not clean:\n%s\n' "$DIRTY" >&2; exit 1; }
   # The gate's tree key is a hash of HEAD plus the staged and unstaged diffs plus untracked files, not the git tree
@@ -46,8 +79,7 @@ if [ "${1:-}" = "--push-only" ]; then
   AHEAD=$(git rev-list --count origin/main..HEAD)
   [ "$AHEAD" -gt 0 ] || { echo "ABORT: HEAD has no commits ahead of origin/main, nothing to push" >&2; exit 1; }
   BRANCH=$(git rev-parse --abbrev-ref HEAD)
-  echo "push-only: tree $HEAD_TREE gated PASS, $AHEAD commit(s) ahead of origin/main, pushing $BRANCH -> main"
-  REFSPEC=HEAD:main
+  echo "push-only: tree $HEAD_TREE gated PASS, $AHEAD commit(s) ahead of origin/main, pushing ${REFSPEC%%:*} -> $TARGET_BRANCH"
   PUSH_ONLY=1
 fi
 
@@ -96,16 +128,27 @@ push_head() {
   } > "$CRED"
   chmod 700 "$CRED"
   export GH_TOKEN_FILE="$TOKEN_FILE" GIT_TERMINAL_PROMPT=0
-  # The normal path pushes the branch it is on, main; --push-only passes the checked-out commit as HEAD:main, because
-  # the batch may have been built on a working branch.
-  if [ "$REFSPEC" = main ]; then
-    git -c credential.helper="$CRED" push -q origin main
+  # The destination is the branch the guards above judged, and it is printed with the remote's value for that ref
+  # before and after, because "the push arrived" and "the branch I meant moved" are different questions and this
+  # script once answered only the first.
+  DEST_BRANCH="${REFSPEC##*:}"; DEST_BRANCH="${DEST_BRANCH#refs/heads/}"
+  # The source is the refspec's left side, or HEAD when the refspec is a bare branch. Comparing the destination to
+  # `HEAD` is only the right question when HEAD is what was pushed: a deliberate `other:repair/x` push moves the
+  # remote to `other`, and comparing it to HEAD then reports a failure after a push that worked (C314).
+  SRC="${REFSPEC%%:*}"; [ "$SRC" = "$REFSPEC" ] && SRC="HEAD"
+  BEFORE=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); BEFORE="${BEFORE:-absent}"
+  if [ "$REFSPEC" = "$DEST_BRANCH" ]; then
+    git -c credential.helper="$CRED" push -q origin "$REFSPEC"
   else
     git -c credential.helper="$CRED" push -q origin "$REFSPEC"
   fi
-  git -c credential.helper="$CRED" fetch -q origin main
-  echo "PUSHED $(git rev-parse --short HEAD) = origin $(git -c credential.helper="$CRED" ls-remote origin main | cut -c1-7)"
-  echo "=== origin/main~1..origin/main ==="; git diff --stat origin/main~1..origin/main | tail -12
+  git -c credential.helper="$CRED" fetch -q origin "$DEST_BRANCH" 2>/dev/null || true
+  AFTER=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); AFTER="${AFTER:-absent}"
+  LOCAL=$(git rev-parse --short "$SRC")
+  echo "destination ref: refs/heads/$DEST_BRANCH   remote before: $BEFORE   remote after: $AFTER   local $SRC: $LOCAL"
+  [ "$AFTER" = "$LOCAL" ] || { echo "ABORT: refs/heads/$DEST_BRANCH holds $AFTER on the remote, not the pushed source $SRC ($LOCAL)" >&2; exit 1; }
+  echo "=== origin/$DEST_BRANCH~1..origin/$DEST_BRANCH ==="; git diff --stat "origin/$DEST_BRANCH~1..origin/$DEST_BRANCH" 2>/dev/null | tail -12 || true
+  echo "MOVED BRANCH: $DEST_BRANCH is now $AFTER on the remote"
 }
-push_head "${REFSPEC:-main}"
+push_head "${REFSPEC:-$CURRENT_BRANCH}"
 

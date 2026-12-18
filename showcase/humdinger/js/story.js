@@ -198,7 +198,7 @@ addEventListener('pointercancel', () => { drag = null; tapCand = null; });
 document.addEventListener('mouseleave', () => { ptr.in = false; });
 
 /* ---------- main loop ---------- */
-let lenis = null, last = performance.now(), cpose = null, intro = 0, introStart = 0, tNow = 0, lastW = null;
+let lenis = null, last = performance.now(), cpose = null, intro = 0, introStart = 0, tNow = 0, lastW = null, poseBuf = Object.create(null);
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now; tNow += dt;
@@ -227,9 +227,13 @@ function frame(now) {
   if (!cpose) cpose = { ...tp };
   const k = 1 - Math.exp(-dt * (RM ? 14 : 7));
   for (const key of KEYS) { const d = ANG[key] ? wrap(tp[key] - cpose[key]) : tp[key] - cpose[key]; cpose[key] += d * (key === 'y' && di > 0 ? 1 : k); }
-  const pose = { ...cpose, s: cpose.s * (1 - squash) };
-  if (lastW.i === 0 || lastW.i === 3) pose.float = cpose.float * tempoK;
-  stage.applyPose(pose, tNow * (RM ? 0 : tempoK));
+  // One buffer for the pose, mutated each frame: `{ ...cpose, s: ... }` allocated an object every frame for a value
+  // that is read once and thrown away, which is the per-frame allocation the phase 7 audit asks to remove (R-24's
+  // remaining finding). Same keys, same values, no allocation.
+  for (const key in cpose) poseBuf[key] = cpose[key];
+  poseBuf.s = cpose.s * (1 - squash);
+  poseBuf.float = (lastW.i === 0 || lastW.i === 3) ? cpose.float * tempoK : cpose.float;
+  stage.applyPose(poseBuf, tNow * (RM ? 0 : tempoK));
   // phone/desktop cursor ring over pads
   if (needHit && !drag) { needHit = false; hoverHit = stage.hit(ptr.x, ptr.y); }
   if (!PHONE) { curEl.classList.toggle('on', ptr.in); curEl.classList.toggle('tap', !!(hoverHit && (hoverHit.pad !== undefined || hoverHit.knob !== undefined)));

@@ -1,6 +1,7 @@
 // Humdinger H-1: the whole device is built here in code (no downloaded model).
 // Shared by the desktop build (index.html) and the phone build (m.html); only quality knobs differ.
 import * as THREE from 'three';
+import { nextDpr } from './dpr-policy.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -206,14 +207,33 @@ export class Device {
   }
   setKnob(i, a) { this.knobs[i].rotation.z = a; }
   // anchor points (local) of each layer, for leader lines
-  anchors() { return { face: new THREE.Vector3(0.42, 0.66, this.layers.face.position.z + 0.02), pads: new THREE.Vector3(-0.36, PAD_Y + 0.2, this.layers.pads.position.z + 0.03), board: new THREE.Vector3(0.36, 0.25, this.layers.board.position.z + 0.02), battery: new THREE.Vector3(-0.26, -0.4, this.layers.battery.position.z + 0.03), shell: new THREE.Vector3(0.44, -0.6, this.layers.shell.position.z - 0.02) }; }
+  // Anchor points (local) of each layer, for the leader lines. The vectors are allocated once and mutated here, because
+  // story.js calls this on every frame while the "inside" section is pinned: five Vector3 allocations plus the object
+  // literal, sixty times a second, is exactly the per-frame allocation phase 7 asks to remove. gpu-check cannot see it -
+  // the rule reads the rAF callback and the functions in its own file, and this is another file - so it is recorded in
+  // R-42 rather than left for the rule to find.
+  anchors() {
+    const a = this._anchors || (this._anchors = { face: new THREE.Vector3(), pads: new THREE.Vector3(), board: new THREE.Vector3(), battery: new THREE.Vector3(), shell: new THREE.Vector3() });
+    a.face.set(0.42, 0.66, this.layers.face.position.z + 0.02);
+    a.pads.set(-0.36, PAD_Y + 0.2, this.layers.pads.position.z + 0.03);
+    a.board.set(0.36, 0.25, this.layers.board.position.z + 0.02);
+    a.battery.set(-0.26, -0.4, this.layers.battery.position.z + 0.03);
+    a.shell.set(0.44, -0.6, this.layers.shell.position.z - 0.02);
+    return a;
+  }
 }
 
 export class Stage {
   constructor(canvas, opts = {}) {
     this.canvas = canvas; this.q = opts.quality || 'desktop';
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.still });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q === 'phone' ? 1.75 : 2));
+    // Adaptive DPR (phase 7, item 7): the cap below is the ceiling, not a fixed choice. The render loop samples its own
+    // frame time and steps the ratio down when it misses the budget, back up only after a sustained good run, so a device
+    // that cannot fill this many pixels stops paying for them instead of silently running at a few frames a second.
+    this.dprCeiling = Math.min(window.devicePixelRatio || 1, this.q === 'phone' ? 1.75 : 2);
+    this.dprFloor = this.q === 'phone' ? 1 : 1;
+    this.dprState = { dpr: this.dprCeiling, good: 0 };
+    r.setPixelRatio(this.dprState.dpr);
     r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
     r.setClearColor(0x000000, 0);
     this.renderer = r;
@@ -247,7 +267,9 @@ export class Stage {
     const sh = d.shadow; sh.position.set(g.position.x + 0.05 * sc, g.position.y - 0.82 * sc, -1.2);
     sh.scale.set(sc * 1.5, sc * 0.5, 1); sh.material.opacity = (p.shadow ?? 1);
   }
-  project(v) { const w = v.clone(); this.device.group.updateMatrixWorld(); w.applyMatrix4(this.device.group.matrixWorld); w.project(this.camera); return { x: (w.x + 1) / 2 * this.w, y: (1 - w.y) / 2 * this.h }; }
+  // The clone is per call, and project() runs once per leader anchor per frame while the inside section is pinned;
+  // the scratch vector is reused for the same reason as anchors() above (R-42).
+  project(v) { const w = this._proj || (this._proj = new THREE.Vector3()); w.copy(v); this.device.group.updateMatrixWorld(); w.applyMatrix4(this.device.group.matrixWorld); w.project(this.camera); return { x: (w.x + 1) / 2 * this.w, y: (1 - w.y) / 2 * this.h }; }
   hit(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect(); this.v2.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.ray.setFromCamera(this.v2, this.camera);
@@ -257,5 +279,15 @@ export class Stage {
     let o = h.object; while (o) { if (o === d.knobs[0]) return { knob: 0 }; if (o === d.knobs[1]) return { knob: 1 }; o = o.parent; }
     return { body: true };
   }
-  render(dt) { this.device.updatePads(dt); this.renderer.render(this.scene, this.camera); this.info.calls = this.renderer.info.render.calls; this.info.tris = this.renderer.info.render.triangles; }
+  render(dt) {
+    this.device.updatePads(dt); this.renderer.render(this.scene, this.camera);
+    this.info.calls = this.renderer.info.render.calls; this.info.tris = this.renderer.info.render.triangles;
+    // Measured frame time drives the ratio, not a guess: one sample per rendered frame, and a change costs one resize.
+    const now = performance.now();
+    if (this.lastRenderAt) {
+      this.dprState = nextDpr(this.dprState, now - this.lastRenderAt, { floor: this.dprFloor, ceiling: this.dprCeiling });
+      if (this.dprState.changed) { this.renderer.setPixelRatio(this.dprState.dpr); this.resize(); if (window.__hd) window.__hd.dpr = this.dprState.dpr; }
+    }
+    this.lastRenderAt = now;
+  }
 }

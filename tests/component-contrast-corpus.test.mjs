@@ -1,6 +1,12 @@
 // C312 closed two contrast findings at a time and each fix was verified on its own page. The gap that let them ship was
-// that no test ran the whole component corpus, so a page could be clean alone and still fail the set. This runs every
-// component page through the contrast check and fails on any finding, naming the page.
+// that no test ran the whole component corpus, so a page could be clean alone and still fail the set.
+//
+// The first version of this test ran all sixteen pages in one child process and asserted a PASS verdict at the end. On CI
+// that child died about fifty seconds in - the same wall-clock it takes to finish here - and the output stopped mid-page
+// list with no verdict, so the failure read as a contrast finding when it was a killed process (CI run 50167068951, "not
+// ok 142", assertion on the verdict with a truncated tail). Two things follow, and both are the point of this version:
+// the corpus runs in batches so one page cannot take the whole check down with it, and an abnormal exit is reported as
+// itself - the signal, the exit code and the batch - instead of being dressed up as a verdict.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -13,6 +19,7 @@ const TOOL = path.join(ROOT, 'skills', 'accessibility-and-reduced-motion', 'scri
 const hasChromium = (() => { try { return fs.readdirSync(path.join(homedir(), '.cache', 'ms-playwright')).some((d) => d.startsWith('chromium')); } catch { return false; } })();
 const hasHarnessPlaywright = fs.existsSync(path.join(ROOT, 'skills', 'qa-harness', 'node_modules', 'playwright-core'));
 const skip = hasChromium && hasHarnessPlaywright ? false : 'needs playwright in skills/qa-harness (npm ci) and chromium (npx playwright install chromium)';
+const BATCH = 4;
 
 test('every component page passes the contrast check', { skip, timeout: 280000 }, () => {
   const pages = fs.readdirSync(path.join(ROOT, 'components'), { withFileTypes: true })
@@ -20,9 +27,22 @@ test('every component page passes the contrast check', { skip, timeout: 280000 }
     .map((e) => `${e.name}/index.html`)
     .filter((p) => fs.existsSync(path.join(ROOT, 'components', p)));
   assert.ok(pages.length >= 15, `expected the component corpus, found ${pages.length} pages`);
-  const r = spawnSync(process.execPath, [TOOL, 'components', '--pages', pages.join(',')], { encoding: 'utf8', timeout: 270000, cwd: ROOT });
-  const out = (r.stdout || '') + (r.stderr || '');
-  const fails = out.split('\n').filter((l) => l.includes('FAIL contrast'));
-  assert.equal(fails.length, 0, `${fails.length} contrast finding(s) across ${pages.length} pages:\n${fails.join('\n')}`);
-  assert.match(out, /VERDICT: PASS/, 'the run must reach a PASS verdict: ' + out.slice(-600));
+  const problems = [];
+  for (let i = 0; i < pages.length; i += BATCH) {
+    const batch = pages.slice(i, i + BATCH);
+    const r = spawnSync(process.execPath, [TOOL, 'components', '--pages', batch.join(',')], { encoding: 'utf8', timeout: 120000, cwd: ROOT, maxBuffer: 32 * 1024 * 1024 });
+    const out = (r.stdout || '') + (r.stderr || '');
+    // The child's own exit is the invariant, not the shape of its output: a batch passes only by exiting 0. Relying on a
+    // missing VERDICT line to catch a kill works only while the tool prints exactly one verdict at the very end, which is
+    // an accident of its output order rather than something this test asserts.
+    if (r.error || r.signal || r.status !== 0) {
+      const why = [r.signal ? `signal ${r.signal}` : null, r.error ? `spawn error ${r.error.code || r.error.message}` : null].filter(Boolean).join(', ');
+      problems.push(`batch ${batch.join(', ')} exited abnormally (status ${r.status}, ${why || 'no signal'}, ${out.length} bytes) - a batch must exit 0, and this is the process dying, not a contrast finding${out.trim() ? ':\n' + out.slice(-400) : ''}`);
+      continue;
+    }
+    const fails = out.split('\n').filter((l) => l.includes('FAIL contrast'));
+    if (fails.length) problems.push(`${batch.join(', ')}: ${fails.length} contrast finding(s) though it exited 0\n${fails.join('\n')}`);
+    else if (!/VERDICT: PASS/.test(out)) problems.push(`batch ${batch.join(', ')} exited 0 but printed no PASS verdict - the output is not the run this test thinks it read:\n${out.slice(-400)}`);
+  }
+  assert.deepEqual(problems, []);
 });
