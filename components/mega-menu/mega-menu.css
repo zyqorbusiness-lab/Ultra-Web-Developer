@@ -50,6 +50,8 @@
 }
 html.mm-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.mm-panel,.mm-list,.mm-col a,.mm-trigger svg{transition:none!important}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .mm-demo{border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:clamp(520px,64vh,640px);position:relative;background:var(--bg)}
 .mm-demo .mm-scrim{position:absolute}

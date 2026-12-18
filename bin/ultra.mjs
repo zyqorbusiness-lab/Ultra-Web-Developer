@@ -18,7 +18,8 @@ const USAGE = `ultra - Ultra Web Developer CLI
 
 Options:
   --to <dir>   target project (default: current directory)
-  --force      replace the installed copy with this package's, pruning files you added
+  --force      replace the installed copy with this package's, pruning files you added (refuses to prune added files unless --yes)
+  --yes        with --force, confirm pruning files that are not in this package
   --version    print the package version
   --help       this text
 `;
@@ -38,7 +39,7 @@ const describe = (s) => {
 const walk = (dir, base = dir) => existsSync(dir)
   ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
       const p = join(dir, d.name);
-      return d.isDirectory() ? walk(p, base) : [relative(base, p)];
+      return d.isDirectory() ? walk(p, base) : [relative(base, p).split('\\').join('/')];
     }).sort()
   : [];
 
@@ -52,6 +53,7 @@ if (takeOpt('--help') || args[0] === 'help') { process.stdout.write(USAGE); proc
 if (takeOpt('--version')) { console.log(JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8')).version); process.exit(0); }
 const to = resolve(takeVal('--to') || '.');
 const force = takeOpt('--force');
+const yes = takeOpt('--yes');
 const cmd = args.shift();
 
 if (cmd === 'list') {
@@ -70,6 +72,11 @@ if (cmd === 'list') {
   for (const n of names) {
     const dest = join(destRoot, n);
     if (existsSync(dest) && !force) fail(`${dest} already exists (use --force to overwrite)`);
+    if (force && existsSync(dest) && !yes) {
+      const mine = new Set(walk(join(SKILLS, n)));
+      const added = walk(dest).filter((x) => !mine.has(x));
+      if (added.length) fail(`--force would prune ${added.length} file(s) not in this package from ${dest}: ${added.slice(0, 10).join(', ')}${added.length > 10 ? ', ...' : ''} (re-run with --yes to confirm)`);
+    }
     mkdirSync(destRoot, { recursive: true });
     // --force means the installed copy ends up identical to this package's, which is what doctor checks: a file you added
     // and a file you edited are both mismatches, and cpSync overwrites but never prunes. So the folder is emptied first
@@ -79,6 +86,8 @@ if (cmd === 'list') {
     cpSync(join(SKILLS, n), dest, { recursive: true });
     copied += walk(dest).length;
     console.log(`installed ${n} -> ${dest}`);
+    const outsideLinks = [...new Set((readFileSync(join(SKILLS, n, 'SKILL.md'), 'utf8').match(/\.\.\/\.\.\/[A-Za-z0-9_.\/-]+/g) || []).map((x) => x.replace(/[.\/]+$/, '').replace(/^(\.\.\/)+/, '')))];
+    if (outsideLinks.length) console.log(`  linked outside the skill (in the repo, not this package): ${outsideLinks.join(', ')}`);
   }
   console.log(`${names.length} skill(s), ${copied} files.`);
 } else if (cmd === 'doctor') {
