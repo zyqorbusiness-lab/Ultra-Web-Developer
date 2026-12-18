@@ -24,6 +24,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import { claimRange } from './claim-range.mjs';
 import { planShards } from './shard-plan.mjs';
+import { parseTestSummary } from './test-summary.mjs';
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
@@ -115,15 +116,22 @@ const steps = [
     id: `test-${i + 1}`,
     run: () => {
       const t = run(process.execPath, ['--test', ...files]); const out = t.stdout + t.stderr;
-      const n = (k) => Number((out.match(new RegExp('^# ' + k + ' (\\d+)', 'm')) || [])[1] ?? NaN);
-      const [tests, pass, fail, skipped] = ['tests', 'pass', 'fail', 'skipped'].map(n);
+      const { tests, pass, fail, skipped } = parseTestSummary(out);
       totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
       say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
       if (fail !== 0 || skipped !== 0 || Number.isNaN(tests)) {
-        const skips = [...out.matchAll(/^ok \d+ - (.*?) # SKIP (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`);
+        // Name the failures and skips in either reporter shape (TAP and spec, A303);
+        // the spec shape repeats a failure in its summary block, so dedupe by name.
+        const skips = [...new Set([
+          ...[...out.matchAll(/^ok \d+ - (.*?) # SKIP (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),
+          ...[...out.matchAll(/^﹣ (.*?) \([\d.]+ms\) # (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),
+        ])];
         if (skips.length) say(skips.join('\n'));
-        const bad = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => `  FAILED ${m[1]}`);
+        const bad = [...new Set([
+          ...[...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => `  FAILED ${m[1]}`),
+          ...[...out.matchAll(/^✖ (.*?) \([\d.]+ms\)$/gm)].map((m) => `  FAILED ${m[1]}`),
+        ])];
         if (bad.length) say(bad.slice(0, 20).join('\n'));
         return { status: 1, out };
       }
