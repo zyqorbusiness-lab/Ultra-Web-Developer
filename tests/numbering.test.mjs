@@ -51,3 +51,14 @@ test('reservations are well formed and do not overlap', () => {
     }
   }
 });
+
+test('nextA/nextR sit above every reservation, not only above used numbers', () => {
+  // The trap on main at 0062522: nextA pointed inside a reserved block, so
+  // the next branch following the instructions literally collided.
+  const n = numbering();
+  const span = (s) => { const m = /^([AR])-?(\d+)-\1-?(\d+)$/.exec(s); return [Number(m[2]), Number(m[3])]; };
+  for (const r of n.reservations) {
+    assert.ok(n.nextA > span(r.A)[1], `nextA ${n.nextA} is inside ${r.by} reservation ${r.A}`);
+    assert.ok(n.nextR > span(r.R)[1], `nextR ${n.nextR} is inside ${r.by} reservation ${r.R}`);
+  }
+});
