@@ -9,12 +9,14 @@
    the selection inside the group. A polite status line announces the variant. */
 
 export function colourwayMorph(el, opts = {}) {
+  if (el.__cm) return el.__cm;
   const o = { onChange: null, ...opts };
   const swatches = [...el.querySelectorAll('.cm-swatch')];
   if (!swatches.length) return { destroy() {} };
   const nameEl = el.querySelector('[data-cm-name]');
   const blurbEl = el.querySelector('[data-cm-blurb]');
   const statusEl = el.querySelector('[data-cm-status]');
+  const initial = { pressed: swatches.map((b) => b.getAttribute('aria-pressed')), name: nameEl && nameEl.textContent, blurb: blurbEl && blurbEl.textContent, status: statusEl && statusEl.textContent };
   let index = Math.max(0, swatches.findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
 
   const select = (next, focus) => {
@@ -47,13 +49,20 @@ export function colourwayMorph(el, opts = {}) {
   el.addEventListener('keydown', onKeydown);
   select(index);
 
-  return {
+  const api = {
     select: (i) => select(i),
     destroy() {
       swatches.forEach((b) => b.removeEventListener('click', onClick));
       el.removeEventListener('keydown', onKeydown);
+      ['--cm-accent', '--cm-strong', '--cm-tint'].forEach((v) => el.style.removeProperty(v));
+      swatches.forEach((b, i) => b.setAttribute('aria-pressed', initial.pressed[i]));
+      if (nameEl && initial.name != null) nameEl.textContent = initial.name;
+      if (blurbEl && initial.blurb != null) blurbEl.textContent = initial.blurb;
+      if (statusEl && initial.status != null) statusEl.textContent = initial.status;
+      delete el.__cm;
     },
   };
+  el.__cm = api; return api;
 }
 
 if (typeof document !== 'undefined') {

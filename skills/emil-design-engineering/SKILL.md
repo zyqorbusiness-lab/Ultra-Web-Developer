@@ -7,6 +7,8 @@ license: MIT (Emil Kowalski), see LICENSE in this folder.
 source: https://github.com/emilkowalski/skills
 ---
 
+Routing: use this pack for last-pass polish, animation decisions and frame-drop or layout-shift diagnosis. House numbers still win: micro-interactions-and-cursor owns interaction states, motion-and-scroll-storytelling owns motion tokens, performance-desktop-max-and-mobile owns budgets.
+
 # Emil Design Engineering (trimmed vendor)
 
 Upstream: https://github.com/emilkowalski/skills (MIT, 21 sub-skills; its HEAD on 8 Dec 2026 was f2a50de, 2 Dec 2026; upstream added a 22nd, interrupt-ui, by 9 Dec - not carried). This repo keeps only three, which hold what our own motion and performance skills do not. The other 18 (Swift, Expo, Sonner, a library picker, the animation audit family, apple-design, taste and prototype tools, mobile-native) are not carried; install them from upstream if you want them. Two edits to the vendored files: the "Initial Response" blocks (canned replies) were removed, and links to the removed sub-skills were reworded.

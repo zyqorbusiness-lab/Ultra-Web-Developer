@@ -42,6 +42,8 @@
   .cm-stage,.cm-eyebrow,.cm-title,.cm-product .cm-shoe-body,.cm-product .cm-shoe-deep,.cm-cta,.cm-status{transition:none}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .cm-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .cm-note{color:var(--soft);max-width:62ch;margin:0}
