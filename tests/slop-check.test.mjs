@@ -473,18 +473,23 @@ test('muddy-glass: an @supports fallback does not take a rim away from a bordere
 });
 
 // The label floor has to hold on this repo's own pages. tiny-text fired on the shared chrome of every component demo
-// (`.cx-chips span`, `.cx-table th`) and on ten component selectors, and the two shared hits were being read as expected
-// noise. A rule that fires on our own pages and is written off stops being a rule, so the declarations moved to 12px and
-// this fails if any component page starts warning again. A suppression would not satisfy it: the checker is run as is.
-test('tiny-text: no component demo page carries a tiny-text warning', () => {
-  const pages = readdirSync(join(ROOT, 'components'), { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => join(ROOT, 'components', d.name, 'index.html'))
-    .filter(existsSync);
-  assert.ok(pages.length >= 20, `expected at least 20 component pages, found ${pages.length}`);
+// (`.cx-chips span`, `.cx-table th`), on ten component selectors, and on the landing page's inline `.ci-rules span`,
+// and the shared hits were being read as expected noise. A rule that fires on our own pages and is written off stops
+// being a rule, so the declarations moved to 12px and this fails if any page under components/ starts warning again.
+// The first version of this test enumerated components/*/index.html and missed components/index.html, the page a buyer
+// lands on first, so it walks every .html file under components/ now: the landing page, the gallery, the demos and the
+// demo's own sub-pages. A suppression would not satisfy it either - the checker runs unmodified.
+test('tiny-text: no page under components/ carries a tiny-text warning', () => {
+  const pages = readdirSync(join(ROOT, 'components'), { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith('.html'))
+    .map((d) => join(d.parentPath || d.path, d.name))
+    .sort();
+  assert.ok(pages.length >= 23, `expected at least 23 component pages, found ${pages.length}`);
+  assert.ok(pages.some((p) => p === join(ROOT, 'components', 'index.html')), 'the landing page is in the corpus');
+  assert.ok(pages.some((p) => p.endsWith('gallery.html')), 'the gallery is in the corpus');
   const bad = pages
     .map((p) => ({ page: p.slice(ROOT.length + 1), out: run(p).stdout }))
     .filter(({ out }) => out.includes('tiny-text:'))
     .map(({ page, out }) => `${page}: ${out.split('\n').filter((l) => l.includes('tiny-text:')).join(' | ')}`);
-  assert.deepEqual(bad, [], 'component pages still carrying a tiny-text warning');
+  assert.deepEqual(bad, [], 'pages under components/ still carrying a tiny-text warning');
 });
