@@ -1,0 +1,32 @@
+# Numbering
+
+`CHANGELOG.md` bullets carry an `A`-number and `ISSUE-REGISTER.md` entries carry an `R`-number. Three workstreams
+have written into both files at once, and three times now two branches have produced the same number for different
+changes - which is not bad luck, it is an allocator that did not exist.
+
+**Before your first commit on a branch, reserve a block here.** That commit is the reservation; nobody else can take
+your range without editing this file, and the merge conflict is the point.
+
+The block below is machine-read by `tests/numbering.test.mjs`, which fails if two bullets in `CHANGELOG.md` carry the
+same `A`-number, if two register entries carry the same `R`-number, if `nextA`/`nextR` are not above everything already
+used, or if two reservations overlap.
+
+```json
+{
+  "nextA": 341,
+  "nextR": 60,
+  "reservations": [
+    {
+      "by": "repair/2026-12-18",
+      "A": "A340-A349",
+      "R": "R-60-R-69",
+      "since": "2026-12-18",
+      "note": "takes A340 for the allocator itself"
+    }
+  ]
+}
+```
+
+Take the next free block when you start: `nextA` upward for `A`, `nextR` upward for `R`, then raise `nextA`/`nextR`
+past what you reserved. If you only need one number, reserve ten anyway - the cost of a block is one line, and the
+cost of a collision is a rewritten branch.
