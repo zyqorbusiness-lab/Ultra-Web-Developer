@@ -17,7 +17,7 @@ const numbering = () => {
 // fails on the fourth rather than on the history.
 const GRANDFATHERED = ['A118', 'A120', 'A234'];
 
-test('no two changelog bullets carry the same A-number, beyond the four that predate the allocator', () => {
+test('no two changelog bullets carry the same A-number, beyond the three that predate the allocator', () => {
   const ids = [...read('CHANGELOG.md').matchAll(/^- (A\d+) /gm)].map((m) => m[1]);
   const seen = new Map();
   for (const id of ids) seen.set(id, (seen.get(id) || 0) + 1);
