@@ -545,3 +545,13 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Precedence, and the one exception:** explicit `--3d`/`--no-3d`, then class, then tier. NORMAL stays a hard cap whatever the class asks for, because the budget is what cannot carry a 3D hero; when that happens the route says so on the class line rather than printing a class it is not delivering.
 - **Evidence:** 8 tests in `tests/route-experience-class.test.mjs`; with the router change stashed, 1 pass and 7 fail; with it, 8 pass and 0 fail.
 - **Status: FIXED.**
+
+## R-56 - muddy-glass shipped, and the two fixtures it corrected
+
+- **Severity:** Medium (a visual-quality FAIL rule; the kit's own guardrail 3).
+- **Location:** `skills/anti-ui-slop/scripts/slop-rules.mjs`, fixtures, `SKILL.md`, `tests/slop-check.test.mjs`.
+- **Rule:** a `backdrop-filter` on a surface with no tint (no background, or a fully transparent one) or no rim (no border and no inset highlight). Both halves are read from the declarations the stylesheet carries; the finding names the half that is missing.
+- **Why WARN, not FAIL:** the corpus run over the repo's own pages - components, skill example pages, the Humdinger showcase - is clean. `slop-check skills/taste-skill/assets` is not: it reports `muddy-glass 3`, three blur-only surfaces in vendored third-party assets this repo does not edit. The inventory's severity rule is that a FAIL rule hitting a known-good file is not shipped, so it ships as WARN with those three recorded. **Promotion:** those three gone - fixed upstream or recorded as a deliberate surface - and the count is zero.
+- **What it corrected on the way:** `glass-overuse-clean.html` and `glass-without-fallback-clean.html` were blur-only surfaces, so the new rule fired on both and their "silent on its clean fixture" tests went red. A clean fixture for a glass rule has to be real glass; both now carry a tint and a rim, and the rule was not softened to accommodate them.
+- **Counts:** 41 rules, 82 fixtures (41 bad, 41 clean), and the three assertions that hold the number moved with the table. `tests/slop-check.test.mjs`: 72 tests, 0 fail.
+- **Status: SHIPPED as WARN**, with the promotion criterion above.
