@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Component gallery &middot; 16 components, live</title>
+<title>Component gallery &middot; 20 components, live</title>
 <meta name="description" content="Every Zyqor Studio component in one page: the component's own page in an iframe, its source, its weight, its licence and the one line that installs it.">
 <meta name="theme-color" content="#ECE6DA">
 <link rel="icon" href="_shared/favicon.svg" type="image/svg+xml">
@@ -56,12 +56,674 @@ footer{padding:clamp(30px,5vw,60px) 0;color:var(--soft);font-size:15px}
 <header class="top">
   <h1>Sixteen components, running.</h1>
   <p class="lede">Every panel below is the component's own demo page in an iframe, at the width you choose, with the files it ships underneath. Nothing here is a screenshot: if a preview is blank, the component is broken, and that is the point. Open any one on its own, copy its source, or copy the install line.</p>
-  <ul class="toc"><li><a href="#colourway-morph">01 Colourway morph</a></li><li><a href="#cursor-follower">02 Cursor follower</a></li><li><a href="#exploded-callouts">03 Exploded callouts</a></li><li><a href="#footer-wordmark">04 Footer with wordmark</a></li><li><a href="#giant-type-hero">05 Giant type hero</a></li><li><a href="#image-trail">06 Image trail and hover reveal</a></li><li><a href="#magnetic-button">07 Magnetic button</a></li><li><a href="#marquee">08 Marquee</a></li><li><a href="#mega-menu">09 Mega menu</a></li><li><a href="#orbit-fan">10 Orbit fan</a></li><li><a href="#page-transition">11 Page transition</a></li><li><a href="#preloader">12 Preloader</a></li><li><a href="#quote-carousel">13 Quote carousel</a></li><li><a href="#split-text">14 Split text reveal</a></li><li><a href="#sticky-story">15 Sticky storytelling</a></li><li><a href="#travelling-product">16 Travelling product</a></li></ul>
+  <ul class="toc"><li><a href="#bento-feature-grid">01 Bento feature grid</a></li><li><a href="#bottom-nav">02 Bottom nav</a></li><li><a href="#colourway-morph">03 Colourway morph</a></li><li><a href="#cursor-follower">04 Cursor follower</a></li><li><a href="#exploded-callouts">05 Exploded callouts</a></li><li><a href="#floating-glass-cards">06 Floating glass cards</a></li><li><a href="#footer-wordmark">07 Footer with wordmark</a></li><li><a href="#giant-type-hero">08 Giant type hero</a></li><li><a href="#image-trail">09 Image trail and hover reveal</a></li><li><a href="#magnetic-button">10 Magnetic button</a></li><li><a href="#marquee">11 Marquee</a></li><li><a href="#mega-menu">12 Mega menu</a></li><li><a href="#orbit-fan">13 Orbit fan</a></li><li><a href="#page-transition">14 Page transition</a></li><li><a href="#preloader">15 Preloader</a></li><li><a href="#quote-carousel">16 Quote carousel</a></li><li><a href="#split-text">17 Split text reveal</a></li><li><a href="#stat-chips-row">18 Stat chips row</a></li><li><a href="#sticky-story">19 Sticky storytelling</a></li><li><a href="#travelling-product">20 Travelling product</a></li></ul>
 </header>
+
+<section class="c" id="bento-feature-grid">
+  <header class="c-head">
+    <span class="c-n">01</span>
+    <h2><a href="bento-feature-grid/index.html">Bento feature grid</a></h2>
+    <p class="c-d">An asymmetric bento grid of feature cards: mixed cell spans, one accent-filled card, inline SVG illustrations, scroll-in stagger reveal, stacks to one column on a phone.</p>
+  </header>
+  <div class="c-live">
+    <div class="c-bar">
+      <span class="c-label">Live preview &middot; the component's own page in an iframe</span>
+      <span class="c-sizes">
+        <button type="button" class="c-btn" data-size="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="c-btn" data-size="phone" aria-pressed="false">Phone</button>
+        <a class="c-btn" href="bento-feature-grid/index.html" target="_blank" rel="noopener">Open on its own</a>
+      </span>
+    </div>
+    <div class="c-frame" data-size="desktop"><iframe src="bento-feature-grid/index.html" title="Bento feature grid live preview" loading="lazy"></iframe></div>
+  </div>
+  <dl class="c-notes">
+    <dt>Accessibility</dt><dd>Keyboard: Tab reaches linked cards in order; Enter follows the link. There is no custom key handling.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-transparency: cards become fully solid (opaque surface, solid hairline, no translucent top highlight), so text contrast never depends on what sits behind the grid.</dd>
+    <dt>Weight</dt><dd>3 files, 20.4 KB of source, no framework and no build step</dd>
+    <dt>Licence</dt><dd>MIT, Zyqor Studio</dd>
+    <dt>Install</dt><dd><code>cp components/bento-feature-grid/bento-feature-grid.css components/bento-feature-grid/bento-feature-grid.js components/bento-feature-grid/index.html your-project/</code></dd>
+  </dl>
+  <details class="c-src">
+    <summary>Source &middot; bento-feature-grid.css, bento-feature-grid.js, index.html</summary>
+    <div class="c-file"><div class="c-fhead"><span>bento-feature-grid.css</span><button type="button" class="c-btn c-copy" data-target="src-bento-feature-grid-bentofeaturegridcss">Copy</button></div><pre><code id="src-bento-feature-grid-bentofeaturegridcss">/* bento-feature-grid: asymmetric bento grid of feature cards.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. Icons and
+   illustrations are inline SVG. Mixed cell spans (wide, tall, hero), one
+   accent-filled card, hairline borders. Hover moves the inner illustration,
+   never the frame. Reveal is a JS-added class pattern: without JS every
+   card is simply visible. */
+.bfg{--bfg-bg:var(--bg,#F2EDE3);--bfg-ink:var(--ink,#24352E);--bfg-acc:var(--acc,#8A4A22);
+  --bfg-line:color-mix(in srgb,var(--bfg-ink) 16%,transparent);
+  --bfg-soft:color-mix(in srgb,var(--bfg-ink) 64%,var(--bfg-bg));
+  --bfg-surface:color-mix(in srgb,var(--bfg-bg) 62%,#fff 38%);
+  color:var(--bfg-ink);font:400 15px/1.45 var(--body,system-ui,sans-serif)}
+.bfg *{box-sizing:border-box}
+.bfg-label{font:400 12px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--bfg-soft);margin:0 0 12px}
+.bfg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:minmax(148px,auto);gap:10px}
+.bfg-card{position:relative;display:flex;flex-direction:column;gap:8px;
+  border:1px solid var(--bfg-line);border-radius:18px;background:var(--bfg-surface);
+  padding:20px;overflow:hidden;color:inherit;text-decoration:none;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent)}
+.bfg-card.is-hero{grid-column:span 2;grid-row:span 2}
+.bfg-card.is-wide{grid-column:span 2}
+.bfg-card.is-tall{grid-row:span 2}
+.bfg-card.is-accent{background:var(--bfg-acc);border-color:transparent;color:var(--bfg-bg);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent)}
+.bfg-card.is-accent .bfg-text{color:color-mix(in srgb,var(--bfg-bg) 86%,var(--bfg-acc))}
+.bfg-card.is-accent .bfg-kicker{color:color-mix(in srgb,var(--bfg-bg) 78%,var(--bfg-acc))}
+a.bfg-card:focus-visible{outline:2px solid var(--bfg-acc);outline-offset:2px}
+.bfg-kicker{font:400 11px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--bfg-soft);margin:0}
+.bfg-title{font:650 18px/1.2 var(--display,system-ui,sans-serif);letter-spacing:-.01em;margin:0}
+.bfg-card.is-hero .bfg-title{font-size:22px}
+.bfg-text{font-size:13.5px;color:var(--bfg-soft);margin:0;max-width:42ch}
+.bfg-art{margin-top:auto;padding-top:14px;color:var(--bfg-acc);
+  transition:transform .35s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.bfg-card.is-accent .bfg-art{color:var(--bfg-bg)}
+.bfg-art svg{display:block;width:100%;height:auto}
+.bfg-more{margin-top:auto;padding-top:12px;font:600 13px/1 var(--body,system-ui,sans-serif);
+  color:var(--bfg-acc);display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.bfg-card.is-accent .bfg-more{color:var(--bfg-bg)}
+.bfg-more .icon{width:15px;height:15px}
+/* reveal: only when JS has added .bfg-js; no-JS pages show everything */
+.bfg-js .bfg-card{opacity:0;transform:translateY(14px);
+  transition:opacity .5s var(--ease-out,cubic-bezier(.16,1,.3,1)),
+    transform .5s var(--ease-out,cubic-bezier(.16,1,.3,1));
+  transition-delay:calc(var(--bfg-i,0) * 70ms)}
+.bfg-js .bfg-card.is-in{opacity:1;transform:none}
+@media (max-width:900px){
+  .bfg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bfg-card.is-hero{grid-column:span 2}
+}
+@media (max-width:680px){
+  .bfg-grid{grid-template-columns:1fr;grid-auto-rows:auto}
+  .bfg-card.is-hero,.bfg-card.is-wide,.bfg-card.is-tall{grid-column:span 1;grid-row:span 1}
+}
+@media (hover:hover) and (pointer:fine){
+  .bfg-card:hover{border-color:color-mix(in srgb,var(--bfg-ink) 34%,transparent)}
+  .bfg-card.is-accent:hover{border-color:transparent}
+  .bfg-card:hover .bfg-art{transform:translateY(-4px)}
+  a.bfg-card:hover .bfg-more .icon{transform:translateX(2px)}
+  .bfg-more .icon{transition:transform .25s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+}
+@media (prefers-reduced-motion:reduce){
+  .bfg-js .bfg-card{opacity:1;transform:none;transition:none}
+  .bfg-art,.bfg-more .icon{transition:none}
+}
+/* reduced transparency: fully solid cards — opaque surface, solid hairline,
+   no translucent top highlight, so text contrast never depends on what is
+   behind the grid. */
+@media (prefers-reduced-transparency:reduce){
+  .bfg{--bfg-surface:var(--bfg-bg);--bfg-line:color-mix(in srgb,var(--bfg-ink) 28%,var(--bfg-bg))}
+  .bfg-card{box-shadow:none}
+  .bfg-card.is-accent{box-shadow:none}
+}
+
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+/* demo page only */
+.bfg-demo-note{color:var(--soft);max-width:62ch;margin:18px 0 0}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>bento-feature-grid.js</span><button type="button" class="c-btn c-copy" data-target="src-bento-feature-grid-bentofeaturegridjs">Copy</button></div><pre><code id="src-bento-feature-grid-bentofeaturegridjs">/* bento-feature-grid.js: Zyqor Components (MIT). No dependencies.
+   bentoFeatureGrid(el, opts) or auto: every [data-bento-feature-grid] on
+   DOMContentLoaded.
+   An asymmetric bento grid of feature cards. The only behaviour is a gentle
+   reveal: JS adds .bfg-js to the root, cards start slightly lowered, and an
+   IntersectionObserver adds .is-in card by card with a small stagger.
+   Without JS nothing is hidden (the hidden state only exists under
+   .bfg-js), so content can never be trapped invisible.
+   Keyboard: linked cards are real &lt;a&gt; elements, so Tab and Enter work as
+   usual; there is no custom key handling. Touch: links keep a 44px+ target
+   via the card padding and the &quot;more&quot; row. Reduced motion: cards are marked
+   visible immediately and CSS removes the transition. */
+
+export function bentoFeatureGrid(el, opts = {}) {
+  const o = { stagger: 70, threshold: 0.15, ...opts };
+  const cards = [...el.querySelectorAll('.bfg-card')];
+  if (!cards.length) return { destroy() {} };
+
+  el.classList.add('bfg-js');
+  cards.forEach((card, i) =&gt; card.style.setProperty('--bfg-i', String(i)));
+
+  const reduced = typeof matchMedia !== 'undefined' &amp;&amp;
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced || typeof IntersectionObserver === 'undefined') {
+    cards.forEach((card) =&gt; card.classList.add('is-in'));
+    return {
+      destroy() {
+        el.classList.remove('bfg-js');
+        cards.forEach((card) =&gt; card.classList.remove('is-in'));
+      },
+    };
+  }
+
+  const io = new IntersectionObserver((entries) =&gt; {
+    entries.forEach((entry) =&gt; {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: o.threshold, rootMargin: '0px 0px -8% 0px' });
+  cards.forEach((card) =&gt; io.observe(card));
+
+  return {
+    destroy() {
+      io.disconnect();
+      el.classList.remove('bfg-js');
+      cards.forEach((card) =&gt; card.classList.remove('is-in'));
+    },
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const init = () =&gt; document.querySelectorAll('[data-bento-feature-grid]').forEach((el) =&gt; { if (!el.__bfg) el.__bfg = bentoFeatureGrid(el); });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>index.html</span><button type="button" class="c-btn c-copy" data-target="src-bento-feature-grid-indexhtml">Copy</button></div><pre><code id="src-bento-feature-grid-indexhtml">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, nofollow&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Bento feature grid &amp;middot; Zyqor Components&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;Asymmetric bento feature grid: mixed spans, one accent card, scroll-in stagger, stacks on phone.&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#F2EDE3&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;Bento feature grid &amp;middot; Zyqor Components&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;../_shared/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;../_shared/base.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;bento-feature-grid.css&quot;&gt;
+&lt;style&gt;:root{--bg:#F2EDE3;--ink:#24352E;--acc:#8A4A22}&lt;/style&gt;
+
+&lt;link rel=&quot;canonical&quot; href=&quot;index.html&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://zyqor-portfolio.vercel.app/components/bento-feature-grid/&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;&quot;&gt;
+&lt;a class=&quot;skip&quot; href=&quot;index.html#demo&quot;&gt;Skip to the demo&lt;/a&gt;
+&lt;header class=&quot;cx-top&quot;&gt;
+  &lt;a href=&quot;../index.html&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M15 18l-6-6 6-6&quot;/&gt;&lt;/svg&gt;&lt;span&gt;All components&lt;/span&gt;&lt;/a&gt;
+  &lt;span class=&quot;cx-brand&quot;&gt;Zyqor &lt;span class=&quot;serif&quot;&gt;Components&lt;/span&gt;&lt;/span&gt;
+  &lt;nav&gt;&lt;a class=&quot;cx-hide-s&quot; href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/bento-feature-grid&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Source&lt;/span&gt;&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main id=&quot;main&quot;&gt;
+&lt;section class=&quot;cx-intro&quot;&gt;
+  &lt;p class=&quot;mono&quot;&gt;Component &amp;middot; bento-feature-grid&lt;/p&gt;
+  &lt;h1&gt;Bento &lt;span class=&quot;serif&quot;&gt;feature grid&lt;/span&gt;&lt;/h1&gt;
+  &lt;p class=&quot;lead&quot;&gt;Features as one asymmetric grid of cells: a hero cell, a wide cell, a tall cell and one accent-filled card, each with its own small illustration. Cards rise in with a short stagger as you scroll; on a phone the grid stacks to a single column.&lt;/p&gt;
+  &lt;div class=&quot;cx-chips&quot;&gt;&lt;span&gt;Vanilla JS&lt;/span&gt;&lt;span&gt;Bento grid&lt;/span&gt;&lt;span&gt;Scroll reveal&lt;/span&gt;&lt;span&gt;Stacks on phone&lt;/span&gt;&lt;span&gt;Reduced motion&lt;/span&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-stage&quot; id=&quot;demo&quot; aria-label=&quot;Live demo&quot;&gt;
+
+&lt;div class=&quot;cx-panel&quot;&gt;
+&lt;p class=&quot;mono&quot; style=&quot;color:var(--soft);margin:0 0 18px&quot;&gt;Loopwise &amp;middot; Features&lt;/p&gt;
+&lt;div class=&quot;bfg&quot; data-bento-feature-grid&gt;
+  &lt;p class=&quot;bfg-label&quot; id=&quot;bfg-label&quot;&gt;What Loopwise does&lt;/p&gt;
+  &lt;div class=&quot;bfg-grid&quot; role=&quot;group&quot; aria-labelledby=&quot;bfg-label&quot;&gt;
+    &lt;a class=&quot;bfg-card is-hero&quot; href=&quot;index.html#demo&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;Shared pages&lt;/p&gt;
+      &lt;h2 class=&quot;bfg-title&quot;&gt;One page for the whole team&lt;/h2&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;Notes, plans and decisions live on the same page. Everyone sees the same version, and old versions stay one click away.&lt;/p&gt;
+      &lt;div class=&quot;bfg-art&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 320 120&quot; role=&quot;presentation&quot;&gt;
+          &lt;rect x=&quot;8&quot; y=&quot;14&quot; width=&quot;304&quot; height=&quot;92&quot; rx=&quot;10&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; opacity=&quot;.45&quot;/&gt;
+          &lt;path d=&quot;M24 84 L76 66 L128 74 L180 48 L232 56 L296 32&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;
+          &lt;circle cx=&quot;180&quot; cy=&quot;48&quot; r=&quot;5&quot; fill=&quot;currentColor&quot;/&gt;
+          &lt;circle cx=&quot;296&quot; cy=&quot;32&quot; r=&quot;5&quot; fill=&quot;currentColor&quot;/&gt;
+          &lt;path d=&quot;M24 34h70M24 46h46&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.55&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;span class=&quot;bfg-more&quot;&gt;See shared pages &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bfg-card is-wide is-accent&quot; href=&quot;index.html#demo&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;Works offline&lt;/p&gt;
+      &lt;h2 class=&quot;bfg-title&quot;&gt;Keep writing without a signal&lt;/h2&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;Pages open and save on the device first. When you are back online, changes sync on their own.&lt;/p&gt;
+      &lt;span class=&quot;bfg-more&quot;&gt;How sync works &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;article class=&quot;bfg-card&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;Search&lt;/p&gt;
+      &lt;h2 class=&quot;bfg-title&quot;&gt;Find it in seconds&lt;/h2&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;Search looks inside every page, not just titles.&lt;/p&gt;
+      &lt;div class=&quot;bfg-art&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 120 64&quot; role=&quot;presentation&quot;&gt;
+          &lt;circle cx=&quot;46&quot; cy=&quot;30&quot; r=&quot;17&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot;/&gt;
+          &lt;path d=&quot;M59 43 L80 58&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot;/&gt;
+          &lt;path d=&quot;M38 30h16M46 22v16&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.6&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+    &lt;article class=&quot;bfg-card is-tall&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;History&lt;/p&gt;
+      &lt;h2 class=&quot;bfg-title&quot;&gt;Every edit, kept&lt;/h2&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;A timeline of who changed what, with one-click restore for any earlier version. Nothing is lost when a page is rewritten.&lt;/p&gt;
+      &lt;div class=&quot;bfg-art&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 120 150&quot; role=&quot;presentation&quot;&gt;
+          &lt;path d=&quot;M28 12v126&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.45&quot;/&gt;
+          &lt;circle cx=&quot;28&quot; cy=&quot;26&quot; r=&quot;6&quot; fill=&quot;currentColor&quot;/&gt;
+          &lt;circle cx=&quot;28&quot; cy=&quot;66&quot; r=&quot;6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/&gt;
+          &lt;circle cx=&quot;28&quot; cy=&quot;106&quot; r=&quot;6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/&gt;
+          &lt;path d=&quot;M46 26h56M46 66h40M46 106h50&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.7&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+    &lt;article class=&quot;bfg-card&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;Comments&lt;/p&gt;
+      &lt;h2 class=&quot;bfg-title&quot;&gt;Talk on the page&lt;/h2&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;Threads sit next to the line they discuss.&lt;/p&gt;
+      &lt;div class=&quot;bfg-art&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 120 64&quot; role=&quot;presentation&quot;&gt;
+          &lt;path d=&quot;M14 12h92a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H44l-16 12V46H14a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linejoin=&quot;round&quot;/&gt;
+          &lt;path d=&quot;M24 26h44M24 36h28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.65&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+    &lt;a class=&quot;bfg-card is-wide&quot; href=&quot;index.html#demo&quot;&gt;
+      &lt;p class=&quot;bfg-kicker&quot;&gt;Templates&lt;/p&gt;
+      &lt;h2 class=&quot;bfg-title&quot;&gt;Start from a ready-made page&lt;/h2&gt;
+      &lt;p class=&quot;bfg-text&quot;&gt;Meeting notes, project briefs and weekly reviews, laid out and ready to fill in.&lt;/p&gt;
+      &lt;div class=&quot;bfg-art&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 260 56&quot; role=&quot;presentation&quot;&gt;
+          &lt;rect x=&quot;6&quot; y=&quot;8&quot; width=&quot;74&quot; height=&quot;40&quot; rx=&quot;7&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/&gt;
+          &lt;rect x=&quot;94&quot; y=&quot;8&quot; width=&quot;74&quot; height=&quot;40&quot; rx=&quot;7&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; opacity=&quot;.65&quot;/&gt;
+          &lt;rect x=&quot;182&quot; y=&quot;8&quot; width=&quot;74&quot; height=&quot;40&quot; rx=&quot;7&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; opacity=&quot;.4&quot;/&gt;
+          &lt;path d=&quot;M18 22h50M18 32h34M106 22h50M194 22h50&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; opacity=&quot;.7&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/div&gt;
+      &lt;span class=&quot;bfg-more&quot;&gt;Browse templates &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;bfg-demo-note&quot;&gt;Try it: scroll the grid into view and the cards rise in one after another. Hover a card and only its illustration moves; the frame stays still. Cards with an arrow are links. On a phone the grid stacks into one column. Loopwise is a fictional demo brand; the copy is sample content.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-doc&quot; aria-labelledby=&quot;use-h&quot;&gt;
+  &lt;div&gt;
+    &lt;h2 id=&quot;use-h&quot;&gt;Use it&lt;/h2&gt;
+    &lt;p&gt;Copy the folder &lt;code&gt;bento-feature-grid/&lt;/code&gt; (the &lt;code&gt;.js&lt;/code&gt; and &lt;code&gt;.css&lt;/code&gt; files) into your project. No build step and no framework.&lt;/p&gt;
+    &lt;h2&gt;Behaviour&lt;/h2&gt;
+    &lt;ul&gt;&lt;li&gt;Four-column grid with mixed spans: &lt;code&gt;.is-hero&lt;/code&gt; (2 by 2), &lt;code&gt;.is-wide&lt;/code&gt; (2 by 1), &lt;code&gt;.is-tall&lt;/code&gt; (1 by 2) and plain cells. One card can be &lt;code&gt;.is-accent&lt;/code&gt; for a filled accent background.&lt;/li&gt;&lt;li&gt;Linked cards are real &lt;code&gt;&amp;lt;a&amp;gt;&lt;/code&gt; elements; plain cards use &lt;code&gt;&amp;lt;article&amp;gt;&lt;/code&gt;. Illustrations are inline SVG in &lt;code&gt;.bfg-art&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Keyboard: Tab reaches linked cards in order; Enter follows the link. No custom key handling.&lt;/li&gt;&lt;li&gt;Phone (680px and under): the grid stacks to a single column; nothing is removed. At 900px and under it uses two columns.&lt;/li&gt;&lt;li&gt;Touch: the whole linked card is the tap target.&lt;/li&gt;&lt;/ul&gt;
+    &lt;h2&gt;Animation&lt;/h2&gt;
+    &lt;ul&gt;&lt;li&gt;Scroll-in reveal: each card rises 14px and fades in over 500ms with an ease-out curve, staggered by 70ms per card, triggered by an IntersectionObserver when 15 percent of the card is visible.&lt;/li&gt;&lt;li&gt;Hover (fine pointers only): the illustration inside the card lifts 4px over 350ms; the card frame never scales or moves. The arrow in linked cards nudges 2px over 250ms.&lt;/li&gt;&lt;li&gt;No-JS: cards are fully visible; the hidden start state only exists after JS adds its class.&lt;/li&gt;&lt;li&gt;&lt;code&gt;prefers-reduced-motion&lt;/code&gt;: cards appear instantly in their final place; hover movement is removed.&lt;/li&gt;&lt;/ul&gt;
+    &lt;h2&gt;Credits&lt;/h2&gt;
+    &lt;ul&gt;&lt;li&gt;Bento layout technique (mixed cell spans, hairline cells, one filled accent cell) rebuilt from scratch in plain CSS grid. Layout idea only; no designs, assets or copy reproduced.&lt;/li&gt;&lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;div class=&quot;cx-code&quot;&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;bento-feature-grid.css&amp;quot;&amp;gt;
+&amp;lt;div class=&amp;quot;bfg&amp;quot; data-bento-feature-grid&amp;gt;
+  &amp;lt;p class=&amp;quot;bfg-label&amp;quot; id=&amp;quot;bfg-label&amp;quot;&amp;gt;What it does&amp;lt;/p&amp;gt;
+  &amp;lt;div class=&amp;quot;bfg-grid&amp;quot; role=&amp;quot;group&amp;quot; aria-labelledby=&amp;quot;bfg-label&amp;quot;&amp;gt;
+    &amp;lt;a class=&amp;quot;bfg-card is-hero&amp;quot; href=&amp;quot;/pages&amp;quot;&amp;gt;
+      &amp;lt;p class=&amp;quot;bfg-kicker&amp;quot;&amp;gt;Shared pages&amp;lt;/p&amp;gt;
+      &amp;lt;h3 class=&amp;quot;bfg-title&amp;quot;&amp;gt;One page for the whole team&amp;lt;/h3&amp;gt;
+      &amp;lt;p class=&amp;quot;bfg-text&amp;quot;&amp;gt;Short feature text.&amp;lt;/p&amp;gt;
+      &amp;lt;div class=&amp;quot;bfg-art&amp;quot; aria-hidden=&amp;quot;true&amp;quot;&amp;gt;&amp;lt;svg ...&amp;gt;&amp;lt;/svg&amp;gt;&amp;lt;/div&amp;gt;
+      &amp;lt;span class=&amp;quot;bfg-more&amp;quot;&amp;gt;See shared pages&amp;lt;/span&amp;gt;
+    &amp;lt;/a&amp;gt;
+    &amp;lt;a class=&amp;quot;bfg-card is-wide is-accent&amp;quot; href=&amp;quot;/offline&amp;quot;&amp;gt;...&amp;lt;/a&amp;gt;
+    &amp;lt;article class=&amp;quot;bfg-card&amp;quot;&amp;gt;...&amp;lt;/article&amp;gt;
+    &amp;lt;article class=&amp;quot;bfg-card is-tall&amp;quot;&amp;gt;...&amp;lt;/article&amp;gt;
+    &amp;lt;article class=&amp;quot;bfg-card&amp;quot;&amp;gt;...&amp;lt;/article&amp;gt;
+    &amp;lt;a class=&amp;quot;bfg-card is-wide&amp;quot; href=&amp;quot;/templates&amp;quot;&amp;gt;...&amp;lt;/a&amp;gt;
+  &amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot; src=&amp;quot;bento-feature-grid.js&amp;quot;&amp;gt;&amp;lt;/script&amp;gt;
+
+&amp;lt;!-- or by hand --&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot;&amp;gt;
+  import { bentoFeatureGrid } from &amp;#x27;./bento-feature-grid.js&amp;#x27;;
+  const ctl = bentoFeatureGrid(document.querySelector(&amp;#x27;.bfg&amp;#x27;), { stagger: 70 });
+  // ctl.destroy()
+&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+    &lt;div class=&quot;cx-tablewrap&quot;&gt;&lt;table class=&quot;cx-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Option&lt;/th&gt;&lt;th&gt;Default&lt;/th&gt;&lt;th&gt;What it does&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;stagger (JS)&lt;/td&gt;&lt;td&gt;70&lt;/td&gt;&lt;td&gt;Milliseconds between one card reveal and the next. Stored per card as --bfg-i times this value in CSS.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;threshold (JS)&lt;/td&gt;&lt;td&gt;0.15&lt;/td&gt;&lt;td&gt;How much of a card must be visible before it reveals.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;.is-hero / .is-wide / .is-tall&lt;/td&gt;&lt;td&gt;demo layout&lt;/td&gt;&lt;td&gt;Cell spans in the 4-column grid. All spans collapse to one column at 680px and under.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;.is-accent&lt;/td&gt;&lt;td&gt;one card in demo&lt;/td&gt;&lt;td&gt;Filled accent background with paper-coloured text.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;--bfg-bg / --bfg-ink / --bfg-acc&lt;/td&gt;&lt;td&gt;from --bg / --ink / --acc&lt;/td&gt;&lt;td&gt;The three colours. No black, purple or neon backgrounds.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer class=&quot;cx-foot&quot;&gt;
+  &lt;div&gt;&lt;a class=&quot;cx-hire&quot; href=&quot;mailto:zyqorbusiness@gmail.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Hire Zyqor Studio &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;p&gt;Websites from $300. Code in this folder is MIT.&lt;/p&gt;&lt;/div&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;mailto:zyqorbusiness@gmail.com&quot;&gt;zyqorbusiness@gmail.com&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://wa.me/919547908593&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;WhatsApp +91 95479 08593&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;../index.html&quot;&gt;All components&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://zyqor-portfolio.vercel.app/library/&quot;&gt;Concept library&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/bento-feature-grid&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Source on GitHub&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/footer&gt;
+&lt;script src=&quot;../_shared/base.js&quot; defer&gt;&lt;/script&gt;
+&lt;script type=&quot;module&quot; src=&quot;bento-feature-grid.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;../_shared/review-floor.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+  </details>
+</section>
+
+<section class="c" id="bottom-nav">
+  <header class="c-head">
+    <span class="c-n">02</span>
+    <h2><a href="bottom-nav/index.html">Bottom nav</a></h2>
+    <p class="c-d">A clean iOS-style bottom tab bar: five labelled tabs, inline SVG icons, filled active state, `aria-current`, safe-area padding and arrow-key support.</p>
+  </header>
+  <div class="c-live">
+    <div class="c-bar">
+      <span class="c-label">Live preview &middot; the component's own page in an iframe</span>
+      <span class="c-sizes">
+        <button type="button" class="c-btn" data-size="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="c-btn" data-size="phone" aria-pressed="false">Phone</button>
+        <a class="c-btn" href="bottom-nav/index.html" target="_blank" rel="noopener">Open on its own</a>
+      </span>
+    </div>
+    <div class="c-frame" data-size="desktop"><iframe src="bottom-nav/index.html" title="Bottom nav live preview" loading="lazy"></iframe></div>
+  </div>
+  <dl class="c-notes">
+    <dt>Accessibility</dt><dd>Five tabs maximum, labels always visible. Active tab: accent colour, filled icon, `aria-current=&quot;page&quot;`; inactive tabs are muted outlines.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-motion: colour and fill changes are instant; no bounce.</dd>
+    <dt>Weight</dt><dd>3 files, 19.6 KB of source, no framework and no build step</dd>
+    <dt>Licence</dt><dd>MIT, Zyqor Studio</dd>
+    <dt>Install</dt><dd><code>cp components/bottom-nav/bottom-nav.css components/bottom-nav/bottom-nav.js components/bottom-nav/index.html your-project/</code></dd>
+  </dl>
+  <details class="c-src">
+    <summary>Source &middot; bottom-nav.css, bottom-nav.js, index.html</summary>
+    <div class="c-file"><div class="c-fhead"><span>bottom-nav.css</span><button type="button" class="c-btn c-copy" data-target="src-bottom-nav-bottomnavcss">Copy</button></div><pre><code id="src-bottom-nav-bottomnavcss">/* bottom-nav: clean iOS-style bottom tab bar for mobile web apps.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. Icons inline SVG.
+   Labels always visible; active tab = accent + filled icon; safe-area padding. */
+.bn{--bn-bg:var(--bg,#EDE8DC);--bn-ink:var(--ink,#24352E);--bn-acc:var(--acc,#C25E33);
+  --bn-line:color-mix(in srgb,var(--bn-ink) 16%,transparent);
+  --bn-soft:color-mix(in srgb,var(--bn-ink) 58%,var(--bn-bg));
+  --bn-surface:color-mix(in srgb,var(--bn-bg) 62%,#fff 38%);
+  color:var(--bn-ink);background:var(--bn-bg);
+  font:400 15px/1.45 var(--body,system-ui,sans-serif);
+  max-width:420px;margin:0 auto;border:1px solid var(--bn-line);border-radius:28px;
+  overflow:hidden;display:flex;flex-direction:column;
+  height:min(760px,92dvh)}
+.bn *{box-sizing:border-box}
+.bn-screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:20px 16px 24px}
+.bn-panel[hidden]{display:none}
+.bn-panel h2{font:700 22px/1.15 var(--display,system-ui,sans-serif);letter-spacing:-.02em;margin:0 0 4px}
+.bn-panel .bn-sub{color:var(--bn-soft);font-size:13px;margin:0 0 18px}
+.bn-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.bn-rows li{display:flex;align-items:center;gap:12px;background:var(--bn-surface);
+  border:1px solid var(--bn-line);border-radius:14px;padding:14px;min-height:56px}
+.bn-rows .bn-dot{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--bn-acc) 14%,var(--bn-surface));color:var(--bn-acc)}
+.bn-rows .bn-dot .icon{width:18px;height:18px}
+.bn-rows b{display:block;font:600 14px/1.3 var(--body,system-ui,sans-serif)}
+.bn-rows span{display:block;font-size:12px;color:var(--bn-soft)}
+.bn-rows .bn-time{margin-left:auto;font-size:12px;color:var(--bn-soft);font-variant-numeric:tabular-nums;flex:none}
+/* tab bar */
+.bn-bar{flex:none;display:flex;background:var(--bn-bg);border-top:1px solid var(--bn-line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+@supports (backdrop-filter:blur(1px)){
+  .bn-bar{background:color-mix(in srgb,var(--bn-bg) 88%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+}
+.bn-tab{position:relative;flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;border-radius:12px;color:var(--bn-soft);text-decoration:none;
+  font:500 11px/1.1 var(--body,system-ui,sans-serif);padding:6px 2px;
+  -webkit-tap-highlight-color:transparent;transition:scale .09s var(--ease-out,cubic-bezier(.16,1,.3,1)),color .2s}
+.bn-tab:active{scale:.95}
+.bn-tab .icon{width:24px;height:24px}
+.bn-tab .bn-fill{fill:none;transition:fill .2s}
+.bn-tab[aria-current=page]{color:var(--bn-acc);font-weight:600}
+.bn-tab[aria-current=page] .bn-fill{fill:currentColor}
+.bn-tab:focus-visible{outline:2px solid var(--bn-acc);outline-offset:-2px}
+.bn-badge{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;
+  border-radius:999px;background:#9A4520;color:#fff;
+  font:700 11px/18px var(--body,system-ui,sans-serif);text-align:center}
+.bn-badge[hidden]{display:none}
+@media (max-width:560px){
+  .bn{max-width:none;border:0;border-radius:0;height:auto}
+  .bn-screen{overflow:visible}
+  .bn-bar{position:sticky;bottom:0}
+}
+@media (hover:hover) and (pointer:fine){
+  .bn-tab:hover{color:var(--bn-ink)}
+  .bn-tab[aria-current=page]:hover{color:var(--bn-acc)}
+}
+@media (prefers-reduced-motion:reduce){
+  .bn-tab,.bn-tab .bn-fill{transition:none}
+}
+
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+/* demo page only */
+.bn-demo-note{color:var(--soft);max-width:62ch;margin:18px auto 0;text-align:center}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>bottom-nav.js</span><button type="button" class="c-btn c-copy" data-target="src-bottom-nav-bottomnavjs">Copy</button></div><pre><code id="src-bottom-nav-bottomnavjs">/* bottom-nav.js: Zyqor Components (MIT). No dependencies.
+   bottomNav(el, opts) or auto: every [data-bottom-nav] on DOMContentLoaded.
+   An iOS-style bottom tab bar: real links, aria-current=&quot;page&quot; on the active
+   tab, filled icon for the active state, safe-area padding in CSS.
+   Keyboard: Tab reaches every tab; Left/Right arrows, Home and End move
+   between tabs and activate (app-tab behaviour). Without JS the links still
+   jump to their panels. Reduced motion: colour/fill changes are instant. */
+
+export function bottomNav(el, opts = {}) {
+  const o = { onChange: null, ...opts };
+  const tabs = [...el.querySelectorAll('.bn-tab')];
+  if (!tabs.length) return { destroy() {} };
+  const cleanups = [];
+  let current = tabs.findIndex((t) =&gt; t.getAttribute('aria-current') === 'page');
+  if (current &lt; 0) current = 0;
+
+  const panelFor = (tab) =&gt; {
+    const href = tab.getAttribute('href') || '';
+    if (!href.startsWith('#') || href.length &lt; 2) return null;
+    return el.querySelector(href) || document.querySelector(href);
+  };
+
+  const activate = (i, focus) =&gt; {
+    current = i;
+    tabs.forEach((t, k) =&gt; {
+      const on = k === i;
+      if (on) t.setAttribute('aria-current', 'page');
+      else t.removeAttribute('aria-current');
+      const panel = panelFor(t);
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+    if (typeof o.onChange === 'function') o.onChange(tabs[i], i);
+  };
+
+  tabs.forEach((tab, i) =&gt; {
+    const onClick = (e) =&gt; {
+      if (panelFor(tab)) e.preventDefault();
+      activate(i, false);
+    };
+    const onKeydown = (e) =&gt; {
+      const n = tabs.length;
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      activate((k + n) % n, true);
+    };
+    tab.addEventListener('click', onClick);
+    tab.addEventListener('keydown', onKeydown);
+    cleanups.push(() =&gt; {
+      tab.removeEventListener('click', onClick);
+      tab.removeEventListener('keydown', onKeydown);
+    });
+  });
+
+  activate(current, false);
+
+  return {
+    activate: (i) =&gt; activate(i, false),
+    destroy() { cleanups.forEach((fn) =&gt; fn()); },
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const init = () =&gt; document.querySelectorAll('[data-bottom-nav]').forEach((el) =&gt; { if (!el.__bn) el.__bn = bottomNav(el); });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>index.html</span><button type="button" class="c-btn c-copy" data-target="src-bottom-nav-indexhtml">Copy</button></div><pre><code id="src-bottom-nav-indexhtml">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, nofollow&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Bottom nav &amp;middot; Zyqor Components&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;Clean iOS-style bottom tab bar: five labelled tabs, SVG icons, aria-current, safe-area padding.&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#EDE8DC&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;Bottom nav &amp;middot; Zyqor Components&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;../_shared/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;../_shared/base.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;bottom-nav.css&quot;&gt;
+&lt;style&gt;:root{--bg:#EDE8DC;--ink:#24352E;--acc:#C25E33}&lt;/style&gt;
+
+&lt;link rel=&quot;canonical&quot; href=&quot;index.html&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://zyqor-portfolio.vercel.app/components/bottom-nav/&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;&quot;&gt;
+&lt;a class=&quot;skip&quot; href=&quot;index.html#demo&quot;&gt;Skip to the demo&lt;/a&gt;
+&lt;header class=&quot;cx-top&quot;&gt;
+  &lt;a href=&quot;../index.html&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M15 18l-6-6 6-6&quot;/&gt;&lt;/svg&gt;&lt;span&gt;All components&lt;/span&gt;&lt;/a&gt;
+  &lt;span class=&quot;cx-brand&quot;&gt;Zyqor &lt;span class=&quot;serif&quot;&gt;Components&lt;/span&gt;&lt;/span&gt;
+  &lt;nav&gt;&lt;a class=&quot;cx-hide-s&quot; href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/bottom-nav&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Source&lt;/span&gt;&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main id=&quot;main&quot;&gt;
+&lt;section class=&quot;cx-intro&quot;&gt;
+  &lt;p class=&quot;mono&quot;&gt;Component &amp;middot; bottom-nav&lt;/p&gt;
+  &lt;h1&gt;Bottom &lt;span class=&quot;serif&quot;&gt;nav&lt;/span&gt;&lt;/h1&gt;
+  &lt;p class=&quot;lead&quot;&gt;A clean iOS-style tab bar for mobile web apps: five labelled tabs, inline SVG icons, a filled accent state for the current tab, and safe-area padding so it clears the home indicator.&lt;/p&gt;
+  &lt;div class=&quot;cx-chips&quot;&gt;&lt;span&gt;Vanilla JS&lt;/span&gt;&lt;span&gt;aria-current&lt;/span&gt;&lt;span&gt;Arrow keys&lt;/span&gt;&lt;span&gt;Safe area&lt;/span&gt;&lt;span&gt;Reduced motion&lt;/span&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-stage&quot; id=&quot;demo&quot; aria-label=&quot;Live demo&quot;&gt;
+
+&lt;div class=&quot;cx-panel&quot;&gt;
+&lt;div class=&quot;bn&quot; data-bottom-nav&gt;
+  &lt;div class=&quot;bn-screen&quot;&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-home&quot;&gt;
+      &lt;h2&gt;Today&lt;/h2&gt;
+      &lt;p class=&quot;bn-sub&quot;&gt;Friday 12 Dec &amp;middot; 2 entries&lt;/p&gt;
+      &lt;ul class=&quot;bn-rows&quot;&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 4h14v16H5zM9 8h6M9 12h6&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Morning pages&lt;/b&gt;&lt;span&gt;Three pages before coffee&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;bn-time&quot;&gt;07:10&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Studio notes&lt;/b&gt;&lt;span&gt;Palette test for the spring set&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;bn-time&quot;&gt;09:42&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8&quot;/&gt;&lt;path d=&quot;M12 8v4l3 2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Evening review&lt;/b&gt;&lt;span&gt;Not written yet&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;bn-time&quot;&gt;21:00&lt;/span&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-search&quot; hidden&gt;
+      &lt;h2&gt;Search&lt;/h2&gt;
+      &lt;p class=&quot;bn-sub&quot;&gt;Find entries, tags and places&lt;/p&gt;
+      &lt;ul class=&quot;bn-rows&quot;&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-3.8-3.8&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Recent: harbour&lt;/b&gt;&lt;span&gt;4 entries&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-3.8-3.8&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Recent: invoices&lt;/b&gt;&lt;span&gt;9 entries&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-library&quot; hidden&gt;
+      &lt;h2&gt;Library&lt;/h2&gt;
+      &lt;p class=&quot;bn-sub&quot;&gt;128 entries &amp;middot; 6 notebooks&lt;/p&gt;
+      &lt;ul class=&quot;bn-rows&quot;&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1zM5 17h14&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Field notes&lt;/b&gt;&lt;span&gt;42 entries&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1zM5 17h14&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Studio&lt;/b&gt;&lt;span&gt;61 entries&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1zM5 17h14&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Travel&lt;/b&gt;&lt;span&gt;25 entries&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-saved&quot; hidden&gt;
+      &lt;h2&gt;Saved&lt;/h2&gt;
+      &lt;p class=&quot;bn-sub&quot;&gt;3 entries kept for later&lt;/p&gt;
+      &lt;ul class=&quot;bn-rows&quot;&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Packing list, winter&lt;/b&gt;&lt;span&gt;Saved Mon&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Supplier contacts&lt;/b&gt;&lt;span&gt;Saved Tue&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Reading list&lt;/b&gt;&lt;span&gt;Saved Wed&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;bn-panel&quot; id=&quot;bn-profile&quot; hidden&gt;
+      &lt;h2&gt;Profile&lt;/h2&gt;
+      &lt;p class=&quot;bn-sub&quot;&gt;Sample account for the demo&lt;/p&gt;
+      &lt;ul class=&quot;bn-rows&quot;&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot;/&gt;&lt;path d=&quot;M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Account&lt;/b&gt;&lt;span&gt;Name, email, plan&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;span class=&quot;bn-dot&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;/&gt;&lt;path d=&quot;M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span&gt;&lt;b&gt;Settings&lt;/b&gt;&lt;span&gt;Sync, export, reminders&lt;/span&gt;&lt;/span&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+  &lt;nav class=&quot;bn-bar&quot; aria-label=&quot;Primary&quot;&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;index.html#bn-home&quot; aria-current=&quot;page&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;bn-fill&quot; d=&quot;M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z&quot;/&gt;&lt;/svg&gt;
+      &lt;span&gt;Home&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;index.html#bn-search&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle class=&quot;bn-fill&quot; cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M20 20l-3.8-3.8&quot;/&gt;&lt;/svg&gt;
+      &lt;span&gt;Search&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;index.html#bn-library&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;bn-fill&quot; d=&quot;M5 3h13a1 1 0 0 1 1 1v17H6a1 1 0 0 1-1-1z&quot;/&gt;&lt;path d=&quot;M5 17h14&quot;/&gt;&lt;/svg&gt;
+      &lt;span&gt;Library&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;index.html#bn-saved&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path class=&quot;bn-fill&quot; d=&quot;M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z&quot;/&gt;&lt;/svg&gt;
+      &lt;span&gt;Saved&lt;/span&gt;
+      &lt;span class=&quot;bn-badge&quot; aria-label=&quot;3 saved items&quot;&gt;3&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a class=&quot;bn-tab&quot; href=&quot;index.html#bn-profile&quot;&gt;
+      &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle class=&quot;bn-fill&quot; cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;4&quot;/&gt;&lt;path d=&quot;M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5&quot;/&gt;&lt;/svg&gt;
+      &lt;span&gt;Profile&lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/div&gt;
+&lt;p class=&quot;bn-demo-note&quot;&gt;Try it: tap the tabs to switch screens; the active tab fills with the accent colour and carries &lt;code&gt;aria-current&lt;/code&gt;. Keyboard: Tab to a tab, then Left/Right arrows move and activate. Daybook is a fictional demo app; entries are sample data. On desktop this is a phone-width frame; on a phone it is full-width with the bar stuck to the bottom.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-doc&quot; aria-labelledby=&quot;use-h&quot;&gt;
+  &lt;div&gt;
+    &lt;h2 id=&quot;use-h&quot;&gt;Use it&lt;/h2&gt;
+    &lt;p&gt;Copy the folder &lt;code&gt;bottom-nav/&lt;/code&gt; (the &lt;code&gt;.js&lt;/code&gt; and &lt;code&gt;.css&lt;/code&gt; files) into your project. No build step and no framework. For a multi-page site, point each tab at its real URL and set &lt;code&gt;aria-current=&quot;page&quot;&lt;/code&gt; on the current one; the JS panel switching is only needed for single-page demos.&lt;/p&gt;
+    &lt;h3&gt;Behaviour&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Five tabs maximum, labels always visible. Active tab: accent colour, filled icon, &lt;code&gt;aria-current=&quot;page&quot;&lt;/code&gt;; inactive tabs are muted outlines.&lt;/li&gt;&lt;li&gt;Tabs are real links. In the demo they switch panels in place; without JS they still jump to the panel anchors.&lt;/li&gt;&lt;li&gt;Keyboard: Tab reaches every tab; Left/Right arrows, Home and End move between tabs and activate, like app tabs.&lt;/li&gt;&lt;li&gt;Safe area: the bar pads its bottom with &lt;code&gt;env(safe-area-inset-bottom)&lt;/code&gt;, so it clears the home indicator on phones.&lt;/li&gt;&lt;li&gt;Bar material: solid background first, blurred translucent layer only where &lt;code&gt;backdrop-filter&lt;/code&gt; is supported.&lt;/li&gt;&lt;li&gt;Touch: each tab is a full-height target (56px+) with a short press scale. &lt;code&gt;prefers-reduced-motion&lt;/code&gt;: colour and fill changes are instant; no bounce.&lt;/li&gt;&lt;/ul&gt;
+    &lt;h3&gt;Credits&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Structure from the Beast app-pattern draft, Pattern 13 (Bottom Navigation), taste-matched to @uidesignmahsa app redesign summaries (post summaries, 2026-12-04; profile not directly read). Technique only; no designs, assets or copy reproduced.&lt;/li&gt;&lt;li&gt;Tab bar conventions follow Apple Human Interface Guidelines (labelled tabs, safe areas) as cited in the pattern draft. Rebuilt from scratch; no code copied.&lt;/li&gt;&lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;div class=&quot;cx-code&quot;&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;bottom-nav.css&amp;quot;&amp;gt;
+&amp;lt;div class=&amp;quot;bn&amp;quot; data-bottom-nav&amp;gt;
+  &amp;lt;div class=&amp;quot;bn-screen&amp;quot;&amp;gt;
+    &amp;lt;section class=&amp;quot;bn-panel&amp;quot; id=&amp;quot;bn-home&amp;quot;&amp;gt;...&amp;lt;/section&amp;gt;
+    &amp;lt;section class=&amp;quot;bn-panel&amp;quot; id=&amp;quot;bn-search&amp;quot; hidden&amp;gt;...&amp;lt;/section&amp;gt;
+    &amp;lt;!-- one panel per tab --&amp;gt;
+  &amp;lt;/div&amp;gt;
+  &amp;lt;nav class=&amp;quot;bn-bar&amp;quot; aria-label=&amp;quot;Primary&amp;quot;&amp;gt;
+    &amp;lt;a class=&amp;quot;bn-tab&amp;quot; href=&amp;quot;#bn-home&amp;quot; aria-current=&amp;quot;page&amp;quot;&amp;gt;
+      &amp;lt;svg class=&amp;quot;icon&amp;quot; viewBox=&amp;quot;0 0 24 24&amp;quot; aria-hidden=&amp;quot;true&amp;quot;&amp;gt;&amp;lt;path class=&amp;quot;bn-fill&amp;quot; d=&amp;quot;M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z&amp;quot;/&amp;gt;&amp;lt;/svg&amp;gt;
+      &amp;lt;span&amp;gt;Home&amp;lt;/span&amp;gt;
+    &amp;lt;/a&amp;gt;
+    &amp;lt;a class=&amp;quot;bn-tab&amp;quot; href=&amp;quot;#bn-search&amp;quot;&amp;gt;... Search ...&amp;lt;/a&amp;gt;
+    &amp;lt;a class=&amp;quot;bn-tab&amp;quot; href=&amp;quot;#bn-saved&amp;quot;&amp;gt;... Saved ...&amp;lt;span class=&amp;quot;bn-badge&amp;quot;&amp;gt;3&amp;lt;/span&amp;gt;&amp;lt;/a&amp;gt;
+  &amp;lt;/nav&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot; src=&amp;quot;bottom-nav.js&amp;quot;&amp;gt;&amp;lt;/script&amp;gt;
+
+&amp;lt;!-- or by hand --&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot;&amp;gt;
+  import { bottomNav } from &amp;#x27;./bottom-nav.js&amp;#x27;;
+  const ctl = bottomNav(document.querySelector(&amp;#x27;.bn&amp;#x27;), {
+    onChange: (tab, i) =&amp;gt; { /* track the screen change */ },
+  });
+  // ctl.activate(2) / ctl.destroy()
+&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+    &lt;div class=&quot;cx-tablewrap&quot;&gt;&lt;table class=&quot;cx-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Option&lt;/th&gt;&lt;th&gt;Default&lt;/th&gt;&lt;th&gt;What it does&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;onChange (JS)&lt;/td&gt;&lt;td&gt;none&lt;/td&gt;&lt;td&gt;Called with the activated tab and its index whenever the active tab changes.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;.bn-badge&lt;/td&gt;&lt;td&gt;none&lt;/td&gt;&lt;td&gt;Small count pill on a tab icon. Hide it with the &lt;code&gt;hidden&lt;/code&gt; attribute when the count is zero.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;--bn-bg / --bn-ink / --bn-acc&lt;/td&gt;&lt;td&gt;from --bg / --ink / --acc&lt;/td&gt;&lt;td&gt;The three colours. No black, purple or neon backgrounds.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer class=&quot;cx-foot&quot;&gt;
+  &lt;div&gt;&lt;a class=&quot;cx-hire&quot; href=&quot;mailto:zyqorbusiness@gmail.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Hire Zyqor Studio &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;p&gt;Websites from $300. Code in this folder is MIT.&lt;/p&gt;&lt;/div&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;mailto:zyqorbusiness@gmail.com&quot;&gt;zyqorbusiness@gmail.com&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://wa.me/919547908593&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;WhatsApp +91 95479 08593&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;../index.html&quot;&gt;All components&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://zyqor-portfolio.vercel.app/library/&quot;&gt;Concept library&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/bottom-nav&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Source on GitHub&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/footer&gt;
+&lt;script src=&quot;../_shared/base.js&quot; defer&gt;&lt;/script&gt;
+&lt;script type=&quot;module&quot; src=&quot;bottom-nav.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;../_shared/review-floor.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+  </details>
+</section>
 
 <section class="c" id="colourway-morph">
   <header class="c-head">
-    <span class="c-n">01</span>
+    <span class="c-n">03</span>
     <h2><a href="colourway-morph/index.html">Colourway morph</a></h2>
     <p class="c-d">A variant switcher where picking a colourway floods the background, headline, buttons and product with that colour in one 600ms morph.</p>
   </header>
@@ -79,7 +741,7 @@ footer{padding:clamp(30px,5vw,60px) 0;color:var(--soft);font-size:15px}
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard: Tab reaches every swatch; ArrowLeft, ArrowRight, Home and End move the selection inside the group.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the colour change is instant; selection behaviour is unchanged.</dd>
-    <dt>Weight</dt><dd>3 files, 17.4 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 18.4 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Colourway morph component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/colourway-morph/colourway-morph.css components/colourway-morph/colourway-morph.js components/colourway-morph/index.html your-project/</code></dd>
   </dl>
@@ -129,6 +791,8 @@ footer{padding:clamp(30px,5vw,60px) 0;color:var(--soft);font-size:15px}
   .cm-stage,.cm-eyebrow,.cm-title,.cm-product .cm-shoe-body,.cm-product .cm-shoe-deep,.cm-cta,.cm-status{transition:none}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .cm-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .cm-note{color:var(--soft);max-width:62ch;margin:0}
@@ -144,12 +808,14 @@ footer{padding:clamp(30px,5vw,60px) 0;color:var(--soft);font-size:15px}
    the selection inside the group. A polite status line announces the variant. */
 
 export function colourwayMorph(el, opts = {}) {
+  if (el.__cm) return el.__cm;
   const o = { onChange: null, ...opts };
   const swatches = [...el.querySelectorAll('.cm-swatch')];
   if (!swatches.length) return { destroy() {} };
   const nameEl = el.querySelector('[data-cm-name]');
   const blurbEl = el.querySelector('[data-cm-blurb]');
   const statusEl = el.querySelector('[data-cm-status]');
+  const initial = { pressed: swatches.map((b) =&gt; b.getAttribute('aria-pressed')), name: nameEl &amp;&amp; nameEl.textContent, blurb: blurbEl &amp;&amp; blurbEl.textContent, status: statusEl &amp;&amp; statusEl.textContent };
   let index = Math.max(0, swatches.findIndex((b) =&gt; b.getAttribute('aria-pressed') === 'true'));
 
   const select = (next, focus) =&gt; {
@@ -182,13 +848,20 @@ export function colourwayMorph(el, opts = {}) {
   el.addEventListener('keydown', onKeydown);
   select(index);
 
-  return {
+  const api = {
     select: (i) =&gt; select(i),
     destroy() {
       swatches.forEach((b) =&gt; b.removeEventListener('click', onClick));
       el.removeEventListener('keydown', onKeydown);
+      ['--cm-accent', '--cm-strong', '--cm-tint'].forEach((v) =&gt; el.style.removeProperty(v));
+      swatches.forEach((b, i) =&gt; b.setAttribute('aria-pressed', initial.pressed[i]));
+      if (nameEl &amp;&amp; initial.name != null) nameEl.textContent = initial.name;
+      if (blurbEl &amp;&amp; initial.blurb != null) blurbEl.textContent = initial.blurb;
+      if (statusEl &amp;&amp; initial.status != null) statusEl.textContent = initial.status;
+      delete el.__cm;
     },
   };
+  el.__cm = api; return api;
 }
 
 if (typeof document !== 'undefined') {
@@ -315,7 +988,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="cursor-follower">
   <header class="c-head">
-    <span class="c-n">02</span>
+    <span class="c-n">04</span>
     <h2><a href="cursor-follower/index.html">Cursor follower</a></h2>
     <p class="c-d">Dot + lagging ring, label over work, sticky ring on links, hides over inputs, off on touch.</p>
   </header>
@@ -333,7 +1006,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Decorative only: aria-hidden, never moves focus.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no lag, the ring sits exactly on the pointer.</dd>
-    <dt>Weight</dt><dd>3 files, 16.0 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 16.3 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Cursor follower component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/cursor-follower/cursor-follower.css components/cursor-follower/cursor-follower.js components/cursor-follower/index.html your-project/</code></dd>
   </dl>
@@ -359,6 +1032,9 @@ if (typeof document !== 'undefined') {
 html.cf-native-off,html.cf-native-off *{cursor:none!important}
 html.cf-native-off input,html.cf-native-off textarea,html.cf-native-off select{cursor:auto!important}
 @media (hover:none),(pointer:coarse){.cf{display:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}}
 /* demo page only */
 .cf-demo{display:grid;gap:clamp(28px,5vw,56px)}
 .cf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
@@ -534,7 +1210,7 @@ if (typeof document !== 'undefined' &amp;&amp; document.currentScript === null) 
 
 <section class="c" id="exploded-callouts">
   <header class="c-head">
-    <span class="c-n">03</span>
+    <span class="c-n">05</span>
     <h2><a href="exploded-callouts/index.html">Exploded callouts</a></h2>
     <p class="c-d">A product diagram whose layers separate on toggle or scroll, with thin lines and pill labels pointing at each part.</p>
   </header>
@@ -552,7 +1228,7 @@ if (typeof document !== 'undefined' &amp;&amp; document.currentScript === null) 
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard: the toggle is the only control, so Tab and Enter or Space do everything.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: separation is instant and nothing auto-opens on scroll.</dd>
-    <dt>Weight</dt><dd>3 files, 17.2 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.5 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Exploded callouts component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/exploded-callouts/exploded-callouts.css components/exploded-callouts/exploded-callouts.js components/exploded-callouts/index.html your-project/</code></dd>
   </dl>
@@ -613,6 +1289,8 @@ if (typeof document !== 'undefined' &amp;&amp; document.currentScript === null) 
   .ec-layer,.ec-pill,.ec-guide,.ec-toggle .icon{transition:none}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .ec-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .ec-note{color:var(--soft);max-width:62ch;margin:0}
@@ -815,9 +1493,321 @@ if (typeof document !== 'undefined') {
   </details>
 </section>
 
+<section class="c" id="floating-glass-cards">
+  <header class="c-head">
+    <span class="c-n">06</span>
+    <h2><a href="floating-glass-cards/index.html">Floating glass cards</a></h2>
+    <p class="c-d">Hero overlay stat and feature cards in frosted glass: gentle float, optional pointer parallax, stack below the stage on a phone.</p>
+  </header>
+  <div class="c-live">
+    <div class="c-bar">
+      <span class="c-label">Live preview &middot; the component's own page in an iframe</span>
+      <span class="c-sizes">
+        <button type="button" class="c-btn" data-size="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="c-btn" data-size="phone" aria-pressed="false">Phone</button>
+        <a class="c-btn" href="floating-glass-cards/index.html" target="_blank" rel="noopener">Open on its own</a>
+      </span>
+    </div>
+    <div class="c-frame" data-size="desktop"><iframe src="floating-glass-cards/index.html" title="Floating glass cards live preview" loading="lazy"></iframe></div>
+  </div>
+  <dl class="c-notes">
+    <dt>Accessibility</dt><dd>Keyboard: Tab reaches link cards; Enter follows the link. Plain article cards are not focusable, by design.</dd>
+    <dt>Reduced motion</dt><dd>Two to four glass cards sit at the corners of a hero stage. The glass uses `backdrop-filter` blur and saturate, with a solid `color-mix` fallback where backdrop filter is unsupported or reduced transparency is requested (`prefers-reduced-transparency: reduce` removes the blur and uses the solid surface for the card, its icon chip and its shadow).</dd>
+    <dt>Weight</dt><dd>3 files, 19.5 KB of source, no framework and no build step</dd>
+    <dt>Licence</dt><dd>MIT, Zyqor Studio</dd>
+    <dt>Install</dt><dd><code>cp components/floating-glass-cards/floating-glass-cards.css components/floating-glass-cards/floating-glass-cards.js components/floating-glass-cards/index.html your-project/</code></dd>
+  </dl>
+  <details class="c-src">
+    <summary>Source &middot; floating-glass-cards.css, floating-glass-cards.js, index.html</summary>
+    <div class="c-file"><div class="c-fhead"><span>floating-glass-cards.css</span><button type="button" class="c-btn c-copy" data-target="src-floating-glass-cards-floatingglasscardscss">Copy</button></div><pre><code id="src-floating-glass-cards-floatingglasscardscss">/* floating-glass-cards: hero overlay stat / feature cards in frosted glass.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. Icons inline SVG.
+   Cards float over a hero stage on desktop and stack below it on a phone. */
+.fgc{--fgc-bg:var(--bg,#E8EDE6);--fgc-ink:var(--ink,#1E3029);--fgc-acc:var(--acc,#C0562F);
+  --fgc-line:color-mix(in srgb,var(--fgc-ink) 16%,transparent);
+  --fgc-soft:color-mix(in srgb,var(--fgc-ink) 64%,var(--fgc-bg));
+  --fgc-surface:color-mix(in srgb,var(--fgc-bg) 62%,#fff 38%);
+  --fgc-glass:color-mix(in srgb,var(--fgc-bg) 34%,transparent);
+  --fgc-glass-solid:color-mix(in srgb,var(--fgc-bg) 86%,#fff 14%);
+  position:relative;color:var(--fgc-ink);font:400 15px/1.45 var(--body,system-ui,sans-serif)}
+.fgc *{box-sizing:border-box}
+.fgc-stage{position:relative;overflow:hidden;border:1px solid var(--fgc-line);border-radius:20px;
+  background:var(--fgc-surface);min-height:clamp(430px,54vw,560px)}
+.fgc-cards{position:absolute;inset:0;z-index:3;pointer-events:none}
+.fgc-card{--fgc-px:0px;--fgc-py:0px;position:absolute;pointer-events:auto;width:min(282px,calc(100% - 40px));
+  padding:16px 18px;border-radius:16px;background:var(--fgc-glass-solid);border:1px solid var(--fgc-line);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 2px 8px color-mix(in srgb,var(--fgc-ink) 14%,transparent);
+  color:inherit;text-decoration:none;
+  transform:translate(var(--fgc-px),var(--fgc-py));
+  animation:fgc-in .6s var(--ease-out,cubic-bezier(.16,1,.3,1)) backwards,fgc-float 7s ease-in-out infinite alternate;
+  animation-delay:var(--fgc-delay,0s),calc(var(--fgc-delay,0s) + .6s);
+  transition:border-color .2s}
+@keyframes fgc-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fgc-float{from{translate:0 -4px}to{translate:0 4px}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .fgc-card{background:var(--fgc-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .fgc-card{background:var(--fgc-glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,var(--fgc-glass-solid)),0 2px 8px color-mix(in srgb,var(--fgc-ink) 14%,var(--fgc-glass-solid))}
+  .fgc-icon{background:color-mix(in srgb,var(--fgc-acc) 16%,var(--fgc-glass-solid))}
+}
+.fgc-card[data-pos=&quot;tl&quot;]{top:20px;left:20px}
+.fgc-card[data-pos=&quot;tr&quot;]{top:20px;right:20px}
+.fgc-card[data-pos=&quot;bl&quot;]{bottom:20px;left:20px}
+.fgc-card[data-pos=&quot;br&quot;]{bottom:20px;right:20px}
+.fgc-kicker{font:400 11px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--fgc-soft);margin:0 0 6px}
+.fgc-value{font:700 clamp(30px,3.4vw,40px)/1 var(--display,system-ui,sans-serif);letter-spacing:-.03em;margin:0}
+.fgc-value small{font-size:.45em;font-weight:600;letter-spacing:0;color:var(--fgc-soft)}
+.fgc-title{font:600 15px/1.25 var(--body,system-ui,sans-serif);margin:0}
+.fgc-text{font-size:13px;color:var(--fgc-soft);margin:4px 0 0}
+.fgc-row{display:flex;align-items:center;gap:10px}
+.fgc-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;
+  background:color-mix(in srgb,var(--fgc-acc) 16%,var(--fgc-glass-solid));color:var(--fgc-acc)}
+.fgc-icon .icon{width:20px;height:20px}
+.fgc-arrow{margin-left:auto;flex:none;width:18px;height:18px;color:var(--fgc-acc)}
+a.fgc-card{min-height:44px}
+a.fgc-card:focus-visible{outline:2px solid var(--fgc-acc);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+  a.fgc-card:hover{border-color:color-mix(in srgb,var(--fgc-acc) 55%,var(--fgc-line))}
+}
+@media (max-width:680px){
+  .fgc-stage{min-height:300px}
+  .fgc-cards{position:static;display:grid;gap:10px;margin-top:12px;pointer-events:auto}
+  .fgc-card{position:static;width:auto;transform:none;animation:fgc-in .6s var(--ease-out,cubic-bezier(.16,1,.3,1)) backwards;animation-delay:var(--fgc-delay,0s)}
+}
+@media (prefers-reduced-motion:reduce){
+  .fgc-card{animation:none;transition:none;transform:none}
+}
+
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+/* demo page only */
+.fgc-demo-scene{position:absolute;inset:0;pointer-events:none}
+.fgc-demo-sky{position:absolute;inset:0;background:linear-gradient(160deg,#DCE8D8 0%,#C9DCCB 46%,#AFCDB4 100%)}
+.fgc-demo-sun{position:absolute;width:clamp(150px,22vw,280px);aspect-ratio:1;border-radius:50%;background:#E8B34B;right:14%;top:12%}
+.fgc-demo-arch{position:absolute;width:clamp(130px,17vw,220px);height:clamp(200px,28vw,340px);border-radius:999px 999px 0 0;background:#3F7A6B;left:9%;bottom:0}
+.fgc-demo-arch2{position:absolute;width:clamp(90px,12vw,160px);height:clamp(140px,20vw,240px);border-radius:999px 999px 0 0;background:#C0562F;right:26%;bottom:0}
+.fgc-demo-hill{position:absolute;left:-10%;right:-10%;bottom:-18%;height:46%;border-radius:50% 50% 0 0;background:#7FA98A}
+.fgc-demo-hero{position:relative;z-index:2;padding:clamp(24px,4vw,48px);max-width:520px}
+.fgc-demo-hero .mono{color:color-mix(in srgb,var(--fgc-ink) 70%,transparent);margin:0 0 10px}
+.fgc-demo-hero h2{font:750 clamp(34px,5vw,58px)/.98 var(--display,system-ui,sans-serif);letter-spacing:-.03em;margin:0 0 12px}
+.fgc-demo-hero p{margin:0;color:color-mix(in srgb,var(--fgc-ink) 78%,transparent);max-width:42ch}
+.fgc-demo-tag{position:absolute;z-index:2;left:clamp(16px,3vw,28px);bottom:clamp(16px,3vw,28px);
+  font:400 11px/1 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;
+  background:color-mix(in srgb,var(--fgc-bg) 72%,transparent);border:1px solid var(--fgc-line);
+  padding:7px 10px;border-radius:999px;color:var(--fgc-soft)}
+.fgc-demo-note{color:var(--soft);max-width:62ch;margin:18px 0 0}
+@media (max-width:680px){.fgc-demo-tag{display:none}}
+@media (prefers-reduced-transparency:reduce){.fgc-demo-tag{background:var(--fgc-glass-solid)}}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>floating-glass-cards.js</span><button type="button" class="c-btn c-copy" data-target="src-floating-glass-cards-floatingglasscardsjs">Copy</button></div><pre><code id="src-floating-glass-cards-floatingglasscardsjs">/* floating-glass-cards.js: Zyqor Components (MIT). No dependencies.
+   floatingGlassCards(el, opts) or auto: every [data-floating-glass-cards]
+   on DOMContentLoaded.
+   Hero overlay glass cards: the staggered entrance and the gentle float
+   loop are pure CSS, so the cards are visible with no JS at all. This
+   script only adds the optional pointer parallax (up to 6px per card,
+   scaled by data-depth) on fine pointers. Keyboard: link cards are real
+   links, so Tab and Enter work as usual; plain article cards are not
+   focusable. Touch: parallax is off on coarse pointers and the cards
+   stack below the stage on a phone (CSS). Reduced motion: no entrance,
+   no float, no parallax (CSS and this script both check). */
+
+export function floatingGlassCards(el, opts = {}) {
+  if (el.__fgc) return el.__fgc;
+  const o = { parallax: true, maxShift: 6, ...opts };
+  const cards = [...el.querySelectorAll('.fgc-card')];
+  const stage = el.querySelector('.fgc-stage') || el;
+  const cleanups = [];
+  const reduceMotion = typeof matchMedia !== 'undefined' &amp;&amp; matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = typeof matchMedia !== 'undefined' &amp;&amp; matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (o.parallax &amp;&amp; finePointer &amp;&amp; !reduceMotion &amp;&amp; cards.length) {
+    let frame = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const apply = () =&gt; {
+      frame = 0;
+      cards.forEach((card) =&gt; {
+        const depth = Number(card.dataset.depth) || 1;
+        card.style.setProperty('--fgc-px', (lastX * o.maxShift * depth).toFixed(2) + 'px');
+        card.style.setProperty('--fgc-py', (lastY * o.maxShift * depth).toFixed(2) + 'px');
+      });
+    };
+    const onMove = (e) =&gt; {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      lastX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      lastY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onLeave = () =&gt; {
+      lastX = 0;
+      lastY = 0;
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointerleave', onLeave);
+    cleanups.push(() =&gt; {
+      stage.removeEventListener('pointermove', onMove);
+      stage.removeEventListener('pointerleave', onLeave);
+      if (frame) cancelAnimationFrame(frame);
+      cards.forEach((card) =&gt; {
+        card.style.removeProperty('--fgc-px');
+        card.style.removeProperty('--fgc-py');
+      });
+    });
+  }
+
+  const api = {
+    destroy() { cleanups.forEach((fn) =&gt; fn()); cleanups.length = 0; delete el.__fgc; },
+  };
+  el.__fgc = api; return api;
+}
+
+if (typeof document !== 'undefined') {
+  const init = () =&gt; document.querySelectorAll('[data-floating-glass-cards]').forEach((el) =&gt; { if (!el.__fgc) el.__fgc = floatingGlassCards(el); });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>index.html</span><button type="button" class="c-btn c-copy" data-target="src-floating-glass-cards-indexhtml">Copy</button></div><pre><code id="src-floating-glass-cards-indexhtml">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, nofollow&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Floating glass cards &amp;middot; Zyqor Components&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;Frosted glass stat and feature cards over a hero: gentle float, pointer parallax, stacks on phone.&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#E8EDE6&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;Floating glass cards &amp;middot; Zyqor Components&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;../_shared/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;../_shared/base.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;floating-glass-cards.css&quot;&gt;
+&lt;style&gt;:root{--bg:#E8EDE6;--ink:#1E3029;--acc:#C0562F}&lt;/style&gt;
+
+&lt;link rel=&quot;canonical&quot; href=&quot;index.html&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://zyqor-portfolio.vercel.app/components/floating-glass-cards/&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;&quot;&gt;
+&lt;a class=&quot;skip&quot; href=&quot;index.html#demo&quot;&gt;Skip to the demo&lt;/a&gt;
+&lt;header class=&quot;cx-top&quot;&gt;
+  &lt;a href=&quot;../index.html&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M15 18l-6-6 6-6&quot;/&gt;&lt;/svg&gt;&lt;span&gt;All components&lt;/span&gt;&lt;/a&gt;
+  &lt;span class=&quot;cx-brand&quot;&gt;Zyqor &lt;span class=&quot;serif&quot;&gt;Components&lt;/span&gt;&lt;/span&gt;
+  &lt;nav&gt;&lt;a class=&quot;cx-hide-s&quot; href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/floating-glass-cards&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Source&lt;/span&gt;&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main id=&quot;main&quot;&gt;
+&lt;section class=&quot;cx-intro&quot;&gt;
+  &lt;p class=&quot;mono&quot;&gt;Component &amp;middot; floating-glass-cards&lt;/p&gt;
+  &lt;h1&gt;Floating &lt;span class=&quot;serif&quot;&gt;glass cards&lt;/span&gt;&lt;/h1&gt;
+  &lt;p class=&quot;lead&quot;&gt;Two to four frosted glass cards floating over a hero stage: a stat, a feature, a small call to action. The glass blurs what is behind it, drifts a few pixels on a slow loop, and stacks into normal flow below the stage on a phone.&lt;/p&gt;
+  &lt;div class=&quot;cx-chips&quot;&gt;&lt;span&gt;Vanilla JS&lt;/span&gt;&lt;span&gt;Backdrop blur&lt;/span&gt;&lt;span&gt;Staggered entrance&lt;/span&gt;&lt;span&gt;Pointer parallax&lt;/span&gt;&lt;span&gt;Stacks on phone&lt;/span&gt;&lt;span&gt;Reduced motion&lt;/span&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-stage&quot; id=&quot;demo&quot; aria-label=&quot;Live demo&quot;&gt;
+
+&lt;div class=&quot;cx-panel&quot;&gt;
+&lt;p class=&quot;mono&quot; style=&quot;color:var(--soft);margin:0 0 18px&quot;&gt;Fernline Gardens &amp;middot; Hero&lt;/p&gt;
+&lt;div class=&quot;fgc&quot; data-floating-glass-cards&gt;
+  &lt;div class=&quot;fgc-stage&quot;&gt;
+    &lt;div class=&quot;fgc-demo-scene&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;div class=&quot;fgc-demo-sky&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;fgc-demo-sun&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;fgc-demo-hill&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;fgc-demo-arch&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;fgc-demo-arch2&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;fgc-demo-hero&quot;&gt;
+      &lt;p class=&quot;mono&quot;&gt;Fernline Gardens&lt;/p&gt;
+      &lt;h2&gt;Gardens that grow with the house&lt;/h2&gt;
+      &lt;p&gt;Planting plans, paths and small structures, designed for the light your plot actually gets.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;span class=&quot;fgc-demo-tag&quot;&gt;Example data&lt;/span&gt;
+    &lt;div class=&quot;fgc-cards&quot;&gt;
+      &lt;article class=&quot;fgc-card&quot; data-pos=&quot;tr&quot; data-depth=&quot;0.7&quot; style=&quot;--fgc-delay:0s&quot;&gt;
+        &lt;p class=&quot;fgc-kicker&quot;&gt;Typical build window&lt;/p&gt;
+        &lt;p class=&quot;fgc-value&quot;&gt;14 &lt;small&gt;days&lt;/small&gt;&lt;/p&gt;
+        &lt;p class=&quot;fgc-text&quot;&gt;Sample figure for layout only. Replace with your own measured number.&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;article class=&quot;fgc-card&quot; data-pos=&quot;bl&quot; data-depth=&quot;1&quot; style=&quot;--fgc-delay:.07s&quot;&gt;
+        &lt;div class=&quot;fgc-row&quot;&gt;
+          &lt;span class=&quot;fgc-icon&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 8-8 7zM12 13c0-4-3-7-8-7 0 5 3 8 8 7z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+          &lt;span&gt;
+            &lt;span class=&quot;fgc-title&quot;&gt;Planting plan included&lt;/span&gt;
+            &lt;span class=&quot;fgc-text&quot; style=&quot;display:block&quot;&gt;A season by season list you can hand to any gardener.&lt;/span&gt;
+          &lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      &lt;a class=&quot;fgc-card&quot; data-pos=&quot;br&quot; data-depth=&quot;1.3&quot; style=&quot;--fgc-delay:.14s&quot; href=&quot;index.html#demo&quot;&gt;
+        &lt;div class=&quot;fgc-row&quot;&gt;
+          &lt;span&gt;
+            &lt;span class=&quot;fgc-title&quot;&gt;Book a garden visit&lt;/span&gt;
+            &lt;span class=&quot;fgc-text&quot; style=&quot;display:block&quot;&gt;One hour on site, sketch included.&lt;/span&gt;
+          &lt;/span&gt;
+          &lt;svg class=&quot;fgc-arrow&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;
+        &lt;/div&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;fgc-demo-note&quot;&gt;Try it: reload the page and the three cards rise and fade in one after another, then keep drifting gently. Move the pointer over the stage and the cards shift a few pixels, each at its own depth. Tab reaches the link card. On a phone the three cards stack below the stage in reading order. Fernline Gardens is a fictional demo brand; every figure here is example data.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-doc&quot; aria-labelledby=&quot;use-h&quot;&gt;
+  &lt;div&gt;
+    &lt;h2 id=&quot;use-h&quot;&gt;Use it&lt;/h2&gt;
+    &lt;p&gt;Copy the folder &lt;code&gt;floating-glass-cards/&lt;/code&gt; (the &lt;code&gt;.js&lt;/code&gt; and &lt;code&gt;.css&lt;/code&gt; files) into your project. No build step and no framework.&lt;/p&gt;
+    &lt;h3&gt;Behaviour&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Two to four glass cards sit at the corners of a hero stage (&lt;code&gt;data-pos=&quot;tl|tr|bl|br&quot;&lt;/code&gt;). The glass uses &lt;code&gt;backdrop-filter&lt;/code&gt; blur and saturate, with a solid &lt;code&gt;color-mix&lt;/code&gt; fallback where backdrop filter is unsupported or reduced transparency is requested.&lt;/li&gt;&lt;li&gt;On load each card rises 14px and fades in over 0.6s, staggered by &lt;code&gt;--fgc-delay&lt;/code&gt; per card (70ms apart in this demo), then floats on a slow 7 second loop (4px up and down). The entrance is pure CSS with backwards fill, so the cards are visible with no JS.&lt;/li&gt;&lt;li&gt;Optional pointer parallax moves each card up to 6px, scaled by &lt;code&gt;data-depth&lt;/code&gt;. It runs only on fine pointers and never under reduced motion.&lt;/li&gt;&lt;li&gt;Cards can be plain &lt;code&gt;&amp;lt;article&amp;gt;&lt;/code&gt; elements or real links. Link cards get a visible focus outline and a 44px minimum height.&lt;/li&gt;&lt;li&gt;Phone (680px and under): the cards leave the stage and stack in normal flow below it, in reading order. Nothing overlaps.&lt;/li&gt;&lt;li&gt;&lt;code&gt;prefers-reduced-motion&lt;/code&gt;: no entrance, no float, no parallax. The cards are simply visible in place.&lt;/li&gt;&lt;/ul&gt;
+    &lt;h3&gt;Credits&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Pattern from the Beast taste-board round 2 brief (floating glass stat cards over a hero), rebuilt from scratch. Technique only; no designs, assets or copy reproduced.&lt;/li&gt;&lt;li&gt;Glass fallback approach follows the repo liquid-glass-card component conventions (backdrop filter with a solid fallback, reduced transparency respected).&lt;/li&gt;&lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;div class=&quot;cx-code&quot;&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;floating-glass-cards.css&amp;quot;&amp;gt;
+&amp;lt;div class=&amp;quot;fgc&amp;quot; data-floating-glass-cards&amp;gt;
+  &amp;lt;div class=&amp;quot;fgc-stage&amp;quot;&amp;gt;
+    &amp;lt;!-- your hero scene and headline here --&amp;gt;
+    &amp;lt;div class=&amp;quot;fgc-cards&amp;quot;&amp;gt;
+      &amp;lt;article class=&amp;quot;fgc-card&amp;quot; data-pos=&amp;quot;tr&amp;quot; data-depth=&amp;quot;0.7&amp;quot;&amp;gt;
+        &amp;lt;p class=&amp;quot;fgc-kicker&amp;quot;&amp;gt;Typical build window&amp;lt;/p&amp;gt;
+        &amp;lt;p class=&amp;quot;fgc-value&amp;quot;&amp;gt;14 &amp;lt;small&amp;gt;days&amp;lt;/small&amp;gt;&amp;lt;/p&amp;gt;
+        &amp;lt;p class=&amp;quot;fgc-text&amp;quot;&amp;gt;Replace with your own measured number.&amp;lt;/p&amp;gt;
+      &amp;lt;/article&amp;gt;
+      &amp;lt;a class=&amp;quot;fgc-card&amp;quot; data-pos=&amp;quot;br&amp;quot; href=&amp;quot;/book&amp;quot;&amp;gt;
+        &amp;lt;span class=&amp;quot;fgc-title&amp;quot;&amp;gt;Book a visit&amp;lt;/span&amp;gt;
+      &amp;lt;/a&amp;gt;
+    &amp;lt;/div&amp;gt;
+  &amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot; src=&amp;quot;floating-glass-cards.js&amp;quot;&amp;gt;&amp;lt;/script&amp;gt;
+
+&amp;lt;!-- or by hand --&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot;&amp;gt;
+  import { floatingGlassCards } from &amp;#x27;./floating-glass-cards.js&amp;#x27;;
+  const ctl = floatingGlassCards(document.querySelector(&amp;#x27;.fgc&amp;#x27;), { maxShift: 6 });
+  // ctl.destroy()
+&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+    &lt;div class=&quot;cx-tablewrap&quot;&gt;&lt;table class=&quot;cx-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Option&lt;/th&gt;&lt;th&gt;Default&lt;/th&gt;&lt;th&gt;What it does&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;parallax (JS)&lt;/td&gt;&lt;td&gt;true&lt;/td&gt;&lt;td&gt;Pointer parallax on fine pointers. Set false to keep the cards still.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;maxShift (JS)&lt;/td&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;Maximum parallax travel in pixels, before the per-card depth multiplier.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;--fgc-delay&lt;/td&gt;&lt;td&gt;0s&lt;/td&gt;&lt;td&gt;Entrance stagger per card, set inline. This demo uses 0s, 0.07s and 0.14s.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;data-pos&lt;/td&gt;&lt;td&gt;none&lt;/td&gt;&lt;td&gt;Corner placement on desktop: tl, tr, bl or br. Ignored on a phone, where cards stack.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;data-depth&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;Parallax multiplier per card, for example 0.7 for a far card and 1.3 for a near one.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;--fgc-bg / --fgc-ink / --fgc-acc&lt;/td&gt;&lt;td&gt;from --bg / --ink / --acc&lt;/td&gt;&lt;td&gt;The three colours. No black, purple or neon backgrounds.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer class=&quot;cx-foot&quot;&gt;
+  &lt;div&gt;&lt;a class=&quot;cx-hire&quot; href=&quot;mailto:zyqorbusiness@gmail.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Hire Zyqor Studio &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;p&gt;Websites from $300. Code in this folder is MIT.&lt;/p&gt;&lt;/div&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;mailto:zyqorbusiness@gmail.com&quot;&gt;zyqorbusiness@gmail.com&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://wa.me/919547908593&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;WhatsApp +91 95479 08593&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;../index.html&quot;&gt;All components&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://zyqor-portfolio.vercel.app/library/&quot;&gt;Concept library&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/floating-glass-cards&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Source on GitHub&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/footer&gt;
+&lt;script src=&quot;../_shared/base.js&quot; defer&gt;&lt;/script&gt;
+&lt;script type=&quot;module&quot; src=&quot;floating-glass-cards.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;../_shared/review-floor.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+  </details>
+</section>
+
 <section class="c" id="footer-wordmark">
   <header class="c-head">
-    <span class="c-n">04</span>
+    <span class="c-n">07</span>
     <h2><a href="footer-wordmark/index.html">Footer with wordmark</a></h2>
     <p class="c-d">Giant per-letter rising wordmark, Gmail-on-desktop / mailto-on-phone, copy email, local time, legal links.</p>
   </header>
@@ -835,7 +1825,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Buttons and links get a visible accent focus outline (`:focus-visible`).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the wordmark is simply there, no rise, no drift.</dd>
-    <dt>Weight</dt><dd>3 files, 16.6 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 16.9 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Footer with wordmark component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/footer-wordmark/footer-wordmark.css components/footer-wordmark/footer-wordmark.js components/footer-wordmark/index.html your-project/</code></dd>
   </dl>
@@ -879,6 +1869,8 @@ if (typeof document !== 'undefined') {
 @media (max-width:900px){.fw-top{grid-template-columns:1fr 1fr}.fw-top&gt;div:first-child{grid-column:1/-1}}
 @media (max-width:480px){.fw-top{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.fw-l{transform:none;transition:none}.fw-mark{transform:none}.fw-btn,.fw li a{transition:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .fw-before{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--soft)}
 </code></pre></div>
@@ -1053,7 +2045,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="giant-type-hero">
   <header class="c-head">
-    <span class="c-n">05</span>
+    <span class="c-n">08</span>
     <h2><a href="giant-type-hero/index.html">Giant type hero</a></h2>
     <p class="c-d">A viewport-wide condensed word behind the product. The word and its colour swap per variant.</p>
   </header>
@@ -1071,7 +2063,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>The word is `aria-hidden` decoration; the real heading and a polite status line announce the variant.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: word and colour change instantly; selection behaviour is unchanged.</dd>
-    <dt>Weight</dt><dd>3 files, 18.5 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 19.6 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Giant type hero component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/giant-type-hero/giant-type-hero.css components/giant-type-hero/giant-type-hero.js components/giant-type-hero/index.html your-project/</code></dd>
   </dl>
@@ -1125,6 +2117,8 @@ if (typeof document !== 'undefined') {
   .gth-stage,.gth-word,.gth-eyebrow,.gth-title,.gth-product .gth-can-body,.gth-product .gth-can-deep,.gth-cta,.gth-status{transition:none}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .gth-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .gth-note{color:var(--soft);max-width:62ch;margin:0}
@@ -1141,6 +2135,7 @@ if (typeof document !== 'undefined') {
    ArrowLeft / ArrowRight / Home / End move the selection inside the group. */
 
 export function giantTypeHero(el, opts = {}) {
+  if (el.__gth) return el.__gth;
   const o = { onChange: null, ...opts };
   const buttons = [...el.querySelectorAll('.gth-variant')];
   if (!buttons.length) return { destroy() {} };
@@ -1148,6 +2143,7 @@ export function giantTypeHero(el, opts = {}) {
   const nameEl = el.querySelector('[data-gth-name]');
   const blurbEl = el.querySelector('[data-gth-blurb]');
   const statusEl = el.querySelector('[data-gth-status]');
+  const initial = { word: wordEl &amp;&amp; wordEl.textContent, pressed: buttons.map((b) =&gt; b.getAttribute('aria-pressed')), name: nameEl &amp;&amp; nameEl.textContent, blurb: blurbEl &amp;&amp; blurbEl.textContent, status: statusEl &amp;&amp; statusEl.textContent };
   let index = Math.max(0, buttons.findIndex((b) =&gt; b.getAttribute('aria-pressed') === 'true'));
 
   const select = (next, focus) =&gt; {
@@ -1181,13 +2177,21 @@ export function giantTypeHero(el, opts = {}) {
   el.addEventListener('keydown', onKeydown);
   select(index);
 
-  return {
+  const api = {
     select: (i) =&gt; select(i),
     destroy() {
       buttons.forEach((b) =&gt; b.removeEventListener('click', onClick));
       el.removeEventListener('keydown', onKeydown);
+      ['--gth-accent', '--gth-strong', '--gth-tint'].forEach((v) =&gt; el.style.removeProperty(v));
+      buttons.forEach((b, i) =&gt; b.setAttribute('aria-pressed', initial.pressed[i]));
+      if (wordEl &amp;&amp; initial.word != null) wordEl.textContent = initial.word;
+      if (nameEl &amp;&amp; initial.name != null) nameEl.textContent = initial.name;
+      if (blurbEl &amp;&amp; initial.blurb != null) blurbEl.textContent = initial.blurb;
+      if (statusEl &amp;&amp; initial.status != null) statusEl.textContent = initial.status;
+      delete el.__gth;
     },
   };
+  el.__gth = api; return api;
 }
 
 if (typeof document !== 'undefined') {
@@ -1322,7 +2326,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="image-trail">
   <header class="c-head">
-    <span class="c-n">06</span>
+    <span class="c-n">09</span>
     <h2><a href="image-trail/index.html">Image trail and hover reveal</a></h2>
     <p class="c-d">Pointer image trail and a hover-reveal project list that turns into a tap accordion on phones.</p>
   </header>
@@ -1340,7 +2344,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard (trail): the area is focusable (Tab, with a visible focus outline and an `aria-label` explaining the keys). Arrow keys move a small reticle across the area and leave the same trail as the pointer; Enter or Space drops an image at the reticle; Home recentres it. The reticle only shows while the area holds keyboard focus.</dd>
     <dt>Reduced motion</dt><dd>Touch and reduced motion: the list becomes an accordion (tap a row to open its image inline, one open at a time); the trail area shows one still image instead of the effect under reduced motion.</dd>
-    <dt>Weight</dt><dd>3 files, 23.9 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 24.2 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Image trail and hover reveal component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/image-trail/image-trail.css components/image-trail/image-trail.js components/image-trail/index.html your-project/</code></dd>
   </dl>
@@ -1386,6 +2390,8 @@ if (typeof document !== 'undefined') {
 .hr--inline .hr-plus{display:block}
 .hr-row.is-open .hr-plus{transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.hr-pane,.hr-t,.hr-float img,.it-key{transition:none}.it-key{display:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .it-area{height:clamp(420px,62vh,620px);border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;text-align:center;cursor:crosshair}
 .it-area h2{font:780 clamp(44px,9vw,140px)/.9 var(--display);letter-spacing:-.045em;font-stretch:80%;margin:0;position:relative;z-index:0;pointer-events:none}
@@ -1654,7 +2660,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="magnetic-button">
   <header class="c-head">
-    <span class="c-n">07</span>
+    <span class="c-n">10</span>
     <h2><a href="magnetic-button/index.html">Magnetic button</a></h2>
     <p class="c-d">Leans toward the pointer, fills from the entry point, rolls its label; tap ripple on phones.</p>
   </header>
@@ -1672,7 +2678,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard: focus-visible shows the fill, the rolled label and a 2px accent outline, so focus is as visible as hover.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no movement at all, the fill appears without animation.</dd>
-    <dt>Weight</dt><dd>3 files, 16.8 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.4 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Magnetic button component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/magnetic-button/index.html components/magnetic-button/magnetic-button.css components/magnetic-button/magnetic-button.js your-project/</code></dd>
   </dl>
@@ -1801,6 +2807,8 @@ if (typeof document !== 'undefined') {
 @media (hover:none){.mb.is-in .mb-label&gt;span:first-child{transform:none}.mb.is-in .mb-label&gt;span+span{transform:translateY(110%)}.mb.is-in .icon{transform:none}}
 @media (prefers-reduced-motion:reduce){.mb,.mb-inner{transform:none!important}.mb-fill{transition:none}.mb-label&gt;span{transition:none}}
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .mb-demo{display:grid;gap:clamp(36px,6vw,72px)}
 .mb-hero .mono{color:var(--soft)}
@@ -1834,6 +2842,7 @@ function build(el) {
 }
 
 export function magnetic(el, opts = {}) {
+  if (el.__mb) return el.__mb;
   const o = { strength: +el.dataset.strength || 0.28, label: 0.5, radius: +el.dataset.radius || 80, stiffness: 0.14, damping: 0.72, ...opts };
   build(el);
   const st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, raf: 0, inZone: false };
@@ -1875,14 +2884,16 @@ export function magnetic(el, opts = {}) {
     el.classList.remove('is-pressed');
     if (e.pointerType !== 'mouse') setTimeout(() =&gt; el.classList.remove('is-in'), 380);
   };
-  window.addEventListener('pointermove', onMove, { passive: true });
-  el.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse') enter(e); });
-  el.addEventListener('pointerleave', (e) =&gt; { if (e.pointerType === 'mouse') leave(e); else el.classList.remove('is-pressed'); });
-  el.addEventListener('pointerdown', down);
-  el.addEventListener('pointerup', up);
-  el.addEventListener('pointercancel', up);
-  el.addEventListener('focus', () =&gt; { const r = el.getBoundingClientRect(); setFill(r.left + r.width / 2, r.top + r.height / 2); });
-  return { destroy() { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(st.raf); } };
+  const ac = new AbortController(), sig = { signal: ac.signal };   // every listener below uses it, so destroy() removes them all
+  window.addEventListener('pointermove', onMove, { passive: true, signal: ac.signal });
+  el.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse') enter(e); }, sig);
+  el.addEventListener('pointerleave', (e) =&gt; { if (e.pointerType === 'mouse') leave(e); else el.classList.remove('is-pressed'); }, sig);
+  el.addEventListener('pointerdown', down, sig);
+  el.addEventListener('pointerup', up, sig);
+  el.addEventListener('pointercancel', up, sig);
+  el.addEventListener('focus', () =&gt; { const r = el.getBoundingClientRect(); setFill(r.left + r.width / 2, r.top + r.height / 2); }, sig);
+  const api = { destroy() { ac.abort(); cancelAnimationFrame(st.raf); el.classList.remove('is-in', 'is-pressed'); ['--mb-x','--mb-y','--mb-lx','--mb-ly'].forEach((v) =&gt; el.style.removeProperty(v)); delete el.__mb; } };
+  el.__mb = api; return api;
 }
 
 if (typeof document !== 'undefined') {
@@ -1895,7 +2906,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="marquee">
   <header class="c-head">
-    <span class="c-n">08</span>
+    <span class="c-n">11</span>
     <h2><a href="marquee/index.html">Marquee</a></h2>
     <p class="c-d">Seamless loop, speeds up with scroll velocity, flips with scroll direction, drag with inertia.</p>
   </header>
@@ -1913,7 +2924,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Clones are aria-hidden and their links get tabindex=&quot;-1&quot;, so keyboard and screen-reader users meet each item once.</dd>
     <dt>Reduced motion</dt><dd>Keyboard: the row is focusable; ArrowLeft/ArrowRight scrub it, Home resets. Under reduced motion the same focus makes the static row keyboard-scrollable. It is given `role=&quot;region&quot;` only when it has a name to carry - `aria-label`, `aria-labelledby`, a `data-label`, or a heading inside the row - because an unnamed region is an unnamed landmark; with no name it stays a focusable row and claims nothing.</dd>
-    <dt>Weight</dt><dd>3 files, 18.2 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 19.2 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Marquee component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/marquee/index.html components/marquee/marquee.css components/marquee/marquee.js your-project/</code></dd>
   </dl>
@@ -2009,6 +3020,9 @@ if (typeof document !== 'undefined') {
 .mq--static{overflow-x:auto;cursor:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .mq--static .mq-track{transform:none!important}
 .mq img{pointer-events:none;-webkit-user-drag:none}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{transform:none!important}}
 /* demo page only */
 .mq-demo{display:grid;gap:clamp(20px,4vw,40px);margin:0 calc(var(--pad) * -1)}
 .mq-words{border-block:1px solid var(--line);padding:clamp(10px,2vw,22px) 0}
@@ -2038,21 +3052,23 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 const reduced = () =&gt; matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export function marquee(root, opts = {}) {
+  if (root.__mq) return root.__mq;
   const o = { speed: +root.dataset.speed || 60, dir: root.dataset.direction === 'right' ? 1 : -1, boost: +root.dataset.boost || 0.9, flip: root.hasAttribute('data-scroll-flip'), ...opts };
   const track = root.querySelector('.mq-track');
   // Keyboard path for the drag gesture (R-26): the row itself is focusable and
   // labelled, arrows scrub it. Set before the reduced-motion return so the
   // static scroller is keyboard-scrollable too.
-  if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '0');
+  const added = [];
+  if (!root.hasAttribute('tabindex')) { root.setAttribute('tabindex', '0'); added.push('tabindex'); }
   // A focusable row is useful on its own; role=&quot;region&quot; is a landmark, and a landmark with no accessible name is
   // announced as &quot;region&quot; and nothing else. Name it when the markup gives a name, and otherwise do not claim the role.
   if (!root.hasAttribute('role')) {
     const named = root.hasAttribute('aria-label') || root.hasAttribute('aria-labelledby');
     const label = root.getAttribute('data-label') || (root.querySelector('h1,h2,h3,h4') || {}).textContent || '';
-    if (!named &amp;&amp; label.trim()) root.setAttribute('aria-label', label.trim());
-    if (named || label.trim()) root.setAttribute('role', 'region');
+    if (!named &amp;&amp; label.trim()) { root.setAttribute('aria-label', label.trim()); added.push('aria-label'); }
+    if (named || label.trim()) { root.setAttribute('role', 'region'); added.push('role'); }
   }
-  if (reduced()) { root.classList.add('mq--static'); return { destroy() {} }; }
+  if (reduced()) { root.classList.add('mq--static'); const api = { destroy() { root.classList.remove('mq--static'); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } }; root.__mq = api; return api; }
   const base = [...track.children];
   const fill = () =&gt; {
     [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove());
@@ -2076,36 +3092,38 @@ export function marquee(root, opts = {}) {
   };
   const start = () =&gt; { if (!st.raf) { st.on = true; st.last = performance.now(); st.raf = requestAnimationFrame(frame); } };
   const stop = () =&gt; { st.on = false; };
+  const ac = new AbortController(), sig = { signal: ac.signal };   // every listener below uses it, so destroy() removes them all
   const io = new IntersectionObserver(([e]) =&gt; (e.isIntersecting ? start() : stop()));
   io.observe(root);
-  root.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse' &amp;&amp; !root.hasAttribute('data-no-pause')) st.hover = true; });
-  root.addEventListener('pointerleave', () =&gt; { st.hover = false; });
+  root.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse' &amp;&amp; !root.hasAttribute('data-no-pause')) st.hover = true; }, sig);
+  root.addEventListener('pointerleave', () =&gt; { st.hover = false; }, sig);
   root.addEventListener('keydown', (e) =&gt; {
     if (e.key !== 'ArrowRight' &amp;&amp; e.key !== 'ArrowLeft' &amp;&amp; e.key !== 'Home') return;
     e.preventDefault(); st.v = 0;
     st.x = e.key === 'Home' ? 0 : st.x + (e.key === 'ArrowRight' ? -120 : 120);
-  });
-  root.addEventListener('focusin', () =&gt; { st.hover = true; });
-  root.addEventListener('focusout', () =&gt; { st.hover = false; });
+  }, sig);
+  root.addEventListener('focusin', () =&gt; { st.hover = true; }, sig);
+  root.addEventListener('focusout', () =&gt; { st.hover = false; }, sig);
   root.addEventListener('pointerdown', (e) =&gt; {
     if (e.button !== 0) return;
     st.drag = { x0: e.clientX, sx: st.x, lx: e.clientX, lt: performance.now(), v: 0, moved: false, id: e.pointerId };
     root.classList.add('is-drag');
-  });
+  }, sig);
   const onMove = (e) =&gt; {
     const d = st.drag; if (!d || e.pointerId !== d.id) return;
     const dx = e.clientX - d.x0; if (Math.abs(dx) &gt; 4 &amp;&amp; !d.moved) { d.moved = true; try { root.setPointerCapture(e.pointerId); } catch (_) {} }
     if (!d.moved) return;
     st.x = d.sx + dx; const now = performance.now(); d.v = ((e.clientX - d.lx) / Math.max(1, now - d.lt)) * 1000; d.lx = e.clientX; d.lt = now;
   };
-  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointermove', onMove, { passive: true, signal: ac.signal });
   const end = (e) =&gt; { const d = st.drag; if (!d) return; if (d.moved) { st.v = Math.max(-3000, Math.min(3000, d.v)); root.addEventListener('click', (c) =&gt; { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true }); } st.drag = null; root.classList.remove('is-drag'); };
-  addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('pointerup', end, sig); addEventListener('pointercancel', end, sig);
+  addEventListener('scroll', onScroll, { passive: true, signal: ac.signal });
   let w = innerWidth; const onResize = () =&gt; { if (Math.abs(innerWidth - w) &lt; 2) return; w = innerWidth; unit = fill(); };
-  addEventListener('resize', onResize);
+  addEventListener('resize', onResize, sig);
   root.classList.add('mq--on');
-  return { destroy() { io.disconnect(); stop(); removeEventListener('scroll', onScroll); removeEventListener('pointermove', onMove); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); removeEventListener('resize', onResize); } };
+  const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } };
+  root.__mq = api; return api;
 }
 
 if (typeof document !== 'undefined') {
@@ -2119,7 +3137,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="mega-menu">
   <header class="c-head">
-    <span class="c-n">09</span>
+    <span class="c-n">12</span>
     <h2><a href="mega-menu/index.html">Mega menu</a></h2>
     <p class="c-d">Desktop mega panels with hover intent + keyboard; phone full-screen accordion sheet with focus trap.</p>
   </header>
@@ -2137,7 +3155,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Click and keyboard work without hover: Enter or Space toggles, ArrowDown moves into the panel, Esc closes and returns focus to the button.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: panels and sheet appear without animation.</dd>
-    <dt>Weight</dt><dd>3 files, 20.8 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 21.2 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Mega menu component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/mega-menu/index.html components/mega-menu/mega-menu.css components/mega-menu/mega-menu.js your-project/</code></dd>
   </dl>
@@ -2300,6 +3318,8 @@ if (typeof document !== 'undefined') {
 }
 html.mm-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.mm-panel,.mm-list,.mm-col a,.mm-trigger svg{transition:none!important}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .mm-demo{border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:clamp(520px,64vh,640px);position:relative;background:var(--bg)}
 .mm-demo .mm-scrim{position:absolute}
@@ -2320,6 +3340,7 @@ const fine = () =&gt; matchMedia('(hover:hover) and (pointer:fine)').matches;
 const mobile = () =&gt; matchMedia('(max-width:899px)').matches;
 
 export function megaMenu(nav) {
+  if (nav.__mm) return nav.__mm;
   const triggers = [...nav.querySelectorAll('.mm-trigger')];
   const burger = nav.querySelector('.mm-burger'), sheet = nav.querySelector('.mm-list');
   let open = null, tIn = 0, tOut = 0;
@@ -2358,10 +3379,11 @@ export function megaMenu(nav) {
   };
   burger &amp;&amp; burger.addEventListener('click', () =&gt; toggleSheet(!nav.classList.contains('is-sheet')), sig);
   matchMedia('(max-width:899px)').addEventListener('change', () =&gt; { close(); if (nav.classList.contains('is-sheet')) toggleSheet(false); triggers.forEach((t) =&gt; { t.setAttribute('aria-expanded', 'false'); panelOf(t).classList.remove('is-open'); }); }, sig);
-  return { close, destroy() { clearTimeout(tIn); clearTimeout(tOut); ac.abort(); document.removeEventListener('keydown', trap); document.documentElement.classList.remove('mm-lock'); close(); } };
+  const api = { close, destroy() { clearTimeout(tIn); clearTimeout(tOut); ac.abort(); document.removeEventListener('keydown', trap); document.documentElement.classList.remove('mm-lock'); nav.classList.remove('is-sheet'); close(); delete nav.__mm; } };
+  nav.__mm = api; return api;
 }
 if (typeof document !== 'undefined') {
-  const init = () =&gt; document.querySelectorAll('[data-mega-menu]').forEach((el) =&gt; megaMenu(el));
+  const init = () =&gt; document.querySelectorAll('[data-mega-menu]').forEach((el) =&gt; { if (!el.__mm) el.__mm = megaMenu(el); });
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 }
 </code></pre></div>
@@ -2370,7 +3392,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="orbit-fan">
   <header class="c-head">
-    <span class="c-n">10</span>
+    <span class="c-n">13</span>
     <h2><a href="orbit-fan/index.html">Orbit fan</a></h2>
     <p class="c-d">Items on a ring rotate the active one to the front. Buttons, numbered dots, arrow keys and drag or swipe all move the ring.</p>
   </header>
@@ -2388,7 +3410,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Prev and Next buttons and numbered dots move the ring one step or jump straight to an item. Dots carry `aria-current=&quot;true&quot;` on the active item.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the fan becomes a static grid list with no transforms; selection and announcements still work.</dd>
-    <dt>Weight</dt><dd>3 files, 19.8 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 20.0 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Orbit fan component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/orbit-fan/index.html components/orbit-fan/orbit-fan.css components/orbit-fan/orbit-fan.js your-project/</code></dd>
   </dl>
@@ -2555,6 +3577,8 @@ if (typeof document !== 'undefined') {
   .of-item{position:static;transform:none;opacity:1;transition:none;width:auto}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .of-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .of-note{color:var(--soft);max-width:62ch;margin:0}
@@ -2684,7 +3708,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="page-transition">
   <header class="c-head">
-    <span class="c-n">11</span>
+    <span class="c-n">14</span>
     <h2><a href="page-transition/index.html">Page transition</a></h2>
     <p class="c-d">Circle reveal from the click point between pages (native View Transitions + fallback) and for a theme switch.</p>
   </header>
@@ -2702,7 +3726,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>not stated in the README</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: plain navigation and an instant theme change.</dd>
-    <dt>Weight</dt><dd>4 files, 16.3 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>4 files, 16.7 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Page transition component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/page-transition/index.html components/page-transition/page-transition.css components/page-transition/page-transition.js components/page-transition/project.html your-project/</code></dd>
   </dl>
@@ -2793,6 +3817,8 @@ themeReveal(b, () =&gt; { const n = document.documentElement.classList.toggle('p
 ::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .pt-cover{position:fixed;inset:0;z-index:9000;background:var(--acc,#E46C4A);clip-path:circle(0px at 50% 50%);pointer-events:none}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .pt-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
 .pt-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(240px,30vw,360px);border-radius:12px;padding:clamp(18px,2.4vw,28px);text-decoration:none;color:var(--bg);background:var(--ink);overflow:hidden}
@@ -2868,6 +3894,7 @@ addEventListener('pagereveal', onReveal, sig);
 addEventListener('pageshow', (e) =&gt; { if (e.persisted) document.querySelectorAll('.pt-cover').forEach((c) =&gt; c.getAnimations().forEach((a) =&gt; a.cancel())); }, sig);
 
 export function themeReveal(btn, apply) {
+  if (btn.__ptTheme) return btn.__ptTheme;
   const off = new AbortController();
   btn.addEventListener('click', (e) =&gt; {
     const r = btn.getBoundingClientRect(); const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
@@ -2875,7 +3902,7 @@ export function themeReveal(btn, apply) {
     const vt = document.startViewTransition(apply);
     vt.ready.then(() =&gt; document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius(x, y)}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' }));
   }, { signal: off.signal });
-  return { destroy() { off.abort(); } };
+  const api = { destroy() { off.abort(); delete btn.__ptTheme; } }; btn.__ptTheme = api; return api;
 }
 
 /* Removes every page-level listener and the overlay. Call before tearing the page down in a single-page app. */
@@ -2917,7 +3944,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 
 <section class="c" id="preloader">
   <header class="c-head">
-    <span class="c-n">12</span>
+    <span class="c-n">15</span>
     <h2><a href="preloader/index.html">Preloader</a></h2>
     <p class="c-d">Counts real bytes of the files it loads, never flashes on cached loads, panel-wipe exit.</p>
   </header>
@@ -2935,7 +3962,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Announced politely to screen readers (role=&quot;status&quot;, aria-busy); the moving number is aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no counting animation, a short fade instead of the wipe.</dd>
-    <dt>Weight</dt><dd>3 files, 14.1 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 14.3 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Preloader component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/preloader/index.html components/preloader/preloader.css components/preloader/preloader.js your-project/</code></dd>
   </dl>
@@ -3055,6 +4082,8 @@ document.getElementById('pl-replay').addEventListener('click', () =&gt; {
 .pl-done .pl-rise{transform:none;opacity:1}
 html:not(.js) .pl-rise{transform:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.pl-panel{transition:opacity .3s}.pl.is-leaving .pl-panel{clip-path:inset(0 0 0 0);opacity:0}.pl-rise{transform:none;transition:opacity .3s}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .pl-demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .pl-demo h2{font:740 clamp(34px,5vw,72px)/.95 var(--display);letter-spacing:-.035em;margin:0 0 .3em}
@@ -3126,7 +4155,7 @@ export async function preloader(opts = {}) {
 
 <section class="c" id="quote-carousel">
   <header class="c-head">
-    <span class="c-n">13</span>
+    <span class="c-n">16</span>
     <h2><a href="quote-carousel/index.html">Quote carousel</a></h2>
     <p class="c-d">Native scroll-snap swipe, mouse drag with inertia, accessible autoplay with Pause; real quotes, no fake reviews.</p>
   </header>
@@ -3144,7 +4173,7 @@ export async function preloader(opts = {}) {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Autoplay has a visible Pause button, stops for good after any user action, and pauses on hover, focus, off screen and in hidden tabs (WCAG 2.2.2).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no autoplay, no smooth scrolling, no scale.</dd>
-    <dt>Weight</dt><dd>3 files, 18.0 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 18.7 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Quote carousel component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/quote-carousel/index.html components/quote-carousel/quote-carousel.css components/quote-carousel/quote-carousel.js your-project/</code></dd>
   </dl>
@@ -3260,6 +4289,8 @@ export async function preloader(opts = {}) {
 .qc-count{font:400 12px/1 var(--mono,monospace);min-width:7ch;text-align:right}
 @media (max-width:640px){.qc-slide{flex-basis:88%}}
 @media (prefers-reduced-motion:reduce){.qc-slide{transition:none;transform:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .qc-note{color:var(--soft);font-size:14px;margin:18px 0 0;max-width:62ch}
 
@@ -3274,6 +4305,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 const reduced = () =&gt; matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export function quoteCarousel(root, opts = {}) {
+  if (root.__qc) return root.__qc;
   const track = root.querySelector('.qc-track'), slides = [...track.children];
   const prev = root.querySelector('.qc-prev'), next = root.querySelector('.qc-next'), bar = root.querySelector('.qc-bar i'), play = root.querySelector('.qc-play'), count = root.querySelector('.qc-count');
   const o = { autoplay: root.hasAttribute('data-autoplay') ? (+root.dataset.autoplay || 6000) : 0, ...opts };
@@ -3285,19 +4317,20 @@ export function quoteCarousel(root, opts = {}) {
     if (bar) bar.style.transform = `scaleX(${(0.12 + p * 0.88).toFixed(4)})`;
     const n = nearest(); if (n !== active) { active = n; slides.forEach((s, k) =&gt; { s.classList.toggle('is-active', k === n); s.setAttribute('aria-hidden', k === n ? 'false' : 'true'); s.toggleAttribute('inert', k !== n); }); if (count) count.textContent = `${String(n + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`; }
   };
-  const ac = new AbortController(), sig = { signal: ac.signal };   // window-level listeners use it; destroy() aborts them
-  let raf = 0; track.addEventListener('scroll', () =&gt; { if (!raf) raf = requestAnimationFrame(() =&gt; { raf = 0; update(); }); }, { passive: true });
-  prev &amp;&amp; prev.addEventListener('click', () =&gt; { stop(true); go(active - 1); });
-  next &amp;&amp; next.addEventListener('click', () =&gt; { stop(true); go(active + 1); });
+  const ac = new AbortController(), sig = { signal: ac.signal };   // every listener below uses it, so destroy() removes them all
+  if (count &amp;&amp; !count.hasAttribute('aria-live')) count.setAttribute('aria-live', 'polite');
+  let raf = 0; track.addEventListener('scroll', () =&gt; { if (!raf) raf = requestAnimationFrame(() =&gt; { raf = 0; update(); }); }, { passive: true, signal: ac.signal });
+  prev &amp;&amp; prev.addEventListener('click', () =&gt; { stop(true); go(active - 1); }, sig);
+  next &amp;&amp; next.addEventListener('click', () =&gt; { stop(true); go(active + 1); }, sig);
   const onKeys = (e) =&gt; { if (e.key === 'ArrowRight') { e.preventDefault(); stop(true); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stop(true); go(active - 1); } };
-  root.addEventListener('keydown', onKeys);
+  root.addEventListener('keydown', onKeys, sig);
   // The drag listener lives on the track, so the keyboard equivalent is
   // registered on the track too (R-26); stopPropagation keeps one press
   // from advancing twice through the root handler.
-  track.addEventListener('keydown', (e) =&gt; { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.stopPropagation(); onKeys(e); });
+  track.addEventListener('keydown', (e) =&gt; { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.stopPropagation(); onKeys(e); }, sig);
   // mouse drag (touch already scrolls natively)
   let d = null;
-  track.addEventListener('pointerdown', (e) =&gt; { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, s: track.scrollLeft, v: 0, lx: e.clientX, lt: performance.now(), moved: false }; track.classList.add('is-drag'); });
+  track.addEventListener('pointerdown', (e) =&gt; { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, s: track.scrollLeft, v: 0, lx: e.clientX, lt: performance.now(), moved: false }; track.classList.add('is-drag'); }, sig);
   addEventListener('pointermove', (e) =&gt; { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) &gt; 3) d.moved = true; track.scrollLeft = d.s - dx; const now = performance.now(); d.v = (e.clientX - d.lx) / Math.max(1, now - d.lt); d.lx = e.clientX; d.lt = now; }, sig);
   addEventListener('pointerup', () =&gt; {
     if (!d) return; const v = d.v, moved = d.moved; d = null; track.classList.remove('is-drag'); stop(true);
@@ -3308,18 +4341,19 @@ export function quoteCarousel(root, opts = {}) {
   const start = () =&gt; { clearInterval(timer); if (playing) timer = setInterval(tick, o.autoplay); };
   const stop = (user) =&gt; { if (user &amp;&amp; playing) { playing = false; clearInterval(timer); syncPlay(); } };
   const syncPlay = () =&gt; { if (!play) return; play.hidden = !o.autoplay || reduced(); play.setAttribute('aria-pressed', playing ? 'false' : 'true'); play.querySelector('span').textContent = playing ? 'Pause' : 'Play'; };
-  play &amp;&amp; play.addEventListener('click', () =&gt; { playing = !playing; syncPlay(); start(); });
-  root.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse') hovering = true; });
-  root.addEventListener('pointerleave', () =&gt; { hovering = false; });
-  root.addEventListener('focusin', () =&gt; { hovering = true; }); root.addEventListener('focusout', () =&gt; { hovering = false; });
-  track.addEventListener('touchstart', () =&gt; stop(true), { passive: true });
+  play &amp;&amp; play.addEventListener('click', () =&gt; { playing = !playing; syncPlay(); start(); }, sig);
+  root.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse') hovering = true; }, sig);
+  root.addEventListener('pointerleave', () =&gt; { hovering = false; }, sig);
+  root.addEventListener('focusin', () =&gt; { hovering = true; }, sig); root.addEventListener('focusout', () =&gt; { hovering = false; }, sig);
+  track.addEventListener('touchstart', () =&gt; stop(true), { passive: true, signal: ac.signal });
   const io = new IntersectionObserver(([e]) =&gt; { visible = e.isIntersecting; }); io.observe(root);
   slides.forEach((s, i) =&gt; { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${i + 1} of ${slides.length}`); });
   active = -1; update(); syncPlay(); start();
-  return { go, destroy() { ac.abort(); io.disconnect(); clearInterval(timer); cancelAnimationFrame(raf); playing = false; } };
+  const api = { go, destroy() { ac.abort(); io.disconnect(); clearInterval(timer); cancelAnimationFrame(raf); playing = false; slides.forEach((s) =&gt; { s.classList.remove('is-active'); s.removeAttribute('aria-hidden'); s.removeAttribute('inert'); }); track.classList.remove('is-drag'); delete root.__qc; } };
+  root.__qc = api; return api;
 }
 if (typeof document !== 'undefined') {
-  const init = () =&gt; document.querySelectorAll('[data-quote-carousel]').forEach((el) =&gt; quoteCarousel(el));
+  const init = () =&gt; document.querySelectorAll('[data-quote-carousel]').forEach((el) =&gt; { if (!el.__qc) el.__qc = quoteCarousel(el); });
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 }
 </code></pre></div>
@@ -3328,7 +4362,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="split-text">
   <header class="c-head">
-    <span class="c-n">14</span>
+    <span class="c-n">17</span>
     <h2><a href="split-text/index.html">Split text reveal</a></h2>
     <p class="c-d">Line-mask rise, letter flip and scroll-scrub reading highlight; re-measures lines, screen-reader safe.</p>
   </header>
@@ -3346,7 +4380,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Screen readers read the sentence once from a visually hidden copy; the animated copy is aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: text is shown at once, no movement, the scrub paragraph is full ink.</dd>
-    <dt>Weight</dt><dd>3 files, 15.5 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 15.8 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Split text reveal component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/split-text/index.html components/split-text/split-text.css components/split-text/split-text.js your-project/</code></dd>
   </dl>
@@ -3458,6 +4492,8 @@ if (typeof document !== 'undefined') {
 .st--static .st-line-in,.st--static .st-char{transform:none!important;opacity:1!important;transition:none!important}
 .st--static.st--scrub .st-word{opacity:1}
 @media (prefers-reduced-motion:reduce){.st-line-in,.st-char{transform:none!important;opacity:1!important;transition:none!important}.st--scrub .st-word{opacity:1}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .st-demo{display:grid;gap:clamp(48px,9vw,120px)}
 .st-h{font:760 clamp(44px,9vw,132px)/.9 var(--display);letter-spacing:-.04em;font-stretch:84%;margin:0;max-width:11ch}
@@ -3577,9 +4613,319 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
   </details>
 </section>
 
+<section class="c" id="stat-chips-row">
+  <header class="c-head">
+    <span class="c-n">18</span>
+    <h2><a href="stat-chips-row/index.html">Stat chips row</a></h2>
+    <p class="c-d">A social-proof and numbers row: 3 to 4 stat chips with hairline dividers and an initial-circle avatar cluster. Numbers count up when scrolled into view; reduced motion shows final values at once.</p>
+  </header>
+  <div class="c-live">
+    <div class="c-bar">
+      <span class="c-label">Live preview &middot; the component's own page in an iframe</span>
+      <span class="c-sizes">
+        <button type="button" class="c-btn" data-size="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="c-btn" data-size="phone" aria-pressed="false">Phone</button>
+        <a class="c-btn" href="stat-chips-row/index.html" target="_blank" rel="noopener">Open on its own</a>
+      </span>
+    </div>
+    <div class="c-frame" data-size="desktop"><iframe src="stat-chips-row/index.html" title="Stat chips row live preview" loading="lazy"></iframe></div>
+  </div>
+  <dl class="c-notes">
+    <dt>Accessibility</dt><dd>Accessibility: the animated number and label are wrapped in `aria-hidden`; a visually hidden `.scr-sr` span holds the final value as plain text, so screen readers hear the finished number, never the count.</dd>
+    <dt>Reduced motion</dt><dd>prefers-reduced-transparency: dividers and avatar rings become fully solid (no alpha-blended hairlines), so the row reads the same on any background.</dd>
+    <dt>Weight</dt><dd>3 files, 17.6 KB of source, no framework and no build step</dd>
+    <dt>Licence</dt><dd>MIT, Zyqor Studio</dd>
+    <dt>Install</dt><dd><code>cp components/stat-chips-row/index.html components/stat-chips-row/stat-chips-row.css components/stat-chips-row/stat-chips-row.js your-project/</code></dd>
+  </dl>
+  <details class="c-src">
+    <summary>Source &middot; index.html, stat-chips-row.css, stat-chips-row.js</summary>
+    <div class="c-file"><div class="c-fhead"><span>index.html</span><button type="button" class="c-btn c-copy" data-target="src-stat-chips-row-indexhtml">Copy</button></div><pre><code id="src-stat-chips-row-indexhtml">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, nofollow&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;title&gt;Stat chips row &amp;middot; Zyqor Components&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;Social-proof stat chips row with hairline dividers; numbers count up, reduced motion shows final values.&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#EFE9DC&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;Stat chips row &amp;middot; Zyqor Components&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;../_shared/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;../_shared/base.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;stat-chips-row.css&quot;&gt;
+&lt;style&gt;:root{--bg:#EFE9DC;--ink:#21332C;--acc:#2F6B5E}&lt;/style&gt;
+
+&lt;link rel=&quot;canonical&quot; href=&quot;index.html&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://zyqor-portfolio.vercel.app/components/stat-chips-row/&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;&quot;&gt;
+&lt;a class=&quot;skip&quot; href=&quot;index.html#demo&quot;&gt;Skip to the demo&lt;/a&gt;
+&lt;header class=&quot;cx-top&quot;&gt;
+  &lt;a href=&quot;../index.html&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M15 18l-6-6 6-6&quot;/&gt;&lt;/svg&gt;&lt;span&gt;All components&lt;/span&gt;&lt;/a&gt;
+  &lt;span class=&quot;cx-brand&quot;&gt;Zyqor &lt;span class=&quot;serif&quot;&gt;Components&lt;/span&gt;&lt;/span&gt;
+  &lt;nav&gt;&lt;a class=&quot;cx-hide-s&quot; href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/stat-chips-row&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Source&lt;/span&gt;&lt;/a&gt;&lt;/nav&gt;
+&lt;/header&gt;
+&lt;main id=&quot;main&quot;&gt;
+&lt;section class=&quot;cx-intro&quot;&gt;
+  &lt;p class=&quot;mono&quot;&gt;Component &amp;middot; stat-chips-row&lt;/p&gt;
+  &lt;h1&gt;Stat &lt;span class=&quot;serif&quot;&gt;chips row&lt;/span&gt;&lt;/h1&gt;
+  &lt;p class=&quot;lead&quot;&gt;The numbers row under a hero: three or four big figures split by hairlines, with a small cluster of initial circles beside them. Figures count up as the row scrolls into view; screen readers always hear the final value.&lt;/p&gt;
+  &lt;div class=&quot;cx-chips&quot;&gt;&lt;span&gt;Vanilla JS&lt;/span&gt;&lt;span&gt;Count-up&lt;/span&gt;&lt;span&gt;Avatar cluster&lt;/span&gt;&lt;span&gt;Stacks on phone&lt;/span&gt;&lt;span&gt;Reduced motion&lt;/span&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-stage&quot; id=&quot;demo&quot; aria-label=&quot;Live demo&quot;&gt;
+
+&lt;div class=&quot;cx-panel&quot;&gt;
+&lt;p class=&quot;mono&quot; style=&quot;color:var(--soft);margin:0 0 18px&quot;&gt;Brightpath Tutoring &amp;middot; Example numbers&lt;/p&gt;
+&lt;div class=&quot;scr&quot; data-stat-chips-row&gt;
+  &lt;div class=&quot;scr-cluster&quot;&gt;
+    &lt;div class=&quot;scr-avatars&quot; role=&quot;img&quot; aria-label=&quot;Example avatar cluster made of initials only&quot;&gt;
+      &lt;span class=&quot;scr-avatar&quot; aria-hidden=&quot;true&quot;&gt;AK&lt;/span&gt;
+      &lt;span class=&quot;scr-avatar&quot; aria-hidden=&quot;true&quot;&gt;JM&lt;/span&gt;
+      &lt;span class=&quot;scr-avatar&quot; aria-hidden=&quot;true&quot;&gt;RS&lt;/span&gt;
+      &lt;span class=&quot;scr-avatar&quot; aria-hidden=&quot;true&quot;&gt;TP&lt;/span&gt;
+      &lt;span class=&quot;scr-avatar is-more&quot; aria-hidden=&quot;true&quot;&gt;+9&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;p class=&quot;scr-cluster-text&quot;&gt;&lt;b&gt;Example initials&lt;/b&gt; only, not real people or photos.&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;ul class=&quot;scr-list&quot;&gt;
+    &lt;li class=&quot;scr-chip&quot; data-value=&quot;12400&quot;&gt;
+      &lt;span class=&quot;scr-vis&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;scr-num&quot;&gt;12,400&lt;/span&gt;&lt;span class=&quot;scr-label&quot;&gt;Lessons booked&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=&quot;scr-sr&quot;&gt;12,400 lessons booked&lt;/span&gt;
+    &lt;/li&gt;
+    &lt;li class=&quot;scr-chip&quot; data-value=&quot;3200&quot;&gt;
+      &lt;span class=&quot;scr-vis&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;scr-num&quot;&gt;3,200&lt;/span&gt;&lt;span class=&quot;scr-label&quot;&gt;Active students&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=&quot;scr-sr&quot;&gt;3,200 active students&lt;/span&gt;
+    &lt;/li&gt;
+    &lt;li class=&quot;scr-chip&quot; data-value=&quot;96&quot; data-suffix=&quot;%&quot;&gt;
+      &lt;span class=&quot;scr-vis&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;scr-num&quot;&gt;96%&lt;/span&gt;&lt;span class=&quot;scr-label&quot;&gt;Lessons on time&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=&quot;scr-sr&quot;&gt;96 percent of lessons on time&lt;/span&gt;
+    &lt;/li&gt;
+    &lt;li class=&quot;scr-chip&quot; data-value=&quot;14&quot;&gt;
+      &lt;span class=&quot;scr-vis&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;scr-num&quot;&gt;14&lt;/span&gt;&lt;span class=&quot;scr-label&quot;&gt;Subjects covered&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=&quot;scr-sr&quot;&gt;14 subjects covered&lt;/span&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+&lt;p class=&quot;scr-demo-note&quot;&gt;Try it: reload or scroll this row into view and the numbers count up while the initial circles pop in one by one. With reduced motion on, final values appear at once. Brightpath Tutoring is a fictional demo brand and every number here is example data, not a real claim.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section class=&quot;cx-doc&quot; aria-labelledby=&quot;use-h&quot;&gt;
+  &lt;div&gt;
+    &lt;h2 id=&quot;use-h&quot;&gt;Use it&lt;/h2&gt;
+    &lt;p&gt;Copy the folder &lt;code&gt;stat-chips-row/&lt;/code&gt; (the &lt;code&gt;.js&lt;/code&gt; and &lt;code&gt;.css&lt;/code&gt; files) into your project. No build step and no framework.&lt;/p&gt;
+    &lt;h3&gt;Behaviour&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Three or four chips in a row, each a big number over a small label, split by hairline dividers. An optional cluster of initial circles sits beside them; circles use initials only, never photos.&lt;/li&gt;&lt;li&gt;Each chip carries its final value in &lt;code&gt;data-value&lt;/code&gt; (plus optional &lt;code&gt;data-prefix&lt;/code&gt;, &lt;code&gt;data-suffix&lt;/code&gt;, &lt;code&gt;data-decimals&lt;/code&gt;). The visible number in the HTML is the final value, so the row is correct with JS off.&lt;/li&gt;&lt;li&gt;Accessibility: the animated number and label are wrapped in &lt;code&gt;aria-hidden&lt;/code&gt;; a visually hidden &lt;code&gt;.scr-sr&lt;/code&gt; span holds the final value as plain text, so screen readers hear the finished number, never the count.&lt;/li&gt;&lt;li&gt;Keyboard and touch: nothing interactive, nothing to tap.&lt;/li&gt;&lt;li&gt;Phone (680px and under): chips form a two by two grid with hairlines on top; the cluster wraps above them.&lt;/li&gt;&lt;/ul&gt;
+    &lt;h3&gt;Animation&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Count-up (trigger: scroll, via IntersectionObserver at 30 percent visibility, runs once): each number counts from 0 to its final value over 1200ms with an ease-out cubic curve, staggered by 90ms per chip.&lt;/li&gt;&lt;li&gt;Avatar cluster (same trigger): each initial circle scales from 0.8 and fades in over 450ms ease-out, staggered by 90ms per circle.&lt;/li&gt;&lt;li&gt;&lt;code&gt;prefers-reduced-motion&lt;/code&gt;: no count and no pop; final values and circles are simply there.&lt;/li&gt;&lt;/ul&gt;
+    &lt;h3&gt;Credits&lt;/h3&gt;
+    &lt;ul&gt;&lt;li&gt;Numbers-row layout technique (big figure, small label, hairline dividers, initial-circle cluster) rebuilt from scratch. Layout idea only; no designs, assets or copy reproduced.&lt;/li&gt;&lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;div class=&quot;cx-code&quot;&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;link rel=&amp;quot;stylesheet&amp;quot; href=&amp;quot;stat-chips-row.css&amp;quot;&amp;gt;
+&amp;lt;div class=&amp;quot;scr&amp;quot; data-stat-chips-row&amp;gt;
+  &amp;lt;div class=&amp;quot;scr-cluster&amp;quot;&amp;gt;
+    &amp;lt;div class=&amp;quot;scr-avatars&amp;quot; role=&amp;quot;img&amp;quot; aria-label=&amp;quot;Example avatar cluster made of initials only&amp;quot;&amp;gt;
+      &amp;lt;span class=&amp;quot;scr-avatar&amp;quot; aria-hidden=&amp;quot;true&amp;quot;&amp;gt;AK&amp;lt;/span&amp;gt;
+      &amp;lt;span class=&amp;quot;scr-avatar&amp;quot; aria-hidden=&amp;quot;true&amp;quot;&amp;gt;JM&amp;lt;/span&amp;gt;
+      &amp;lt;span class=&amp;quot;scr-avatar is-more&amp;quot; aria-hidden=&amp;quot;true&amp;quot;&amp;gt;+9&amp;lt;/span&amp;gt;
+    &amp;lt;/div&amp;gt;
+    &amp;lt;p class=&amp;quot;scr-cluster-text&amp;quot;&amp;gt;&amp;lt;b&amp;gt;Example initials&amp;lt;/b&amp;gt; only.&amp;lt;/p&amp;gt;
+  &amp;lt;/div&amp;gt;
+  &amp;lt;ul class=&amp;quot;scr-list&amp;quot;&amp;gt;
+    &amp;lt;li class=&amp;quot;scr-chip&amp;quot; data-value=&amp;quot;12400&amp;quot;&amp;gt;
+      &amp;lt;span class=&amp;quot;scr-vis&amp;quot; aria-hidden=&amp;quot;true&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;scr-num&amp;quot;&amp;gt;12,400&amp;lt;/span&amp;gt;&amp;lt;span class=&amp;quot;scr-label&amp;quot;&amp;gt;Lessons booked&amp;lt;/span&amp;gt;&amp;lt;/span&amp;gt;
+      &amp;lt;span class=&amp;quot;scr-sr&amp;quot;&amp;gt;12,400 lessons booked&amp;lt;/span&amp;gt;
+    &amp;lt;/li&amp;gt;
+    &amp;lt;li class=&amp;quot;scr-chip&amp;quot; data-value=&amp;quot;96&amp;quot; data-suffix=&amp;quot;%&amp;quot;&amp;gt;...&amp;lt;/li&amp;gt;
+  &amp;lt;/ul&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot; src=&amp;quot;stat-chips-row.js&amp;quot;&amp;gt;&amp;lt;/script&amp;gt;
+
+&amp;lt;!-- or by hand --&amp;gt;
+&amp;lt;script type=&amp;quot;module&amp;quot;&amp;gt;
+  import { statChipsRow } from &amp;#x27;./stat-chips-row.js&amp;#x27;;
+  const ctl = statChipsRow(document.querySelector(&amp;#x27;.scr&amp;#x27;), { duration: 1200 });
+  // ctl.destroy()
+&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+    &lt;div class=&quot;cx-tablewrap&quot;&gt;&lt;table class=&quot;cx-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Option&lt;/th&gt;&lt;th&gt;Default&lt;/th&gt;&lt;th&gt;What it does&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;duration (JS)&lt;/td&gt;&lt;td&gt;1200&lt;/td&gt;&lt;td&gt;Milliseconds for one number to count from 0 to its final value.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;stagger (JS)&lt;/td&gt;&lt;td&gt;90&lt;/td&gt;&lt;td&gt;Milliseconds between one chip (or avatar circle) starting and the next.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;threshold (JS)&lt;/td&gt;&lt;td&gt;0.3&lt;/td&gt;&lt;td&gt;How much of the row must be visible before the count starts. Runs once.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;data-value / data-prefix / data-suffix / data-decimals&lt;/td&gt;&lt;td&gt;per chip&lt;/td&gt;&lt;td&gt;The final number and how to format it. Grouping uses commas.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;--scr-bg / --scr-ink / --scr-acc&lt;/td&gt;&lt;td&gt;from --bg / --ink / --acc&lt;/td&gt;&lt;td&gt;The three colours. No black, purple or neon backgrounds.&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer class=&quot;cx-foot&quot;&gt;
+  &lt;div&gt;&lt;a class=&quot;cx-hire&quot; href=&quot;mailto:zyqorbusiness@gmail.com&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Hire Zyqor Studio &lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 12h14M13 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;&lt;p&gt;Websites from $300. Code in this folder is MIT.&lt;/p&gt;&lt;/div&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;mailto:zyqorbusiness@gmail.com&quot;&gt;zyqorbusiness@gmail.com&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://wa.me/919547908593&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;WhatsApp +91 95479 08593&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href=&quot;../index.html&quot;&gt;All components&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://zyqor-portfolio.vercel.app/library/&quot;&gt;Concept library&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/tree/main/components/stat-chips-row&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Source on GitHub&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/footer&gt;
+&lt;script src=&quot;../_shared/base.js&quot; defer&gt;&lt;/script&gt;
+&lt;script type=&quot;module&quot; src=&quot;stat-chips-row.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;../_shared/review-floor.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>stat-chips-row.css</span><button type="button" class="c-btn c-copy" data-target="src-stat-chips-row-statchipsrowcss">Copy</button></div><pre><code id="src-stat-chips-row-statchipsrowcss">/* stat-chips-row: social-proof and numbers row with count-up stats.
+   Zyqor Components, MIT. Three colours only, from --bg / --ink / --acc (demo
+   fallbacks below). No black, no purple, no gradient palette. The avatar
+   cluster is initial circles only (no photos). The animated number is
+   aria-hidden; a visually hidden span carries the final value for screen
+   readers. Without JS the final values in the HTML are what everyone sees. */
+.scr{--scr-bg:var(--bg,#EFE9DC);--scr-ink:var(--ink,#21332C);--scr-acc:var(--acc,#2F6B5E);
+  --scr-line:color-mix(in srgb,var(--scr-ink) 16%,transparent);
+  --scr-soft:color-mix(in srgb,var(--scr-ink) 64%,var(--scr-bg));
+  --scr-surface:color-mix(in srgb,var(--scr-bg) 62%,#fff 38%);
+  display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;
+  color:var(--scr-ink);font:400 15px/1.45 var(--body,system-ui,sans-serif)}
+.scr *{box-sizing:border-box}
+.scr :focus-visible{outline:2px solid var(--scr-acc);outline-offset:2px;border-radius:3px}
+.scr-cluster{display:flex;align-items:center;gap:12px;min-height:44px}
+.scr-avatars{display:flex;align-items:center}
+.scr-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font:600 12px/1 var(--mono,monospace);letter-spacing:.02em;
+  background:color-mix(in srgb,var(--scr-acc) 18%,var(--scr-surface));color:var(--scr-acc);
+  border:2px solid var(--scr-surface);margin-left:-10px}
+.scr-avatar:first-child{margin-left:0}
+.scr-avatar:nth-child(2){background:color-mix(in srgb,var(--scr-acc) 32%,var(--scr-surface))}
+.scr-avatar:nth-child(3){background:color-mix(in srgb,var(--scr-acc) 46%,var(--scr-surface));color:var(--scr-bg)}
+.scr-avatar:nth-child(4){background:color-mix(in srgb,var(--scr-acc) 62%,var(--scr-surface));color:var(--scr-bg)}
+.scr-avatar.is-more{background:var(--scr-acc);color:var(--scr-bg)}
+.scr-cluster-text{font-size:13px;color:var(--scr-soft);margin:0;max-width:22ch}
+.scr-cluster-text b{color:var(--scr-ink);font-weight:600}
+.scr-list{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.scr-chip{padding:6px 24px;border-left:1px solid var(--scr-line);min-width:138px}
+.scr-vis{display:block}
+.scr-num{display:block;font:700 clamp(28px,3.4vw,40px)/1.05 var(--display,system-ui,sans-serif);
+  letter-spacing:-.02em;color:var(--scr-ink);font-variant-numeric:tabular-nums}
+.scr-label{display:block;font-size:13px;color:var(--scr-soft);margin-top:4px}
+.scr-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* avatar stagger-in: only under .scr-js, released by .is-in from the observer */
+.scr-js .scr-avatar{opacity:0;transform:scale(.8)}
+.scr-js.is-in .scr-avatar{animation:scr-pop .45s var(--ease-out,cubic-bezier(.16,1,.3,1)) forwards;
+  animation-delay:calc(var(--scr-i,0) * 90ms)}
+@keyframes scr-pop{to{opacity:1;transform:scale(1)}}
+@media (max-width:680px){
+  .scr{gap:16px 20px}
+  .scr-list{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .scr-chip{border-left:0;border-top:1px solid var(--scr-line);padding:14px 4px;min-width:0}
+  .scr-chip:nth-child(-n+2){border-top:0;padding-top:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scr-js .scr-avatar{opacity:1;transform:none;animation:none}
+}
+/* reduced transparency: solid dividers and solid avatar rings — no
+   alpha-blended hairlines, so the row reads the same on any background. */
+@media (prefers-reduced-transparency:reduce){
+  .scr{--scr-line:color-mix(in srgb,var(--scr-ink) 28%,var(--scr-bg))}
+  .scr-avatar{border-color:var(--scr-bg)}
+}
+
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
+/* demo page only */
+.scr-demo-note{color:var(--soft);max-width:62ch;margin:18px 0 0}
+</code></pre></div>
+    <div class="c-file"><div class="c-fhead"><span>stat-chips-row.js</span><button type="button" class="c-btn c-copy" data-target="src-stat-chips-row-statchipsrowjs">Copy</button></div><pre><code id="src-stat-chips-row-statchipsrowjs">/* stat-chips-row.js: Zyqor Components (MIT). No dependencies.
+   statChipsRow(el, opts) or auto: every [data-stat-chips-row] on
+   DOMContentLoaded.
+   A numbers row: 3 to 4 stat chips (big number, small label) split by
+   hairline dividers, plus an optional avatar cluster of initial circles.
+   When the row scrolls into view each number counts up from 0 to its final
+   value over about 1200ms with an ease-out curve, staggered by 90ms per
+   chip, and the avatar circles pop in with the same stagger.
+   Accessibility: the animated number and label sit in an aria-hidden
+   wrapper; a visually hidden span next to it carries the final value as
+   plain text, so screen readers always hear the finished number, never the
+   count. The HTML ships with final values in place, so without JS (or if
+   JS fails) the correct numbers are already on screen.
+   Keyboard: nothing interactive; no key handling. Touch: nothing to tap.
+   Reduced motion: final values stay as written and avatars appear at once. */
+
+export function statChipsRow(el, opts = {}) {
+  const o = { duration: 1200, stagger: 90, threshold: 0.3, ...opts };
+  const chips = [...el.querySelectorAll('.scr-chip[data-value]')];
+  const avatars = [...el.querySelectorAll('.scr-avatar')];
+  avatars.forEach((a, i) =&gt; a.style.setProperty('--scr-i', String(i)));
+
+  const format = (value, chip) =&gt; {
+    const decimals = Number(chip.dataset.decimals || 0);
+    const num = value.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    return (chip.dataset.prefix || '') + num + (chip.dataset.suffix || '');
+  };
+
+  const reduced = typeof matchMedia !== 'undefined' &amp;&amp;
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced || typeof IntersectionObserver === 'undefined') {
+    el.classList.add('is-in');
+    return { destroy() { el.classList.remove('is-in'); } };
+  }
+
+  el.classList.add('scr-js');
+  const frames = new Set();
+  let started = false;
+
+  const countUp = (chip, delay) =&gt; {
+    const numEl = chip.querySelector('.scr-num');
+    if (!numEl) return;
+    const target = Number(chip.dataset.value);
+    if (!Number.isFinite(target)) return;
+    numEl.textContent = format(0, chip);
+    let start = null;
+    const step = (now) =&gt; {
+      if (start === null) start = now + delay;
+      const t = Math.min(Math.max((now - start) / o.duration, 0), 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      numEl.textContent = format(target * eased, chip);
+      if (t &lt; 1) {
+        const id = requestAnimationFrame(step);
+        frames.add(id);
+      } else {
+        numEl.textContent = format(target, chip);
+      }
+    };
+    const id = requestAnimationFrame(step);
+    frames.add(id);
+  };
+
+  const io = new IntersectionObserver((entries) =&gt; {
+    entries.forEach((entry) =&gt; {
+      if (entry.isIntersecting &amp;&amp; !started) {
+        started = true;
+        el.classList.add('is-in');
+        chips.forEach((chip, i) =&gt; countUp(chip, i * o.stagger));
+        io.disconnect();
+      }
+    });
+  }, { threshold: o.threshold });
+  io.observe(el);
+
+  return {
+    destroy() {
+      io.disconnect();
+      frames.forEach((id) =&gt; cancelAnimationFrame(id));
+      frames.clear();
+      el.classList.remove('scr-js', 'is-in');
+      chips.forEach((chip) =&gt; {
+        const numEl = chip.querySelector('.scr-num');
+        if (numEl) numEl.textContent = format(Number(chip.dataset.value) || 0, chip);
+      });
+    },
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const init = () =&gt; document.querySelectorAll('[data-stat-chips-row]').forEach((el) =&gt; { if (!el.__scr) el.__scr = statChipsRow(el); });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+}
+</code></pre></div>
+  </details>
+</section>
+
 <section class="c" id="sticky-story">
   <header class="c-head">
-    <span class="c-n">15</span>
+    <span class="c-n">19</span>
     <h2><a href="sticky-story/index.html">Sticky storytelling</a></h2>
     <p class="c-d">Pinned media with chapter wipes, progress line, numbered rail; same on phone.</p>
   </header>
@@ -3597,7 +4943,7 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Rail buttons have labels and aria-current=&quot;step&quot;; inactive frames are aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: frames switch without the wipe and zoom; smooth scrolling is off.</dd>
-    <dt>Weight</dt><dd>3 files, 14.7 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 15.0 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Sticky storytelling component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/sticky-story/index.html components/sticky-story/sticky-story.css components/sticky-story/sticky-story.js your-project/</code></dd>
   </dl>
@@ -3726,6 +5072,8 @@ if (typeof document !== 'undefined') document.readyState === 'loading' ? documen
   .ss-line{top:6vh;bottom:20vh}
 }
 @media (prefers-reduced-motion:reduce){.ss-frame{transition:none}.ss-frame img{transition:none;transform:none}.ss-step{transition:none}}
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .ss-step .mono{color:var(--acc)}
 .ss-step h3{font:720 clamp(30px,4.4vw,60px)/.98 var(--display);letter-spacing:-.035em;font-stretch:88%;margin:.25em 0 .35em}
@@ -3795,7 +5143,7 @@ if (typeof document !== 'undefined') {
 
 <section class="c" id="travelling-product">
   <header class="c-head">
-    <span class="c-n">16</span>
+    <span class="c-n">20</span>
     <h2><a href="travelling-product/index.html">Travelling product</a></h2>
     <p class="c-d">One product stays pinned while hero, stats, collection and detail chapters scroll past and rearrange around it.</p>
   </header>
@@ -3813,7 +5161,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Rail buttons are real buttons with labels and `aria-current=&quot;step&quot;`; the chapter counter is announced politely.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the stage unpins, poses are removed, chapters stack as static text, and rail jumps are instant.</dd>
-    <dt>Weight</dt><dd>3 files, 16.9 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.1 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Travelling product component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/travelling-product/index.html components/travelling-product/travelling-product.css components/travelling-product/travelling-product.js your-project/</code></dd>
   </dl>
@@ -4009,6 +5357,8 @@ if (typeof document !== 'undefined') {
   .tp-chapter{min-height:0;padding:24px 0}
 }
 
+/* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
+@media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .tp-demo{display:grid;gap:clamp(20px,4vw,36px)}
 .tp-note{color:var(--soft);max-width:62ch;margin:0}
