@@ -55,7 +55,7 @@ For a multi-page site, point each tab at its real URL and set `aria-current="pag
 ## Behaviour (desktop, phone, keyboard, reduced motion)
 
 - Five tabs maximum, labels always visible. Active tab: accent colour, filled icon, `aria-current="page"`; inactive tabs are muted outlines.
-- Tabs are real links. In the demo they switch panels in place; without JS they still jump to the panel anchors.
+- Tabs are real links. In the demo they switch panels in place; without JavaScript the anchor reveals its panel, but the tab bar does not track the selection.
 - Keyboard: Tab reaches every tab; Left/Right arrows, Home and End move between tabs and activate, like app tabs.
 - Safe area: the bar pads its bottom with `env(safe-area-inset-bottom)`, so it clears the home indicator on phones.
 - Bar material: solid background first, blurred translucent layer only where `backdrop-filter` is supported.

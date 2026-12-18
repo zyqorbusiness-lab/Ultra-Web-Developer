@@ -15,6 +15,11 @@
 .bn-screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:20px 16px 24px}
 .bn-panel[hidden]{display:none}
+/* In the static demo, the native hash link can reveal even a panel shipped hidden. */
+@media (scripting:none){
+  .bn-screen:has(>.bn-panel:target)>.bn-panel:not(:target){display:none}
+  .bn-screen>.bn-panel:target{display:block;scroll-margin-block-start:5rem}
+}
 .bn-panel h2{font:700 22px/1.15 var(--display,system-ui,sans-serif);letter-spacing:-.02em;margin:0 0 4px}
 .bn-panel .bn-sub{color:var(--bn-soft);font-size:13px;margin:0 0 18px}
 .bn-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}

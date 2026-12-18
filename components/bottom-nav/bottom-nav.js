@@ -15,9 +15,18 @@ export function bottomNav(el, opts = {}) {
   if (current < 0) current = 0;
 
   const panelFor = (tab) => {
-    const href = tab.getAttribute('href') || '';
-    if (!href.startsWith('#') || href.length < 2) return null;
-    return el.querySelector(href) || document.querySelector(href);
+    const href = tab.getAttribute('href');
+    if (!href) return null;
+    const doc = el.ownerDocument;
+    try {
+      const here = new URL(doc.URL);
+      const target = new URL(href, here);
+      if (target.origin !== here.origin || target.pathname !== here.pathname || !target.hash) return null;
+      const id = decodeURIComponent(target.hash.slice(1));
+      return el.querySelector(`#${CSS.escape(id)}`) || doc.getElementById(id);
+    } catch {
+      return null;
+    }
   };
 
   const activate = (i, focus) => {

@@ -417,7 +417,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Five tabs maximum, labels always visible. Active tab: accent colour, filled icon, `aria-current=&quot;page&quot;`; inactive tabs are muted outlines.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: colour and fill changes are instant; no bounce.</dd>
-    <dt>Weight</dt><dd>3 files, 19.6 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 20.2 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>MIT, Zyqor Studio</dd>
     <dt>Install</dt><dd><code>cp components/bottom-nav/bottom-nav.css components/bottom-nav/bottom-nav.js components/bottom-nav/index.html your-project/</code></dd>
   </dl>
@@ -440,6 +440,11 @@ if (typeof document !== 'undefined') {
 .bn-screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:20px 16px 24px}
 .bn-panel[hidden]{display:none}
+/* In the static demo, the native hash link can reveal even a panel shipped hidden. */
+@media (scripting:none){
+  .bn-screen:has(&gt;.bn-panel:target)&gt;.bn-panel:not(:target){display:none}
+  .bn-screen&gt;.bn-panel:target{display:block;scroll-margin-block-start:5rem}
+}
 .bn-panel h2{font:700 22px/1.15 var(--display,system-ui,sans-serif);letter-spacing:-.02em;margin:0 0 4px}
 .bn-panel .bn-sub{color:var(--bn-soft);font-size:13px;margin:0 0 18px}
 .bn-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -507,9 +512,18 @@ export function bottomNav(el, opts = {}) {
   if (current &lt; 0) current = 0;
 
   const panelFor = (tab) =&gt; {
-    const href = tab.getAttribute('href') || '';
-    if (!href.startsWith('#') || href.length &lt; 2) return null;
-    return el.querySelector(href) || document.querySelector(href);
+    const href = tab.getAttribute('href');
+    if (!href) return null;
+    const doc = el.ownerDocument;
+    try {
+      const here = new URL(doc.URL);
+      const target = new URL(href, here);
+      if (target.origin !== here.origin || target.pathname !== here.pathname || !target.hash) return null;
+      const id = decodeURIComponent(target.hash.slice(1));
+      return el.querySelector(`#${CSS.escape(id)}`) || doc.getElementById(id);
+    } catch {
+      return null;
+    }
   };
 
   const activate = (i, focus) =&gt; {
