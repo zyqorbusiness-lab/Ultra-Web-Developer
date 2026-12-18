@@ -35,7 +35,7 @@ and `skills/taste-skill/scripts/copy-lint.mjs`, so the kit adds tests rather tha
 | 12 | No performance theatre | **HUMAN** | Downgraded from a mechanical rule. A static checker can see a number in copy but cannot know whether the claim behind it was measured, and there is no measurement-record convention in this repo to point at (`tools/measure-bundle.mjs` measures a bundle, not a claim). Inventing one at implementation time is the thing this intake is supposed to prevent, so the line is human: audit checklist section 5. If the repo later adopts a measurement record, the rule becomes mechanical and this row changes. |
 | 13 | No AI-looking asset soup | **HUMAN** | Plastic faces, inconsistent lighting and mismatched 3D are visual judgements. Audit checklist section 2, plus the existing asset credit rule. |
 | 14 | No invented proof | **EXTEND tier-check proof claim** + **HUMAN** | `proof claim (trusted by / star rating / +NN%)` exists and is a red flag. Extend it to named testimonials and customer logos, which are the same claim in another shape. Whether the proof is real: audit checklist section 6. |
-| 15 | No inaccessible spectacle | **exists** | tier-check's `infinite animation without prefers-reduced-motion` flag, the `skills/accessibility-and-reduced-motion` skill, and `skills/qa-harness` on real viewports. There is no script called `a11y-check`; an earlier draft named one (C300). The kit adds the requirement that reduced motion preserves meaning, which is a human line in audit checklist section 4. |
+| 15 | No inaccessible spectacle | **exists** | tier-check's `infinite animation without a reduced-motion stop` flag, the `skills/accessibility-and-reduced-motion` skill, and `skills/qa-harness` on real viewports. There is no script called `a11y-check`; an earlier draft named one (C300). The kit adds the requirement that reduced motion preserves meaning, which is a human line in audit checklist section 4. |
 
 ## Part 2 - the audit checklist (six sections, 25 boxes)
 
@@ -217,3 +217,67 @@ itself to: run over the repo's own pages it fires on 17 component folders, which
 (R-21 in `ISSUE-REGISTER.md`) and not a reason to soften the check. A FAIL rule that hits a known-good file is not
 shipped; it is recorded, and promoted when the count reaches zero. That happened the same day: one block in
 `components/_shared/base.css` and three in skill example pages, then the promotion, one severity word.
+
+## Part 12 - the rule-by-rule status pass, verified against the code
+
+This file records that several of the proposed mechanical rules are not implemented. This pass checks every
+row against the checkers rather than the prose, and it separates three things that were being read as one.
+Every claim below is a command whose output is quoted.
+
+**The checkers as they stand.** `skills/anti-ui-slop/scripts/slop-rules.mjs` exports a 40-rule table
+(`node -e "import('./skills/anti-ui-slop/scripts/slop-rules.mjs').then(m=>console.log(m.RULES.length))"` prints
+40), and `skills/anti-ui-slop/fixtures/` holds 80 HTML files - 40 `-bad` and 40 `-clean`, one pair per rule.
+`tests/slop-check.test.mjs` runs each rule against its pair ("fires on its bad fixture, silent on its clean
+fixture", line 12) and asserts the fixture set equals the table (line 324) and that the table equals the
+generator's output (line 354). So for any rule in the table, the proof exists and is not a sentence.
+
+### A. Implemented, with the check that proves it
+
+Rule id in the table, and `<id>-bad.html` / `<id>-clean.html` in the fixtures:
+
+- `glass-without-fallback` (FAIL) - guardrail from Part 8, promoted from WARN to FAIL in Part 11.
+- `canvas-without-fallback` (WARN) - guardrail 5's mechanical edge.
+- `three-equal-cards` (WARN) - guardrail 2's mechanical edge, **in its grid-track form only**: the rule reads
+  `grid-template-columns` of three equal tracks on a selector containing card/feature/tile (line 313). The
+  extension this inventory asks for - the same card class repeated in three or more consecutive sibling
+  sections - is **not** in it, and is listed under C.
+- `purple-blue-gradient` (WARN) - guardrail 1's hue half.
+- `transition-all` (WARN) and `linear-easing` (WARN) - guardrail 4, both halves.
+- `emoji-icons` (WARN) - guardrail 8.
+- `tiny-text` (WARN) and `tight-line-height` (WARN) - Part 4's body-text floor.
+- `autoplay-media` (FAIL) - the micro-audio point from Part 8.
+- `cursor-none` (WARN) - the same shape `touch-action-none` is asked to follow.
+- `glass-overuse` (WARN) - the surface count `muddy-glass` complements.
+
+### B. Covered by an existing rule, with which one
+
+These rows are real coverage, but the check lives in another checker, so a reader looking only at slop-check
+would wrongly call them missing:
+
+- Guardrail 1's banned-hex half - `tier-check.mjs`, `banned AI/neon hex colour`.
+- Guardrail 7's word list - `skills/taste-skill/scripts/copy-lint.mjs` already carries the kit's examples:
+  `revolutionize` (line 206), `holistic` (line 206), `synergy` (line 206) and `unleash` (line 205), with the
+  `STOCK` patterns covering "unlock the power" and "harness the power" (line 226). The extension this
+  inventory asked for is therefore done except for one word, listed under C.
+- Guardrail 9's report-only half - `skills/taste-skill/scripts/consistency.mjs` reads `href="#"` and empty
+  hrefs; it is not in the ship gate, which is why `dead-control` is still needed for the gate half.
+- Guardrail 15's mechanical edge - `tier-check.mjs`, `infinite animation without a reduced-motion stop`
+  (line 106).
+- Part 8's tap target and overflow points - `consistency.mjs` `tap-size` (44x44) and `qa-harness`
+  (horizontal overflow, clipped text).
+
+### C. Genuinely pending
+
+**Mechanical, not implemented, no fixture:** `muddy-glass`, `dead-control`, `touch-action-none`,
+`display-tracking`, `white-on-pastel`. Verified absent from both the rule table and the fixtures
+(`ls skills/anti-ui-slop/fixtures | grep -c '^muddy-glass-'` prints 0, and the same for the other four).
+
+**Mechanical, half done:** the `three-equal-cards` extension (consecutive sibling sections), and one word in
+the copy-lint list - `synergistic` is not matched; `synergy` is.
+
+**Human by decision, not pending work:** `unmeasured-perf-claim` (downgraded in Part 8, reason recorded in
+guardrail 12), and the judgement halves of guardrails 2, 5, 9, 14 and 15 and the whole of 6, 10, 11, 13 -
+each already has its line in `audit-checklist.md`.
+
+What this changes about the implementation order: nothing in it was wrong, but four of the six mechanical
+rules named there are still unbuilt, so the order stands as written and starts at `muddy-glass`.

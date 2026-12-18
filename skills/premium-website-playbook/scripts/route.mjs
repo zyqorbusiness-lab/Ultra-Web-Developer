@@ -6,6 +6,7 @@
 //   node route.mjs --tier normal --type local-business --json
 //   node route.mjs --steps --tier premium   just the step ids (see the shape without loading skill details)
 //   node route.mjs --step copy --tier premium   only the step you are on: its skills, its gate, what comes next
+//   node route.mjs --tier premium --class beast   experience class: production | beast | hybrid (default hybrid)
 //   node route.mjs --lint ../../          (repo root: every skill folder exists, has SKILL.md, name matches, playbook links all)
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 
@@ -81,6 +82,39 @@ export const ALSO = {
   deliver: ['client-site-delivery-workflow'],
 };
 
+// Experience classes. The requirement strings are the directive's own bullets, verbatim, from
+// docs/liquid-2027/reference/README.md lines 9-11 under "Three Experience Classes" - not a summary, because this text
+// is printed as the requirement to whoever follows the route and a paraphrase there would read as the directive's
+// words and drift from them (C324). The directive sets Hybrid Flagship as the default and asks for a dedicated route
+// for the other two; before this the router only knew NORMAL/ADVANCED/PREMIUM tiers, so a Beast Experience and a
+// Production Flagship were routed identically (R-55).
+export const EXPERIENCE_CLASSES = {
+  production: {
+    label: 'Production Flagship',
+    threeD: false,
+    requirement: 'A premium, trustworthy, conversion-focused real website/app with complete functionality and a distinctive visual identity.'
+  },
+  beast: {
+    label: 'Beast Experience',
+    threeD: true,
+    requirement: 'A visually ambitious interactive showcase with an iconic playable hero, custom materials, rich motion, and memorable micro-delights.'
+  },
+  hybrid: {
+    label: 'Hybrid Flagship',
+    threeD: undefined,
+    requirement: 'Production-ready foundations plus a beast-level hero and carefully selected signature experiences.'
+  }
+};
+
+export function resolveClass(raw) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return 'hybrid';
+  const key = String(raw).trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-?(experience|flagship)$/, '');
+  if (!Object.prototype.hasOwnProperty.call(EXPERIENCE_CLASSES, key)) {
+    throw new Error(`unknown experience class ${JSON.stringify(raw)}: expected production, beast or hybrid (also accepts "Production Flagship", "Beast Experience", "Hybrid Flagship")`);
+  }
+  return key;
+}
+
 // House rule: a simple (NORMAL) site takes the fast route. Only the skills whose checker the ship gate runs must be
 // read in full; every other skill on the route is "consult when needed". ADVANCED and PREMIUM read the whole route.
 export const NORMAL_MUST_READ = ['taste-skill', 'premium-tiers-normal-advanced-premium', 'seo-and-meta', 'web-security', 'accessibility-and-reduced-motion', 'qa-harness'];
@@ -90,9 +124,17 @@ export function mustRead(tier, steps) {
 }
 
 export function route(brief = {}) {
-  const b = { tier: 'advanced', threeD: false, video: false, glass: false, configurator: false, ...brief };
+  const experienceClass = resolveClass(brief.experienceClass);
+  const b = { tier: 'advanced', threeD: false, video: false, glass: false, configurator: false, ...brief, experienceClass };
   if (b.tier === 'premium') { b.threeD = brief.threeD ?? true; }
   if (b.tier === 'normal') { b.threeD = false; b.video = false; }
+  // The class decides what the route carries when the brief is silent: a Beast Experience routes the 3D hero
+  // unless --no-3d says otherwise, a Production Flagship never gains one implicitly, and Hybrid leaves it to the brief.
+  // Precedence: an explicit --3d/--no-3d, then the class, then the tier's own default. NORMAL is the exception and
+  // stays a hard cap, because its budget is what cannot carry a 3D hero - the printed route says so when it bites.
+  const classThreeD = EXPERIENCE_CLASSES[experienceClass].threeD;
+  const classCappedByTier = b.tier === 'normal' && classThreeD === true;
+  if (b.tier !== 'normal' && brief.threeD === undefined && classThreeD !== undefined) b.threeD = classThreeD;
   return STEPS.filter((s) => !s.when || s.when(b)).map((s, i) => ({
     n: i + 1, id: s.id, title: s.title, gate: s.gate, also: ALSO[s.id] || [],
     skills: s.skills.map((n) => { const k = SKILLS.find((x) => x.name === n); if (!k) throw new Error('unknown skill ' + n); return k; }),
@@ -130,9 +172,13 @@ if (isCli) {
     console.log(probs.length ? probs.join('\n') + `\nLINT FAIL (${probs.length})` : `LINT PASS: ${SKILLS.length} skills present, named and linked`);
     process.exit(probs.length ? 1 : 0);
   }
-  const brief = { tier: val('--tier', 'advanced'), threeD: has('--3d') ? true : (has('--no-3d') ? false : undefined), video: has('--video'), glass: has('--glass'), configurator: has('--configurator'), type: val('--type', 'site') };
+  let experienceClass;
+  try { experienceClass = resolveClass(val('--class', undefined)); } catch (e) { console.error(e.message); process.exit(2); }
+  const brief = { tier: val('--tier', 'advanced'), threeD: has('--3d') ? true : (has('--no-3d') ? false : undefined), video: has('--video'), glass: has('--glass'), configurator: has('--configurator'), type: val('--type', 'site'), experienceClass };
   if (brief.threeD === undefined) delete brief.threeD;
   const r = route(brief);
+  const cls = EXPERIENCE_CLASSES[brief.experienceClass];
+  const classCappedByTier = brief.tier === 'normal' && cls.threeD === true && brief.threeD === undefined;
   // Context discipline: print only the step you are on, so an agent following the route
   // loads 1-2 skills at a time instead of all 43 skills (plus 214 guides) at once.
   if (has('--steps')) {
@@ -144,15 +190,17 @@ if (isCli) {
     const s = r.find(x => x.id === stepId || String(x.n) === String(stepId));
     if (!s) { console.error(`No step "${stepId}" in this route. Steps: ${r.map(x => x.id).join(', ')}`); process.exit(2); }
     const next = r[s.n] || null; // r is 0-indexed, s.n is 1-based: r[s.n] is the step after
-    console.log(`Step ${s.n}/${r.length}: ${s.title} (${s.id})`);
+    console.log(`Step ${s.n}/${r.length}: ${s.title} (${s.id}) - ${cls.label}`);
     for (const k of s.skills) console.log(`  skill: ${k.name}  ->  ${k.start}`);
     if (s.also.length) console.log(`  also read (optional companions): ${s.also.join(', ')}`);
     console.log(`  gate:  ${s.gate}`);
     console.log(next ? `Next when the gate passes: ${next.id} (${next.title}). Open its skill(s) only then.` : 'Last step. Ship it.');
     process.exit(0);
   }
-  if (has('--json')) { console.log(JSON.stringify({ brief, mustRead: mustRead(brief.tier, r), steps: r }, null, 1)); process.exit(0); }
+  if (has('--json')) { console.log(JSON.stringify({ brief, experienceClass: { id: brief.experienceClass, label: cls.label, requirement: cls.requirement }, mustRead: mustRead(brief.tier, r), steps: r }, null, 1)); process.exit(0); }
   console.log(`Route for a ${brief.tier.toUpperCase()} ${brief.type} (${r.length} steps)`);
+  console.log(`Experience class: ${cls.label} (${brief.experienceClass})${brief.experienceClass === 'hybrid' && !has('--class') ? ' - the default' : ''}${classCappedByTier ? ' - the NORMAL tier caps 3D and video whatever the class asks for' : ''}`);
+  console.log(`  ${cls.requirement}`);
   const mr = mustRead(brief.tier, r); console.log(`Read in full (ship gate checks receipts): ${mr.join(', ')}${brief.tier === 'normal' ? '. Every other skill on this route: consult when needed.' : ''}\n`);
   for (const s of r) {
     console.log(`${String(s.n).padStart(2)}. ${s.title}`);

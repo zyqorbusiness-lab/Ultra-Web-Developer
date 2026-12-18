@@ -534,3 +534,45 @@ Recorded so the repair plan does not spend effort on non-defects: the guide coun
 - **Controls, run not reasoned:** main guard replaced by `if false` - test 3 red, 4 pass. Mismatch guard replaced instead - test 4 red, 3 pass. Restored - 5 pass 0 fail on the repair branch and 5 pass 0 fail on a checkout of main.
 - **The class:** a refusal test that matches text shared by two guards measures neither. The question to ask of every refusal assertion is which guard could have produced this message, and whether a second guard can produce the same words.
 - **Status: FIXED.**
+
+## R-55 - route.mjs had no experience-class routing
+
+- **Severity:** Medium (the router is what an agent follows; two of the directive's three classes were unroutable).
+- **Location:** `skills/premium-website-playbook/scripts/route.mjs`.
+- **What it knew before (at d86a715):** one class-shaped flag, `--tier` NORMAL/ADVANCED/PREMIUM, parsed at line 133; the 3D default derived from the tier alone at lines 94-95; a printed route naming the tier and nothing else at line 155. The strings Beast and Flagship did not occur in the file (`grep -c -iE 'beast|flagship'` = 0), so a Beast Experience and a Production Flagship produced the same route.
+- **What the directive asks for:** three experience classes - Production Flagship, Beast Experience, and Hybrid Flagship as the default (`docs/liquid-2027/reference/README.md`, "Three Experience Classes"; `02-ai-skills/tactile-liquid-web-2027/SKILL.md`, "Experience Classes"), all sharing one quality floor.
+- **Fix (A310):** `--class production|beast|hybrid`, default hybrid, accepting the directive's display names; unknown classes exit 2. The class resolves the brief where it is silent - Beast routes the 3D step, Production never gains one - and PREMIUM's own 3D default yields to a Production Flagship, because the class is the more specific instruction. The class and its quoted requirement are printed above the route and carried in `--json`.
+- **Precedence, and the one exception:** explicit `--3d`/`--no-3d`, then class, then tier. NORMAL stays a hard cap whatever the class asks for, because the budget is what cannot carry a 3D hero; when that happens the route says so on the class line rather than printing a class it is not delivering.
+- **Evidence:** 8 tests in `tests/route-experience-class.test.mjs`; with the router change stashed, 1 pass and 7 fail; with it, 8 pass and 0 fail.
+- **Status: FIXED.**
+
+## R-56 - muddy-glass shipped, and the two fixtures it corrected
+
+- **Severity:** Medium (a visual-quality FAIL rule; the kit's own guardrail 3).
+- **Location:** `skills/anti-ui-slop/scripts/slop-rules.mjs`, fixtures, `SKILL.md`, `tests/slop-check.test.mjs`.
+- **Rule:** a `backdrop-filter` on a surface with no tint (no background, or a fully transparent one) or no rim (no border and no inset highlight). Both halves are read from the declarations the stylesheet carries; the finding names the half that is missing.
+- **Why WARN, not FAIL:** the corpus run over the repo's own pages - components, skill example pages, the Humdinger showcase - is clean. `slop-check skills/taste-skill/assets` is not: it reports `muddy-glass 3`, three blur-only surfaces in vendored third-party assets this repo does not edit. The inventory's severity rule is that a FAIL rule hitting a known-good file is not shipped, so it ships as WARN with those three recorded. **Promotion:** those three gone - fixed upstream or recorded as a deliberate surface - and the count is zero.
+- **What it corrected on the way:** `glass-overuse-clean.html` and `glass-without-fallback-clean.html` were blur-only surfaces, so the new rule fired on both and their "silent on its clean fixture" tests went red. A clean fixture for a glass rule has to be real glass; both now carry a tint and a rim, and the rule was not softened to accommodate them.
+- **Counts:** 41 rules, 82 fixtures (41 bad, 41 clean), and the three assertions that hold the number moved with the table. `tests/slop-check.test.mjs`: 72 tests, 0 fail.
+- **Status: SHIPPED as WARN**, with the promotion criterion above.
+
+## Renumbering record - C326: A298-A301 to A310-A313, R-47/R-48 to R-55/R-56
+
+`upgrade/2026-12-18-muse`, pushed under the owner's GitHub identity by another agent and still moving, carries
+A298-A303 and its own R-47. This branch carried A298-A301 and R-47/R-48, so four A-numbers and one R-number each
+named two different changes. This branch moved: its five commits were rewritten so each bullet is born with its
+final number, because a forward renumber cannot pass the claim check - a renamed bullet disappears under its old
+id and names files the renumber commit does not touch. Old to new, with the SHA a reader will find now:
+
+- A298 -> A310 - route experience classes - `319594e` rewritten as `4f02e34`.
+- A299 -> A311 - RULE-INVENTORY Part 12, the three verified lists - `07140a0` rewritten as `d5ec110`, and its
+  docs-hygiene amend `7f57be0` as `2c04f95`.
+- A300 -> A312 - the class requirements as the directive's bullets verbatim, and the tier-check message quoted as
+  it is (C324, C325) - `f11761e` rewritten as `2b86f45`.
+- A301 -> A313 - `muddy-glass` shipped as WARN with its fixtures and the three vendored hits recorded -
+  `3376b9e` rewritten as `9d63589`.
+- R-47 -> R-55 - the router had no experience-class routing.
+- R-48 -> R-56 - `muddy-glass` shipped, and the two blur-only fixtures it corrected.
+
+The old SHAs are not reachable from any branch any more; they are recorded here because the review record of
+C324, C325 and C326 names them. Nothing on the upgrade branch was touched.
