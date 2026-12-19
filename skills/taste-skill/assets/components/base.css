@@ -75,6 +75,9 @@
   text-decoration-color: transparent !important; opacity: 1 !important; filter: none !important;
   animation: none !important; transition: none !important;
 }
+/* knock-out must never knock out the keyboard focus ring */
+.cx-knock :focus-visible, .cx-knock:focus-visible { outline: 2px solid currentColor !important; outline-offset: 3px; }
+
 .cx-knock canvas, .cx-knock video { visibility: hidden !important; }
 .cx-knock img { visibility: hidden !important; }
 .cx-knock [data-fill] img { visibility: visible !important; }
