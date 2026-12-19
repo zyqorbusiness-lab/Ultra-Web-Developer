@@ -1839,7 +1839,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Buttons and links get a visible accent focus outline (`:focus-visible`).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the wordmark is simply there, no rise, no drift.</dd>
-    <dt>Weight</dt><dd>3 files, 16.9 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.1 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Footer with wordmark component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/footer-wordmark/footer-wordmark.css components/footer-wordmark/footer-wordmark.js components/footer-wordmark/index.html your-project/</code></dd>
   </dl>
@@ -1887,6 +1887,7 @@ if (typeof document !== 'undefined') {
 @media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .fw-before{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--soft)}
+@media (pointer:coarse){.fw li a,.fw-base a{display:inline-flex;align-items:center;min-height:44px}.fw-base a{min-width:44px;justify-content:center}.fw-up{min-height:44px}}
 </code></pre></div>
     <div class="c-file"><div class="c-fhead"><span>footer-wordmark.js</span><button type="button" class="c-btn c-copy" data-target="src-footer-wordmark-footerwordmarkjs">Copy</button></div><pre><code id="src-footer-wordmark-footerwordmarkjs">/* footer-wordmark.js: Zyqor Components (MIT). No dependencies.
    - The giant wordmark rises letter by letter when the footer comes into view (and follows the scroll a little).
@@ -2692,7 +2693,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Keyboard: focus-visible shows the fill, the rolled label and a 2px accent outline, so focus is as visible as hover.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no movement at all, the fill appears without animation.</dd>
-    <dt>Weight</dt><dd>3 files, 17.4 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.5 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Magnetic button component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/magnetic-button/index.html components/magnetic-button/magnetic-button.css components/magnetic-button/magnetic-button.js your-project/</code></dd>
   </dl>
@@ -2832,6 +2833,7 @@ if (typeof document !== 'undefined') {
 .mb-grid .mono{color:var(--soft);margin:0 0 14px}
 .mb-note{color:var(--soft);max-width:62ch;margin:0}
 @media (max-width:700px){.mb-grid{grid-template-columns:1fr}.mb-row .mb:not(.mb--round){flex:1 1 100%}}
+@media (pointer:coarse){.mb.mb--small{min-height:44px}}
 </code></pre></div>
     <div class="c-file"><div class="c-fhead"><span>magnetic-button.js</span><button type="button" class="c-btn c-copy" data-target="src-magnetic-button-magneticbuttonjs">Copy</button></div><pre><code id="src-magnetic-button-magneticbuttonjs">/* magnetic-button.js: Zyqor Components (MIT). No dependencies.
    magnetic(el, opts) or auto: every [data-magnetic] on DOMContentLoaded.
@@ -3169,7 +3171,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Click and keyboard work without hover: Enter or Space toggles, ArrowDown moves into the panel, Esc closes and returns focus to the button.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: panels and sheet appear without animation.</dd>
-    <dt>Weight</dt><dd>3 files, 21.2 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 21.3 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Mega menu component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/mega-menu/index.html components/mega-menu/mega-menu.css components/mega-menu/mega-menu.js your-project/</code></dd>
   </dl>
@@ -3343,6 +3345,7 @@ html.mm-lock{overflow:hidden}
 
 /* keyboard focus: a ring in the element's own ink, so tab order is never invisible */
 a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (pointer:coarse){.mm-logo{min-height:44px}}
 </code></pre></div>
     <div class="c-file"><div class="c-fhead"><span>mega-menu.js</span><button type="button" class="c-btn c-copy" data-target="src-mega-menu-megamenujs">Copy</button></div><pre><code id="src-mega-menu-megamenujs">/* mega-menu.js: Zyqor Components (MIT). No dependencies.
    Desktop: top-level buttons open wide panels (hover with intent delay, or click), Esc closes and returns focus,
