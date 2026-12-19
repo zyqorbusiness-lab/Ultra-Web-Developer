@@ -87,7 +87,7 @@ export function report(p) {
     ['muted on canvas (secondary text)', contrast(p.muted, p.canvas), 4.5, 4.5],
     ['accent on canvas (non-text / large text)', contrast(p.accent, p.canvas), 3, 3],
     ['text on accent (button label)', contrast(p.accentInk, p.accent), 4.5, 4.5],
-  ].map(([k, r, goal, floor]) => ({ check: k, ratio: +r.toFixed(2), goal, floor, verdict: r >= goal ? 'PASS' : r >= floor ? 'OK' : 'FAIL' }));
+  ].map(([k, r, goal, floor]) => ({ check: /** @type {string} */ (k), ratio: +(/** @type {number} */ (r)).toFixed(2), goal: /** @type {number} */ (goal), floor: /** @type {number} */ (floor), verdict: /** @type {number} */ (r) >= /** @type {number} */ (goal) ? 'PASS' : /** @type {number} */ (r) >= /** @type {number} */ (floor) ? 'OK' : 'FAIL' }));
   const banned = [...flags(p.canvas, 'canvas').map((x) => 'canvas ' + p.canvas + ': ' + x), ...flags(p.ink).map((x) => 'ink ' + p.ink + ': ' + x), ...flags(p.accent).map((x) => 'accent ' + p.accent + ': ' + x)];
   return { rows, banned, fail: rows.some((r) => r.verdict === 'FAIL') || banned.length > 0 };
 }

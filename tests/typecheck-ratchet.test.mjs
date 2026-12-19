@@ -1,0 +1,107 @@
+// R-27: the skill scripts were not type checked at all, and the largest of them is over eleven thousand lines. Checking
+// them needs the DOM lib, because most of their code runs inside page.evaluate callbacks, and 461 findings across 15
+// files is a project rather than an afternoon. So it is a ratchet instead of a switch: tsconfig.skills.json lists the
+// files that are clean today, and this test holds both ends.
+//
+// A file may leave the parked list and join the checked list. It may never go the other way, it may never gain findings
+// while parked, and it may not be missing from both lists - which is what forces a decision when a new script appears.
+// The counts below are the measured state when the file was parked, from the same compiler and options the project uses;
+// they are ceilings, not targets.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, dirname, relative, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CFG = join(ROOT, 'tsconfig.skills.json');
+
+// The files this project started with. The list may grow; it may not shrink, and a file that drops out of it is a
+// regression even if the compiler is happy about something else.
+const FIRST_CHECKED = [
+  'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs',
+  'skills/anti-ui-slop/scripts/slop-rules.mjs',
+];
+
+// Parked, with the finding count measured on 19 Dec 2026 under this project's options. A parked file may only go down.
+const PARKED = {
+  'skills/taste-skill/scripts/consistency.mjs': 289,
+  'skills/award-site-teardown-method/scripts/teardown.mjs': 39,
+  'skills/taste-skill/scripts/photos.mjs': 24,
+  'skills/taste-skill/scripts/perf.mjs': 19,
+  'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs': 13,
+  'skills/taste-skill/scripts/shoot.mjs': 12,
+  'skills/award-winning-reference-research/scripts/award-refs.mjs': 10,
+  'skills/taste-skill/scripts/copy-lint.mjs': 4,
+  'skills/taste-skill/scripts/start.mjs': 4,
+  'skills/anti-ui-slop/scripts/gpu-check.mjs': 1,
+  'skills/build-spec-and-storyboard/scripts/spec-lint.mjs': 1,
+  'skills/micro-interactions-and-cursor/scripts/magnetic-check.mjs': 1,
+};
+
+const config = JSON.parse(readFileSync(CFG, 'utf8'));
+const checked = config.include.filter((p) => !p.startsWith('tools/types/'));
+
+test('the checked list still contains every file it started with', () => {
+  const missing = FIRST_CHECKED.filter((f) => !checked.includes(f));
+  assert.deepEqual(missing, [], 'files dropped out of tsconfig.skills.json: add them back and fix the findings');
+});
+
+test('every skill script is either checked or parked, and none is in both', () => {
+  const scripts = readdirSync(join(ROOT, 'skills'), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .flatMap((d) => {
+      const dir = join(ROOT, 'skills', d.name, 'scripts');
+      try { return readdirSync(dir).filter((f) => f.endsWith('.mjs')).map((f) => `skills/${d.name}/scripts/${f}`); }
+      catch { return []; }
+    })
+    .sort();
+  assert.ok(scripts.length >= 38, `expected at least 38 skill scripts, found ${scripts.length}`);
+  const both = checked.filter((f) => f in PARKED);
+  assert.deepEqual(both, [], 'a file cannot be both checked and parked');
+  const neither = scripts.filter((f) => !checked.includes(f) && !(f in PARKED));
+  assert.deepEqual(neither, [], 'new skill scripts must be added to tsconfig.skills.json (clean) or to PARKED with their count');
+});
+
+test('the checked project typechecks clean', () => {
+  const r = spawnSync('npx', ['tsc', '-p', CFG], { cwd: ROOT, encoding: 'utf8' });
+  const out = (r.stdout || '') + (r.stderr || '');
+  assert.equal(r.status, 0, `tsc -p tsconfig.skills.json exited ${r.status}:\n${out.split('\n').slice(0, 20).join('\n')}`);
+});
+
+// One compile of every skill script, so a parked file that gains findings is caught without waiting for someone to
+// notice. The count is per file, from the compiler's own output, not from a list somebody maintained by hand.
+test('no parked file has gained findings, and none is clean enough to stay parked', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tc-ratchet-'));
+  try {
+    // An explicit file list, not a glob: a relative include would resolve against this temp folder, and an absolute
+    // glob does not match, so a glob here silently compiles nothing and reports every parked file as clean.
+    const files = readdirSync(join(ROOT, 'skills'), { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .flatMap((d) => {
+        try { return readdirSync(join(ROOT, 'skills', d.name, 'scripts')).filter((f) => f.endsWith('.mjs')).map((f) => join(ROOT, 'skills', d.name, 'scripts', f)); }
+        catch { return []; }
+      });
+    const { include: _include, ...options } = config;
+    const cfg = join(dir, 'tsconfig.json');
+    // typeRoots is resolved from the config's own folder, so it has to point back at the repo's node_modules by absolute path.
+    writeFileSync(cfg, JSON.stringify({ ...options, compilerOptions: { ...options.compilerOptions, typeRoots: [join(ROOT, 'node_modules/@types')] }, files: [...files, join(ROOT, 'tools/types/optional-tools.d.ts')] }));
+    const r = spawnSync('npx', ['tsc', '-p', cfg], { cwd: ROOT, encoding: 'utf8' });
+    const out = (r.stdout || '') + (r.stderr || '');
+    const counts = {};
+    for (const m of out.matchAll(/^(.*?)\(\d+,\d+\): error TS\d+/gm)) {
+      const f = relative(ROOT, m[1]).split('\\').join('/');
+      counts[f] = (counts[f] || 0) + 1;
+    }
+    assert.ok(Object.keys(counts).length > 0, `the ratchet compile found nothing at all, which means it compiled nothing:\n${out.slice(0, 400)}`);
+    const grew = Object.entries(PARKED)
+      .map(([f, cap]) => [f, counts[f] || 0, cap])
+      .filter(([, now, cap]) => now > cap)
+      .map(([f, now, cap]) => `${f}: ${now} findings, was ${cap}`);
+    assert.deepEqual(grew, [], 'parked files that gained type findings');
+    const ready = Object.entries(PARKED).filter(([f]) => !counts[f]).map(([f]) => f);
+    assert.deepEqual(ready, [], 'parked files with no findings left: move them into tsconfig.skills.json include and out of PARKED');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
