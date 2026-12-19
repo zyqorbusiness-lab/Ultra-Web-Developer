@@ -2,7 +2,7 @@
 
 Each folder here is one self-contained skill you can download and use on your own projects: a written method (`SKILL.md`, readable by people and by AI coding agents), a working example, starter code, a QA checklist and an MIT licence. Every example was checked at 1440x900, 390x844 and 360x740 with 0 console errors before it shipped.
 
-## Website-design skills (the core of this repo, 18 skills; the 6 tool skills are under Tools and techniques below)
+## Website-design skills (the core of this repo, 21 skills; the 7 tool skills are under Tools and techniques below)
 
 Goal: teach an agent, through many detailed skills, exactly how to design and build unique, premium, advanced websites. Desktop is the top bar, with no compromise; the phone matches it. Open [`premium-website-playbook`](premium-website-playbook/) first: it says which skill to use at each step. Several skills adapt rules from scroll-world (MIT); each names what it took.
 
@@ -31,7 +31,7 @@ Goal: teach an agent, through many detailed skills, exactly how to design and bu
 | [`landing-page-structure`](landing-page-structure/) | The 9-block page order (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer) with the job and formula for each. |
 
 
-## Video, motion graphics and sound (8 skills, added 3 Nov 2026; v4 the same day)
+## Video, motion graphics and sound (6 skills, added 3 Nov 2026; v4 the same day)
 
 Goal: HTML/CSS "3D" promos look cheap next to reference reels (real 3D + After Effects). These skills replace them with real 3D from Blender, compositing in EffectCraft (the free After Effects alternative from ArtCraft), Pinterest references measured into numbers, and scripted sound design. Order: research → plan → Blender → EffectCraft → sound → QA.
 
@@ -44,7 +44,7 @@ Goal: HTML/CSS "3D" promos look cheap next to reference reels (real 3D + After E
 | [`sound-design`](sound-design/) | Which sound on which visual event, lead times, levels, 2.4–2.9 hits/s for promos, music drop sync, ducking, −14 LUFS / −1 dBTP; `sfx_mix.py`, `master_mix.sh`, `clean_voice.sh`. |
 | [`reference-frame-breakdown`](reference-frame-breakdown/) | Break a reference video into 60 frames per second and write down, for every second: effect, animation + easing, text, font, colour, glow, background, subject, b-roll, transition, camera and sfx - before editing anything. |
 
-## Process and delivery (5 skills, 4 added 30 Oct 2026, gravitas-thinking 19 Nov 2026)
+## Process and delivery (4 skills, 4 added 30 Oct 2026, gravitas-thinking 19 Nov 2026)
 
 Goal: before any website, a full spec and storyboard first; real assets only; a clean handover. These three run around the design skills above: one before the build, one during it, one at the client end.
 
@@ -57,7 +57,7 @@ Goal: before any website, a full spec and storyboard first; real assets only; a 
 
 Also: the one-page ship checklist [`docs/QA_CHECKLIST.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/QA_CHECKLIST.md).
 
-## Taste, product heroes and review (8 skills, added 2026-12-04/05)
+## Taste, product heroes and review (7 skills, added 2026-12-04/05)
 
 The house taste made explicit plus review tooling so an agent can check its own output against that taste before shipping.
 
@@ -71,7 +71,7 @@ The house taste made explicit plus review tooling so an agent can check its own 
 | [`figma-to-code-workflow`](figma-to-code-workflow/) | Design file to code without drift: Figma Dev Mode steps (from Figma Help, not run on a real file), export checklist, static parity checks, delta log. Motion comparison lives in reference-frame-breakdown. |
 | [`vercel-web-design-guidelines`](vercel-web-design-guidelines/) | Review UI code against Vercel's Web Interface Guidelines: inlined top-20 checklist (keyboard/focus, forms, motion, content, state) plus the full bundled rules as authority. |
 
-## Tools and techniques
+## Tools and techniques (7 skills)
 
 | Skill | What it gives you |
 |---|---|
