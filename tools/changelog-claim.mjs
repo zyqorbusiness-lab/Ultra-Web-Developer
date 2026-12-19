@@ -117,13 +117,27 @@ const declaredPart = (b) => { const i = b.indexOf(':'); return i === -1 ? b : b.
 // a joined line re-adds every bullet on it, and treating those as new makes their paths look falsely claimed. Compared on
 // the raw text, not the normalised key, because a reworded "(wording only)" bullet must still count as this change's claim.
 const baseRaw = new Set(bulletsOfRaw(spanFrom));
-const newBullets = spanBullets.filter((b) => !baseRaw.has(b.trim().replace(/\s+/g, ' ')));
+// A bullet renumbered by the allocator is the same bullet, not a drop plus a new claim. NUMBERING.md tells a branch to
+// move its number when a parallel branch already owns the block, and doing that used to fail twice: the parent's bullet
+// read as deleted, and the renamed one read as a new claim whose paths were not in the pushed range (the
+// parity-diagnostic branch renumbered A460 -> A533 after main's accessibility round took A460-A469). The test is the
+// bullet's own text with the leading A-number removed, explanation included: a bullet whose words or declared paths
+// changed is not a renumber, so a reword still has to pass as a reword and a new claim still has to name its files.
+const bodyOf = (s) => s.replace(/^- A\d+ /, '');
+const normBullet = (s) => s.trim().replace(/\s+/g, ' ');
+const baseRawList = bulletsOfRaw(spanFrom).map(normBullet);
+const childRawList = bulletsOfRaw(spanTo).map(normBullet);
+const childRawSet = new Set(childRawList);
+const childBodySet = new Set(childRawList.map(bodyOf));
+const baseBodySet = new Set(baseRawList.map(bodyOf));
+const renumbered = (b) => { const n = normBullet(b); return !baseRaw.has(n) && baseBodySet.has(bodyOf(n)); };
+const newBullets = spanBullets.filter((b) => !baseRaw.has(b.trim().replace(/\s+/g, ' ')) && !renumbered(b));
 const named = [...new Set(newBullets.flatMap(namedIn))];
 const covers = (p, f) => p.includes('/') ? (f === p || f.startsWith(p + '/')) : f === p; // a bare name covers only the root file of that name (C251)
 const pkgLockOk = named.some((p) => p === 'package.json' || p.endsWith('/package.json'));
 const uncovered = spanChanged.filter((f) => !ALLOW.has(f) && !(f === 'package-lock.json' && pkgLockOk)
   && !named.some((p) => covers(p, f)));
-const dropped = [...baseBullets].filter((b) => !childBullets.has(b));
+const dropped = baseRawList.filter((b) => !childRawSet.has(b) && !childBullets.has(bulletKey(b)) && !childBodySet.has(bodyOf(b)));
 const fails = [
   ...uncovered.map((f) => `[${spanLabel}] change touches ${f} but no new bullet names it or its parent folder`),
   ...dropped.map((b) => `[${spanLabel}] a bullet present in the parent is missing from this commit: "${b.slice(0, 120)}${b.length > 120 ? '...' : ''}"`),
