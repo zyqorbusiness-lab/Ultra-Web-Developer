@@ -50,3 +50,7 @@ Weight: the demo pages share four font files (261 KB), so they are measured at t
 ## Credits
 
 Each README names the technique and the assets it uses. Code: MIT, Zyqor Studio.
+
+## Preview images
+
+Sixteen components carry `preview.webp` next to their page, with a `.credit.json` sidecar the credit gate checks. The four components imported in the ecosystem round - `bento-feature-grid`, `bottom-nav`, `floating-glass-cards`, `stat-chips-row` - keep their previews on the `component-previews-2026-12-19` release instead, because this repository's pushes cannot carry binary files (R-91). Their cards in `index.html` point at those release URLs. Same provenance as the others: a screenshot of the component's own demo page at 1440x900, resized to 720x450 WebP, MIT, Zyqor Studio, not AI imagery. The credit gate only walks the filesystem, so it does not see a remote image - that is why the provenance is written here rather than in a sidecar with no asset beside it, which the gate would fail as an orphan.
