@@ -4,12 +4,17 @@ Everything in `docs/`, linked so nothing is orphaned.
 
 Agents: start at [../START-HERE.md](../START-HERE.md).
 
+- [QUICK-START.md](QUICK-START.md): the five ways to use this repo, and what each one actually installs.
+
 - [owner-rules.md](owner-rules.md): the studio's standing rules (quality rule, senior-level standard, no AI slop on sites, taste references, repo stays public).
 - [quality-gate.md](quality-gate.md): the four-area checklist (structure, colour theory, UI/UX, animation); iterate until no item fails.
 - [critique-rubric.md](critique-rubric.md): scored review, 10 criteria 0-4 with evidence and ranked fixes; checked by `tools/critique-score.mjs`.
 - [harden.md](harden.md): the edge-case pass (long text, empty states, error states, i18n, layout under stress); its lintable items are checked by `tools/finish-check.mjs`.
 - [polish.md](polish.md): the final pass (control states, spacing rhythm, type, surfaces, the cold first look).
 - [craft-floor.md](craft-floor.md): the machine-enforced ship minimum; every item names its checker, verified by tests/craft-floor.test.mjs.
+- [avoid-list.md](avoid-list.md): the house avoid list (`docs/avoid-list.md`), compiled from the checkers and skill rules that enforce each item.
+- [ENFORCEMENT.md](ENFORCEMENT.md): what is machine-enforced and what is only written, gate by gate.
+- [DEVICE-TESTING-PROTOCOL.md](DEVICE-TESTING-PROTOCOL.md) and [DEVICE-REPORT-TEMPLATE.md](DEVICE-REPORT-TEMPLATE.md): real-device evidence, kept apart from browser simulation, and the report form the validator checks.
 - [QA_CHECKLIST.md](QA_CHECKLIST.md): the one-page ship checklist that goes with the gate.
 - [research-playbook.md](research-playbook.md): one research route, taste profile, then live galleries, then teardown.
 - [taste-profile/TASTE-PROFILE.md](taste-profile/TASTE-PROFILE.md): the house taste, plus 14 study photos.
