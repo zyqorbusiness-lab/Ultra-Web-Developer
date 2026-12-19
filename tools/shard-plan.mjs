@@ -26,6 +26,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/regression.test.mjs',
   'tests/taste-smoke.test.mjs',
   'tests/vendored-skills.test.mjs',
+  'tests/visual-signature.test.mjs',
 ]);
 // Every file appears in exactly one shard: the heavy ones alone, the rest round-robin over just enough shards to stay
 // under the cap. Deterministic for a given list, so the ledger's step ids stay stable between runs on the same tree.
