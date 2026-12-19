@@ -3184,6 +3184,8 @@ Other AE-style effects available by the same name: Lens Flare, CC Light Rays, Gr
 - Speed on a CPU: 1080x1920 with 5 effect layers about 1.5 to 2.7 s a frame; 135 layers, 792 frames about 165 s on 16 CPUs. `--gpu` is faster on a real GPU.
 - More recipes and the text/effects kit: [reference-to-video](../reference-to-video/SKILL.md).
 
+Accessibility: composited text keeps 4.5:1 contrast against the brightest frame it sits on (add a scrim or plate rather than trusting the average frame), glow and blur never carry meaning alone, and flash or strobe effects stay under 3 flashes per second (WCAG 2.3.1). The numbers live in [accessibility-and-reduced-motion](../accessibility-and-reduced-motion/SKILL.md).
+
 
 ======== skills/emil-design-engineering/SKILL.md ========
 
@@ -7369,6 +7371,8 @@ A 12-row sample of reference links: `kit/REFERENCE_LINKS.csv` (`get_references.p
 
 Past lessons (face-lock, word-behind-head, kit portability) and the old changelog: `kit/LESSONS.md`.
 
+Accessibility: the exported reel follows the floor in [video-editing-reels](../video-editing-reels/SKILL.md) section 3 - captions for every spoken word at 4.5:1 over the brightest frame, and never more than 3 flashes in any one second.
+
 ## Reels routing: which of the six reels skills owns the job
 This skill is the door for reel work; the others are chapters, not rivals.
 - Study the reference frame by frame first: [reference-frame-breakdown](../reference-frame-breakdown/SKILL.md) (its tool is `kit/ref_breakdown.py` here).
@@ -10134,6 +10138,7 @@ Measured on Pinterest references at 30 fps:
 - Eases: ease-out cubic for arrivals, ease-in-out cubic for long moves, back-out (about 10 % overshoot) for pops, ease-in before a whip.
 - Word pop: rise 34 px, scale 86 to 104 to 100 percent, blur 16 to 0 in 0.18 s, opacity 0.12 s, exit rise 24 px plus fade 0.18 s. Titles: per-letter cascade 45 ms apart, rise 90 px from blur 26, one gradient across the word.
 - Captions 1-3 words at a time, 90 px or more, lines at most 0.78 of the frame width, y 1380-1690 or behind the subject, inside the 90 % title-safe area and out of the bottom 320 px. One serif or script accent word at 1.18 times. Max 3 hues per frame.
+- Accessibility floor (WCAG 2.3.1 / 1.2.2): never more than 3 flashes in any one second - a 2-4 frame flash transition repeated on a beat can cross it, so count flashes in the contact sheet, not by feel. Captions carry every spoken word (not a summary), caption text keeps 4.5:1 against its brightest background frame (scrim or solid plate when it does not), and nothing essential is conveyed by colour or motion alone.
 - Motion check you can run in seconds: mean frame difference of a 108x192 grey decode; flag stretches of 0.45 s under 0.5 and spikes over 100 outside a planned transition.
 
 ## 4. Honesty (non-negotiable)

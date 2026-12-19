@@ -41,7 +41,7 @@ export function quoteCarousel(root, opts = {}) {
   const tick = () => { if (playing && !hovering && visible && !document.hidden) go(active + 1); };
   const start = () => { clearInterval(timer); if (playing) timer = setInterval(tick, o.autoplay); };
   const stop = (user) => { if (user && playing) { playing = false; clearInterval(timer); syncPlay(); } };
-  const syncPlay = () => { if (!play) return; play.hidden = !o.autoplay || reduced(); play.setAttribute('aria-pressed', playing ? 'false' : 'true'); play.querySelector('span').textContent = playing ? 'Pause' : 'Play'; };
+  const syncPlay = () => { if (!play) return; play.hidden = !o.autoplay || reduced(); play.removeAttribute('aria-pressed'); play.querySelector('span').textContent = playing ? 'Pause' : 'Play'; };
   play && play.addEventListener('click', () => { playing = !playing; syncPlay(); start(); }, sig);
   root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; }, sig);
   root.addEventListener('pointerleave', () => { hovering = false; }, sig);

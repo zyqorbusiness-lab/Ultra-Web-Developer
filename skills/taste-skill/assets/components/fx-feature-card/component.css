@@ -119,7 +119,7 @@
 .cx-feat__people em.cx-feat__chip::before { background: var(--accent); opacity: 1; }
 .cx-feat__ava {
   display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; flex: none;
-  background: color-mix(in oklab, var(--accent) var(--a), var(--cx-raise)); font-size: 11px; font-weight: 500; letter-spacing: .02em;
+  background: color-mix(in oklab, var(--accent) var(--a), var(--cx-raise)); font-size: 12px; font-weight: 500; letter-spacing: .02em;
 }
 /* the new invite opens at the top of the list and pushes the others down (never a blank row) */
 .cx-feat__new { overflow: hidden; transition: opacity .35s var(--cx-ease), height .35s var(--cx-ease); }
