@@ -21,13 +21,18 @@ for (const f of ['README.md', 'WORKFLOW.md', 'AGENTS.md', 'LICENSE', 'NOTICE', '
 }
 
 // 2. Skills
-const skills = readdirSync(join(ROOT, 'skills'), { withFileTypes: true }).filter(d => d.isDirectory());
+const skillDirs = readdirSync(join(ROOT, 'skills'), { withFileTypes: true }).filter(d => d.isDirectory());
+// R-90 redirect stubs: a merged skill leaves a README-only folder for one release so old links land
+// somewhere true. A stub is not a skill: no SKILL.md, not counted, and its README must name the new home.
+const isStub = (name) => !existsSync(join(ROOT, 'skills', name, 'SKILL.md')) && existsSync(join(ROOT, 'skills', name, 'README.md')) && /redirect stub/i.test(readFileSync(join(ROOT, 'skills', name, 'README.md'), 'utf8'));
+const skills = skillDirs.filter(d => !isStub(d.name));
+const stubs = skillDirs.filter(d => isStub(d.name));
 let skillOk = 0;
 for (const s of skills) {
   if (existsSync(join(ROOT, 'skills', s.name, 'SKILL.md'))) skillOk++;
   else fail(`skills/${s.name} has no SKILL.md`);
 }
-ok(`${skillOk}/${skills.length} skills have SKILL.md`);
+ok(`${skillOk}/${skills.length} skills have SKILL.md${stubs.length ? ` (${stubs.length} redirect stub(s): ${stubs.map(s => s.name).join(', ')})` : ''}`);
 
 // 3. Components
 const comps = readdirSync(join(ROOT, 'components'), { withFileTypes: true }).filter(d => d.isDirectory() && d.name !== '_shared');

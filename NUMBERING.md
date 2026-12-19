@@ -92,6 +92,13 @@ used, or if two reservations overlap.
       "R": "R-190-R-199",
       "since": "2026-12-19",
       "note": "security and performance audit round; block leapfrogged past parallel rounds after A430 and A440 were both taken while in CI"
+    },
+    {
+      "by": "upgrade/2026-12-19-r90-skill-merge",
+      "A": "A450-A459",
+      "R": "R-160-R-169",
+      "since": "2026-12-19",
+      "note": "R-90 first skill merge: reference-frame-breakdown into reference-to-video, redirect stub left for one release; renumbered from A430 after the visual-gate round took that block and merged first"
     }
   ]
 }```
