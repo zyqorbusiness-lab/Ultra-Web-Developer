@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -74,6 +74,79 @@ test('a describe-level hook that throws still leaves nothing behind', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(script, { recursive: true, force: true });
+  }
+});
+
+test('a child spawned by a test inherits the preload through NODE_OPTIONS', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tempclean-inherit-'));
+  const script = mkdtempSync(join(tmpdir(), 'tempclean-inheritscript-'));
+  try {
+    const grandchild = join(script, 'grandchild.mjs');
+    writeFileSync(grandchild, [
+      "import { mkdtempSync } from 'node:fs';",
+      "import { join } from 'node:path';",
+      "import { tmpdir } from 'node:os';",
+      "console.log('made ' + mkdtempSync(join(tmpdir(), 'tempclean-grandchild-')));",
+      '',
+    ].join('\n'));
+    const child = join(script, 'child.mjs');
+    writeFileSync(child, [
+      "import { spawnSync } from 'node:child_process';",
+      `const r = spawnSync(process.execPath, [${JSON.stringify(grandchild)}], { encoding: 'utf8' });`,
+      "console.log('nodeOptions ' + (process.env.NODE_OPTIONS || ''));",
+      "console.log(r.stdout.trim());",
+      "if (r.status !== 0) { console.error(r.stderr); process.exit(1); }",
+      '',
+    ].join('\n'));
+    const r = spawnSync(process.execPath, ['--import', PRELOAD, child], { encoding: 'utf8', env: childEnv(root) });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /nodeOptions .*_tmp-clean/, 'the preload must put itself in NODE_OPTIONS, or children are not covered');
+    assert.match(r.stdout, /made /, 'the grandchild should have created a temp directory');
+    assert.deepEqual(readdirSync(root), [], 'a grandchild that mkdtemps must not leave its directory behind');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(script, { recursive: true, force: true });
+  }
+});
+
+// The gate's own assertion, from the caller's side: a fixture repo whose single test leaves a directory in the temp root.
+// If the gate cannot see that, then "a full run leaves /tmp as it found it" is a claim with nothing behind it.
+test('the gate fails a shard that leaves a temp directory behind', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tempclean-gate-'));
+  const ledger = join(mkdtempSync(join(tmpdir(), 'tempclean-gateledger-')), 'ledger.json');
+  try {
+    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+    const cp = (from, to) => writeFileSync(join(dir, to), readFileSync(join(root, from)));
+    for (const d of ['tools', 'tests']) mkdirSync(join(dir, d), { recursive: true });
+    cp('tools/repo-gate.mjs', 'tools/repo-gate.mjs');
+    cp('tools/claim-range.mjs', 'tools/claim-range.mjs');
+    cp('tools/shard-plan.mjs', 'tools/shard-plan.mjs');
+    cp('tools/test-summary.mjs', 'tools/test-summary.mjs');
+    cp('tests/_tmp-clean.mjs', 'tests/_tmp-clean.mjs');
+    writeFileSync(join(dir, 'tools/build-llms.mjs'), "console.log('llms built');\n");
+    writeFileSync(join(dir, 'tools/changelog-claim.mjs'), "console.log('changelog-claim: PASS (0 bullets)');\n");
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', private: true, scripts: { validate: "node -e \"console.log('validate: PASS')\"", typecheck: 'node -e "0"' } }));
+    writeFileSync(join(dir, 'README.md'), '# fixture\n');
+    writeFileSync(join(dir, 'llms-full.txt'), 'generated\n');
+    // A test that leaves something in the temp root on purpose: this is the leak the gate has to name.
+    writeFileSync(join(dir, 'tests', 'a.test.mjs'), [
+      "import test from 'node:test';",
+      "import { mkdirSync } from 'node:fs';",
+      "import { join } from 'node:path';",
+      "test('leaves a directory behind', () => { mkdirSync(join(process.env.TMPDIR, 'left-behind')); });",
+      '',
+    ].join('\n'));
+    const git = (args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+    git(['init', '-q']); git(['config', 'user.email', 'fixture@example.invalid']); git(['config', 'user.name', 'fixture']);
+    git(['add', '-A']); git(['commit', '-qm', 'fixture']);
+    const env = { ...process.env, GATE_LEDGER: ledger };
+    delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS;
+    const r = spawnSync(process.execPath, ['tools/repo-gate.mjs'], { cwd: dir, encoding: 'utf8', env });
+    assert.notEqual(r.status, 0, 'the gate must fail when a shard leaves a directory behind');
+    assert.match(r.stderr, /LEFT 1 temp directory behind: left-behind/, 'the gate must name what was left behind');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(dirname(ledger), { recursive: true, force: true });
   }
 });
 

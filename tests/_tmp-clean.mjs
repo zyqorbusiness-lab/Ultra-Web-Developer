@@ -16,6 +16,13 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, () => { cleanup(); process.exit(130); });
 }
 
+// A test that spawns node gets a child that never loads this file by itself, so the same --import goes out through
+// NODE_OPTIONS. Without this line the promise "children are covered" is one the code does not keep (C342).
+const SELF = new URL(import.meta.url).href;
+if (!(process.env.NODE_OPTIONS || '').includes(SELF)) {
+  process.env.NODE_OPTIONS = [`--import "${SELF}"`, process.env.NODE_OPTIONS].filter(Boolean).join(' ');
+}
+
 const syncMkdtemp = fs.mkdtempSync;
 const asyncMkdtemp = fs.promises.mkdtemp;
 fs.mkdtempSync = (...args) => { const d = syncMkdtemp(...args); made.push(d); return d; };
