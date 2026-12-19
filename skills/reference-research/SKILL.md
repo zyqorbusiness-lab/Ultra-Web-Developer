@@ -11,7 +11,7 @@ version: 3.0.0
 
 An agent with no reference falls back on its most common pattern, and that is where generic, templated pages come from. The loop: **ask a design question, find real products that already answered it, extract the decision (not the pixels), log it with proof, build from the log.**
 
-Sibling skills own the detail: [award-winning-reference-research](../award-winning-reference-research/) (award claims and scripts, section 4 for logging), [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-frame-breakdown](../reference-frame-breakdown/) (reels and video), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
+Sibling skills own the detail: [award-winning-reference-research](../award-winning-reference-research/) (award claims and scripts, section 4 for logging), [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
 
 ## 1. Ask a decision question, not a keyword
 
@@ -61,7 +61,7 @@ For each reference, write down only what transfers to a different brand:
    stagger), and what triggers it (load / scroll / hover / tap). Label
    motion judged from a static screenshot as **inferred** — photos cannot
    show motion.
-   For reels/video, use [reference-frame-breakdown](../reference-frame-breakdown/)
+   For reels/video, use [reference-to-video](../reference-to-video/) (frame-breakdown section)
    instead of guessing.
 6. **States** — loading, empty, error, retry, success. A reference that
    only shows the happy path teaches half a decision.
@@ -129,6 +129,6 @@ Where finds go: taste-matching references to the taste profile (technique only);
 | Citing a gallery thumbnail as "award-winning" | Verify on the gallery's own award page, dated (section 4) |
 | Treating a Dribbble shot as a shipped product | Label `concept`; prefer shipped screens for flow and state decisions |
 | Copying a reference's palette with purple or neon defaults | Extract colour roles; run the palette through [colour-systems](../colour-systems/SKILL.md) |
-| Presenting motion inferred from a screenshot as measured | Label `inferred`; use [reference-frame-breakdown](../reference-frame-breakdown/) for video |
+| Presenting motion inferred from a screenshot as measured | Label `inferred`; use [reference-to-video](../reference-to-video/) (frame-breakdown section) for video |
 | 20 references, no shortlist | 3-5, torn down, mapped to sections |
 | Starting a "free" trial to see more screens | Free sources only; paying is the user's decision |
