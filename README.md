@@ -11,7 +11,7 @@ MIT licensed. Free. Static files plus Node scripts, no paid services. Built by [
 *Also known as:* Ultra Web Developer, Ultra-Web-Developer, an AI web design skill pack, agent skills for Claude Code, Codex and Cursor, a free website builder toolkit, premium and award-level (Awwwards-style) web design, anti-AI-slop design rules, Framer Motion and GSAP animation, UI component library, website QA and security checklist.
 
 One free toolkit for designing and building premium websites with an AI coding
-agent: **45 skills** that teach the craft (design, build and tool skills), **20 production UI
+agent: **44 skills** that teach the craft (design, build and tool skills), **20 production UI
 components** you can drop in, **214 modern-web guides with a search
 CLI** that keep the code current, and a **workflow** that ties them together
 with an evidence gate before anything ships.
@@ -28,7 +28,7 @@ No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
 
 ## CLI
 
-The repo doubles as an npm package (`ultra-web-developer`, published; the package ships the 45 skills and the CLI, the components and guidance live in this repo) with a small zero-dependency CLI (Node 22+) that puts the skills into any project:
+The repo doubles as an npm package (`ultra-web-developer`, published; the package ships the 44 skills and the CLI, the components and guidance live in this repo) with a small zero-dependency CLI (Node 22+) that puts the skills into any project:
 
 ```bash
 npx ultra-web-developer list                                # every skill, with its one-line description
@@ -79,7 +79,7 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
 
 ## What's inside
 
-- **[skills/](skills/README.md)** - 45 self-contained skills. Each skill is a folder
+- **[skills/](skills/README.md)** - 44 self-contained skills. Each skill is a folder
   an agent (or a person) can read: `SKILL.md` with rules, numbers and reasons,
   runnable scripts, a working example and a pre-ship checklist. Start with
   [premium-website-playbook](skills/premium-website-playbook/) - it names the

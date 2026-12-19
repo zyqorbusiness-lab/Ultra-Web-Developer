@@ -30,7 +30,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 
 ### Folders
 
-- [skills/](skills/README.md): all 45 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
+- [skills/](skills/README.md): all 44 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
 - [components/](components/README.md): 20 ready-made animated components (plain HTML/CSS/JS). Use when: you need a new UI piece; start from one of these and customise it instead of writing from scratch.
 - **Before pushing:** check the exact range CI will receive, not the whole branch. Read the destination ref from the remote (`git ls-remote origin refs/heads/<branch>`) and resolve the commit you are sending (`git rev-parse HEAD`). Run `node tools/changelog-claim.mjs --range <remote-tip>..<candidate-tip>` before the full repo gate. For a new branch, use forty zeros for the remote tip so the checker uses its merge-base fallback. If the destination ref changes before you push, read it again and recheck the new range. For a scratch merge, record the exact base and head commits at the start. Check the scratch merge from its first parent to its merge commit, using both full SHAs. If main moves, rebuild the scratch merge and rerun the checks. The claim check has two scopes and only one of them is the local gate's: the gate judges origin/main..HEAD, while CI judges each commit against its own parent, so a follow-up commit that rewrites an earlier bullet passes locally and fails in CI every time - restore that bullet, do not edit it. Do not amend a bullet at all: the changelog is a log, so a follow-up gets its own line naming only the files that commit touches, which also leaves a record of what happened rather than of what someone wished had happened. Any change to a skill or a core doc also requires the generated output in the same commit: run `node tools/build-llms.mjs` and commit what it rewrites before you push, because a skill or doc edit that leaves `llms-full.txt` stale fails CI on a file the change never mentioned.
 - [NUMBERING.md](NUMBERING.md): the A-number and R-number allocator. Use when: before your first commit on a branch - reserve a block there, because `CHANGELOG.md` and `docs/ISSUE-REGISTER.md` are written by more than one workstream at a time and `tests/numbering.test.mjs` fails on a collision.
@@ -149,7 +149,7 @@ Motion is designed after the static layout reads well, and prototyped before it 
 
 Design is finished; now implement it. Output of this step: every page built from the Step 3 spec, with licensed real assets, matching the Figma prototype.
 
-- [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-frame-breakdown.
+- [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-to-video (frame-breakdown section).
 - [components/README.md](components/README.md): 20 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
 - [skills/asset-sources-and-licence-check/SKILL.md](skills/asset-sources-and-licence-check/SKILL.md) and [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts) and the licence check before anything ships.
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
@@ -213,9 +213,8 @@ Output of this step: the site shipped, search set up, and the hand-off kit in th
 
 For the owner's reel and short-promo work, not website builds.
 
-- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic.
+- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic; its frame-breakdown section studies a reference video frame by frame (the old reference-frame-breakdown skill, merged A431).
 - [skills/video-editing-reels/SKILL.md](skills/video-editing-reels/SKILL.md): the reference-first editing workflow and beat plans.
-- [skills/reference-frame-breakdown/SKILL.md](skills/reference-frame-breakdown/SKILL.md): break a reference video into frames and study them.
 - [skills/motion-graphics-blender/SKILL.md](skills/motion-graphics-blender/SKILL.md) and [skills/effectcraft-compositing/SKILL.md](skills/effectcraft-compositing/SKILL.md): real 3D objects in Blender, AE-style compositing in the free EffectCraft.
 - [skills/sound-design/SKILL.md](skills/sound-design/SKILL.md): which sound on which visual event, and a scripted mix.
 
@@ -322,7 +321,7 @@ Independent reads and searches run in parallel; dependent steps run in order. Re
 
 ## Layout
 
-- `skills/`: 45 self-contained design and build skills. Start with
+- `skills/`: 44 self-contained design and build skills. Start with
   `skills/premium-website-playbook/`.
 - `components/`: 20 reusable UI components (plain HTML/CSS/JS, keyboard,
   touch, reduced motion handled). Start from one before writing from scratch.
@@ -3218,7 +3217,7 @@ Upstream: https://github.com/emilkowalski/skills (MIT, 21 sub-skills; its HEAD o
 
 ---
 name: figma-to-code-workflow
-description: Handoff from a Figma file (or any design file) to code without drift: the Figma-side steps (Dev Mode, ready-for-dev frames, variable details with modes and alias chains, code snippets, asset export, checked against Figma Help on 8 Dec 2026), the export checklist (tokens, states, breakpoints, assets), static parity checks and the delta log. Motion comparison against a video lives in reference-frame-breakdown and reference-to-video. Not run on a real Figma file.
+description: Handoff from a Figma file (or any design file) to code without drift: the Figma-side steps (Dev Mode, ready-for-dev frames, variable details with modes and alias chains, code snippets, asset export, checked against Figma Help on 8 Dec 2026), the export checklist (tokens, states, breakpoints, assets), static parity checks and the delta log. Motion comparison against a video lives in reference-to-video (its frame-breakdown section). Not run on a real Figma file.
 when_to_use: "build this Figma design", a client or designer hands over a Figma file, a built page drifts from its mockup, before any build that has a design file
 license: MIT (text). Sources credited in CREDITS.md.
 version: 2.0.0
@@ -3227,7 +3226,7 @@ version: 2.0.0
 # Design file to code, without unrecorded deltas
 
 A design file is a promise; the browser is where it gets audited. Most "it doesn't look like the design" fights are unrecorded deltas: a token that never reached code, a hover state nobody exported. This skill closes them with an export, a build, a parity check and a delta log.
-It has not been run on a real Figma file; the Figma steps below are read from Figma Help, not tried. The motion half (frame-by-frame against a reference video) is not here: use [reference-frame-breakdown](../reference-frame-breakdown/SKILL.md) and [reference-to-video](../reference-to-video/SKILL.md).
+It has not been run on a real Figma file; the Figma steps below are read from Figma Help, not tried. The motion half (frame-by-frame against a reference video) is not here: use [reference-to-video](../reference-to-video/SKILL.md) (its frame-breakdown section).
 
 ```
 design file -> export (tokens, states, breakpoints, assets) -> build -> static parity -> delta log -> fix -> WORKFLOW Phase 9
@@ -6449,7 +6448,7 @@ node skills/premium-website-playbook/scripts/route.mjs --step copy --tier premiu
 node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 26 skills present, named, linked; start commands exist
 ```
 
-**Context discipline.** This repo has 45 skills and 270+ guides (markdown files under `skills/` and `docs/`, counted 10 Dec 2026); no agent should hold them all at once.
+**Context discipline.** This repo has 44 skills and 270+ guides (markdown files under `skills/` and `docs/`, counted 10 Dec 2026); no agent should hold them all at once.
 Work one step at a time: ask `route.mjs --step <id>` for the step you are on, open only the 1-2 skills
 it names, and do not open the next skill until the current gate has passed. Query the guidance CLI one
 pattern at a time (`npm run guidance -- search "..."`), never in bulk. If a build loses track of which
@@ -7100,84 +7099,6 @@ Exit code `0` = PASS, `1` = FAIL, `2` = the harness itself could not run (bad pa
 - `checklist.md` — what "done" means, including the human checks the harness cannot do.
 
 
-======== skills/reference-frame-breakdown/SKILL.md ========
-
----
-name: reference-frame-breakdown
-description: Break a reference video into per-second 60 fps frame sheets, measured cuts, flashes, motion and colours, and a study sheet to fill (effect, animation, easing, text, font, colour, glow, background, subject, b-roll, transition, camera, sfx) before editing anything. One tool, kit/ref_breakdown.py in reference-to-video.
-when_to_use: before any edit that follows a reference reel / Pinterest video; "analyse this reel frame by frame", "what effects are in this video", "study this hero clip"
-license: MIT
-version: 2.0.0
----
-
-# Reference frame breakdown
-
-The method: sample every second of the reference at 60 frames, then read each frame for what is happening: effects, animation and when it starts, text, colour, glow, background, subject, b-roll.
-
-One tool: `skills/reference-to-video/kit/ref_breakdown.py` (a local file or a link; ffmpeg, numpy, Pillow). The earlier lightweight extractor was removed on 8 Dec 2026 so there is one owner and one output format.
-
-For a web-design clip (a hero video, a scroll sequence) add `--start S --end S` to study only the moment you need; a 24 or 30 fps source is sampled at 60 fps and repeats are marked `=`, so only the unique frames count.
-
-Test, 8 Dec 2026: a synthetic 3 s clip (black, white, brown, 1 s each, 30 fps, 540x960) first reported 0 cuts. Cause: the cut threshold scaled with the median frame difference, which on a clip made only of cuts is the cut itself. Capped at 40 in `ref_breakdown.py`; the rerun reports cuts at t=1 and t=2 and 3 unique frames. Known limit: the cut test also needs a colour-histogram change above 0.28, so a cut between two colours of the same brightness and similar hue can still be missed. Never trust "0 cuts" alone; look at the sheets.
-
-## Commands
-
-```
-python3 kit/ref_breakdown.py <instagram|pinterest|youtube link or file> -o refs_breakdown/<ref> [--title "..."]
-python3 kit/ref_breakdown.py <file> -o refs_breakdown/<ref> --frames-at 5.0-5.6   # full-size frames of one moment
-python3 kit/ref_breakdown.py md refs_breakdown/<ref>      # rewrite breakdown.md after filling the json
-python3 kit/ref_breakdown.py check refs_breakdown/<ref>   # filled seconds, pins per category, make_it_ours count
-```
-
-(paths relative to `skills/reference-to-video/`)
-
-Output: `sheets/sec_NNN.jpg` (60 thumbnails = 1 second, time + frame number on each; "=" = repeated frame of a 25/30 fps
-source, not new information; red box = cut; yellow = flash), `motion_graph.png` (motion per frame, cuts, flashes,
-animation start→end shaded, audio onsets, dominant colours per second), `breakdown.json` + `breakdown.md` (measured facts
-filled: cuts, motion, easing guess, colours with a banned purple/blue/cyan flag, sfx hits; empty fields for your eyes).
-Raw frames never touch the disk; it stops if less than 1.5 GB is free. Needs python3, numpy, pillow, ffmpeg (+ yt-dlp for links).
-
-## The study itself
-
-Do:
-1. Open EVERY sheet, or the contact sheet. For every second fill effect, animation, easing, text, font, text_colour,
-   glow (yes/no/how much), background, subject, broll, transition, camera,
-   sfx, pin_ref. Fill the main events (cuts, transitions, pops).
-   **Animation is three facts, not one:** what moves, how it moves
-   (direction, distance, duration, easing feel), and what triggers it
-   (load, scroll, hover, cut, beat). House rule. Anything you
-   did not see move is labelled *inference* — a still cannot prove motion.
-2. Write `summary` (structure, rhythm, text system, colour, sound, b-roll tricks). Mark banned colours as SKIP.
-3. Write `make_it_ours` (≥ 3 changes) and log Pinterest pins per category in `pinterest_sources` (pin_download.py does it).
-4. List the folder in the project's shots.json `refs` and `breakdowns`; qc.py F11-F13 check all of this.
-
-Worked example (every second filled): `kit/examples/ref8_breakdown/` — ref8 is 30 fps, 1,968 frames sampled, 926 real,
-7 cuts, 32 animation segments; scene changes are moves (push-down to a phone set 5.05 s, zoom into the phone 19.5 s,
-spin-blur 23.7 s, light-leak burn 26.6 s).
-
-## How much did you actually look?
-The tool measures every one of the 60 frames per second (motion, flashes, colours, audio hits); a person or model cannot
-usefully view 60 sheets of 60 thumbnails per reel, and saying so is the honest part. What worked for 9 references in one pass:
-1. Run the tool, then view a 2 fps contact sheet (one frame every 0.5 s, 30 frames per sheet) per reference and write the
-   per-segment fields once (effect, animation, text, font, colour, glow, background, subject, b-roll, transition, camera, sfx).
-2. Merge the segment text into every per-second row and every event row by script, so `ref_breakdown.py check` passes - and
-   put a `viewed` flag on each row: "sampled every 0.5 s; 60 fps motion/colour/audio measured by the tool; frames between
-   samples NOT individually viewed". Open any 0.5 s window at full size with `--frames-at A-B` when the detail matters.
-3. The cut counter is thresholded and undercounts soft transitions (a reference of 12 blur-swaps read 0 cuts). Trust your eyes
-   for transitions, the graph for timing.
-4. A reference in a banned palette (cyan, blue neon, purple/violet) is still broken down - the motion is the lesson - but every
-   take/skip says SKIP for the colour and the make_it_ours rows name the replacement palette.
-5. A breakdown whose viewing density was not recorded is shipped with that stated, never upgraded silently.
-6. Ship breakdown.md + breakdown.json + motion_graph.png; do not ship the sheets (they are third-party frames and ~13 MB each).
-   Same for the sheets: `sheets/` and `motion_graph.png` are frames of other people's videos, so they stay in the project folder and are not committed (the 8 Dec 2026 decision to keep screenshots covers screenshots of reference sites, not video frames).
-
-## Files
-
-| File | What |
-|---|---|
-| `../reference-to-video/kit/ref_breakdown.py` | Full 60 fps measured breakdown (motion, colours, audio). Use for rebuilds. |
-
-
 ======== skills/reference-research/SKILL.md ========
 
 ---
@@ -7193,7 +7114,7 @@ version: 3.0.0
 
 An agent with no reference falls back on its most common pattern, and that is where generic, templated pages come from. The loop: **ask a design question, find real products that already answered it, extract the decision (not the pixels), log it with proof, build from the log.**
 
-Sibling skills own the detail: [award-winning-reference-research](../award-winning-reference-research/) (award claims and scripts, section 4 for logging), [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-frame-breakdown](../reference-frame-breakdown/) (reels and video), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
+Sibling skills own the detail: [award-winning-reference-research](../award-winning-reference-research/) (award claims and scripts, section 4 for logging), [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
 
 ## 1. Ask a decision question, not a keyword
 
@@ -7243,7 +7164,7 @@ For each reference, write down only what transfers to a different brand:
    stagger), and what triggers it (load / scroll / hover / tap). Label
    motion judged from a static screenshot as **inferred** — photos cannot
    show motion.
-   For reels/video, use [reference-frame-breakdown](../reference-frame-breakdown/)
+   For reels/video, use [reference-to-video](../reference-to-video/) (frame-breakdown section)
    instead of guessing.
 6. **States** — loading, empty, error, retry, success. A reference that
    only shows the happy path teaches half a decision.
@@ -7311,7 +7232,7 @@ Where finds go: taste-matching references to the taste profile (technique only);
 | Citing a gallery thumbnail as "award-winning" | Verify on the gallery's own award page, dated (section 4) |
 | Treating a Dribbble shot as a shipped product | Label `concept`; prefer shipped screens for flow and state decisions |
 | Copying a reference's palette with purple or neon defaults | Extract colour roles; run the palette through [colour-systems](../colour-systems/SKILL.md) |
-| Presenting motion inferred from a screenshot as measured | Label `inferred`; use [reference-frame-breakdown](../reference-frame-breakdown/) for video |
+| Presenting motion inferred from a screenshot as measured | Label `inferred`; use [reference-to-video](../reference-to-video/) (frame-breakdown section) for video |
 | 20 references, no shortlist | 3-5, torn down, mapped to sections |
 | Starting a "free" trial to see more screens | Free sources only; paying is the user's decision |
 
@@ -7320,8 +7241,8 @@ Where finds go: taste-matching references to the taste profile (technique only);
 
 ---
 name: reference-to-video
-description: Make a premium vertical reel from any reference or topic with the Zyqor Motion Kit — Pinterest first for everything (refs + actual files), 60 fps frame breakdown of the reference, make it ours (3+ changes), EffectCraft text/effects (never Blender text), ref8 kinetic captions, glow off, no AI colours, QC gate F1-F15.
-when_to_use: "make a video like this reel", "copy this style", "edit my reel", "use this reference", any short vertical video
+description: Make a premium vertical reel from any reference or topic with the Zyqor Motion Kit — Pinterest first for everything (refs + actual files), 60 fps frame breakdown of the reference (the reference-frame-breakdown method, merged here in A431), make it ours (3+ changes), EffectCraft text/effects (never Blender text), ref8 kinetic captions, glow off, no AI colours, QC gate F1-F15. Also the frame-by-frame study on its own: per-second sheets, measured cuts, flashes, motion, colours and the study sheet to fill before editing anything.
+when_to_use: "make a video like this reel", "copy this style", "edit my reel", "use this reference", any short vertical video; and before any edit that follows a reference reel / Pinterest video: "analyse this reel frame by frame", "what effects are in this video", "study this hero clip"
 license: MIT (text + code). References stay links; downloaded pin media stays in the user's project, never in this repo.
 version: 1.0.0
 ---
@@ -7344,7 +7265,7 @@ Each step has a gate; do not start the next step until it is true.
    Gate: `assets/pinterest/assets_log.json` has a pin for all 6 categories. Needs a signed-in browser session for Pinterest; search examples per category: music "lofi beat reel", sfx "whoosh sound effect", b-roll "<topic> b roll", effect "light leak overlay", background "paper texture background". Skip pins that are purple, violet, blue neon or cyan glow: learn the motion, never the palette. A pin is "reviewed" only when its cover was seen; say so.
 2. **60 fps breakdown** of every reference — `python3 kit/ref_breakdown.py <link|file> -o refs_breakdown/<ref>`; open every
    per-second sheet, fill every second in `breakdown.json`. Gate: `ref_breakdown.py check` → all seconds filled.
-   Skill: `reference-frame-breakdown`.
+   Method: the "Reference frame breakdown" section below (merged from the old reference-frame-breakdown skill, A431).
 3. **Make it ours** — keep structure/timing, change ≥ 3 visible things (palette preset, transition idea, text/layout,
    b-roll angle, set, sound) in `make_it_ours`.
 4. **Edit** — `python3 kit/ec_reel.py shots.json` (EffectCraft via `kit/templates/ec_kinetic/zq_lib.jsx`; app screens
@@ -7365,9 +7286,77 @@ A 12-row sample of reference links: `kit/REFERENCE_LINKS.csv` (`get_references.p
 
 Past lessons (face-lock, word-behind-head, kit portability) and the old changelog: `kit/LESSONS.md`.
 
-## Reels routing: which of the six reels skills owns the job
+## Reference frame breakdown (merged from reference-frame-breakdown, A431)
+
+
+The method: sample every second of the reference at 60 frames, then read each frame for what is happening: effects, animation and when it starts, text, colour, glow, background, subject, b-roll.
+
+One tool: `skills/reference-to-video/kit/ref_breakdown.py` (a local file or a link; ffmpeg, numpy, Pillow). The earlier lightweight extractor was removed on 8 Dec 2026 so there is one owner and one output format.
+
+For a web-design clip (a hero video, a scroll sequence) add `--start S --end S` to study only the moment you need; a 24 or 30 fps source is sampled at 60 fps and repeats are marked `=`, so only the unique frames count.
+
+Test, 8 Dec 2026: a synthetic 3 s clip (black, white, brown, 1 s each, 30 fps, 540x960) first reported 0 cuts. Cause: the cut threshold scaled with the median frame difference, which on a clip made only of cuts is the cut itself. Capped at 40 in `ref_breakdown.py`; the rerun reports cuts at t=1 and t=2 and 3 unique frames. Known limit: the cut test also needs a colour-histogram change above 0.28, so a cut between two colours of the same brightness and similar hue can still be missed. Never trust "0 cuts" alone; look at the sheets.
+
+### Commands
+
+```
+python3 kit/ref_breakdown.py <instagram|pinterest|youtube link or file> -o refs_breakdown/<ref> [--title "..."]
+python3 kit/ref_breakdown.py <file> -o refs_breakdown/<ref> --frames-at 5.0-5.6   # full-size frames of one moment
+python3 kit/ref_breakdown.py md refs_breakdown/<ref>      # rewrite breakdown.md after filling the json
+python3 kit/ref_breakdown.py check refs_breakdown/<ref>   # filled seconds, pins per category, make_it_ours count
+```
+
+(paths relative to `skills/reference-to-video/`)
+
+Output: `sheets/sec_NNN.jpg` (60 thumbnails = 1 second, time + frame number on each; "=" = repeated frame of a 25/30 fps
+source, not new information; red box = cut; yellow = flash), `motion_graph.png` (motion per frame, cuts, flashes,
+animation start→end shaded, audio onsets, dominant colours per second), `breakdown.json` + `breakdown.md` (measured facts
+filled: cuts, motion, easing guess, colours with a banned purple/blue/cyan flag, sfx hits; empty fields for your eyes).
+Raw frames never touch the disk; it stops if less than 1.5 GB is free. Needs python3, numpy, pillow, ffmpeg (+ yt-dlp for links).
+
+### The study itself
+
+Do:
+1. Open EVERY sheet, or the contact sheet. For every second fill effect, animation, easing, text, font, text_colour,
+   glow (yes/no/how much), background, subject, broll, transition, camera,
+   sfx, pin_ref. Fill the main events (cuts, transitions, pops).
+   **Animation is three facts, not one:** what moves, how it moves
+   (direction, distance, duration, easing feel), and what triggers it
+   (load, scroll, hover, cut, beat). House rule. Anything you
+   did not see move is labelled *inference* — a still cannot prove motion.
+2. Write `summary` (structure, rhythm, text system, colour, sound, b-roll tricks). Mark banned colours as SKIP.
+3. Write `make_it_ours` (≥ 3 changes) and log Pinterest pins per category in `pinterest_sources` (pin_download.py does it).
+4. List the folder in the project's shots.json `refs` and `breakdowns`; qc.py F11-F13 check all of this.
+
+Worked example (every second filled): `kit/examples/ref8_breakdown/` — ref8 is 30 fps, 1,968 frames sampled, 926 real,
+7 cuts, 32 animation segments; scene changes are moves (push-down to a phone set 5.05 s, zoom into the phone 19.5 s,
+spin-blur 23.7 s, light-leak burn 26.6 s).
+
+### How much did you actually look?
+The tool measures every one of the 60 frames per second (motion, flashes, colours, audio hits); a person or model cannot
+usefully view 60 sheets of 60 thumbnails per reel, and saying so is the honest part. What worked for 9 references in one pass:
+1. Run the tool, then view a 2 fps contact sheet (one frame every 0.5 s, 30 frames per sheet) per reference and write the
+   per-segment fields once (effect, animation, text, font, colour, glow, background, subject, b-roll, transition, camera, sfx).
+2. Merge the segment text into every per-second row and every event row by script, so `ref_breakdown.py check` passes - and
+   put a `viewed` flag on each row: "sampled every 0.5 s; 60 fps motion/colour/audio measured by the tool; frames between
+   samples NOT individually viewed". Open any 0.5 s window at full size with `--frames-at A-B` when the detail matters.
+3. The cut counter is thresholded and undercounts soft transitions (a reference of 12 blur-swaps read 0 cuts). Trust your eyes
+   for transitions, the graph for timing.
+4. A reference in a banned palette (cyan, blue neon, purple/violet) is still broken down - the motion is the lesson - but every
+   take/skip says SKIP for the colour and the make_it_ours rows name the replacement palette.
+5. A breakdown whose viewing density was not recorded is shipped with that stated, never upgraded silently.
+6. Ship breakdown.md + breakdown.json + motion_graph.png; do not ship the sheets (they are third-party frames and ~13 MB each).
+   Same for the sheets: `sheets/` and `motion_graph.png` are frames of other people's videos, so they stay in the project folder and are not committed (the 8 Dec 2026 decision to keep screenshots covers screenshots of reference sites, not video frames).
+
+### Files
+
+| File | What |
+|---|---|
+| `kit/ref_breakdown.py` | Full 60 fps measured breakdown (motion, colours, audio). Use for rebuilds. |
+
+## Reels routing: which of the five reels skills owns the job
 This skill is the door for reel work; the others are chapters, not rivals.
-- Study the reference frame by frame first: [reference-frame-breakdown](../reference-frame-breakdown/SKILL.md) (its tool is `kit/ref_breakdown.py` here).
+- Study the reference frame by frame first: the "Reference frame breakdown" section below (its tool is `kit/ref_breakdown.py` here).
 - Edit pacing, captions and cuts: [video-editing-reels](../video-editing-reels/SKILL.md).
 - Sound on each visual event, mix levels: [sound-design](../sound-design/SKILL.md).
 - Real 3D objects and hero renders: [motion-graphics-blender](../motion-graphics-blender/SKILL.md).
@@ -10107,7 +10096,7 @@ Owner feedback: an edit that was technically complete was rejected because it lo
 ## 1. Workflow
 1. **Topic and format** in one line ("16 s promo, music only, concept product").
 2. **References**: the owner's reels plus 3-5 Pinterest references for the topic. Pick the closest in format, not the prettiest. Log pin URL, creator and licence for every asset taken.
-3. **Measure, do not describe**: `kit/ref_breakdown.py` gives cuts, motion, colours and audio onsets per second ([reference-frame-breakdown](../reference-frame-breakdown/SKILL.md)).
+3. **Measure, do not describe**: `kit/ref_breakdown.py` gives cuts, motion, colours and audio onsets per second ([reference-to-video](../reference-to-video/SKILL.md), frame-breakdown section).
 4. **Beat plan with timestamps** before any render: every 0.4-1.0 s something changes (camera move, type slam, UI action, caption, sfx).
 5. **Build** with the kit (text and effects in EffectCraft, real 3D only for an object the story needs: [motion-graphics-blender](../motion-graphics-blender/SKILL.md)), then sound.
 6. **QA** (section 5) and fix before anyone sees it.

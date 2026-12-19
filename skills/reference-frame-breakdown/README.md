@@ -1,14 +1,9 @@
-# reference-frame-breakdown
+# reference-frame-breakdown (merged, redirect stub)
 
-Break a reference video into per-second 60 fps frame sheets, measured cuts, flashes, motion and colours, and a study sheet to fill (effect, animation, easing, text, font, colour, glow, background, subject, b-roll, transition, camera, sfx) before editing anything. One tool, kit/ref_breakdown.py in reference-to-video.
+This skill merged into [reference-to-video](../reference-to-video/SKILL.md) in A431 (R-90, first of six planned
+skill merges). The frame-by-frame method now lives in that skill's "Reference frame breakdown" section, beside
+the tool it always used, `kit/ref_breakdown.py`. Nothing was dropped: the method text moved verbatim.
 
-Use when: before any edit that follows a reference reel / Pinterest video; "analyse this reel frame by frame", "what effects are in this video", "study this hero clip
-
-Start with [SKILL.md](SKILL.md); it is the method, this page is only the door.
-
-## In this folder
-
-- `LICENSE`
-- `SKILL.md`
-
-Licence: MIT. Credits in CREDITS.md where present.
+This folder is a redirect stub for one release so old links land somewhere true. It is not a skill any more:
+there is no SKILL.md here, the skill count does not include it, and `ultra list` / `ultra install` skip it.
+LICENSE and CREDITS.md stay for provenance until the stub itself is removed.

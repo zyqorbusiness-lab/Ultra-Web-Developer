@@ -42,7 +42,6 @@ Goal: HTML/CSS "3D" promos look cheap next to reference reels (real 3D + After E
 | [`motion-graphics-blender`](motion-graphics-blender/) | Real 3D from Python, headless on a CPU: a product hero and podium with GLB export, a tilted device with a screen recording and a camera that zooms to every click, and a soft-3D floating world (3D objects only; text goes to effectcraft-compositing). Render settings measured (Cycles ~4 s/frame at 75 %). |
 | [`effectcraft-compositing`](effectcraft-compositing/) | Reel effects with ffmpeg filters first (glow, RGB split, grain, vignette, whip, flash, xfade, speed ramp, light leak; each run clean), plus EffectCraft JSX comps as an optional second engine. |
 | [`sound-design`](sound-design/) | Which sound on which visual event, lead times, levels, 2.4–2.9 hits/s for promos, music drop sync, ducking, −14 LUFS / −1 dBTP; `sfx_mix.py`, `master_mix.sh`, `clean_voice.sh`. |
-| [`reference-frame-breakdown`](reference-frame-breakdown/) | Break a reference video into 60 frames per second and write down, for every second: effect, animation + easing, text, font, colour, glow, background, subject, b-roll, transition, camera and sfx - before editing anything. |
 
 ## Process and delivery (5 skills, 4 added 30 Oct 2026, gravitas-thinking 19 Nov 2026)
 
@@ -68,7 +67,7 @@ The house taste made explicit plus review tooling so an agent can check its own 
 | [`anti-ui-slop`](anti-ui-slop/) | Countable tells (template heroes, repeated section skeletons, identical fade-ups, colour and surface defaults, filler and invented proof, happy-path-only states), each with a count method; says which ones taste-skill's gate enforces and which are eye-only. |
 | [`reference-research`](reference-research/) | Free reference loop: ask a decision question, find shipped sites and app screens, extract the decision, log a reference card with URL and date, choose 3 to 5. Free sources only. |
 | [`emil-design-engineering`](emil-design-engineering/) | Three sub-skills from Emil Kowalski's design-engineering pack (vendored, MIT): UI polish and animation decisions, frame-drop diagnosis, layout-shift hunting (runnable script). |
-| [`figma-to-code-workflow`](figma-to-code-workflow/) | Design file to code without drift: Figma Dev Mode steps (from Figma Help, not run on a real file), export checklist, static parity checks, delta log. Motion comparison lives in reference-frame-breakdown. |
+| [`figma-to-code-workflow`](figma-to-code-workflow/) | Design file to code without drift: Figma Dev Mode steps (from Figma Help, not run on a real file), export checklist, static parity checks, delta log. Motion comparison lives in reference-to-video (frame-breakdown section). |
 | [`vercel-web-design-guidelines`](vercel-web-design-guidelines/) | Review UI code against Vercel's Web Interface Guidelines: inlined top-20 checklist (keyboard/focus, forms, motion, content, state) plus the full bundled rules as authority. |
 
 ## Tools and techniques

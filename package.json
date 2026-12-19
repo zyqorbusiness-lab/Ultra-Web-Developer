@@ -1,7 +1,7 @@
 {
   "name": "ultra-web-developer",
   "version": "2.0.1",
-  "description": "Zyqor Studio's website-building toolkit: 45 skills + the ultra CLI in this package; the 20 UI components, vendored Modern Web Guidance and evidence-driven build workflow live in the GitHub repo.",
+  "description": "Zyqor Studio's website-building toolkit: 44 skills + the ultra CLI in this package; the 20 UI components, vendored Modern Web Guidance and evidence-driven build workflow live in the GitHub repo.",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
