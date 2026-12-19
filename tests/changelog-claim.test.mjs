@@ -525,3 +525,31 @@ test('removing conflict markers left between bullets is not a new claim', () => 
   const r = runTool(d);
   assert.equal(r.status, 0, 'only the new bullet is a claim: ' + (r.stdout || '') + (r.stderr || ''));
 });
+
+// The allocator in NUMBERING.md tells a branch to move its number when a parallel branch already owns the block. Doing
+// that used to fail the check twice over: the parent's bullet read as deleted, and the renamed one read as a new claim
+// whose paths were not in the pushed range. A renumber keeps the words and the declared paths, so it claims nothing new.
+test('a bullet renumbered by the allocator is carried, not dropped and not a new claim', () => {
+  const { d, g } = repo();
+  const range = (r) => spawnSync('node', [TOOL, '--range', r], { cwd: d, encoding: 'utf8' });
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 a.txt: make the fixture say why it failed\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'first']).status, 0);
+  const base = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: d, encoding: 'utf8' }).stdout.trim();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A933 a.txt: make the fixture say why it failed\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'renumber']).status, 0);
+  const r = range(`${base}..HEAD`);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('a renumber that also changes the declared paths is a new claim and must name a file the range touches', () => {
+  const { d, g } = repo();
+  const range = (r) => spawnSync('node', [TOOL, '--range', r], { cwd: d, encoding: 'utf8' });
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A900 a.txt: make the fixture say why it failed\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'first']).status, 0);
+  const base = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: d, encoding: 'utf8' }).stdout.trim();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A933 b.txt: make the fixture say why it failed\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'renumber and retarget']).status, 0);
+  const r = range(`${base}..HEAD`);
+  assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stderr, /names b\.txt but the change set does not touch it/);
+});
