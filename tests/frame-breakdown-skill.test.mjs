@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(ROOT, 'skills/reference-frame-breakdown/SKILL.md'), 'utf8');
+const skill = readFileSync(join(ROOT, 'skills/reference-to-video/SKILL.md'), 'utf8');
 const kit = join(ROOT, 'skills/reference-to-video/kit');
 
 test('the single owning tool exists and keeps the 8 Dec cut-threshold fix', () => {
@@ -51,4 +51,12 @@ test('qc.py still gates the breakdown work (F11-F13)', () => {
   assert.match(qc, /F13/, 'qc.py F13 (make_it_ours) lost');
   assert.ok(existsSync(join(kit, 'pin_download.py')), 'pin_download.py missing');
   assert.match(skill, /qc\.py F11-F13 check all of this/, 'skill pointer to F11-F13 lost');
+});
+
+test('R-90 merge: the old folder is a redirect stub, not a skill', () => {
+  assert.ok(!existsSync(join(ROOT, 'skills/reference-frame-breakdown/SKILL.md')), 'stub regained a SKILL.md');
+  const stub = readFileSync(join(ROOT, 'skills/reference-frame-breakdown/README.md'), 'utf8');
+  assert.match(stub, /redirect stub/i);
+  assert.match(stub, /reference-to-video/);
+  assert.match(skill, /## Reference frame breakdown \(merged from reference-frame-breakdown, A451\)/);
 });

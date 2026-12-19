@@ -41,7 +41,7 @@ test('the delta-log contract stays', () => {
 });
 
 test('sibling links and the Figma Help sources resolve', () => {
-  for (const p of ['skills/reference-frame-breakdown/SKILL.md', 'skills/reference-to-video/SKILL.md', 'skills/build-spec-and-storyboard/SKILL.md', 'skills/imagery-assets-licensing/SKILL.md', 'skills/model-optimisation-phone/SKILL.md', 'skills/colour-systems/scripts/palette.mjs']) {
+  for (const p of ['skills/reference-to-video/SKILL.md', 'skills/build-spec-and-storyboard/SKILL.md', 'skills/imagery-assets-licensing/SKILL.md', 'skills/model-optimisation-phone/SKILL.md', 'skills/colour-systems/scripts/palette.mjs']) {
     assert.ok(existsSync(join(ROOT, p)), `missing ${p}`);
   }
   const urls = skill.match(/https:\/\/help\.figma\.com\/hc\/en-us\/articles\/\d+-[A-Za-z-]+/g);
