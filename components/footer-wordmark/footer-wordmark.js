@@ -19,7 +19,9 @@ export function footerWordmark(root) {
 
   const mark = root.querySelector('.fw-mark');
   if (mark && !mark.dataset.split) {
-    const word = mark.textContent.trim(); mark.setAttribute('aria-label', word); mark.textContent = ''; mark.dataset.split = '1';
+    // role=img: aria-label on a plain div is ignored, and the letters below are aria-hidden,
+    // so without it the word vanished for screen readers.
+    const word = mark.textContent.trim(); mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', word); mark.textContent = ''; mark.dataset.split = '1';
     [...word].forEach((ch, i) => { const s = document.createElement('span'); s.className = 'fw-l'; s.textContent = ch; s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true'); mark.append(s); });
   }
 

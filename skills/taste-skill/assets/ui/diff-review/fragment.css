@@ -64,7 +64,7 @@
   transition: background-color 240ms var(--u-ease);
 }
 .ui-diff__ln > i {
-  font-style: normal; font-size: 11px; text-align: right; padding-right: 10px; color: var(--u-muted); background: var(--d-ctx-gut);
+  font-style: normal; font-size: 12px; text-align: right; padding-right: 10px; color: var(--u-muted); background: var(--d-ctx-gut);
   user-select: none; transition: background-color 240ms var(--u-ease), color 240ms var(--u-ease);
 }
 .ui-diff__code { position: relative; padding: 0 14px 0 20px; white-space: pre; overflow: hidden; }
@@ -171,9 +171,9 @@
   .ui-diff > * { --d-gut: 26px; }
   .ui-diff .ui-diff__repo, .ui-diff .ui-diff__slash, .ui-diff .ui-diff__bar, .ui-diff .ui-diff__fold, .ui-diff .ui-diff__sig { display: none; }
   .ui-diff .ui-diff__head { height: 36px; padding-left: 12px; }
-  .ui-diff .ui-diff__hunk { height: 24px; font-size: 11px; line-height: 24px; padding-left: 12px; }
+  .ui-diff .ui-diff__hunk { height: 24px; font-size: 12px; line-height: 24px; padding-left: 12px; }
   /* 11/16 rows; one gutter (the new number, the old one on a removed line), so the code keeps its width */
-  .ui-diff .ui-diff__ln { grid-template-columns: var(--d-gut) minmax(0, 1fr); font-size: 11px; line-height: 16px; }
+  .ui-diff .ui-diff__ln { grid-template-columns: var(--d-gut) minmax(0, 1fr); font-size: 12px; line-height: 16px; }
   .ui-diff .ui-diff__ln > i { grid-column: 1; grid-row: 1; padding-right: 8px; }
   .ui-diff .ui-diff__ln > i:first-child { visibility: hidden; z-index: 1; }
   .ui-diff .ui-diff__ln:has(> i:nth-child(2):empty) > i:first-child { visibility: visible; }
