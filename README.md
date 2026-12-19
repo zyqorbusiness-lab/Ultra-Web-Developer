@@ -28,7 +28,7 @@ No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
 
 ## CLI
 
-The repo doubles as an npm package (`ultra-web-developer`, published; the package ships the 44 skills and the CLI, the components and guidance live in this repo) with a small zero-dependency CLI (Node 22+) that puts the skills into any project:
+The repo doubles as an npm package (`ultra-web-developer`). npm's latest is 2.0.1, published 10 December 2026; this tree has moved past it, so an `npx` install gets the package as it stood at that release, not the skills in this repo. The package carries a small zero-dependency CLI (Node 22+) that puts the skills into any project:
 
 ```bash
 npx ultra-web-developer list                                # every skill, with its one-line description
