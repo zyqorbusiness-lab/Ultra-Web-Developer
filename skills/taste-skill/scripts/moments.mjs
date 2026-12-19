@@ -175,6 +175,9 @@ export function pageKind(v) {
 export const isOther = page => OTHER.includes(page);
 // the live WebGL contexts the page already spends besides a moment: the scene, the effects, the rest
 // and the moments that scene keeps off its page (its meta avoidMoments in assets/scenes/index.json: its twins and the ones that fight it)
+/**
+ * @param {{ scene?: string | null, effects?: any[], contexts?: number }} [opts]
+ */
 export function pageContexts({ scene, effects = [], contexts = 0 } = {}) {
   let n = Math.max(0, +contexts || 0);
   const notes = [];
@@ -190,6 +193,10 @@ export function pageContexts({ scene, effects = [], contexts = 0 } = {}) {
   n += effects.length;
   return { n, notes, avoid };
 }
+/**
+ * @param {any[]} moments
+ * @param {{ count?: number, seed?: string | number, history?: any[], exclude?: any[], kinds?: any, fits?: any, photo?: boolean, page?: string, used?: number }} [opts]
+ */
 export function deal(moments, { count = 1, seed, history = [], exclude = [], kinds, fits, photo = false, page, used: spent = 0 } = {}) {
   seed = seed != null ? String(seed) : crypto.randomBytes(4).toString('hex');
   const rand = rng(seed);

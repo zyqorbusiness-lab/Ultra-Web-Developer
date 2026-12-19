@@ -152,7 +152,9 @@ const hslRgb = (body) => {
 };
 const hex = (s) => { const str = String(s); const m = str.match(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b/i); if (m) { const h = m[1]; if (h.length === 4 || h.length === 8) { if (parseInt(h.length === 4 ? h[3] + h[3] : h.slice(6), 16) < 255) return null; } if (h.length === 3 || h.length === 4) { const b = h.slice(0, 3); return [0, 1, 2].map((i) => parseInt(b[i] + b[i], 16)); } return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); } const hsl = str.match(/hsla?\(([^)]*)\)/i); if (hsl) return hslRgb(hsl[1]); const r = str.match(/rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)/i); return r ? [ch(r[1]), ch(r[2]), ch(r[3])] : null; };
 const solid = (s) => { s = String(s ?? ''); if (/var\(|color-mix\(|gradient\(|url\(/i.test(s)) return null; const r = s.match(/rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i); if (r) { const a = r[4]; if (a !== undefined && (String(a).endsWith('%') ? parseFloat(a) < 100 : parseFloat(a) < 1)) return null; return [ch(r[1]), ch(r[2]), ch(r[3])]; } return hex(s); };
+/** @type {(c: number[]) => number} */
 const hue = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
+/** @type {(c: number[]) => number} */
 const sat = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -336,7 +338,10 @@ export const RULES = [
           const own = blocks.filter((b) => new RegExp('\\.' + c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])').test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).filter((v) => v !== null);
           if (!own.length) continue;
           const units = Math.min(...own), rendered = units * scale;
-          if (rendered < LABEL_FLOOR) out.push({ detail: `".${c}": ${units} user units in a ${el.vbw}-wide viewBox drawn ${Math.round(w)}px wide renders at about ${rendered.toFixed(1)}px (labels ${LABEL_FLOOR}px or more)` });
+          // The SVG branch reports without a sev on purpose: the caller treats a missing sev as a warning, and the
+          // rule's own FAIL threshold applies to CSS text, not to a size inferred from a viewBox. The cast keeps that
+          // runtime shape while the list is typed from the CSS branch above.
+          if (rendered < LABEL_FLOOR) /** @type {any[]} */ (out).push({ detail: `".${c}": ${units} user units in a ${el.vbw}-wide viewBox drawn ${Math.round(w)}px wide renders at about ${rendered.toFixed(1)}px (labels ${LABEL_FLOOR}px or more)` });
         }
       }
       return out; } },

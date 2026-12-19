@@ -20,9 +20,11 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Validate repo structure
         run: node tools/validate.mjs
-      - name: Type check (dev-only, tools/ and bin/)
-        # R-17. tsc reads the JSDoc that is already in these files, checks it and emits nothing; the repo gate runs the
-        # same command, so a type error cannot reach a push without CI seeing it too.
+      - name: Type check (dev-only, tools/, bin/ and the checked skill scripts)
+        # R-17 and R-27. tsc reads the JSDoc that is already in these files, checks it and emits nothing; the repo gate
+        # runs the same command, so a type error cannot reach a push without CI seeing it too. The skill scripts are a
+        # ratchet (tsconfig.skills.json): a file joins the checked list only once it is clean, and tests/typecheck-ratchet
+        # holds both ends of the list.
         run: npm run typecheck
       - name: CHANGELOG claim check
         # The pushed range, not the last commit: a change split across two commits is claimed by one bullet, and the

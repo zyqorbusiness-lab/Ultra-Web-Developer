@@ -19,7 +19,7 @@
     "skills-add": "node tools/skills-add.mjs",
     "audit": "node tools/audit.mjs",
     "finish-check": "node tools/finish-check.mjs",
-    "typecheck": "tsc -p tsconfig.check.json"
+    "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.skills.json"
   },
   "license": "MIT",
   "bin": {

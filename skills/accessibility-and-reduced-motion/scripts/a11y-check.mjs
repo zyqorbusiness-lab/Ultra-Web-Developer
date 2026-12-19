@@ -30,7 +30,7 @@ else {
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
   server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p); if (!f.startsWith(root)) { r.writeHead(403); r.end(); return; } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}/`;
+  const base = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
   urls = (opt('pages', 'index.html')).split(',').map((p) => base + p);
 }
 
@@ -50,13 +50,15 @@ const PROBE = () => {
         // A key handler on the document or the window is how most widgets are built: one dispatcher for the page, driven
         // by whichever element has focus. It is recorded separately because it is a keyboard path only for an element
         // that can take focus.
+        const self = /** @type {any} */ (this);
         if (K.test(type) && (this === document || this === window)) docKeys.push(type);
-        else if (this && this.nodeType === 1) { if (P.test(type)) pointer.push({ el: this, type }); else if (K.test(type)) keys.push({ el: this }); }
+        else if (self && self.nodeType === 1) { if (P.test(type)) pointer.push({ el: self, type }); else if (K.test(type)) keys.push({ el: self }); }
       }
     } catch {}
     return orig.call(this, type, fn, opts);
   };
-  window.__a11yPointer = pointer; window.__a11yKeys = keys; window.__a11yDocKeys = docKeys;
+  const w = /** @type {any} */ (window);
+  w.__a11yPointer = pointer; w.__a11yKeys = keys; w.__a11yDocKeys = docKeys;
 };
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -109,8 +111,8 @@ function inPage({ max, touch, pointerAudit }) {
   // lang, main, viewport
   if (!document.documentElement.lang) F('lang', '<html> has no lang');
   if (!document.querySelector('main,[role=main]')) F('landmark', 'no <main>');
-  const vp = (document.querySelector('meta[name=viewport]') || {}).content || '';
-  if (/user-scalable\s*=\s*(no|0)/i.test(vp) || (/maximum-scale\s*=\s*([\d.]+)/i.exec(vp) || [0, 9])[1] < 2) F('zoom', 'viewport blocks zoom: ' + vp);
+  const vp = (/** @type {any} */ (document.querySelector('meta[name=viewport]')) || {}).content || '';
+  if (/user-scalable\s*=\s*(no|0)/i.test(vp) || Number((/maximum-scale\s*=\s*([\d.]+)/i.exec(vp) || [0, 9])[1]) < 2) F('zoom', 'viewport blocks zoom: ' + vp);
   // contrast
   const seen = new Set(); let cfail = 0, cunknown = 0;
   // Text the check could not measure is not a pass, and a bare count is not something a person can check by eye (C313).
@@ -155,9 +157,10 @@ function inPage({ max, touch, pointerAudit }) {
   let nfail = 0;
   for (const el of document.querySelectorAll('a[href],button,[role=button],[role=link],[role=tab],[role=menuitem],summary')) { if (!vis(el)) continue; if (!name(el)) { nfail++; if (nfail <= max) F('name', `${el.tagName.toLowerCase()} without an accessible name: ${el.outerHTML.slice(0, 80)}`); } }
   for (const el of document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea')) {
-    if (!vis(el) && el.type !== 'radio' && el.type !== 'checkbox') continue;
+    const inp = /** @type {HTMLInputElement} */ (el);
+    if (!vis(el) && inp.type !== 'radio' && inp.type !== 'checkbox') continue;
     const lab = (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || el.closest('label') || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title');
-    if (!lab) F('label', `${el.tagName.toLowerCase()}[${el.type || ''}] without a label: ${el.name || el.id || ''}`);
+    if (!lab) F('label', `${el.tagName.toLowerCase()}[${inp.type || ''}] without a label: ${inp.name || el.id || ''}`);
   }
   // headings
   const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((h) => +h.tagName[1]);
@@ -191,10 +194,11 @@ function inPage({ max, touch, pointerAudit }) {
   // once, on the desktop pass, and one element produces one line.
   if (pointerAudit) {
     const CONTRACT = /^(slider|button|tab|switch|checkbox|option|radio|menuitem|combobox|textbox|spinbutton|treeitem)$/;
-    const docKeys = (window.__a11yDocKeys || []).length > 0;
+    const win = /** @type {any} */ (window);
+    const docKeys = (win.__a11yDocKeys || []).length > 0;
     const ptrSeen = new Map();
-    for (const r of (window.__a11yPointer || [])) { if (!r.el || !r.el.isConnected || !vis(r.el)) continue; if (!ptrSeen.has(r.el)) ptrSeen.set(r.el, r.type); }
-    const keyed = new Set((window.__a11yKeys || []).map((r) => r.el));
+    for (const r of (win.__a11yPointer || [])) { if (!r.el || !r.el.isConnected || !vis(r.el)) continue; if (!ptrSeen.has(r.el)) ptrSeen.set(r.el, r.type); }
+    const keyed = new Set((win.__a11yKeys || []).map((r) => r.el));
     let ptrWarn = 0;
     for (const [el, type] of ptrSeen) {
       const native = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|DETAILS)$/.test(el.tagName) || !!el.closest('button,a[href],input,select,textarea,summary');
@@ -222,7 +226,7 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
     await page.goto(url, { waitUntil: 'load', timeout: 45000 }).catch((e) => res.fail.push('load: ' + e.message.slice(0, 120)));
     await page.waitForTimeout(900);
     if (motion === 'reduce') {
-      const inf = await page.evaluate(() => (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => (a.effect.target && (a.effect.target.id || a.effect.target.className || a.effect.target.tagName)) + ' ' + (a.animationName || '')).slice(0, 8));
+      const inf = await page.evaluate(() => (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => { const eff = /** @type {any} */ (a.effect); const t = eff.target; return (t && (t.id || t.className || t.tagName)) + ' ' + (/** @type {any} */ (a).animationName || ''); }).slice(0, 8));
       for (const x of inf) res.warn.push('reduced-motion: infinite animation still running: ' + String(x).slice(0, 80));
     } else {
       const r = await page.evaluate(inPage, { max: MAX, touch, pointerAudit: label === 'desktop' }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0); res.unknownDetail = (res.unknownDetail || []).concat(r.unknownDetail || []);
@@ -235,7 +239,7 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
           const st = (e) => { const s = getComputedStyle(e); return [s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 ? s.outlineStyle + s.outlineWidth + s.outlineColor : '', s.boxShadow, s.backgroundColor, s.borderColor, s.textDecorationLine, s.color, s.transform].join('|'); };
           const on = st(el); const desc = (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40);
           const outlineOn = /solid|dotted|dashed|double|auto/.test(getComputedStyle(el).outlineStyle) && parseFloat(getComputedStyle(el).outlineWidth) > 0;
-          el.blur(); const off = st(el); el.focus({ preventScroll: true });
+          const h = /** @type {HTMLElement} */ (el); h.blur(); const off = st(el); h.focus({ preventScroll: true });
           return { desc, changed: on !== off || outlineOn };
         });
         if (f && !f.changed && !seenF.has(f.desc)) { seenF.add(f.desc); noRing++; if (noRing <= 6) res.fail.push(`focus: no visible focus indicator on "${f.desc}"`); }
