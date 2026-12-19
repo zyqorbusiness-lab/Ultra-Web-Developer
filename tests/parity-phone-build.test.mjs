@@ -67,11 +67,15 @@ test('a tablet redirected to the known phone build runs phone checks', { skip },
     assert.equal(r.status, 1, r.stdout + r.stderr);
     const report = JSON.parse(readFileSync(join(dir, '.build/parity/report.json'), 'utf8'));
     const tablet = report.find(row => row.size === '768x1024');
-    assert.equal(tablet.phone, false, 'tablet viewport is not emulated as a phone');
-    assert.equal(new URL(tablet.requestedUrl).pathname, '/');
-    assert.equal(new URL(tablet.finalUrl).pathname, '/m.html');
-    assert.equal(tablet.phoneChecks, true);
-    assert.deepEqual(tablet.fails, ['small-targets']);
+    // This one has failed intermittently, and a bare mismatch does not say why. The report already carries the answer -
+    // resource errors, console errors, the fail list - so every assertion below prints it, which is the difference between
+    // capturing the payload and guessing at it (and is why the assertion is not relaxed instead).
+    const diag = () => `resourceErrors: ${JSON.stringify(tablet.resourceErrors ?? [])}; errors: ${JSON.stringify(tablet.errors ?? [])}; fails: ${JSON.stringify(tablet.fails ?? [])}`;
+    assert.equal(tablet.phone, false, `tablet viewport is not emulated as a phone; ${diag()}`);
+    assert.equal(new URL(tablet.requestedUrl).pathname, '/', diag());
+    assert.equal(new URL(tablet.finalUrl).pathname, '/m.html', diag());
+    assert.equal(tablet.phoneChecks, true, diag());
+    assert.deepEqual(tablet.fails, ['small-targets'], diag());
     assert.match(r.stdout, /not verified: server-selected UA variants and undisclosed phone URLs/i);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
