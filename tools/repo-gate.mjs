@@ -99,6 +99,20 @@ const steps = [
     },
   },
   {
+    // C354: a symlink is not content this repo ships, and `git add -A` stages one without asking - a node_modules link
+    // made to reuse an install reached a release branch that way. push.sh refuses it, but AGENTS.md also tells people to
+    // run the gate by hand, so the refusal lives here too, where a manual run cannot miss it.
+    id: 'staged-symlinks',
+    run: () => {
+      const raw = (run('git', ['diff', '--cached', '--raw']).stdout || '');
+      const links = raw.split('\n').filter((l) => /^:120000 |^:[0-9]{6} 120000 /.test(l)).map((l) => l.split('\t').pop()).filter(Boolean);
+      if (!links.length) { say('staged-symlinks: PASS (no staged path is a symlink)'); return { status: 0, out: '' }; }
+      const out = 'staged symlink(s); a link is not content this repo ships:\n' + links.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nremove the link (git rm --cached <path>) or exclude it, then run the gate again.';
+      say('staged-symlinks: FAIL\n' + out);
+      return { status: 1, out };
+    },
+  },
+  {
     id: 'validate',
     run: () => {
       const v = run('npm', ['run', 'validate', '--silent']);

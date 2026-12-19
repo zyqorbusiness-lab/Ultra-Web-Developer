@@ -150,7 +150,8 @@ The mechanism is now the gate's `tree-clean` step rather than this paragraph: it
 fails if anything is unstaged (`git diff --name-only`) or untracked (`git ls-files --others --exclude-standard`) - a
 path a commit cannot carry, whether a generator rewrote it or created it. Run the generators, then stage and commit what they wrote. The same rule covers anything else generated later.
 
-**A manual gate run stages first.** `tools/push.sh` runs `git add -A` before the gate, so its path passes by
+**A manual gate run stages first.** `tools/push.sh` stages the tree before the gate, so its path passes by
 construction. A manual `npm run repo-gate` on a tree with unstaged edits fails at step 2 by design, and the message says
-so: run `git add -A`, then the gate. That is the documented requirement, not a hole.
+so: stage the files you changed by path, then run the gate. Neither path carries a symlink: the gate's `staged-symlinks`
+step and `tools/push.sh` both refuse a staged link and name it, because a link is not content this repo ships.
 
