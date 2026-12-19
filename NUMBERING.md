@@ -73,6 +73,13 @@ used, or if two reservations overlap.
       "note": "visual regression wired into the required gate, baselines for the 4 imported components"
     },
     {
+      "by": "upgrade/2026-12-19-docs-consistency",
+      "A": "A440-A449",
+      "R": "R-150-R-159",
+      "since": "2026-12-19",
+      "note": "docs consistency audit: stale counts, docs index completeness, quick-start claims; renumbered from A430 after the visual-gate round landed that block first"
+    },
+    {
       "by": "upgrade/2026-12-19-r90-skill-merge",
       "A": "A450-A459",
       "R": "R-160-R-169",

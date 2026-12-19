@@ -8,7 +8,7 @@ version: 1.1.0
 
 # Premium website playbook (start here)
 
-This is the map. The 26 skills on this route each teach one craft in depth (the repo holds 43; the rest are support and tool skills); this one says **which craft, in
+This is the map. The 26 skills on this route each teach one craft in depth (the repo holds 44; the rest are support and tool skills); this one says **which craft, in
 which order, and what must be true before moving on**. An agent that follows it does not skip the brief, does not
 start with a hero animation, and does not ship anything it has not checked.
 
@@ -28,7 +28,7 @@ node skills/premium-website-playbook/scripts/route.mjs --step copy --tier premiu
 node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 26 skills present, named, linked; start commands exist
 ```
 
-**Context discipline.** This repo has 44 skills and 270+ guides (markdown files under `skills/` and `docs/`, counted 10 Dec 2026); no agent should hold them all at once.
+**Context discipline.** This repo has 44 skills and 340+ guides (markdown files under `skills/` and `docs/`, counted 19 Dec 2026); no agent should hold them all at once.
 Work one step at a time: ask `route.mjs --step <id>` for the step you are on, open only the 1-2 skills
 it names, and do not open the next skill until the current gate has passed. Query the guidance CLI one
 pattern at a time (`npm run guidance -- search "..."`), never in bulk. If a build loses track of which

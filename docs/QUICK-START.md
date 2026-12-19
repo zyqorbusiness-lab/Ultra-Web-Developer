@@ -60,7 +60,7 @@ does not touch any file outside `<target>/skills/`.
 ## 2. Installing the complete repository
 
 The repository is the source of everything, and the npm package is **not** the repository. Measured with
-`npm pack --dry-run --json`: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,135 files.
+`npm pack --dry-run --json`: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,159 files.
 It does not carry `components/`, `docs/`, `tools/`, `showcase/`, `tests/` or `examples/`.
 
 ```bash
@@ -73,7 +73,7 @@ npm run repo-gate    # the gate a push has to pass: build, validate, type check,
 
 ## 3. Using the reusable UI components
 
-The sixteen components are in `components/`, each with a demo page, a README, its CSS and its JS. They are **not in the
+The twenty components are in `components/`, each with a demo page, a README, its CSS and its JS. They are **not in the
 npm package**, so the CLI cannot install them: take them from the repository.
 
 ```bash
@@ -83,7 +83,7 @@ cp components/magnetic-button/magnetic-button.css components/magnetic-button/mag
 
 Then link the two files and use the markup from `components/magnetic-button/README.md`. Each component's CSS carries a
 `/* demo page only */` marker: everything below it styles the demo page and can be deleted. Open
-`components/gallery.html` (from `npx serve components`) to see all sixteen running before you copy one.
+`components/gallery.html` (from `npx serve components`) to see all twenty running before you copy one.
 
 ## 4. Using the documentation and reference material
 
