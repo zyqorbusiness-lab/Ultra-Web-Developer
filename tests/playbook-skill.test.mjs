@@ -9,10 +9,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skill = readFileSync(join(ROOT, 'skills/premium-website-playbook/SKILL.md'), 'utf8');
 
 test('the skill and guide counts in the text are true', () => {
-  const dirs = readdirSync(join(ROOT, 'skills')).filter(d => statSync(join(ROOT, 'skills', d)).isDirectory());
-  assert.equal(dirs.length, 45, 'skill dir count changed');
+  const dirs = readdirSync(join(ROOT, 'skills')).filter(d => statSync(join(ROOT, 'skills', d)).isDirectory() && existsSync(join(ROOT, 'skills', d, 'SKILL.md')));
+  assert.equal(dirs.length, 44, 'skill count changed (redirect stubs have no SKILL.md and do not count)');
   const guides = Number(execSync('find skills docs -name "*.md" | wc -l', { cwd: ROOT, encoding: 'utf8' }).trim());
-  const m = skill.match(/45 skills and (\d+)\+ guides/);
+  const m = skill.match(/44 skills and (\d+)\+ guides/);
   assert.ok(m, 'context-discipline count line lost');
   assert.ok(guides >= Number(m[1]), `text claims ${m[1]}+ guides but only ${guides} exist`);
 });

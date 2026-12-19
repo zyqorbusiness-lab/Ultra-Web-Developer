@@ -1,6 +1,6 @@
 ---
 name: figma-to-code-workflow
-description: Handoff from a Figma file (or any design file) to code without drift: the Figma-side steps (Dev Mode, ready-for-dev frames, variable details with modes and alias chains, code snippets, asset export, checked against Figma Help on 8 Dec 2026), the export checklist (tokens, states, breakpoints, assets), static parity checks and the delta log. Motion comparison against a video lives in reference-frame-breakdown and reference-to-video. Not run on a real Figma file.
+description: Handoff from a Figma file (or any design file) to code without drift: the Figma-side steps (Dev Mode, ready-for-dev frames, variable details with modes and alias chains, code snippets, asset export, checked against Figma Help on 8 Dec 2026), the export checklist (tokens, states, breakpoints, assets), static parity checks and the delta log. Motion comparison against a video lives in reference-to-video (its frame-breakdown section). Not run on a real Figma file.
 when_to_use: "build this Figma design", a client or designer hands over a Figma file, a built page drifts from its mockup, before any build that has a design file
 license: MIT (text). Sources credited in CREDITS.md.
 version: 2.0.0
@@ -9,7 +9,7 @@ version: 2.0.0
 # Design file to code, without unrecorded deltas
 
 A design file is a promise; the browser is where it gets audited. Most "it doesn't look like the design" fights are unrecorded deltas: a token that never reached code, a hover state nobody exported. This skill closes them with an export, a build, a parity check and a delta log.
-It has not been run on a real Figma file; the Figma steps below are read from Figma Help, not tried. The motion half (frame-by-frame against a reference video) is not here: use [reference-frame-breakdown](../reference-frame-breakdown/SKILL.md) and [reference-to-video](../reference-to-video/SKILL.md).
+It has not been run on a real Figma file; the Figma steps below are read from Figma Help, not tried. The motion half (frame-by-frame against a reference video) is not here: use [reference-to-video](../reference-to-video/SKILL.md) (its frame-breakdown section).
 
 ```
 design file -> export (tokens, states, breakpoints, assets) -> build -> static parity -> delta log -> fix -> WORKFLOW Phase 9
