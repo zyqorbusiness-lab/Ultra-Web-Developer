@@ -13,7 +13,7 @@ Owner feedback: an edit that was technically complete was rejected because it lo
 ## 1. Workflow
 1. **Topic and format** in one line ("16 s promo, music only, concept product").
 2. **References**: the owner's reels plus 3-5 Pinterest references for the topic. Pick the closest in format, not the prettiest. Log pin URL, creator and licence for every asset taken.
-3. **Measure, do not describe**: `kit/ref_breakdown.py` gives cuts, motion, colours and audio onsets per second ([reference-frame-breakdown](../reference-frame-breakdown/SKILL.md)).
+3. **Measure, do not describe**: `kit/ref_breakdown.py` gives cuts, motion, colours and audio onsets per second ([reference-to-video](../reference-to-video/SKILL.md), frame-breakdown section).
 4. **Beat plan with timestamps** before any render: every 0.4-1.0 s something changes (camera move, type slam, UI action, caption, sfx).
 5. **Build** with the kit (text and effects in EffectCraft, real 3D only for an object the story needs: [motion-graphics-blender](../motion-graphics-blender/SKILL.md)), then sound.
 6. **QA** (section 5) and fix before anyone sees it.
