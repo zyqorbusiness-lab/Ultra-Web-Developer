@@ -371,3 +371,24 @@ test('WhatsApp size rule agrees between video-editing-reels and the kit START (1
     assert.ok(s.includes('15 MB'), f + ' names the target');
   }
 });
+
+// An insert that lands above the section it was meant to follow leaves a "## " heading with nothing under it, and nothing
+// in the suite looked for that: v6 of the R-90 merge passed every check while carrying an orphan "## Reels routing" heading
+// with the real routing section repeated further down. Four lines of shape check, no content knowledge needed.
+test('no SKILL.md carries an empty section heading', () => {
+  const bad = [];
+  for (const dir of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    const p = path.join(root, dir.name, 'SKILL.md');
+    if (!fs.existsSync(p)) continue;
+    const lines = fs.readFileSync(p, 'utf8').split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (!/^## /.test(lines[i])) continue;
+      let j = i + 1;
+      while (j < lines.length && lines[j].trim() === '') j++;
+      if (j >= lines.length) bad.push(`${dir.name}: "${lines[i].trim()}" is the last thing in the file`);
+      else if (/^## /.test(lines[j])) bad.push(`${dir.name}: "${lines[i].trim()}" is followed by "${lines[j].trim()}" with nothing between`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});

@@ -45,7 +45,7 @@ test('the honesty rules stay', () => {
 });
 
 test('every sibling skill and kit path the skill points at exists', () => {
-  for (const p of ['skills/reference-to-video/SKILL.md', 'skills/sound-design/SKILL.md', 'skills/motion-graphics-blender/SKILL.md', 'skills/reference-frame-breakdown/SKILL.md', 'skills/reference-to-video/kit/START.md', 'skills/reference-to-video/kit/qc.py', 'skills/reference-to-video/kit/ref_breakdown.py', 'skills/reference-to-video/kit/zq_config.json']) {
+  for (const p of ['skills/reference-to-video/SKILL.md', 'skills/sound-design/SKILL.md', 'skills/motion-graphics-blender/SKILL.md', 'skills/reference-to-video/kit/START.md', 'skills/reference-to-video/kit/qc.py', 'skills/reference-to-video/kit/ref_breakdown.py', 'skills/reference-to-video/kit/zq_config.json']) {
     assert.ok(existsSync(join(ROOT, p)), `missing ${p}`);
   }
 });

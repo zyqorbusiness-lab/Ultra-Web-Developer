@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 510,
-  "nextR": 220,
+  "nextA": 534,
+  "nextR": 230,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -87,6 +87,13 @@ used, or if two reservations overlap.
       "note": "docs consistency audit: stale counts, docs index completeness, quick-start claims; renumbered from A430 after the visual-gate round landed that block first"
     },
     {
+      "by": "upgrade/2026-12-19-accessibility-audit-v3",
+      "A": "A460-A469",
+      "R": "R-170-R-179",
+      "since": "2026-12-19",
+      "note": "accessibility audit round across components and skills, renumbered twice as parallel rounds landed A430 and A440 first"
+    },
+    {
       "by": "upgrade/2026-12-19-sec-perf",
       "A": "A480-A489",
       "R": "R-190-R-199",
@@ -99,6 +106,20 @@ used, or if two reservations overlap.
       "R": "R-210-R-219",
       "since": "2026-12-19",
       "note": "components mobile/responsive audit; renumbered from A480 after sec-perf landed that block first"
+    },
+    {
+      "by": "upgrade/2026-12-19-r90-skill-merge",
+      "A": "A450-A459",
+      "R": "R-160-R-169",
+      "since": "2026-12-19",
+      "note": "R-90 first skill merge: reference-frame-breakdown into reference-to-video, redirect stub left for one release"
+    },
+    {
+      "by": "repair/changelog-conflict-markers",
+      "A": "A520-A529",
+      "R": "R-220-R-229",
+      "since": "2026-12-19",
+      "note": "remove conflict markers PR 56 merge left in CHANGELOG.md; A520 because open PR 57 claims A511"
     }
   ]
 }```

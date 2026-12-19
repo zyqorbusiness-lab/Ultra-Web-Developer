@@ -301,7 +301,7 @@
     }
     const row = document.createElement('div');
     row.className = 'row';
-    row.innerHTML = `<span>Seed</span><input type="number" min="0" max="9999" step="1"><button type="button" class="btn">Reset</button>`;
+    row.innerHTML = `<label for="fx-seed">Seed</label><input id="fx-seed" type="number" min="0" max="9999" step="1"><button type="button" class="btn">Reset</button>`;
     const seedIn = row.querySelector('input');
     seedIn.value = t.seed;
     seedIn.addEventListener('change', () => { t.seed = +seedIn.value || 0; remount(t); });

@@ -13,7 +13,7 @@ Owner feedback: an edit that was technically complete was rejected because it lo
 ## 1. Workflow
 1. **Topic and format** in one line ("16 s promo, music only, concept product").
 2. **References**: the owner's reels plus 3-5 Pinterest references for the topic. Pick the closest in format, not the prettiest. Log pin URL, creator and licence for every asset taken.
-3. **Measure, do not describe**: `kit/ref_breakdown.py` gives cuts, motion, colours and audio onsets per second ([reference-frame-breakdown](../reference-frame-breakdown/SKILL.md)).
+3. **Measure, do not describe**: `kit/ref_breakdown.py` gives cuts, motion, colours and audio onsets per second ([reference-to-video](../reference-to-video/SKILL.md), frame-breakdown section).
 4. **Beat plan with timestamps** before any render: every 0.4-1.0 s something changes (camera move, type slam, UI action, caption, sfx).
 5. **Build** with the kit (text and effects in EffectCraft, real 3D only for an object the story needs: [motion-graphics-blender](../motion-graphics-blender/SKILL.md)), then sound.
 6. **QA** (section 5) and fix before anyone sees it.
@@ -36,6 +36,7 @@ Measured on Pinterest references at 30 fps:
 - Eases: ease-out cubic for arrivals, ease-in-out cubic for long moves, back-out (about 10 % overshoot) for pops, ease-in before a whip.
 - Word pop: rise 34 px, scale 86 to 104 to 100 percent, blur 16 to 0 in 0.18 s, opacity 0.12 s, exit rise 24 px plus fade 0.18 s. Titles: per-letter cascade 45 ms apart, rise 90 px from blur 26, one gradient across the word.
 - Captions 1-3 words at a time, 90 px or more, lines at most 0.78 of the frame width, y 1380-1690 or behind the subject, inside the 90 % title-safe area and out of the bottom 320 px. One serif or script accent word at 1.18 times. Max 3 hues per frame.
+- Accessibility floor (WCAG 2.3.1 / 1.2.2): never more than 3 flashes in any one second - a 2-4 frame flash transition repeated on a beat can cross it, so count flashes in the contact sheet, not by feel. Captions carry every spoken word (not a summary), caption text keeps 4.5:1 against its brightest background frame (scrim or solid plate when it does not), and nothing essential is conveyed by colour or motion alone.
 - Motion check you can run in seconds: mean frame difference of a 108x192 grey decode; flag stretches of 0.45 s under 0.5 and spikes over 100 outside a planned transition.
 
 ## 4. Honesty (non-negotiable)

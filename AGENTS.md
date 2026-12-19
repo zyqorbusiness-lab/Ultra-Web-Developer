@@ -74,7 +74,7 @@ Independent reads and searches run in parallel; dependent steps run in order. Re
 
 ## Layout
 
-- `skills/`: 45 self-contained design and build skills. Start with
+- `skills/`: 44 self-contained design and build skills. Start with
   `skills/premium-website-playbook/`.
 - `components/`: 20 reusable UI components (plain HTML/CSS/JS, keyboard,
   touch, reduced motion handled). Start from one before writing from scratch.
