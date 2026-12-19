@@ -83,6 +83,18 @@ if [ "${1:-}" = "--push-only" ]; then
   PUSH_ONLY=1
 fi
 
+# C354: git add -A stages symlinks, and a symlink is never content this repo ships - a node_modules link made to reuse an
+# install reached a release branch exactly this way. Refuse after staging and name the path.
+refuse_staged_symlinks() {
+  BAD_LINKS=$(git diff --cached --raw | awk '$1 ~ /^:120000/ || $2 ~ /^120000/ { sub(/^[^\t]*\t/, ""); print }')
+  if [ -n "$BAD_LINKS" ]; then
+    echo "ABORT: staged symlink(s); a link is not content this repo ships:" >&2
+    echo "$BAD_LINKS" | sed 's/^/  /' >&2
+    echo "remove the link (git rm --cached <path>) or exclude it, then push again." >&2
+    exit 1
+  fi
+}
+
 if [ "$PUSH_ONLY" = 0 ]; then
 MSG="$1"; shift
 node tools/build-llms.mjs > /dev/null || { echo "ABORT: build-llms failed (stderr above)" >&2; exit 1; }
@@ -90,6 +102,7 @@ echo "=== git status --short ==="; git status --short
 BAD=$(git status --short | grep '^??' | sed 's/^?? //' | grep -vxE '(skills|tools|tests|docs|showcase|components|guidance|vendor|examples|\.github|\.githooks)/.*' | grep -vxE '(AGENTS|BUILD-RULES|CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|CREDITS|DESIGN|NOTICE|README|SECURITY|SKILL|START-HERE|WORKFLOW)\.md|LICENSE|package(-lock)?\.json|llms(-full)?\.txt|favicon\.svg(\.credit\.json)?|\.gitignore' || true)
 [ -z "$BAD" ] || { echo "ABORT: untracked paths outside the known set:" >&2; echo "$BAD" >&2; exit 1; }
 git add -A
+refuse_staged_symlinks
 echo "=== staged diff ==="; git diff --cached --stat | tail -15
 for p in "$@"; do
   git diff --cached --name-only | awk -v p="$p" 'index($0, p) == 1 && (length($0) == length(p) || substr($0, length(p) + 1, 1) == "/") { f=1 } END { exit !f }'     || { echo "ABORT: claimed path $p not in staged diff" >&2; exit 1; }

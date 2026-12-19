@@ -8,7 +8,7 @@
    and the changelog claim check. tree-clean is the one that makes a generator's output part of the commit: after the
    generators run, nothing may be unstaged (`git diff --name-only`) and nothing may be untracked
    (`git ls-files --others --exclude-standard`), so a file a generator rewrote or created and nobody staged fails the step
-   and is named. A manual run therefore stages first (git add -A); tools/push.sh already does. Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
+   and is named. A manual run therefore stages the files it changed, by path; tools/push.sh stages and then refuses a staged symlink (C354). Every step prints a line when it starts and when it ends, with its own duration, so a run that is killed on a time
    limit shows which step it was in rather than nothing. The steps that passed are recorded against the tree they ran
    on, so a run killed part way can be started again and picks up where it stopped instead of repeating ninety seconds
    of tests. A different tree starts from the first step: the record is keyed by the tree, not by the clock.
@@ -84,7 +84,7 @@ const steps = [
     // is in neither side of the diff, so a generator that creates a file rather than rewriting one was invisible (C307).
     // Both are repeat-safe: nothing here is snapshotted, so a second run sees the same paths and fails again (C306).
     // tools/push.sh stages everything before running this, so the push path passes by construction; a manual run has to
-    // `git add -A` first, which AGENTS.md states as a requirement.
+    // its changed files staged by path first; tools/push.sh does that and refuses a staged symlink.
     // The message does not blame the generators for the caller's own unstaged edits, because the step cannot tell which
     // path came from where (C308).
     id: 'tree-clean',
@@ -93,7 +93,7 @@ const steps = [
       const added = (run('git', ['ls-files', '--others', '--exclude-standard']).stdout || '').split('\n').filter(Boolean);
       const paths = [...new Set([...changed, ...added])];
       if (!paths.length) { say('tree-clean: PASS (every path the generators touched is staged, and nothing is untracked)'); return { status: 0, out: '' }; }
-      const out = 'unstaged paths a commit cannot carry:\n' + paths.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nstage them (git add -A) and run the gate again. tools/push.sh does this for you.';
+      const out = 'unstaged paths a commit cannot carry:\n' + paths.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nstage them by path and run the gate again. tools/push.sh stages for you and refuses a staged symlink.';
       say('tree-clean: FAIL\n' + out);
       return { status: 1, out };
     },
