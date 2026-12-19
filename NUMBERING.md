@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 461,
-  "nextR": 160,
+  "nextA": 490,
+  "nextR": 200,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -36,6 +36,13 @@ used, or if two reservations overlap.
       "R": "R-80-R-89",
       "since": "2026-12-18",
       "note": "ecosystem consolidation renumbered A329 -> A360 after root cleanup took A350-A354"
+    },
+    {
+      "by": "upgrade/2026-12-18-beast-final",
+      "A": "A390-A399",
+      "R": "R-100-R-109",
+      "since": "2026-12-18",
+      "note": "beast final: agent thinking loop from deep research, full skills/components audit"
     },
     {
       "by": "upgrade/2026-12-18-beast",
@@ -78,11 +85,18 @@ used, or if two reservations overlap.
       "R": "R-150-R-159",
       "since": "2026-12-19",
       "note": "docs consistency audit: stale counts, docs index completeness, quick-start claims; renumbered from A430 after the visual-gate round landed that block first"
+    },
+    {
+      "by": "upgrade/2026-12-19-sec-perf",
+      "A": "A480-A489",
+      "R": "R-190-R-199",
+      "since": "2026-12-19",
+      "note": "security and performance audit round; block leapfrogged past parallel rounds after A430 and A440 were both taken while in CI"
     }
   ]
 }```
 
-A reservation is only visible inside the branch that writes it, so two branches cut from the same base can reserve the same block and neither test can see the other - the collision first appears as a merge conflict in this file, or as a changelog asserting numbers another change already owns. When several upgrade branches are open from one base, take a block that is far from the next one, and expect to renumber.
+A reservation is only visible inside the branch that writes it, so two branches cut from the same base can reserve the same block and neither test can see the other - the collision first appears as a merge conflict in this file, or as a changelog asserting numbers another change already owns. Anyone merging a branch that carries a reservation should expect to resolve it here and renumber rather than assume the block is theirs.
 
 Take the next free block when you start: `nextA` upward for `A`, `nextR` upward for `R`, then raise `nextA`/`nextR`
 past what you reserved. If you only need one number, reserve ten anyway - the cost of a block is one line, and the
