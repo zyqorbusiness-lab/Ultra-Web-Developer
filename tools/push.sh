@@ -90,7 +90,9 @@ refuse_staged_symlinks() {
   if [ -n "$BAD_LINKS" ]; then
     echo "ABORT: staged symlink(s); a link is not content this repo ships:" >&2
     echo "$BAD_LINKS" | sed 's/^/  /' >&2
-    echo "remove the link (git rm --cached <path>) or exclude it, then push again." >&2
+    echo "$BAD_LINKS" | while IFS= read -r BAD_ONE; do git rm --cached -q -- "$BAD_ONE" 2>/dev/null || true; done
+    echo "unstaged: $(echo "$BAD_LINKS" | tr '\n' ' ')" >&2
+    echo "remove the link itself, or exclude it, then push again." >&2
     exit 1
   fi
 }

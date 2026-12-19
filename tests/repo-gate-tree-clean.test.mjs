@@ -104,3 +104,27 @@ test('a generator that creates a new file fails, and keeps failing on the second
   assert.equal(second.status, 1, 'a second run must fail too: the file is still untracked');
   assert.match(second.stderr, /llms-new\.txt/);
 });
+
+// C354: a staged symlink is not content this repo ships, and `git add -A` stages one without asking. push.sh refuses it,
+// but AGENTS.md also documents a manual gate run, so the gate refuses it too - and this drives the gate, not the step.
+test('a staged symlink fails the gate and names the path', () => {
+  const f = fixture("console.log('llms built');\n");
+  fs.symlinkSync(os.tmpdir(), path.join(f.dir, 'link-probe'));
+  sh(f.dir, 'git', ['add', 'link-probe']);
+  const r = gate(f);
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stderr, /staged-symlinks: FAIL/);
+  assert.match(r.stderr, /link-probe/, 'the failure must name the staged link');
+  assert.doesNotMatch(r.stderr, /test-1: PASS/, 'the suite must not run on a tree carrying a staged symlink');
+});
+
+test('the same tree passes once the link is unstaged', () => {
+  const f = fixture("console.log('llms built');\n");
+  fs.symlinkSync(os.tmpdir(), path.join(f.dir, 'link-probe'));
+  sh(f.dir, 'git', ['add', 'link-probe']);
+  sh(f.dir, 'git', ['rm', '--cached', '-q', 'link-probe']);
+  fs.unlinkSync(path.join(f.dir, 'link-probe'));
+  const r = gate(f);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /staged-symlinks: PASS/);
+});
