@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 390,
-  "nextR": 100,
+  "nextA": 410,
+  "nextR": 120,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -43,10 +43,16 @@ used, or if two reservations overlap.
       "R": "R-90-R-99",
       "since": "2026-12-18",
       "note": "beast integration: agent session protocol, component routing and destroy, distribution truth, gate strengthening, safe skill routing"
+    },
+    {
+      "by": "repair/2026-12-18-skills-typecheck",
+      "A": "A400-A409",
+      "R": "R-110-R-119",
+      "since": "2026-12-19",
+      "note": "typecheck ratchet for the skill scripts; starts at A400 because A340-A349 is spent and beast-final already uses A390 outside its own block"
     }
   ]
-}
-```
+}```
 
 Take the next free block when you start: `nextA` upward for `A`, `nextR` upward for `R`, then raise `nextA`/`nextR`
 past what you reserved. If you only need one number, reserve ten anyway - the cost of a block is one line, and the

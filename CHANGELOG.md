@@ -1,5 +1,7 @@
 # Changelog
 
+- A400 NUMBERING.md: reserve A400-A409 / R-110-R-119 for the skill-script typecheck ratchet, and raise nextA to 410 and nextR to 120. A340-A349 is spent, and beast-final already uses A390 outside its own reserved block, so starting at the allocator's 390 would repeat the collision the allocator exists to stop.
+
 - A349 START-HERE.md, llms-full.txt: state the obligation rather than only the mechanism. Any change to a skill or a core doc requires the generated output in the same commit, because a skill or doc edit that leaves llms-full.txt stale fails CI on a file the change never mentioned - which is what beast-final A390 hit, and the third time today a generated file was the thing that broke. The generated files are rebuilt here from their generator.
 
 - A348 skills/responsive-phone-pc-parity/scripts/parity-check.mjs, tests/parity-resource-errors.test.mjs: keep the resource type with every parity resource error. A tablet run reported the list red once in the field and it did not reproduce in eight local runs, and a payload of kind, reason and url alone cannot say whether the failure was a stylesheet 404, a cancelled image or the document itself. The fixture now asserts the types it produces - a stylesheet 404 and a dropped image - so the next red run names the resource class instead of needing a rerun to guess it. No assertion was relaxed.
