@@ -85,6 +85,10 @@ const parseBullets = (text) => {
   let cur = null;
   const flush = () => { if (cur) { bullets.push(cur); cur = null; } };
   for (const line of text.split('\n')) {
+    // Conflict markers are merge debris, never bullet text: PR 56 landed ======= and >>>>>>> origin/main between
+    // two bullets, and counting them as continuation text made both bullets read as reworded, so removing the
+    // markers alone failed this check as if their paths were newly claimed.
+    if (/^(<{7}|={7}|>{7})( |$)/.test(line)) continue;
     if (/^#{1,6} /.test(line)) { flush(); continue; }
     if (line.startsWith('- ')) { flush(); cur = line; continue; }
     if (cur && line.trim()) cur += ' ' + line.trim();
