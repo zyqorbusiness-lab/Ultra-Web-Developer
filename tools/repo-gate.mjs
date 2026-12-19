@@ -20,11 +20,20 @@
           node tools/repo-gate.mjs --force    ignore the ledger and run everything */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { planShards } from './shard-plan.mjs';
 import { parseTestSummary } from './test-summary.mjs';
+// The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
+// creates, and a gate run from any directory has to load it or the suite leaks again (A416).
+const TMP_PRELOAD = join(import.meta.dirname, '..', 'tests', '_tmp-clean.mjs');
+// Every shard runs in a temp root of its own, so what the suite leaves behind is something the gate checks rather than
+// something the changelog claims: a directory still there after a shard fails that shard (A416).
+const TMP_ROOT = mkdtempSync(join(tmpdir(), 'repo-gate-tmp-'));
+process.on('exit', () => { try { rmSync(TMP_ROOT, { recursive: true, force: true }); } catch { /* already gone */ } });
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
@@ -115,12 +124,18 @@ const steps = [
   ...shards.map((files, i) => ({
     id: `test-${i + 1}`,
     run: () => {
-      const t = run(process.execPath, ['--test', ...files]); const out = t.stdout + t.stderr;
+      const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...files], { env: { ...process.env, TMPDIR: TMP_ROOT } });
+      const out = t.stdout + t.stderr;
+      // Node itself keeps a compile cache in TMPDIR on this version, and removing it mid-run would defeat it; it is not a
+      // test temp directory, so it is the one name the check ignores.
+      const leftovers = readdirSync(TMP_ROOT).filter((name) => name !== 'node-compile-cache');
+      for (const name of leftovers) rmSync(join(TMP_ROOT, name), { recursive: true, force: true });
       const { tests, pass, fail, skipped } = parseTestSummary(out);
       totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
       say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
-      if (fail !== 0 || skipped !== 0 || Number.isNaN(tests)) {
+      if (leftovers.length) say(`shard ${i + 1}/${shards.length}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}${leftovers.length > 5 ? ', ...' : ''}`);
+      if (fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
         // Name the failures and skips in either reporter shape (TAP and spec, A303);
         // the spec shape repeats a failure in its summary block, so dedupe by name.
         const skips = [...new Set([

@@ -32,6 +32,9 @@ const fixture = () => {
   // does not exist (A245 learned this for claim-range).
   fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'test-summary.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'test-summary.mjs')));
+  // The shard step runs node --test with the temp-dir preload, so the fixture carries it for the same reason it carries the
+  // gate's imports: without it the shard fails on a missing file and the fixture tests a gate that does not exist.
+  fs.writeFileSync(path.join(dir, 'tests', '_tmp-clean.mjs'), fs.readFileSync(path.join(ROOT, 'tests', '_tmp-clean.mjs')));
   // The type check step runs `npm run typecheck`, so the fixture carries a stub script for it: the step fails rather
   // than skipping when the tooling is missing, which is the behaviour the real gate wants and the fixture must mirror.
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"', typecheck: 'node -e "0"' } }, null, 1));

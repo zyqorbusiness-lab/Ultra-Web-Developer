@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,9 +39,12 @@ test('guidance search returns relevant results (telemetry opted out)', () => {
 
 test('guidance retrieve returns the dialog guide', () => {
   let out = execFileSync(process.execPath, [CLI, 'retrieve', 'dialog', '--skill-version', '2026_11_09-5bcc021b'], { encoding: 'utf8', env: ENV });
-  // large guides are saved to a temp file to prevent stdout truncation
-  const saved = out.match(/saved to (\/tmp\/\S+\.md)/);
-  if (saved) out = readFileSync(saved[1], 'utf8');
+  // large guides are saved to a temp file to prevent stdout truncation; the file is the test's to remove, or a full run
+  // leaves one behind per invocation (the gate checks its temp root is empty afterwards, A416)
+  const saved = out.match(/saved to (\S+\.md)/);
+  if (saved) {
+    try { out = readFileSync(saved[1], 'utf8'); } finally { rmSync(saved[1], { force: true }); }
+  }
   assert.match(out, /dialog/i);
   assert.ok(out.length > 500, 'guide has substance');
 });
