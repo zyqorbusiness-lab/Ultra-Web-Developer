@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ultra: the Ultra Web Developer CLI. Zero dependencies; needs Node 22+.
 // list, install and doctor the skills from this package inside a target project.
-import { readdirSync, readFileSync, existsSync, mkdirSync, cpSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, lstatSync, mkdirSync, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,9 @@ Options:
 `;
 
 const fail = (msg) => { console.error(`ultra: ${msg}`); process.exit(1); };
+// A symlinked skills root or skill folder would make install --force prune and copy through the link, writing outside
+// the target the user named. Refuse it instead of following it.
+const refuseSymlink = (p) => { try { if (lstatSync(p).isSymbolicLink()) fail(`${p} is a symlink; refusing to write through it`); } catch (e) { if (e && e.code !== 'ENOENT') throw e; } };
 
 const skillDirs = () => readdirSync(SKILLS, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(SKILLS, d.name, 'SKILL.md')))
@@ -66,9 +69,11 @@ if (cmd === 'list') {
     for (const n of names) if (!known.has(n)) fail(`no skill named "${n}". Run: ultra list`);
   }
   const destRoot = join(to, 'skills');
+  refuseSymlink(destRoot);
   let copied = 0;
   for (const n of names) {
     const dest = join(destRoot, n);
+    refuseSymlink(dest);
     if (existsSync(dest) && !force) fail(`${dest} already exists (use --force to overwrite)`);
     mkdirSync(destRoot, { recursive: true });
     cpSync(join(SKILLS, n), dest, { recursive: true });
