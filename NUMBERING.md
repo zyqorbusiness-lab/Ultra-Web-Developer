@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 440,
-  "nextR": 150,
+  "nextA": 450,
+  "nextR": 160,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -71,6 +71,13 @@ used, or if two reservations overlap.
       "R": "R-140-R-149",
       "since": "2026-12-19",
       "note": "visual regression wired into the required gate, baselines for the 4 imported components"
+    },
+    {
+      "by": "upgrade/2026-12-19-sec-perf",
+      "A": "A440-A449",
+      "R": "R-150-R-159",
+      "since": "2026-12-19",
+      "note": "security and performance audit round, renumbered from A430 after PR 38 took that block"
     }
   ]
 }```
