@@ -79,7 +79,7 @@ export async function capture(browser, name, perturb) {
     const broken = await page.evaluate(() => [.../** @type {any} */ (globalThis).document.images]
       .filter((img) => !(img.complete && img.naturalWidth > 0))
       .map((img) => img.currentSrc || img.src || '(no src)'));
-    if (broken.length) throw new Error(`${name}: image did not load: ${broken.join(', ')}`);
+    if (broken.length) throw new Error(`image did not load: ${broken.join(', ')}`);
     const shot = await page.screenshot({ fullPage: true });
     const grid = await page.evaluate(async ({ b64, grid }) => {
       // This callback runs in the page, not in Node: the globals come from the browser, so they are reached through
@@ -134,7 +134,11 @@ async function main() {
     let bad = 0;
     const next = { ...baselines };
     for (const name of names) {
-      const now = await capture(browser, name, perturb);
+      // A gate that aborts on the first bad page tells you less than one that lists them all, and a Node stack trace is
+      // not the tool's own message: a failed capture is reported, counted, and the loop carries on.
+      let now;
+      try { now = await capture(browser, name, perturb); }
+      catch (e) { bad++; console.log(`FAIL ${name}: ${e instanceof Error ? e.message : String(e)}`); continue; }
       if (capture_) { next[name] = { viewport: `${VIEWPORT.width}x${VIEWPORT.height}`, grid: GRID, hash: now.hash, grid_: undefined, values: now.grid }; console.log(`captured ${name} (${now.hash})`); continue; }
       const base = baselines[name];
       if (!base) { console.log(`MISSING ${name}: no baseline recorded`); bad++; continue; }
