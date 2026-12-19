@@ -67,3 +67,13 @@ a{color:inherit}
 .cx-foot ul{list-style:none;padding:0;margin:6px 0 0}
 .cx-foot li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+/* Touch targets: measured 2026-12-19 at 320/360/390px across all 20 demos - no horizontal overflow anywhere,
+   but the shared chrome links were 15px tall, the copy button 34px and the top bar 40px. On a coarse pointer
+   every chrome target is at least 44px, and form fields sit at 16px so iOS does not zoom on focus. */
+@media (pointer:coarse){
+  .cx-top a{min-height:44px}
+  .cx-code .cx-copy{min-height:44px;padding:12px 16px}
+  .cx-foot a{display:inline-flex;align-items:center;min-height:44px}
+  .cx-foot li{margin:0}
+  input,select,textarea{font-size:16px}
+}
