@@ -24,9 +24,9 @@
   "acked": true
  },
  "web-security": {
-  "sha256": "30ff749fa38ccf4afddcea0fe175a57920b3d1c2a020b7a53dda5681a8be1220",
-  "bytes": 9794,
-  "at": "2026-12-18T11:37:22.701Z",
+  "sha256": "ed09275d2fe96b0a298479cef7e93cd5c2446d5de03177383ed7c75cbd68cc0e",
+  "bytes": 11502,
+  "at": "2026-12-19T03:22:43.741Z",
   "acked": true
  },
  "qa-harness": {

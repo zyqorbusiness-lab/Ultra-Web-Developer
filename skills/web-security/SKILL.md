@@ -3,7 +3,7 @@ name: web-security
 description: Build security into a website from the first file, the way a senior web developer would, and check it with one command. Covers secrets, security headers, a Content-Security-Policy that works with three.js / GSAP / WebGL sites, forms and spam, third-party scripts and embeds, dependencies, cookies and sessions, hosting and HTTPS, plus a scanner (check.mjs) for a folder or a live URL.
 when_to_use: "make my site secure", "add security", "check this site for security problems", before deploying any site, before handing a site to a client, when adding a form, a payment, a login, an API key or a third-party script
 license: MIT
-version: 1.0.0
+version: 1.1.0
 ---
 
 Boundary: this skill owns site-level security (headers, secrets, CSP, forms). Server-side authorisation belongs to backend-security-gate; the final launch checklist belongs to pre-launch-checks.
@@ -96,6 +96,27 @@ Notes from building 3D sites:
 
 - Commit the lockfile. Run `npm audit --omit=dev` before release; fix HIGH and CRITICAL.
 - Remove packages you do not use; each one is code from a stranger.
+
+### CVE remediation loop (a finding is not fixed until the release is rescanned)
+
+An audit line is a lead, not a verdict. Work each finding through the loop and keep the evidence with it:
+
+1. **Triage:** is it real, reachable in the shipped artifact, and exploitable in this configuration? A vulnerable
+   transitive package that never ships, or a code path no input can reach, is recorded as such with the evidence,
+   not silently ignored and not patched in a panic. Group findings that one underlying upgrade closes.
+2. **Plan:** name the smallest change that closes it (upgrade, replace, remove, restrict, rotate) and its breaking
+   risk. Risky plans (major upgrade, behaviour change, credential rotation) get the owner's approval before code.
+3. **Fix:** apply the planned change only; add or update the test that would catch the vulnerable shape returning.
+4. **Validate:** build, run the repo's checks, and rescan the patched revision. The original audit command must come
+   back clean for that finding; a green test suite alone does not prove the vulnerability is gone.
+5. **Review independently:** whoever or whatever wrote the patch does not make the final call that it worked. A
+   second read of the diff, the plan and the rescan decides.
+6. **Merge and verify the release:** a human decides what ships. After release, rescan the artifact that actually
+   shipped; the finding closes only when the released build no longer contains it. A failed check at any stage
+   returns to Fix with its output attached, never to a quiet close.
+
+Defensive only, as everywhere in this repo: triage reads code, lockfiles and scanner output; it never runs exploits
+against a live site, ours or anyone else's.
 - Do not deploy `.git`, `node_modules`, `.env` or source maps of client work. Deploy the build folder only (`outputDirectory` on Vercel).
 - `postinstall` scripts run on your machine: install new packages from known authors only.
 
