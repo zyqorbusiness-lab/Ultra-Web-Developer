@@ -124,6 +124,8 @@ used, or if two reservations overlap.
   ]
 }```
 
+A reservation is only visible inside the branch that writes it, so two branches cut from the same base can reserve the same block and neither test can see the other - the collision first appears as a merge conflict in this file, or as a changelog asserting numbers another change already owns. Anyone merging a branch that carries a reservation should expect to resolve it here and renumber rather than assume the block is theirs.
+
 Take the next free block when you start: `nextA` upward for `A`, `nextR` upward for `R`, then raise `nextA`/`nextR`
 past what you reserved. If you only need one number, reserve ten anyway - the cost of a block is one line, and the
 cost of a collision is a rewritten branch.
