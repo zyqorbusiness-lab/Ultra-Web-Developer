@@ -21,4 +21,5 @@ Agents: start at [../START-HERE.md](../START-HERE.md).
 - [ISSUE-REGISTER.md](ISSUE-REGISTER.md): every audited issue, its status and resolution.
 - [REPOSITORY-AUDIT.md](REPOSITORY-AUDIT.md) and [REPAIR-PLAN.md](REPAIR-PLAN.md): the 17 Dec 2026 audit and its repair order.
 - [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md): changelog entries for 2.0.1 and before.
+- [AGENT-THINKING.md](AGENT-THINKING.md): the agent thinking loop (understand, plan, act, observe, correct, stop), verify-before-write, tool discipline, independent review, lessons loop.
 - [court/](court/): the verdict file for every skill, component and doc set that went through the review.
