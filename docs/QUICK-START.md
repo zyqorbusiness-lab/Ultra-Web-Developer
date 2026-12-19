@@ -65,7 +65,7 @@ It does not carry `components/`, `docs/`, `tools/`, `showcase/`, `tests/`, `exam
 and it does not carry the `reference-frame-breakdown` redirect stub either: the skill folders in the pack are
 exactly the 44 skills. Two versions must not be confused: `npx ultra-web-developer` today installs the published
 2.0.1 (10 December 2026, 43 skills, 1,124 files in the registry's record), while this tree's `package.json` says
-2.1.0, which is unpublished release preparation; publishing it is the owner's decision, and until then no command
+2.1.0, which is unpublished release preparation; publishing it needs a separate maintainer go-ahead, and until then no command
 installs this tree's skills from npm. To vendor skills from this tree instead, clone the repo and use
 `node tools/skills-add.mjs <target-dir> [skill ...]`, or copy a skill folder by hand and treat the copy as yours
 to update.

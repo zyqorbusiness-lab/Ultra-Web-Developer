@@ -34,7 +34,7 @@ The repo doubles as an npm package (`ultra-web-developer`), and the two are not 
 |---|---|---|
 | This GitHub repo (clone) | Everything: the 44 skills, the 20 components, the vendored `guidance/`, `docs/`, `tools/`, `tests/` and `showcase/` | Nothing is held back; this is the source of truth |
 | npm `ultra-web-developer@2.0.1` (what `npx` installs today) | The 43 skills as they stood at that release (published 10 December 2026, still carrying `reference-frame-breakdown` as a skill, without `app-redesign-system` and `client-delivery-kit`) plus the `ultra` CLI | The components, the vendored guidance, the docs and the current tree's skills; its registry description still says "43 skills + 16 reusable components + vendored Modern Web Guidance", and the components and guidance were never in the tarball |
-| A pack of this tree (`package.json` says 2.1.0, unpublished) | The 44 current skills plus the `ultra` CLI | The same repo-only layers as above; 2.1.0 is release preparation in the tree, not a published version, and publishing it is the owner's decision |
+| A pack of this tree (`package.json` says 2.1.0, unpublished) | The 44 current skills plus the `ultra` CLI | The same repo-only layers as above; 2.1.0 is release preparation in the tree, not a published version, and publishing it needs a separate maintainer go-ahead |
 
 Vendoring a skill means copying its folder into your project (`ultra install`, or `tools/skills-add.mjs` from a clone) and letting `ultra doctor` report drift against the package copy; the vendored Modern Web Guidance in `guidance/` is repo-only and is never installed by the CLI. The package carries a small zero-dependency CLI (Node 22+) that puts the skills into any project:
 
