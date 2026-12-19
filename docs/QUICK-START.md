@@ -60,7 +60,7 @@ does not touch any file outside `<target>/skills/`.
 ## 2. Installing the complete repository
 
 The repository is the source of everything, and the npm package is **not** the repository. Measured with
-`npm pack --dry-run --json`: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,160 files.
+`npm pack --dry-run --json`: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,159 files.
 It does not carry `components/`, `docs/`, `tools/`, `showcase/`, `tests/` or `examples/`.
 
 ```bash
