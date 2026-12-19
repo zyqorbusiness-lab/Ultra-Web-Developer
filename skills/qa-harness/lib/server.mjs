@@ -18,6 +18,17 @@ const MIME = {
   '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf', '.vtt': 'text/vtt',
 };
 
+// Containment by path.relative, never by string prefix: '/srv/site-evil' starts
+// with '/srv/site' as a string, so a prefix check serves the sibling folder.
+// realpath is checked too, so a symlink inside the root cannot point out of it.
+const inside = (base, file) => {
+  const rel = path.relative(base, file);
+  return rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel));
+};
+const realInside = (base, file) => {
+  try { return inside(fs.realpathSync(base), fs.realpathSync(file)); } catch { return false; }
+};
+
 export function serveDir(root, { port = 0, host = '127.0.0.1', fallbackRoot = null } = {}) {
   root = path.resolve(root);
   fallbackRoot = fallbackRoot ? path.resolve(fallbackRoot) : null;
@@ -25,7 +36,7 @@ export function serveDir(root, { port = 0, host = '127.0.0.1', fallbackRoot = nu
     let rel;
     try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
     let file = path.join(root, rel);
-    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    if (!inside(root, file)) { res.writeHead(403).end(); return; }
     let st = null;
     try { st = fs.statSync(file); } catch {}
     if (st && st.isDirectory()) {
@@ -38,11 +49,14 @@ export function serveDir(root, { port = 0, host = '127.0.0.1', fallbackRoot = nu
     // fallback root before answering 404, so the browser sees the same file it sees in the repo tree.
     if ((!st || !st.isFile()) && fallbackRoot) {
       const alt = path.join(fallbackRoot, rel);
-      if (alt.startsWith(fallbackRoot)) {
+      if (inside(fallbackRoot, alt)) {
         let ast = null;
         try { ast = fs.statSync(alt); } catch {}
         if (ast && ast.isFile()) { file = alt; st = ast; }
       }
+    }
+    if (st && st.isFile() && !realInside(root, file) && !(fallbackRoot && realInside(fallbackRoot, file))) {
+      res.writeHead(403).end(); return;
     }
     if (!st || !st.isFile()) {
       const nf = path.join(root, '404.html');
@@ -51,7 +65,7 @@ export function serveDir(root, { port = 0, host = '127.0.0.1', fallbackRoot = nu
       return;
     }
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
-    const headers = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' };
+    const headers = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' };
     const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
     if (range) {
       let start = range[1] === '' ? st.size - Number(range[2]) : Number(range[1]);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ultra: the Ultra Web Developer CLI. Zero dependencies; needs Node 22+.
 // list, install and doctor the skills from this package inside a target project.
-import { readdirSync, readFileSync, existsSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, lstatSync, mkdirSync, cpSync, rmSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,9 @@ Options:
 `;
 
 const fail = (msg) => { console.error(`ultra: ${msg}`); process.exit(1); };
+// A symlinked skills root or skill folder would make install --force prune and
+// copy through the link, writing outside the target the user named. Refuse it.
+const refuseSymlink = (p) => { try { if (lstatSync(p).isSymbolicLink()) fail(`${p} is a symlink; refusing to write through it`); } catch (e) { if (e && e.code !== 'ENOENT') throw e; } };
 
 const skillDirs = () => readdirSync(SKILLS, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(SKILLS, d.name, 'SKILL.md')))
@@ -68,9 +71,11 @@ if (cmd === 'list') {
     for (const n of names) if (!known.has(n)) fail(`no skill named "${n}". Run: ultra list`);
   }
   const destRoot = join(to, 'skills');
+  refuseSymlink(destRoot);
   let copied = 0;
   for (const n of names) {
     const dest = join(destRoot, n);
+    refuseSymlink(dest);
     if (existsSync(dest) && !force) fail(`${dest} already exists (use --force to overwrite)`);
     if (force && existsSync(dest) && !yes) {
       const mine = new Set(walk(join(SKILLS, n)));
@@ -100,9 +105,13 @@ if (cmd === 'list') {
   for (const n of installed) {
     if (!known.has(n)) { console.log(`${n}: unknown (not in this package)`); problems++; continue; }
     const mine = walk(join(SKILLS, n)), theirs = walk(join(destRoot, n));
-    const missing = mine.filter((f) => !theirs.includes(f));
-    const extra = theirs.filter((f) => !mine.includes(f));
-    const drifted = mine.filter((f) => theirs.includes(f) && hash(join(SKILLS, n, f)) !== hash(join(destRoot, n, f)));
+    const mineSet = new Set(mine), theirsSet = new Set(theirs);
+    const missing = mine.filter((f) => !theirsSet.has(f));
+    const extra = theirs.filter((f) => !mineSet.has(f));
+    // Size first: a drifted file of a different size needs no hashing of either copy.
+    const drifted = mine.filter((f) => theirsSet.has(f) &&
+      (statSync(join(SKILLS, n, f)).size !== statSync(join(destRoot, n, f)).size ||
+       hash(join(SKILLS, n, f)) !== hash(join(destRoot, n, f))));
     if (missing.length || extra.length || drifted.length) {
       problems++;
       console.log(`${n}: NOT clean` +
