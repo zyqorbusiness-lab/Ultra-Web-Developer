@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// visual-signature.mjs: a regression signature for the 16 original component demos.
+// visual-signature.mjs: a regression signature for all 20 component demos.
 //
 // Why a signature and not a screenshot diff: this repository's pushes cannot carry binary files (R-91 - four component
 // previews are still waiting on a binary upload for exactly that reason), so a committed PNG baseline would create a
@@ -31,12 +31,14 @@ const GRID = 16;
 const MAX_CELL_DELTA = 12;
 const MAX_MEAN_DELTA = 3;
 
-// The four imported components are excluded: they arrived with the ecosystem round and their own previews are pending.
-const IMPORTED = new Set(['bento-feature-grid', 'bottom-nav', 'floating-glass-cards', 'stat-chips-row']);
-
-export function originalComponents() {
+// All 20 demos are covered, including the four that arrived with the ecosystem round
+// (bento-feature-grid, bottom-nav, floating-glass-cards, stat-chips-row): their previews
+// landed, so the exclusion that kept them out has no reason left. Wired into the required
+// gate through tests/visual-signature.test.mjs, which runs --check inside `npm test` -
+// the suite CI runs on every push and the repo gate runs in shards before a push.
+export function componentDemos() {
   return fs.readdirSync(COMPONENTS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('_') && !IMPORTED.has(d.name))
+    .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
     .map((d) => d.name)
     .filter((n) => fs.existsSync(path.join(COMPONENTS, n, 'index.html')))
     .sort();
@@ -129,10 +131,12 @@ async function main() {
   if (!chromium) { console.error('visual-signature: playwright-core not found (npm install in skills/qa-harness)'); process.exit(2); }
   const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--allow-file-access-from-files'] });
   try {
-    const names = originalComponents().filter((n) => !only || n === only);
-    const baselines = capture_ ? {} : (fs.existsSync(BASELINES) ? JSON.parse(fs.readFileSync(BASELINES, 'utf8')) : {});
+    const names = componentDemos().filter((n) => !only || n === only);
+    const baselines = fs.existsSync(BASELINES) ? JSON.parse(fs.readFileSync(BASELINES, 'utf8')) : {};
     let bad = 0;
-    const next = { ...baselines };
+    // A full --capture rewrites every baseline; --capture --component merges into the recorded
+    // set. Starting from {} for a single-component capture used to wipe the other nineteen.
+    const next = capture_ && !only ? {} : { ...baselines };
     for (const name of names) {
       // A gate that aborts on the first bad page tells you less than one that lists them all, and a Node stack trace is
       // not the tool's own message: a failed capture is reported, counted, and the loop carries on.

@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 431,
-  "nextR": 140,
+  "nextA": 461,
+  "nextR": 150,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -64,9 +64,18 @@ used, or if two reservations overlap.
       "R": "R-130-R-139",
       "since": "2026-12-19",
       "note": "morning-news patterns adapted into existing skills: code-directed film, MCP tool approval, CVE remediation loop"
+    },
+    {
+      "by": "upgrade/2026-12-19-visual-gate",
+      "A": "A430-A439",
+      "R": "R-140-R-149",
+      "since": "2026-12-19",
+      "note": "visual regression wired into the required gate, baselines for the 4 imported components"
     }
   ]
 }```
+
+A reservation is only visible inside the branch that writes it, so two branches cut from the same base can reserve the same block and neither test can see the other - the collision first appears as a merge conflict in this file, or as a changelog asserting numbers another change already owns. When several upgrade branches are open from one base, take a block that is far from the next one, and expect to renumber.
 
 Take the next free block when you start: `nextA` upward for `A`, `nextR` upward for `R`, then raise `nextA`/`nextR`
 past what you reserved. If you only need one number, reserve ten anyway - the cost of a block is one line, and the
