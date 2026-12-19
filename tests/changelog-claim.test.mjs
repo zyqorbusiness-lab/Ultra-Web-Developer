@@ -510,3 +510,18 @@ test('a force push (before all zeros) is judged from the merge base, so a claim 
   assert.match(all, /A1 a\.txt/, 'the dropped bullet is named');
   assert.match(all, /merge-base/, 'the widened range is named, so a reader knows what was judged');
 });
+
+// PR 56 landed raw conflict markers between two changelog bullets. Removing only the markers must not make the
+// bullets around them read as new claims: the parser used to glue ======= onto the bullet above and
+// >>>>>>> origin/main onto the bullet below, so the cleaned text differed from the parent and every path those
+// bullets named looked freshly claimed by a change that touched none of them.
+test('removing conflict markers left between bullets is not a new claim', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n- A900 a.txt: first bullet\n=======\n- A899 b.txt: second bullet\n>>>>>>> origin/main\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'markers landed']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n- A901 a.txt: markers removed\n\n- A900 a.txt: first bullet\n\n- A899 b.txt: second bullet\n');
+  writeFileSync(join(d, 'a.txt'), 'y\n'); // the new bullet names a.txt
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'markers removed']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, 'only the new bullet is a claim: ' + (r.stdout || '') + (r.stderr || ''));
+});
