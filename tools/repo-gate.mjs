@@ -21,10 +21,14 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { planShards } from './shard-plan.mjs';
 import { parseTestSummary } from './test-summary.mjs';
+// The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
+// creates, and a gate run from any directory has to load it or the suite leaks again (A416).
+const TMP_PRELOAD = join(import.meta.dirname, '..', 'tests', '_tmp-clean.mjs');
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
@@ -115,7 +119,7 @@ const steps = [
   ...shards.map((files, i) => ({
     id: `test-${i + 1}`,
     run: () => {
-      const t = run(process.execPath, ['--test', ...files]); const out = t.stdout + t.stderr;
+      const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...files]); const out = t.stdout + t.stderr;
       const { tests, pass, fail, skipped } = parseTestSummary(out);
       totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
       say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
