@@ -78,7 +78,10 @@ const remoteUrls = names.filter((n) => manifest[n].source.startsWith('http')).ma
 const unreachable = [];
 for (const url of remoteUrls) {
   try {
-    await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
+    const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
+    // A server that is up but failing is the same problem as a server that cannot be reached: 5xx and 429 are the
+    // network's, and only 4xx is the repository's - a 404 has to stay red, and it does.
+    if (r.status === 429 || r.status >= 500) unreachable.push(`${url}: HTTP ${r.status}`);
   } catch (e) {
     unreachable.push(`${url}: ${String(e?.cause?.code || e?.name || e).split('\n')[0]}`);
   }
