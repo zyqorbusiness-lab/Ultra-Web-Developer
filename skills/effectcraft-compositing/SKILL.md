@@ -79,3 +79,5 @@ Other AE-style effects available by the same name: Lens Flare, CC Light Rays, Gr
 - Devanagari text: ttf in `~/.fonts`, PostScript name in the text document; conjuncts and matras shape correctly.
 - Speed on a CPU: 1080x1920 with 5 effect layers about 1.5 to 2.7 s a frame; 135 layers, 792 frames about 165 s on 16 CPUs. `--gpu` is faster on a real GPU.
 - More recipes and the text/effects kit: [reference-to-video](../reference-to-video/SKILL.md).
+
+Accessibility: composited text keeps 4.5:1 contrast against the brightest frame it sits on (add a scrim or plate rather than trusting the average frame), glow and blur never carry meaning alone, and flash or strobe effects stay under 3 flashes per second (WCAG 2.3.1). The numbers live in [accessibility-and-reduced-motion](../accessibility-and-reduced-motion/SKILL.md).
