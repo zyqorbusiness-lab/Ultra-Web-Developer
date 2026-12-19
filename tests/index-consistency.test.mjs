@@ -56,3 +56,40 @@ test('component count and distribution claims agree everywhere', () => {
     assert.ok(!/nothing is published|package is private|package stays private/.test(read(f)), `${f} still claims the published package is private`);
   }
 });
+
+test('skills/README section counts match the rows under each heading', () => {
+  const lines = read('skills/README.md').split('\n');
+  let heading = null, claimed = null, rows = 0;
+  const check = () => {
+    if (heading && claimed !== null) assert.equal(rows, claimed, `${heading}: heading claims ${claimed} skills, table lists ${rows}`);
+  };
+  for (const line of lines) {
+    if (line.startsWith('## ')) {
+      check();
+      heading = line;
+      const m = line.match(/\((\d+) skills|core of this repo, (\d+) skills/);
+      claimed = m ? +(m[1] || m[2]) : null;
+      rows = 0;
+    } else if (heading && /^\| \[`/.test(line)) rows++;
+  }
+  check();
+});
+
+test('docs index links every top-level docs markdown file', () => {
+  const index = read('docs/README.md');
+  for (const f of readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md') && f !== 'README.md')) {
+    assert.ok(index.includes(`](${f})`), `docs/README.md does not link ${f}`);
+  }
+});
+
+test('quick-start and playbook counts match the folders', () => {
+  const qs = read('docs/QUICK-START.md');
+  assert.ok(!/sixteen components|all sixteen/.test(qs), 'QUICK-START still counts sixteen components');
+  const readmePack = read('README.md').match(/ships ([\d,]+) files/);
+  assert.ok(readmePack, 'README pack file count not found');
+  assert.ok(qs.includes(`— ${readmePack[1]} files`), `QUICK-START pack count disagrees with README (${readmePack[1]})`);
+  assert.ok(read('skills/premium-website-playbook/SKILL.md').includes(`the repo holds ${skills.length}`),
+    'playbook repo skill count is stale');
+  assert.ok(!read('skills/premium-website-playbook/README.md').includes('24 skills'),
+    'playbook README still counts 24 route skills');
+});
