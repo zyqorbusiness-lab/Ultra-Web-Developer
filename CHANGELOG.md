@@ -1,5 +1,7 @@
 # Changelog
 
+- A410 NUMBERING.md: reserve A410-A419 / R-120-R-129 for the visual regression work and raise nextA to 420, nextR to 130.
+
 - A401 tsconfig.skills.json, package.json, .github/workflows/ci.yml, tests/typecheck-ratchet.test.mjs, skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs, skills/anti-ui-slop/scripts/slop-rules.mjs, skills/taste-skill/scripts/moments.mjs, skills/colour-systems/scripts/palette.mjs: type check the skill scripts as a ratchet (R-27). A second tsc project with the DOM lib covers the 26 scripts that are clean today, and the other 12 are parked with the finding count measured on this tree, so the list can only move one way: a parked file may lose findings and be promoted, never gain them, and a new script has to be added to one side or the other. The four files touched here are the ones the project needed to close over its own imports - type-only casts in a11y-check and slop-rules, and JSDoc on two options objects in moments and palette. The test refuses to report clean when it compiled nothing, which is how a wrong include path would otherwise pass.
 
 - A400 NUMBERING.md: reserve A400-A409 / R-110-R-119 for the skill-script typecheck ratchet, and raise nextA to 410 and nextR to 120. A340-A349 is spent, and beast-final already uses A390 outside its own reserved block, so starting at the allocator's 390 would repeat the collision the allocator exists to stop.

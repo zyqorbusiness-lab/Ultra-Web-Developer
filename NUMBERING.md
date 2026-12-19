@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 410,
-  "nextR": 120,
+  "nextA": 420,
+  "nextR": 130,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -50,6 +50,13 @@ used, or if two reservations overlap.
       "R": "R-110-R-119",
       "since": "2026-12-19",
       "note": "typecheck ratchet for the skill scripts; starts at A400 because A340-A349 is spent and beast-final already uses A390 outside its own block"
+    },
+    {
+      "by": "repair/2026-12-19-visual",
+      "A": "A410-A419",
+      "R": "R-120-R-129",
+      "since": "2026-12-19",
+      "note": "visual regression signatures for the 16 original components"
     }
   ]
 }```
