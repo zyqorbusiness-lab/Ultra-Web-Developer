@@ -5,9 +5,9 @@
 // previews are still waiting on a binary upload for exactly that reason), so a committed PNG baseline would create a
 // check nobody can push. Each baseline here is text: a 16x16 colour grid of the full-page render plus a hash of the PNG.
 //
-// What it catches: layout shifts, a section that disappeared or moved, colour drift, a font that fell back, an image
-// that failed to load. What it does not catch: a small sub-pixel text shift, or any change that averages away inside one
-// cell of the grid. The hash is recorded for diagnosis only and never decides pass or fail, because two machines
+// What it catches: layout shifts, a section that disappeared or moved, colour drift, a font that fell back, and any image
+// that failed to load (checked directly, because a grid cannot see an image hidden behind another element). What it does
+// not catch: a small sub-pixel text shift, or any change that averages away inside one cell of the grid. The hash is recorded for diagnosis only and never decides pass or fail, because two machines
 // rasterise the same page differently.
 //
 // Usage:
@@ -60,6 +60,26 @@ export async function capture(browser, name, perturb) {
     await page.evaluate(() => /** @type {any} */ (globalThis).document.fonts.ready);
     if (perturb) await page.addStyleTag({ content: perturb });
     await page.waitForTimeout(500);
+    // A grid cannot see an image that failed to load when the image sits behind another element or outside what the
+    // screenshot paints: the pixels are whatever is in front of it. So every image in the document is loaded and checked
+    // here. Lazy images are walked into view first and then the page is returned to the top, because "not loaded yet" and
+    // "failed to load" both read as naturalWidth 0 - a 404 stays at 0 after the attempt, a lazy image does not.
+    // The page is not scrolled to do this: walking it and coming back leaves scroll-driven state changed (sticky-story
+    // advanced to its last chapter), and a baseline of the page after a tour is not a baseline of the page. Switching a
+    // lazy image to eager starts its fetch without moving anything.
+    await page.evaluate(async () => {
+      const g = /** @type {any} */ (globalThis);
+      for (const img of g.document.images) img.loading = 'eager';
+      const deadline = Date.now() + 4000;
+      while (Date.now() < deadline) {
+        if ([...g.document.images].every((img) => img.complete)) break;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    });
+    const broken = await page.evaluate(() => [.../** @type {any} */ (globalThis).document.images]
+      .filter((img) => !(img.complete && img.naturalWidth > 0))
+      .map((img) => img.currentSrc || img.src || '(no src)'));
+    if (broken.length) throw new Error(`${name}: image did not load: ${broken.join(', ')}`);
     const shot = await page.screenshot({ fullPage: true });
     const grid = await page.evaluate(async ({ b64, grid }) => {
       // This callback runs in the page, not in Node: the globals come from the browser, so they are reached through
@@ -107,7 +127,7 @@ async function main() {
   if (!capture_ && !check) { console.error('usage: node tools/visual-signature.mjs --capture | --check [--component name]'); process.exit(2); }
   const chromium = await loadChromium();
   if (!chromium) { console.error('visual-signature: playwright-core not found (npm install in skills/qa-harness)'); process.exit(2); }
-  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--allow-file-access-from-files'] });
   try {
     const names = originalComponents().filter((n) => !only || n === only);
     const baselines = capture_ ? {} : (fs.existsSync(BASELINES) ? JSON.parse(fs.readFileSync(BASELINES, 'utf8')) : {});
@@ -121,6 +141,20 @@ async function main() {
       const r = compare(base.values, now.grid);
       if (!r.ok) { bad++; console.log(`FAIL ${name}: max cell delta ${r.max}, mean ${r.mean.toFixed(2)}, cells over tolerance: ${r.cells.map((c) => c.cell + ':' + c.delta).join(' ') || 'none'}`); }
       else console.log(`ok   ${name}: max cell delta ${r.max}, mean ${r.mean.toFixed(2)}${base.hash === now.hash ? ' (identical bytes)' : ''}`);
+    }
+    if (check && !only) {
+      // Both directions: a recorded baseline with no render is a page that stopped existing, and a render with no baseline
+      // is a new page nobody looked at. The loop above only sees what rendered, so this is the only place the first case
+      // can be caught - moving one demo's index.html away used to print PASS with fifteen components.
+      const recorded = Object.keys(baselines).sort();
+      const rendered = [...names].sort();
+      const vanished = recorded.filter((n) => !rendered.includes(n));
+      const unrecorded = rendered.filter((n) => !recorded.includes(n));
+      if (vanished.length || unrecorded.length) {
+        bad += vanished.length + unrecorded.length;
+        if (vanished.length) console.log(`FAIL baseline with nothing rendered: ${vanished.join(', ')}`);
+        if (unrecorded.length) console.log(`FAIL rendered with no baseline: ${unrecorded.join(', ')}`);
+      }
     }
     if (capture_) {
       fs.mkdirSync(path.dirname(BASELINES), { recursive: true });
