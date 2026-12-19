@@ -13,6 +13,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/budget-time-to-content.test.mjs',
   'tests/components-smoke.test.mjs',
   'tests/component-previews.test.mjs',
+  'tests/component-mobile-tap.test.mjs',
   'tests/consistency-cover-probes.test.mjs',
   'tests/consistency-focus-cover.test.mjs',
   'tests/consistency-paint-order.test.mjs',
