@@ -66,6 +66,11 @@ used, or if two reservations overlap.
       "note": "morning-news patterns adapted into existing skills: code-directed film, MCP tool approval, CVE remediation loop"
     },
     {
+      "by": "upgrade/2026-12-19-visual-gate",
+      "A": "A430-A439",
+      "R": "R-140-R-149",
+      "since": "2026-12-19",
+      "note": "visual regression wired into the required gate, baselines for the 4 imported components"
       "by": "upgrade/2026-12-19-mobile-components",
       "A": "A480-A489",
       "R": "R-190-R-199",
