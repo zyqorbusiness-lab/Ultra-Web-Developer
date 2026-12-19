@@ -69,7 +69,23 @@ try {
 } catch (e) { browserError = String(e.message || e).split('\n')[0]; }
 const SKIP = browserError && `browser not available: ${browserError}`;
 
-test('every preview on the landing page loads at its real size', { skip: SKIP || false, timeout: 60000 }, async () => {
+// The four remote previews live on GitHub Releases, so a runner without egress reds a suite on something that is not the
+// repository's fault - and a check that goes red for the wrong reason teaches people to ignore it. A URL that produces no
+// response at all is the network's problem and skips with a message; any response, including a 404, is the repository's
+// and still fails below. The probe runs before the browser so the skip is decided without depending on how a request
+// failed inside it.
+const remoteUrls = names.filter((n) => manifest[n].source.startsWith('http')).map((n) => manifest[n].source);
+const unreachable = [];
+for (const url of remoteUrls) {
+  try {
+    await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
+  } catch (e) {
+    unreachable.push(`${url}: ${String(e?.cause?.code || e?.name || e).split('\n')[0]}`);
+  }
+}
+const NETWORK = unreachable.length ? `remote previews unreachable (${unreachable[0]}${unreachable.length > 1 ? `, and ${unreachable.length - 1} more` : ''})` : false;
+
+test('every preview on the landing page loads at its real size', { skip: SKIP || NETWORK || false, timeout: 60000 }, async () => {
   const browser = await chromium.launch({ headless: true, args: ['--allow-file-access-from-files'] });
   try {
     const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
