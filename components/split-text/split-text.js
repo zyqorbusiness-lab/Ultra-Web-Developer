@@ -21,6 +21,9 @@ function tokens(root) {
 
 export function splitText(el, opts = {}) {
   const o = { by: el.dataset.split || 'lines', anim: el.dataset.splitAnim || (el.dataset.split === 'chars' ? 'chars' : el.dataset.split === 'words' ? 'scrub' : 'rise'), stagger: +el.dataset.stagger || 0, ...opts };
+  // Never split around interactive content: the visual copy is aria-hidden, so a link or button
+  // inside it would stay tabbable while disappearing from the accessibility tree.
+  if (el.querySelector('a,button,input,select,textarea,[tabindex]')) return el.__split || { words: [], o, skipped: 'interactive-content' };
   if (!el.__src) el.__src = el.innerHTML;
   el.innerHTML = el.__src;
   const label = el.textContent.replace(/\s+/g, ' ').trim();
