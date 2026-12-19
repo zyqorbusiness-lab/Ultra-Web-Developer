@@ -40,3 +40,4 @@
 @media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 /* demo page only */
 .fw-before{min-height:70vh;display:grid;place-items:center;text-align:center;color:var(--soft)}
+@media (pointer:coarse){.fw li a,.fw-base a{display:inline-flex;align-items:center;min-height:44px}.fw-base a{min-width:44px;justify-content:center}.fw-up{min-height:44px}}
