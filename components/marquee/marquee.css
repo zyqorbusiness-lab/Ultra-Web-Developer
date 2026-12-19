@@ -6,6 +6,8 @@
 .mq--static{overflow-x:auto;cursor:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .mq--static .mq-track{transform:none!important}
 .mq img{pointer-events:none;-webkit-user-drag:none}
+.mq-pause{position:absolute;right:10px;bottom:10px;z-index:2;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid currentColor;border-radius:999px;background:Canvas;color:CanvasText;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+@media (forced-colors:active){.mq-pause{border:1px solid ButtonText}}
 /* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
 @media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 @media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{transform:none!important}}

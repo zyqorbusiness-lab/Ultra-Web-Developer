@@ -45,6 +45,8 @@ A 12-row sample of reference links: `kit/REFERENCE_LINKS.csv` (`get_references.p
 
 Past lessons (face-lock, word-behind-head, kit portability) and the old changelog: `kit/LESSONS.md`.
 
+Accessibility: the exported reel follows the floor in [video-editing-reels](../video-editing-reels/SKILL.md) section 3 - captions for every spoken word at 4.5:1 over the brightest frame, and never more than 3 flashes in any one second.
+
 ## Reels routing: which of the six reels skills owns the job
 This skill is the door for reel work; the others are chapters, not rivals.
 - Study the reference frame by frame first: [reference-frame-breakdown](../reference-frame-breakdown/SKILL.md) (its tool is `kit/ref_breakdown.py` here).

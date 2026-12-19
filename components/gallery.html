@@ -1839,7 +1839,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Buttons and links get a visible accent focus outline (`:focus-visible`).</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: the wordmark is simply there, no rise, no drift.</dd>
-    <dt>Weight</dt><dd>3 files, 16.9 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 17.1 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Footer with wordmark component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/footer-wordmark/footer-wordmark.css components/footer-wordmark/footer-wordmark.js components/footer-wordmark/index.html your-project/</code></dd>
   </dl>
@@ -1909,7 +1909,7 @@ export function footerWordmark(root) {
 
   const mark = root.querySelector('.fw-mark');
   if (mark &amp;&amp; !mark.dataset.split) {
-    const word = mark.textContent.trim(); mark.setAttribute('aria-label', word); mark.textContent = ''; mark.dataset.split = '1';
+    const word = mark.textContent.trim(); mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', word);   // aria-label on a plain div is ignored, and the letters are aria-hidden, so the word vanished for screen readers mark.textContent = ''; mark.dataset.split = '1';
     [...word].forEach((ch, i) =&gt; { const s = document.createElement('span'); s.className = 'fw-l'; s.textContent = ch; s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true'); mark.append(s); });
   }
 
@@ -2938,7 +2938,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Clones are aria-hidden and their links get tabindex=&quot;-1&quot;, so keyboard and screen-reader users meet each item once.</dd>
     <dt>Reduced motion</dt><dd>Keyboard: the row is focusable; ArrowLeft/ArrowRight scrub it, Home resets. Under reduced motion the same focus makes the static row keyboard-scrollable. It is given `role=&quot;region&quot;` only when it has a name to carry - `aria-label`, `aria-labelledby`, a `data-label`, or a heading inside the row - because an unnamed region is an unnamed landmark; with no name it stays a focusable row and claims nothing.</dd>
-    <dt>Weight</dt><dd>3 files, 19.2 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 20.3 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Marquee component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/marquee/index.html components/marquee/marquee.css components/marquee/marquee.js your-project/</code></dd>
   </dl>
@@ -3034,6 +3034,8 @@ if (typeof document !== 'undefined') {
 .mq--static{overflow-x:auto;cursor:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .mq--static .mq-track{transform:none!important}
 .mq img{pointer-events:none;-webkit-user-drag:none}
+.mq-pause{position:absolute;right:10px;bottom:10px;z-index:2;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid currentColor;border-radius:999px;background:Canvas;color:CanvasText;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+@media (forced-colors:active){.mq-pause{border:1px solid ButtonText}}
 /* forced colours (Windows High Contrast): keep focus visible and borders real when the palette is replaced */
 @media (forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 @media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{transform:none!important}}
@@ -3062,6 +3064,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
    - Seamless loop: the track is cloned until it covers twice the width (clones are aria-hidden, not focusable).
    - Reacts to page scroll: speed jumps with scroll velocity and eases back; data-scroll-flip reverses with scroll direction.
    - Drag (mouse or touch) to scrub it, with inertia on release. Pauses on hover/focus and when off-screen.
+   - A visible Pause/Play button is added (WCAG 2.2.2: motion over 5s needs a pause control that
+     touch and keyboard users can reach, not hover alone); data-no-pause-button opts out.
    - prefers-reduced-motion: no auto movement; the row becomes a normal horizontal scroller. */
 const reduced = () =&gt; matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -3082,7 +3086,7 @@ export function marquee(root, opts = {}) {
     if (!named &amp;&amp; label.trim()) { root.setAttribute('aria-label', label.trim()); added.push('aria-label'); }
     if (named || label.trim()) { root.setAttribute('role', 'region'); added.push('role'); }
   }
-  if (reduced()) { root.classList.add('mq--static'); const api = { destroy() { root.classList.remove('mq--static'); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } }; root.__mq = api; return api; }
+  if (reduced()) { root.classList.add('mq--static'); const api = { destroy() { root.classList.remove('mq--static'); pauseBtn?.remove(); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } }; root.__mq = api; return api; }
   const base = [...track.children];
   const fill = () =&gt; {
     [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove());
@@ -3091,14 +3095,14 @@ export function marquee(root, opts = {}) {
     return one;
   };
   let unit = fill();
-  const st = { x: 0, v: 0, extra: 0, dir: o.dir, last: performance.now(), on: true, hover: false, drag: null, raf: 0 };
+  const st = { x: 0, v: 0, extra: 0, dir: o.dir, last: performance.now(), on: true, hover: false, paused: false, drag: null, raf: 0 };
   let lastY = scrollY;
   const onScroll = () =&gt; { const dy = scrollY - lastY; lastY = scrollY; st.extra = Math.min(900, st.extra + Math.abs(dy) * o.boost * 6); if (o.flip &amp;&amp; dy) st.dir = dy &gt; 0 ? o.dir : -o.dir; };
   const frame = (t) =&gt; {
     const dt = Math.min(0.05, (t - st.last) / 1000); st.last = t;
     if (st.drag) { /* position set by pointer */ }
     else if (Math.abs(st.v) &gt; 2) { st.x += st.v * dt; st.v *= Math.pow(0.04, dt); }
-    else if (!st.hover) { st.x += st.dir * (o.speed + st.extra) * dt; }
+    else if (!st.hover &amp;&amp; !st.paused) { st.x += st.dir * (o.speed + st.extra) * dt; }
     st.extra *= Math.pow(0.08, dt);
     if (st.x &lt;= -unit) st.x += unit; if (st.x &gt; 0) st.x -= unit;
     track.style.transform = `translate3d(${st.x.toFixed(2)}px,0,0)`;
@@ -3135,6 +3139,18 @@ export function marquee(root, opts = {}) {
   addEventListener('scroll', onScroll, { passive: true, signal: ac.signal });
   let w = innerWidth; const onResize = () =&gt; { if (Math.abs(innerWidth - w) &lt; 2) return; w = innerWidth; unit = fill(); };
   addEventListener('resize', onResize, sig);
+  let pauseBtn = null;
+  if (!root.hasAttribute('data-no-pause-button')) {
+    pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button'; pauseBtn.className = 'mq-pause'; pauseBtn.textContent = 'Pause';
+    pauseBtn.setAttribute('aria-label', 'Pause marquee movement');
+    pauseBtn.addEventListener('click', () =&gt; {
+      st.paused = !st.paused; st.v = 0;
+      pauseBtn.textContent = st.paused ? 'Play' : 'Pause';
+      pauseBtn.setAttribute('aria-label', st.paused ? 'Play marquee movement' : 'Pause marquee movement');
+    }, sig);
+    root.append(pauseBtn);
+  }
   root.classList.add('mq--on');
   const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } };
   root.__mq = api; return api;
@@ -4236,7 +4252,7 @@ export async function preloader(opts = {}) {
     &lt;button class=&quot;qc-next&quot; type=&quot;button&quot; aria-label=&quot;Next quote&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
     &lt;div class=&quot;qc-bar&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
     &lt;span class=&quot;qc-count&quot; aria-hidden=&quot;true&quot;&gt;01 / 04&lt;/span&gt;
-    &lt;button class=&quot;qc-play&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 5v14M16 5v14&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Pause&lt;/span&gt;&lt;/button&gt;
+    &lt;button class=&quot;qc-play&quot; type=&quot;button&quot;&gt;&lt;svg class=&quot;icon&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 5v14M16 5v14&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Pause&lt;/span&gt;&lt;/button&gt;
   &lt;/div&gt;
 &lt;/section&gt;
 &lt;p class=&quot;qc-note&quot;&gt;These are famous public quotes from designers, used here only as sample content. Rule: no fake testimonials. On a real site, put only real client words in it, with their permission.&lt;/p&gt;
@@ -4354,7 +4370,7 @@ export function quoteCarousel(root, opts = {}) {
   const tick = () =&gt; { if (playing &amp;&amp; !hovering &amp;&amp; visible &amp;&amp; !document.hidden) go(active + 1); };
   const start = () =&gt; { clearInterval(timer); if (playing) timer = setInterval(tick, o.autoplay); };
   const stop = (user) =&gt; { if (user &amp;&amp; playing) { playing = false; clearInterval(timer); syncPlay(); } };
-  const syncPlay = () =&gt; { if (!play) return; play.hidden = !o.autoplay || reduced(); play.setAttribute('aria-pressed', playing ? 'false' : 'true'); play.querySelector('span').textContent = playing ? 'Pause' : 'Play'; };
+  const syncPlay = () =&gt; { if (!play) return; play.hidden = !o.autoplay || reduced(); play.removeAttribute('aria-pressed'); play.querySelector('span').textContent = playing ? 'Pause' : 'Play'; };
   play &amp;&amp; play.addEventListener('click', () =&gt; { playing = !playing; syncPlay(); start(); }, sig);
   root.addEventListener('pointerenter', (e) =&gt; { if (e.pointerType === 'mouse') hovering = true; }, sig);
   root.addEventListener('pointerleave', () =&gt; { hovering = false; }, sig);
@@ -4394,7 +4410,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Screen readers read the sentence once from a visually hidden copy; the animated copy is aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: text is shown at once, no movement, the scrub paragraph is full ink.</dd>
-    <dt>Weight</dt><dd>3 files, 15.8 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 16.1 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Split text reveal component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/split-text/index.html components/split-text/split-text.css components/split-text/split-text.js your-project/</code></dd>
   </dl>
@@ -4547,6 +4563,9 @@ function tokens(root) {
 
 export function splitText(el, opts = {}) {
   const o = { by: el.dataset.split || 'lines', anim: el.dataset.splitAnim || (el.dataset.split === 'chars' ? 'chars' : el.dataset.split === 'words' ? 'scrub' : 'rise'), stagger: +el.dataset.stagger || 0, ...opts };
+  // Never split around interactive content: the visual copy is aria-hidden, so a link or button
+  // inside it would stay tabbable while disappearing from the accessibility tree.
+  if (el.querySelector('a,button,input,select,textarea,[tabindex]')) return el.__split || { words: [], o, skipped: 'interactive-content' };
   if (!el.__src) el.__src = el.innerHTML;
   el.innerHTML = el.__src;
   const label = el.textContent.replace(/\s+/g, ' ').trim();
