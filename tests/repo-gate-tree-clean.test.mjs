@@ -85,7 +85,8 @@ test('an unstaged edit is the documented manual-run requirement, and the message
   fs.appendFileSync(path.join(f.dir, 'README.md'), 'edit\n');
   const r = gate(f);
   assert.equal(r.status, 1, r.stderr);
-  assert.match(r.stderr, /git add -A/, 'the message must name the fix, because a manual run has to stage first');
+  assert.match(r.stderr, /stage them by path/, 'the message must name the fix, because a manual run has to stage first');
+  assert.doesNotMatch(r.stderr, /git add -A/, 'the message must not recommend a blanket stage: push.sh refuses a staged symlink for exactly that reason (C354)');
   // C308: the step cannot tell a generator's output from the caller's own edit, so it must not claim to.
   assert.match(r.stderr, /unstaged paths a commit cannot carry:/, r.stderr);
   assert.doesNotMatch(r.stderr, /the generators wrote these paths/, 'the step must not blame the generators for a path it cannot attribute');
