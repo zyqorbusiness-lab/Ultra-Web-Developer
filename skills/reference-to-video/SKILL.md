@@ -1,6 +1,6 @@
 ---
 name: reference-to-video
-description: Make a premium vertical reel from any reference or topic with the Zyqor Motion Kit — Pinterest first for everything (refs + actual files), 60 fps frame breakdown of the reference (the reference-frame-breakdown method, merged here in A431), make it ours (3+ changes), EffectCraft text/effects (never Blender text), ref8 kinetic captions, glow off, no AI colours, QC gate F1-F15. Also the frame-by-frame study on its own: per-second sheets, measured cuts, flashes, motion, colours and the study sheet to fill before editing anything.
+description: Make a premium vertical reel from any reference or topic with the Zyqor Motion Kit — Pinterest first for everything (refs + actual files), 60 fps frame breakdown of the reference (the reference-frame-breakdown method, merged here in A451), make it ours (3+ changes), EffectCraft text/effects (never Blender text), ref8 kinetic captions, glow off, no AI colours, QC gate F1-F15. Also the frame-by-frame study on its own: per-second sheets, measured cuts, flashes, motion, colours and the study sheet to fill before editing anything.
 when_to_use: "make a video like this reel", "copy this style", "edit my reel", "use this reference", any short vertical video; and before any edit that follows a reference reel / Pinterest video: "analyse this reel frame by frame", "what effects are in this video", "study this hero clip"
 license: MIT (text + code). References stay links; downloaded pin media stays in the user's project, never in this repo.
 version: 1.0.0
@@ -24,7 +24,7 @@ Each step has a gate; do not start the next step until it is true.
    Gate: `assets/pinterest/assets_log.json` has a pin for all 6 categories. Needs a signed-in browser session for Pinterest; search examples per category: music "lofi beat reel", sfx "whoosh sound effect", b-roll "<topic> b roll", effect "light leak overlay", background "paper texture background". Skip pins that are purple, violet, blue neon or cyan glow: learn the motion, never the palette. A pin is "reviewed" only when its cover was seen; say so.
 2. **60 fps breakdown** of every reference — `python3 kit/ref_breakdown.py <link|file> -o refs_breakdown/<ref>`; open every
    per-second sheet, fill every second in `breakdown.json`. Gate: `ref_breakdown.py check` → all seconds filled.
-   Method: the "Reference frame breakdown" section below (merged from the old reference-frame-breakdown skill, A431).
+   Method: the "Reference frame breakdown" section below (merged from the old reference-frame-breakdown skill, A451).
 3. **Make it ours** — keep structure/timing, change ≥ 3 visible things (palette preset, transition idea, text/layout,
    b-roll angle, set, sound) in `make_it_ours`.
 4. **Edit** — `python3 kit/ec_reel.py shots.json` (EffectCraft via `kit/templates/ec_kinetic/zq_lib.jsx`; app screens
@@ -45,7 +45,7 @@ A 12-row sample of reference links: `kit/REFERENCE_LINKS.csv` (`get_references.p
 
 Past lessons (face-lock, word-behind-head, kit portability) and the old changelog: `kit/LESSONS.md`.
 
-## Reference frame breakdown (merged from reference-frame-breakdown, A431)
+## Reference frame breakdown (merged from reference-frame-breakdown, A451)
 
 
 The method: sample every second of the reference at 60 frames, then read each frame for what is happening: effects, animation and when it starts, text, colour, glow, background, subject, b-roll.

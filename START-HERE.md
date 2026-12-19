@@ -206,7 +206,7 @@ Output of this step: the site shipped, search set up, and the hand-off kit in th
 
 For the owner's reel and short-promo work, not website builds.
 
-- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic; its frame-breakdown section studies a reference video frame by frame (the old reference-frame-breakdown skill, merged A431).
+- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic; its frame-breakdown section studies a reference video frame by frame (the old reference-frame-breakdown skill, merged A451).
 - [skills/video-editing-reels/SKILL.md](skills/video-editing-reels/SKILL.md): the reference-first editing workflow and beat plans.
 - [skills/motion-graphics-blender/SKILL.md](skills/motion-graphics-blender/SKILL.md) and [skills/effectcraft-compositing/SKILL.md](skills/effectcraft-compositing/SKILL.md): real 3D objects in Blender, AE-style compositing in the free EffectCraft.
 - [skills/sound-design/SKILL.md](skills/sound-design/SKILL.md): which sound on which visual event, and a scripted mix.

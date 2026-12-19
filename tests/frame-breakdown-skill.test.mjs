@@ -58,5 +58,5 @@ test('R-90 merge: the old folder is a redirect stub, not a skill', () => {
   const stub = readFileSync(join(ROOT, 'skills/reference-frame-breakdown/README.md'), 'utf8');
   assert.match(stub, /redirect stub/i);
   assert.match(stub, /reference-to-video/);
-  assert.match(skill, /## Reference frame breakdown \(merged from reference-frame-breakdown, A431\)/);
+  assert.match(skill, /## Reference frame breakdown \(merged from reference-frame-breakdown, A451\)/);
 });

@@ -213,7 +213,7 @@ Output of this step: the site shipped, search set up, and the hand-off kit in th
 
 For the owner's reel and short-promo work, not website builds.
 
-- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic; its frame-breakdown section studies a reference video frame by frame (the old reference-frame-breakdown skill, merged A431).
+- [skills/reference-to-video/SKILL.md](skills/reference-to-video/SKILL.md): the Zyqor Motion Kit, making a vertical reel from any reference or topic; its frame-breakdown section studies a reference video frame by frame (the old reference-frame-breakdown skill, merged A451).
 - [skills/video-editing-reels/SKILL.md](skills/video-editing-reels/SKILL.md): the reference-first editing workflow and beat plans.
 - [skills/motion-graphics-blender/SKILL.md](skills/motion-graphics-blender/SKILL.md) and [skills/effectcraft-compositing/SKILL.md](skills/effectcraft-compositing/SKILL.md): real 3D objects in Blender, AE-style compositing in the free EffectCraft.
 - [skills/sound-design/SKILL.md](skills/sound-design/SKILL.md): which sound on which visual event, and a scripted mix.
@@ -832,6 +832,7 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 - Private-chat markers, owner-decision attribution markers, Hinglish markers, the owner's first name outside "Sujon Hoque", and banned words are absent from judged skills, root docs and docs/ with the court folder excluded (`tests/skill-text-hygiene.test.mjs`). Its PENDING list shows which skills are not covered yet.
 - The vendored guidance, three.js and GSAP versions and licences match their records.
 - `tools/` and `bin/` type check: `npm run typecheck` runs `tsc --noEmit --checkJs` over the JSDoc those files already carry, and both the repo gate and CI run it (R-17 in `ISSUE-REGISTER.md`). It found two real defects the runtime checks could not: `tools/credits-check.mjs` passed the value of a bare `--root` or `--json` flag straight into `path.resolve` and `fs.writeFileSync`, which are a `true` rather than a path when the flag has no value, and `skills/qa-harness/lib/server.mjs` read `.port` off an `address()` that can be null or a string. TypeScript is a devDependency and nothing in it ships.
+- Component visual regression: `tests/visual-signature.test.mjs` runs `tools/visual-signature.mjs --check` inside `npm test`, so CI and the repo gate both fail when any of the 20 component demos drifts from its recorded 16x16 signature in `docs/visual-baselines.json` (layout shift, vanished section, colour drift, broken image). It does not catch a sub-pixel text shift. Re-record deliberately with `node tools/visual-signature.mjs --capture` after reviewing the render.
 
 ## Enforced when the command is run (`tools/ship-gate.mjs`)
 
@@ -7241,7 +7242,7 @@ Where finds go: taste-matching references to the taste profile (technique only);
 
 ---
 name: reference-to-video
-description: Make a premium vertical reel from any reference or topic with the Zyqor Motion Kit — Pinterest first for everything (refs + actual files), 60 fps frame breakdown of the reference (the reference-frame-breakdown method, merged here in A431), make it ours (3+ changes), EffectCraft text/effects (never Blender text), ref8 kinetic captions, glow off, no AI colours, QC gate F1-F15. Also the frame-by-frame study on its own: per-second sheets, measured cuts, flashes, motion, colours and the study sheet to fill before editing anything.
+description: Make a premium vertical reel from any reference or topic with the Zyqor Motion Kit — Pinterest first for everything (refs + actual files), 60 fps frame breakdown of the reference (the reference-frame-breakdown method, merged here in A451), make it ours (3+ changes), EffectCraft text/effects (never Blender text), ref8 kinetic captions, glow off, no AI colours, QC gate F1-F15. Also the frame-by-frame study on its own: per-second sheets, measured cuts, flashes, motion, colours and the study sheet to fill before editing anything.
 when_to_use: "make a video like this reel", "copy this style", "edit my reel", "use this reference", any short vertical video; and before any edit that follows a reference reel / Pinterest video: "analyse this reel frame by frame", "what effects are in this video", "study this hero clip"
 license: MIT (text + code). References stay links; downloaded pin media stays in the user's project, never in this repo.
 version: 1.0.0
@@ -7265,7 +7266,7 @@ Each step has a gate; do not start the next step until it is true.
    Gate: `assets/pinterest/assets_log.json` has a pin for all 6 categories. Needs a signed-in browser session for Pinterest; search examples per category: music "lofi beat reel", sfx "whoosh sound effect", b-roll "<topic> b roll", effect "light leak overlay", background "paper texture background". Skip pins that are purple, violet, blue neon or cyan glow: learn the motion, never the palette. A pin is "reviewed" only when its cover was seen; say so.
 2. **60 fps breakdown** of every reference — `python3 kit/ref_breakdown.py <link|file> -o refs_breakdown/<ref>`; open every
    per-second sheet, fill every second in `breakdown.json`. Gate: `ref_breakdown.py check` → all seconds filled.
-   Method: the "Reference frame breakdown" section below (merged from the old reference-frame-breakdown skill, A431).
+   Method: the "Reference frame breakdown" section below (merged from the old reference-frame-breakdown skill, A451).
 3. **Make it ours** — keep structure/timing, change ≥ 3 visible things (palette preset, transition idea, text/layout,
    b-roll angle, set, sound) in `make_it_ours`.
 4. **Edit** — `python3 kit/ec_reel.py shots.json` (EffectCraft via `kit/templates/ec_kinetic/zq_lib.jsx`; app screens
@@ -7286,7 +7287,7 @@ A 12-row sample of reference links: `kit/REFERENCE_LINKS.csv` (`get_references.p
 
 Past lessons (face-lock, word-behind-head, kit portability) and the old changelog: `kit/LESSONS.md`.
 
-## Reference frame breakdown (merged from reference-frame-breakdown, A431)
+## Reference frame breakdown (merged from reference-frame-breakdown, A451)
 
 
 The method: sample every second of the reference at 60 frames, then read each frame for what is happening: effects, animation and when it starts, text, colour, glow, background, subject, b-roll.

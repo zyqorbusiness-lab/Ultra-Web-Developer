@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 440,
-  "nextR": 150,
+  "nextA": 460,
+  "nextR": 170,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -66,11 +66,18 @@ used, or if two reservations overlap.
       "note": "morning-news patterns adapted into existing skills: code-directed film, MCP tool approval, CVE remediation loop"
     },
     {
-      "by": "upgrade/2026-12-19-r90-skill-merge",
+      "by": "upgrade/2026-12-19-visual-gate",
       "A": "A430-A439",
       "R": "R-140-R-149",
       "since": "2026-12-19",
-      "note": "R-90 first skill merge: reference-frame-breakdown into reference-to-video, redirect stub left for one release"
+      "note": "visual regression wired into the required gate, baselines for the 4 imported components"
+    },
+    {
+      "by": "upgrade/2026-12-19-r90-skill-merge",
+      "A": "A450-A459",
+      "R": "R-160-R-169",
+      "since": "2026-12-19",
+      "note": "R-90 first skill merge: reference-frame-breakdown into reference-to-video, redirect stub left for one release; renumbered from A430 after the visual-gate round took that block and merged first"
     }
   ]
 }```
