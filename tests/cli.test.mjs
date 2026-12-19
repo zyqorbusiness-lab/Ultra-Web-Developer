@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readdirSync, symlinkSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -85,4 +85,17 @@ test('install --force refuses to prune added files without --yes', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.ok(!existsSync(join(t, 'skills', 'web-security', 'my-notes.txt')), '--yes confirms the prune');
   } finally { rmSync(t, { recursive: true, force: true }); }
+});
+
+test('install refuses a symlinked skills root or skill folder', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ultra-'));
+  const outside = mkdtempSync(join(tmpdir(), 'ultra-out-'));
+  try {
+    try { symlinkSync(outside, join(dir, 'skills'), 'junction'); }
+    catch { t.skip('symlinks unavailable'); return; }
+    const r = run('install', 'anti-ui-slop', '--to', dir, '--force', '--yes');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /symlink/);
+    assert.equal(readdirSync(outside).length, 0, 'nothing was written through the link');
+  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(outside, { recursive: true, force: true }); }
 });
