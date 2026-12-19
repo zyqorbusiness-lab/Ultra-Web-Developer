@@ -106,6 +106,13 @@ used, or if two reservations overlap.
       "R": "R-210-R-219",
       "since": "2026-12-19",
       "note": "components mobile/responsive audit; renumbered from A480 after sec-perf landed that block first"
+    },
+    {
+      "by": "upgrade/2026-12-19-r90-skill-merge",
+      "A": "A450-A459",
+      "R": "R-160-R-169",
+      "since": "2026-12-19",
+      "note": "R-90 first skill merge: reference-frame-breakdown into reference-to-video, redirect stub left for one release"
     }
   ]
 }```

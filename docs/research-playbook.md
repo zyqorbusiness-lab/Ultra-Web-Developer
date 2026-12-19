@@ -22,7 +22,7 @@ final check.
   — *study and extract*: `teardown.mjs` measured facts + judgment card,
   DevTools passes, timing motion by frames, take / never-take lines, jury
   lens. For video references, add
-  [reference-frame-breakdown](../skills/reference-frame-breakdown/SKILL.md)
+  [reference-to-video](../skills/reference-to-video/SKILL.md) (frame-breakdown section)
   (`ref_breakdown.py`, the one frame-breakdown tool, for a
   rebuild) and [award-winning-reference-research](../skills/award-winning-reference-research/SKILL.md)
   (section 4: Pinterest query table, sourcing rules).
