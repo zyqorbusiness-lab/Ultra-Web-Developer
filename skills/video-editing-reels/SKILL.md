@@ -1,9 +1,9 @@
 ---
 name: video-editing-reels
-description: How to plan and judge a short vertical reel or promo so it does not look like a template - reference-first workflow, pacing and caption numbers, honesty rules, and a QA pass that compares every render with its reference. The build tools live in reference-to-video; sound lives in sound-design.
+description: How to plan and judge a short vertical reel, promo or code-directed launch film so it does not look like a template - reference-first workflow, first-two-seconds story, shared-element handoffs, timed script rehearsal, pacing and caption numbers, honesty rules, and decoded-export QA. The build tools live in reference-to-video; sound lives in sound-design.
 when_to_use: "edit a reel", "make a promo video", "why does my edit look cheap", "copy this reel's style", "talking head edit", planning any short vertical video
 license: MIT (text)
-version: 3.0.0
+version: 3.1.0
 ---
 
 # Editing reels that do not look like templates
@@ -49,3 +49,30 @@ A concept product says "concept" on screen. No fake users, revenue, reviews or r
 5. Run `kit/qc.py`. A failed render is never sent.
 
 Reference formats studied (soft-3D explainer, 3D SaaS promo, framed talking head, raw vs edit): the Blender templates that built the first two were removed on 8 Dec 2026; the surviving recipes are in `reference-to-video/recipes/`.
+
+## 6. Code-directed film (launch, demo and promo cuts)
+
+When the film is built from code (HTML/GSAP, Remotion, canvas or a script), direct it as a film, not as a page with
+animations pasted on. One timeline owns picture, words and sound; the editable source ships beside the export so the
+next cut is a rebuild, not a re-record.
+
+1. **First two seconds tell a miniature story.** Open mid-action with a subject-specific visible change (the product
+   turns, the number lands, the before becomes the after). A bare headline on an empty field earns nothing; if the
+   first frame could belong to any brand, it is wrong.
+2. **Hand off one shared element across every cut.** The same product, word or baseline carries through, so the eye
+   never has to search again. When a phrase opens a slot for a result, measure the slot (width, baseline, cap height)
+   before animating into it; unmeasured slots are where type jumps.
+3. **Rehearse the words at planned pace before locking picture.** Read the on-screen lines aloud at the cut's speed,
+   one readable line at a time, then watch muted at phone width. A line that only works when paused is cut or split.
+   Every second must earn its running time; the weakest passage is compared with the strongest, not with the average.
+4. **Choose effects by job, not by name.** Reveal (a matte or seam opens on the subject), resolve (blur or scale
+   settles into the sharp product), carry (a band or shared element moves the eye to the next claim), contact (light
+   answers a touch or landing). If an effect has no job in that list, it is decoration and it goes.
+5. **Judge the decoded export, not the preview.** Probe the delivered file: frame rate, frame count, duration,
+   resolution, colour tags and audio stream. A repeated-frame or low-rate export passed off as smooth motion fails,
+   however good the preview looked. Keep a one-line render manifest with the export (source commit or file, fps,
+   resolution, duration, encoder settings) so any later claim about the film can be checked against the file itself.
+
+This section adapts direction patterns studied from Cinetic v3 (MIT; see CREDITS.md) into this repo's own words and
+tools. Its pipeline, scripts, sound catalog and assets are not imported: sound stays licensed per sound-design, and
+the house taste rules above (giant type, one accent, no purple) outrank any outside taste rule.
