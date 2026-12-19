@@ -38,6 +38,13 @@ used, or if two reservations overlap.
       "note": "ecosystem consolidation renumbered A329 -> A360 after root cleanup took A350-A354"
     },
     {
+      "by": "upgrade/2026-12-18-beast-final",
+      "A": "A390-A399",
+      "R": "R-100-R-109",
+      "since": "2026-12-18",
+      "note": "beast final: agent thinking loop from deep research, full skills/components audit"
+    },
+    {
       "by": "upgrade/2026-12-18-beast",
       "A": "A370-A389",
       "R": "R-90-R-99",
