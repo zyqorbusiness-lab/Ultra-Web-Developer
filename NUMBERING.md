@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 420,
-  "nextR": 130,
+  "nextA": 430,
+  "nextR": 140,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -57,6 +57,13 @@ used, or if two reservations overlap.
       "R": "R-120-R-129",
       "since": "2026-12-19",
       "note": "visual regression signatures for the 16 original components"
+    }
+    ,{
+      "by": "upgrade/2026-12-19-news-patterns",
+      "A": "A420-A429",
+      "R": "R-130-R-139",
+      "since": "2026-12-19",
+      "note": "morning-news patterns adapted into existing skills: code-directed film, MCP tool approval, CVE remediation loop"
     }
   ]
 }```
