@@ -42,3 +42,4 @@
 .mb-grid .mono{color:var(--soft);margin:0 0 14px}
 .mb-note{color:var(--soft);max-width:62ch;margin:0}
 @media (max-width:700px){.mb-grid{grid-template-columns:1fr}.mb-row .mb:not(.mb--round){flex:1 1 100%}}
+@media (pointer:coarse){.mb.mb--small{min-height:44px}}
