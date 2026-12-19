@@ -34,3 +34,21 @@ test('a request above the site folder is answered from the repository root, and 
   assert.equal((await get(withRepo.url + 'secret.txt')).status, 404, 'a file outside the repository root is still not served');
   await withRepo.close();
 });
+
+test('sibling-prefix traversal and symlink escape are refused', async () => {
+  const outer = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-server-'));
+  const site = path.join(outer, 'site');
+  const evil = path.join(outer, 'site-evil');
+  fs.mkdirSync(site, { recursive: true });
+  fs.mkdirSync(evil, { recursive: true });
+  fs.writeFileSync(path.join(site, 'index.html'), '<!doctype html><title>ok</title>');
+  fs.writeFileSync(path.join(evil, 'secret.txt'), 'sibling secret');
+  fs.symlinkSync(path.join(evil, 'secret.txt'), path.join(site, 'link.txt'));
+  const srv = await serveDir(site);
+  // '/site-evil' starts with '/site' as a string: a prefix check would serve it.
+  assert.notEqual((await get(srv.url + '..%2fsite-evil%2fsecret.txt')).status, 200);
+  const viaLink = await get(srv.url + 'link.txt');
+  assert.equal(viaLink.status, 403, 'a symlink pointing out of the root is not served');
+  assert.equal((await get(srv.url)).status, 200, 'the site itself still serves');
+  await srv.close();
+});
