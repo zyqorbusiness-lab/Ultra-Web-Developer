@@ -37,3 +37,24 @@ test('a list of only heavy files still gives each one its own shard, and an empt
   assert.equal(planShards(heavy).length, heavy.length);
   assert.deepEqual(planShards([]), []);
 });
+
+// C357: the header promised BROWSER_HEAVY was the grep's output, and it was not - six files the grep yields were not in
+// the list, so they never got the private window the rule promises. The shard tests above only checked files already in
+// the list, which is why the drift was invisible. This one starts from the grep: every file it yields is either heavy or
+// carries a recorded reason it is not, and a reason for a file the grep no longer yields fails too, so the record cannot
+// rot in the other direction.
+test('every file the browser grep yields is heavy or carries a recorded reason', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const NOT_BROWSER = mod.NOT_BROWSER || {};
+  const r = spawnSync('sh', ['-c', `grep -lE "playwright|chromium|puppeteer|launchBrowser|browser\\.mjs|parity-site|qa\\.mjs|consistency\\.mjs" tests/*.test.mjs`], { cwd: ROOT, encoding: 'utf8' });
+  const yielded = (r.stdout || '').split('\n').filter(Boolean);
+  assert.ok(yielded.length > 0, 'the grep yields at least one file');
+  const unaccounted = yielded.filter((f) => !BROWSER_HEAVY.has(f) && !(f in NOT_BROWSER));
+  assert.deepEqual(unaccounted, [], `the grep yields these but BROWSER_HEAVY does not list them and NOT_BROWSER records no reason: ${unaccounted.join(', ')}`);
+  const stale = Object.keys(NOT_BROWSER).filter((f) => !yielded.includes(f));
+  assert.deepEqual(stale, [], `NOT_BROWSER records a reason for a file the grep no longer yields: ${stale.join(', ')}`);
+  for (const [f, why] of Object.entries(NOT_BROWSER)) {
+    assert.ok(BROWSER_HEAVY.has(f) === false, `${f} is in BROWSER_HEAVY and also recorded as not browser-heavy`);
+    assert.ok(typeof why === 'string' && why.length > 20, `${f} needs a reason a reader can check, not "${why}"`);
+  }
+});
