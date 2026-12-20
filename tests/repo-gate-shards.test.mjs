@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { planShards, BROWSER_HEAVY, SHARD_FILE_CAP } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,23 +39,33 @@ test('a list of only heavy files still gives each one its own shard, and an empt
   assert.deepEqual(planShards([]), []);
 });
 
-// C357: the header promised BROWSER_HEAVY was the grep's output, and it was not - six files the grep yields were not in
-// the list, so they never got the private window the rule promises. The shard tests above only checked files already in
-// the list, which is why the drift was invisible. This one starts from the grep: every file it yields is either heavy or
-// carries a recorded reason it is not, and a reason for a file the grep no longer yields fails too, so the record cannot
-// rot in the other direction.
-test('every file the browser grep yields is heavy or carries a recorded reason', async () => {
+// C357/C358: the header promised BROWSER_HEAVY was the grep's output and it was not, and the grep itself was
+// case-sensitive and blind to a browser started through a spawned script. So this starts from evidence rather than from a
+// pattern in the file: a test carries browser evidence if its own text names a browser in any case, or if it spawns a
+// script whose source launches one. Every file with evidence is either in BROWSER_HEAVY or recorded in NOT_BROWSER with a
+// reason a reader can check, and a reason for a file with no evidence fails too, so the record cannot rot either way.
+test('every test with browser evidence is heavy or carries a recorded reason', async () => {
   const mod = await import('../tools/shard-plan.mjs');
   const NOT_BROWSER = mod.NOT_BROWSER || {};
-  const r = spawnSync('sh', ['-c', `grep -lE "playwright|chromium|puppeteer|launchBrowser|browser\\.mjs|parity-site|qa\\.mjs|consistency\\.mjs" tests/*.test.mjs`], { cwd: ROOT, encoding: 'utf8' });
-  const yielded = (r.stdout || '').split('\n').filter(Boolean);
-  assert.ok(yielded.length > 0, 'the grep yields at least one file');
-  const unaccounted = yielded.filter((f) => !BROWSER_HEAVY.has(f) && !(f in NOT_BROWSER));
-  assert.deepEqual(unaccounted, [], `the grep yields these but BROWSER_HEAVY does not list them and NOT_BROWSER records no reason: ${unaccounted.join(', ')}`);
-  const stale = Object.keys(NOT_BROWSER).filter((f) => !yielded.includes(f));
-  assert.deepEqual(stale, [], `NOT_BROWSER records a reason for a file the grep no longer yields: ${stale.join(', ')}`);
+  const EVIDENCE = /playwright|chromium|puppeteer|launchBrowser|browser\.mjs|parity-site|qa\.mjs|consistency\.mjs/i;
+  const LAUNCHES = /chromium\s*\.\s*launch|puppeteer\s*\.\s*launch|launchBrowser|\blaunch\s*\(/;
+  const evidence = new Map();
+  for (const f of files) {
+    const text = fs.readFileSync(join(ROOT, f), 'utf8');
+    const spawned = [];
+    for (const m of text.matchAll(/['"`]([^'"`\n]*\.(?:mjs|js))['"`]/g)) {
+      for (const cand of [join(ROOT, dirname(f), m[1]), join(ROOT, m[1])]) {
+        try { if (fs.statSync(cand).isFile() && LAUNCHES.test(fs.readFileSync(cand, 'utf8'))) spawned.push(cand); } catch {}
+      }
+    }
+    if (EVIDENCE.test(text) || spawned.length) evidence.set(f, { self: EVIDENCE.test(text), spawned });
+  }
+  const unaccounted = [...evidence.keys()].filter((f) => !BROWSER_HEAVY.has(f) && !(f in NOT_BROWSER));
+  assert.deepEqual(unaccounted, [], `browser evidence but neither in BROWSER_HEAVY nor recorded in NOT_BROWSER: ${unaccounted.join(', ')}`);
+  const stale = Object.keys(NOT_BROWSER).filter((f) => !evidence.has(f));
+  assert.deepEqual(stale, [], `NOT_BROWSER records a reason for a file with no browser evidence: ${stale.join(', ')}`);
   for (const [f, why] of Object.entries(NOT_BROWSER)) {
-    assert.ok(BROWSER_HEAVY.has(f) === false, `${f} is in BROWSER_HEAVY and also recorded as not browser-heavy`);
+    assert.ok(!BROWSER_HEAVY.has(f), `${f} is in BROWSER_HEAVY and also recorded as not browser-heavy`);
     assert.ok(typeof why === 'string' && why.length > 20, `${f} needs a reason a reader can check, not "${why}"`);
   }
 });
