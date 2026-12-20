@@ -2942,7 +2942,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Clones are aria-hidden and their links get tabindex=&quot;-1&quot;, so keyboard and screen-reader users meet each item once.</dd>
     <dt>Reduced motion</dt><dd>Keyboard: the row is focusable; ArrowLeft/ArrowRight scrub it, Home resets. Under reduced motion the same focus makes the static row keyboard-scrollable. It is given `role=&quot;region&quot;` only when it has a name to carry - `aria-label`, `aria-labelledby`, a `data-label`, or a heading inside the row - because an unnamed region is an unnamed landmark; with no name it stays a focusable row and claims nothing.</dd>
-    <dt>Weight</dt><dd>3 files, 20.3 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 20.7 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Marquee component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/marquee/index.html components/marquee/marquee.css components/marquee/marquee.js your-project/</code></dd>
   </dl>
@@ -3081,6 +3081,7 @@ export function marquee(root, opts = {}) {
   // labelled, arrows scrub it. Set before the reduced-motion return so the
   // static scroller is keyboard-scrollable too.
   const added = [];
+  let pauseBtn = null;   // declared before the reduced-motion return: its destroy() references it, and a declaration below that return stays in the TDZ forever
   if (!root.hasAttribute('tabindex')) { root.setAttribute('tabindex', '0'); added.push('tabindex'); }
   // A focusable row is useful on its own; role=&quot;region&quot; is a landmark, and a landmark with no accessible name is
   // announced as &quot;region&quot; and nothing else. Name it when the markup gives a name, and otherwise do not claim the role.
@@ -3095,7 +3096,7 @@ export function marquee(root, opts = {}) {
   const fill = () =&gt; {
     [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove());
     const one = track.scrollWidth; const need = Math.ceil((root.clientWidth * 2) / Math.max(1, one)) + 1;
-    for (let k = 0; k &lt; need; k++) base.forEach((n) =&gt; { const c = n.cloneNode(true); c.setAttribute('data-mq-clone', ''); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a,button,input,[tabindex]').forEach((f) =&gt; f.setAttribute('tabindex', '-1')); track.append(c); });
+    for (let k = 0; k &lt; need; k++) base.forEach((n) =&gt; { const c = n.cloneNode(true); c.setAttribute('data-mq-clone', ''); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((f) =&gt; f.removeAttribute('id')); const FOCUSABLE = 'a,button,input,select,textarea,summary,[tabindex],[contenteditable],iframe,video[controls],audio[controls]'; if (c.matches(FOCUSABLE)) c.setAttribute('tabindex', '-1'); c.querySelectorAll(FOCUSABLE).forEach((f) =&gt; f.setAttribute('tabindex', '-1')); track.append(c); });
     return one;
   };
   let unit = fill();
@@ -3138,12 +3139,11 @@ export function marquee(root, opts = {}) {
     st.x = d.sx + dx; const now = performance.now(); d.v = ((e.clientX - d.lx) / Math.max(1, now - d.lt)) * 1000; d.lx = e.clientX; d.lt = now;
   };
   addEventListener('pointermove', onMove, { passive: true, signal: ac.signal });
-  const end = (e) =&gt; { const d = st.drag; if (!d) return; if (d.moved) { st.v = Math.max(-3000, Math.min(3000, d.v)); root.addEventListener('click', (c) =&gt; { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true }); } st.drag = null; root.classList.remove('is-drag'); };
+  const end = (e) =&gt; { const d = st.drag; if (!d) return; if (d.moved) { st.v = Math.max(-3000, Math.min(3000, d.v)); root.addEventListener('click', (c) =&gt; { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true, signal: ac.signal }); } st.drag = null; root.classList.remove('is-drag'); };
   addEventListener('pointerup', end, sig); addEventListener('pointercancel', end, sig);
   addEventListener('scroll', onScroll, { passive: true, signal: ac.signal });
   let w = innerWidth; const onResize = () =&gt; { if (Math.abs(innerWidth - w) &lt; 2) return; w = innerWidth; unit = fill(); };
   addEventListener('resize', onResize, sig);
-  let pauseBtn = null;
   if (!root.hasAttribute('data-no-pause-button')) {
     pauseBtn = document.createElement('button');
     pauseBtn.type = 'button'; pauseBtn.className = 'mq-pause'; pauseBtn.textContent = 'Pause';
@@ -3156,7 +3156,7 @@ export function marquee(root, opts = {}) {
     root.append(pauseBtn);
   }
   root.classList.add('mq--on');
-  const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } };
+  const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); pauseBtn?.remove(); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) =&gt; n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) =&gt; root.removeAttribute(a)); delete root.__mq; } };
   root.__mq = api; return api;
 }
 
@@ -3997,7 +3997,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Announced politely to screen readers (role=&quot;status&quot;, aria-busy); the moving number is aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: no counting animation, a short fade instead of the wipe.</dd>
-    <dt>Weight</dt><dd>3 files, 14.3 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 15.8 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Preloader component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/preloader/index.html components/preloader/preloader.css components/preloader/preloader.js your-project/</code></dd>
   </dl>
@@ -4132,7 +4132,11 @@ html:not(.js) .pl-rise{transform:none;opacity:1}
 a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </code></pre></div>
     <div class="c-file"><div class="c-fhead"><span>preloader.js</span><button type="button" class="c-btn c-copy" data-target="src-preloader-preloaderjs">Copy</button></div><pre><code id="src-preloader-preloaderjs">/* preloader.js: Zyqor Components (MIT). No dependencies.
-   preloader({ assets: [...urls], el, minTime, once }) -&gt; Promise that resolves when the page may show.
+   preloader({ assets: [...urls], el, minTime, once, maxTime, assetTimeout }) -&gt; Promise that resolves when the page may show.
+   It always resolves: a hung asset is aborted after assetTimeout (default 10s), the whole load
+   gives up at maxTime (default 15s), and a background tab (where rAF stops) snaps the counter
+   instead of trapping the page behind the loader. Blocked sessionStorage or malformed
+   data-assets JSON degrade to &quot;show it&quot; / &quot;no assets&quot;, never a throw.
    - Honest progress: bytes really received (streams the files with fetch), weighted by size; falls back to a
      file count when a server sends no length. Never a fake timer bar.
    - No flash: if everything arrives within 350 ms (cached), the loader is never shown.
@@ -4143,44 +4147,63 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 const reduced = () =&gt; matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
 
-async function loadOne(url, onBytes, onSize) {
-  const res = await fetch(url, { cache: 'force-cache' }).catch(() =&gt; null);
-  if (!res || !res.ok) { onSize(1); onBytes(1); return; }
-  const len = +res.headers.get('content-length') || 0; onSize(len || 1);
-  if (!res.body || !len) { await res.arrayBuffer().catch(() =&gt; {}); onBytes(len || 1); return; }
-  const rd = res.body.getReader();
-  for (;;) { const { done, value } = await rd.read(); if (done) break; onBytes(value.byteLength); }
+async function loadOne(url, onBytes, onSize, timeout, controllers) {
+  const ac = new AbortController(); controllers.add(ac);
+  const timer = setTimeout(() =&gt; ac.abort(), timeout);
+  let sized = false;
+  const size = (n) =&gt; { if (!sized) { sized = true; onSize(n); } };
+  try {
+    const res = await fetch(url, { cache: 'force-cache', signal: ac.signal }).catch(() =&gt; null);
+    if (!res || !res.ok) { size(1); onBytes(1); return; }
+    const len = +res.headers.get('content-length') || 0; size(len || 1);
+    if (!res.body || !len) { await res.arrayBuffer().catch(() =&gt; {}); onBytes(len || 1); return; }
+    const rd = res.body.getReader();
+    for (;;) { const { done, value } = await rd.read(); if (done) break; onBytes(value.byteLength); }
+  } catch { size(1); onBytes(1); }   // aborted or cut mid-stream: count it done, the loader must not hang
+  finally { clearTimeout(timer); controllers.delete(ac); }
 }
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k) { try { sessionStorage.setItem(k, '1'); } catch { /* blocked storage: show it again next time */ } },
+};
 
 export async function preloader(opts = {}) {
   const el = opts.el || document.querySelector('.pl');
-  const assets = opts.assets || JSON.parse(el?.dataset.assets || '[]');
-  const o = { minTime: 900, once: el?.hasAttribute('data-once'), ...opts };
+  let assets = opts.assets;
+  if (!assets) { try { assets = JSON.parse(el?.dataset.assets || '[]'); } catch { assets = []; } }
+  if (!Array.isArray(assets)) assets = [];
+  const o = { minTime: 900, maxTime: 15000, assetTimeout: 10000, once: el?.hasAttribute('data-once'), ...opts };
   if (!el) return;
   const key = 'pl-seen:' + location.pathname;
-  if (o.once &amp;&amp; sessionStorage.getItem(key)) { el.remove(); document.documentElement.classList.add('pl-done'); return; }
+  if (o.once &amp;&amp; store.get(key)) { el.remove(); document.documentElement.classList.add('pl-done'); return; }
   const num = el.querySelector('.pl-num'), bar = el.querySelector('.pl-bar i'), status = el.querySelector('.pl-status');
   let total = 0, got = 0, sized = 0, shown = 0, target = 0, raf = 0;
   const t0 = performance.now(); let visible = false;
   const showTimer = setTimeout(() =&gt; { visible = true; el.classList.add('is-visible'); }, 350);
   const paint = () =&gt; {
-    raf = 0; shown += (target - shown) * (reduced() ? 1 : 0.12); if (target - shown &lt; 0.2) shown = target;
+    raf = 0; shown += (target - shown) * (reduced() || document.hidden ? 1 : 0.12); if (target - shown &lt; 0.2) shown = target;
     const v = Math.floor(shown); if (num) num.textContent = String(v).padStart(3, '0'); if (bar) bar.style.transform = `scaleX(${(shown / 100).toFixed(4)})`;
     if (shown &lt; target) raf = requestAnimationFrame(paint);
   };
   const update = () =&gt; { const known = sized === assets.length; const p = total ? got / total : 0; target = Math.min(known ? 100 : 92, Math.round(p * 100)); if (!raf) raf = requestAnimationFrame(paint); };
   el.setAttribute('aria-busy', 'true');
-  await Promise.all(assets.map((u) =&gt; loadOne(u, (b) =&gt; { got += b; update(); }, (s) =&gt; { total += s; sized++; update(); })));
+  const controllers = new Set();
+  const deadline = t0 + o.maxTime;
+  await Promise.race([
+    Promise.all(assets.map((u) =&gt; loadOne(u, (b) =&gt; { got += b; update(); }, (s) =&gt; { total += s; sized++; update(); }, o.assetTimeout, controllers))),
+    wait(o.maxTime),
+  ]);
+  controllers.forEach((ac) =&gt; ac.abort());
   target = 100; update();
   clearTimeout(showTimer);
   if (!visible) { el.remove(); document.documentElement.classList.add('pl-done'); return; }   // cached: never flash it
-  const left = o.minTime - (performance.now() - t0); if (left &gt; 0) await wait(left);
-  while (shown &lt; 100) await wait(30);
+  const left = Math.min(o.minTime - (performance.now() - t0), deadline - performance.now()); if (left &gt; 0) await wait(left);
+  while (shown &lt; 100 &amp;&amp; performance.now() &lt; deadline) { if (document.hidden) { shown = 100; break; } await wait(30); }
   if (status) status.textContent = 'Loaded';
   el.setAttribute('aria-busy', 'false');
   await wait(reduced() ? 50 : 260);
   el.classList.add('is-leaving'); document.documentElement.classList.add('pl-done');
-  if (o.once) sessionStorage.setItem(key, '1');
+  if (o.once) store.set(key);
   await wait(reduced() ? 300 : 1100);
   el.classList.remove('is-visible', 'is-leaving'); el.hidden = true;
 }
@@ -4981,7 +5004,7 @@ if (typeof document !== 'undefined') {
   <dl class="c-notes">
     <dt>Accessibility</dt><dd>Rail buttons have labels and aria-current=&quot;step&quot;; inactive frames are aria-hidden.</dd>
     <dt>Reduced motion</dt><dd>prefers-reduced-motion: frames switch without the wipe and zoom; smooth scrolling is off.</dd>
-    <dt>Weight</dt><dd>3 files, 15.0 KB of source, no framework and no build step</dd>
+    <dt>Weight</dt><dd>3 files, 15.9 KB of source, no framework and no build step</dd>
     <dt>Licence</dt><dd>Sticky storytelling component preview &middot; Zyqor Studio &middot; <a href="https://opensource.org/license/mit">MIT</a></dd>
     <dt>Install</dt><dd><code>cp components/sticky-story/index.html components/sticky-story/sticky-story.css components/sticky-story/sticky-story.js your-project/</code></dd>
   </dl>
@@ -5130,19 +5153,26 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 const reduced = () =&gt; matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export function stickyStory(root) {
+  if (root.__ss) return root.__ss;
   const steps = [...root.querySelectorAll('.ss-step')];
   const frames = [...root.querySelectorAll('.ss-frame')];
   const rail = root.querySelector('.ss-rail');
   const fill = root.querySelector('.ss-fill');
   const count = root.querySelector('.ss-count');
   let active = -1;
+  // Everything destroy() must hand back: the rail's original children (replaceChildren would
+  // otherwise eat them), the count text, and the frames' aria-hidden as authored.
+  const railWas = rail ? [...rail.childNodes] : [];
+  const countWas = count ? count.textContent : '';
+  const frameWas = frames.map((f) =&gt; f.getAttribute('aria-hidden'));
+  const ac = new AbortController();
   if (rail) {
     rail.replaceChildren();
     steps.forEach((s, i) =&gt; {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ss-dot';
       b.setAttribute('aria-label', `Step ${i + 1}: ${(s.querySelector('h3') || s).textContent.trim()}`);
       b.textContent = String(i + 1).padStart(2, '0');
-      b.addEventListener('click', () =&gt; s.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }));
+      b.addEventListener('click', () =&gt; s.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), { signal: ac.signal });
       rail.append(b);
     });
   }
@@ -5161,15 +5191,24 @@ export function stickyStory(root) {
   steps.forEach((s) =&gt; io.observe(s));
   let raf = 0;
   const prog = () =&gt; {
-    raf = 0; const r = root.querySelector('.ss-steps').getBoundingClientRect();
+    raf = 0; const r = (root.querySelector('.ss-steps') || root).getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / r.height));
     if (fill) fill.style.transform = `scaleY(${p.toFixed(4)})`;
     root.style.setProperty('--ss-p', p.toFixed(4));
   };
-  const ac = new AbortController();
   addEventListener('scroll', () =&gt; { if (!raf) raf = requestAnimationFrame(prog); }, { passive: true, signal: ac.signal });
   set(0); prog();
-  return { set, destroy() { io.disconnect(); ac.abort(); cancelAnimationFrame(raf); } };
+  const api = { set, destroy() {
+    io.disconnect(); ac.abort(); cancelAnimationFrame(raf);
+    if (rail) rail.replaceChildren(...railWas);
+    steps.forEach((s) =&gt; s.classList.remove('is-active'));
+    frames.forEach((f, k) =&gt; { f.classList.remove('is-active', 'is-past'); if (frameWas[k] === null) f.removeAttribute('aria-hidden'); else f.setAttribute('aria-hidden', frameWas[k]); });
+    if (fill) fill.style.removeProperty('transform');
+    if (count) count.textContent = countWas;
+    root.style.removeProperty('--ss-p'); root.style.removeProperty('--ss-dir');
+    delete root.__ss;
+  } };
+  root.__ss = api; return api;
 }
 if (typeof document !== 'undefined') {
   const init = () =&gt; document.querySelectorAll('[data-sticky-story]').forEach((el) =&gt; { if (!el.__ss) el.__ss = stickyStory(el); });

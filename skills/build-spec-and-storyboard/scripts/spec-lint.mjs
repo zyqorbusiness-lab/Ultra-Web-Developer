@@ -13,6 +13,7 @@ const tableRows = (txt) => (txt || '').split('\n').filter((l) => /^\|/.test(l.tr
 const problems = []; const add = (ok, msg) => { if (!ok) problems.push(msg); };
 
 // 1. required sections (any heading wording that matches)
+/** @type {[RegExp, string][]} */
 const REQ = [
   [/goal|story/, 'Goal / story: what the visitor feels, beat by beat'],
   [/stack|setup/, 'Stack and setup: libraries with versions, folder layout'],

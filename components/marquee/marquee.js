@@ -16,6 +16,7 @@ export function marquee(root, opts = {}) {
   // labelled, arrows scrub it. Set before the reduced-motion return so the
   // static scroller is keyboard-scrollable too.
   const added = [];
+  let pauseBtn = null;   // declared before the reduced-motion return: its destroy() references it, and a declaration below that return stays in the TDZ forever
   if (!root.hasAttribute('tabindex')) { root.setAttribute('tabindex', '0'); added.push('tabindex'); }
   // A focusable row is useful on its own; role="region" is a landmark, and a landmark with no accessible name is
   // announced as "region" and nothing else. Name it when the markup gives a name, and otherwise do not claim the role.
@@ -30,7 +31,7 @@ export function marquee(root, opts = {}) {
   const fill = () => {
     [...track.querySelectorAll('[data-mq-clone]')].forEach((n) => n.remove());
     const one = track.scrollWidth; const need = Math.ceil((root.clientWidth * 2) / Math.max(1, one)) + 1;
-    for (let k = 0; k < need; k++) base.forEach((n) => { const c = n.cloneNode(true); c.setAttribute('data-mq-clone', ''); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a,button,input,[tabindex]').forEach((f) => f.setAttribute('tabindex', '-1')); track.append(c); });
+    for (let k = 0; k < need; k++) base.forEach((n) => { const c = n.cloneNode(true); c.setAttribute('data-mq-clone', ''); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((f) => f.removeAttribute('id')); const FOCUSABLE = 'a,button,input,select,textarea,summary,[tabindex],[contenteditable],iframe,video[controls],audio[controls]'; if (c.matches(FOCUSABLE)) c.setAttribute('tabindex', '-1'); c.querySelectorAll(FOCUSABLE).forEach((f) => f.setAttribute('tabindex', '-1')); track.append(c); });
     return one;
   };
   let unit = fill();
@@ -73,12 +74,11 @@ export function marquee(root, opts = {}) {
     st.x = d.sx + dx; const now = performance.now(); d.v = ((e.clientX - d.lx) / Math.max(1, now - d.lt)) * 1000; d.lx = e.clientX; d.lt = now;
   };
   addEventListener('pointermove', onMove, { passive: true, signal: ac.signal });
-  const end = (e) => { const d = st.drag; if (!d) return; if (d.moved) { st.v = Math.max(-3000, Math.min(3000, d.v)); root.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true }); } st.drag = null; root.classList.remove('is-drag'); };
+  const end = (e) => { const d = st.drag; if (!d) return; if (d.moved) { st.v = Math.max(-3000, Math.min(3000, d.v)); root.addEventListener('click', (c) => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true, signal: ac.signal }); } st.drag = null; root.classList.remove('is-drag'); };
   addEventListener('pointerup', end, sig); addEventListener('pointercancel', end, sig);
   addEventListener('scroll', onScroll, { passive: true, signal: ac.signal });
   let w = innerWidth; const onResize = () => { if (Math.abs(innerWidth - w) < 2) return; w = innerWidth; unit = fill(); };
   addEventListener('resize', onResize, sig);
-  let pauseBtn = null;
   if (!root.hasAttribute('data-no-pause-button')) {
     pauseBtn = document.createElement('button');
     pauseBtn.type = 'button'; pauseBtn.className = 'mq-pause'; pauseBtn.textContent = 'Pause';
@@ -91,7 +91,7 @@ export function marquee(root, opts = {}) {
     root.append(pauseBtn);
   }
   root.classList.add('mq--on');
-  const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) => n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) => root.removeAttribute(a)); delete root.__mq; } };
+  const api = { destroy() { ac.abort(); io.disconnect(); stop(); cancelAnimationFrame(st.raf); pauseBtn?.remove(); [...track.querySelectorAll('[data-mq-clone]')].forEach((n) => n.remove()); track.style.removeProperty('transform'); root.classList.remove('mq--on', 'is-drag'); added.forEach((a) => root.removeAttribute(a)); delete root.__mq; } };
   root.__mq = api; return api;
 }
 

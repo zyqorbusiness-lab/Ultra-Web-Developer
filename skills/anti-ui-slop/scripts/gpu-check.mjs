@@ -217,7 +217,7 @@ for (const s of sources) for (const m of s.raw.matchAll(/gpu-check:\s*allow\s+([
 const res = [];
 for (const r of RULES) for (const hit of r.check({ sources, files })) {
   if (allowed.get(hit.label)?.has(r.id)) continue;
-  res.push({ sev: hit.sev || r.sev, rule: r.id, detail: hit.detail });
+  res.push({ sev: /** @type {{ sev?: string }} */ (hit).sev || r.sev, rule: r.id, detail: hit.detail });
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, sources: sources.length, results: res, fails }, null, 1));
