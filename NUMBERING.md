@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 568,
-  "nextR": 250,
+  "nextA": 588,
+  "nextR": 260,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -127,6 +127,13 @@ used, or if two reservations overlap.
       "R": "R-230-R-249",
       "since": "2026-12-20",
       "note": "master remediation P2 npm consistency + P3 cross-platform, renumbered after main took A535-A546"
+    },
+    {
+      "by": "repair/master-p5-p8-p6",
+      "A": "A568-A587",
+      "R": "R-250-R-259",
+      "since": "2026-12-20",
+      "note": "master remediation P8 preview register close, P5 component destroy/lifecycle fixes with runtime test, P6 typecheck ratchet small parked files"
     }
   ]
 }```

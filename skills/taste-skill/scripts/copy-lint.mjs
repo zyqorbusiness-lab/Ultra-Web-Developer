@@ -64,6 +64,7 @@ const APART = new Set(['a', 'button', 'label']);
 const LINE = new Set(['span', 'strong', 'small', 'b', 'em', 'i', 'mark', 'sup', 'sub', 'time', 'abbr', 'cite', 'q', 'data']);
 const VOID = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 // the tags that shut an element whose end tag may be left out (the HTML rules for <p>, <li>, <dt>, <option>, table rows)
+/** @type {Record<string, RegExp>} */
 const SHUTS = { p: /^(address|article|aside|blockquote|details|dialog|div|dl|fieldset|figcaption|figure|footer|form|h[1-6]|header|hgroup|hr|main|menu|nav|ol|p|pre|search|section|table|ul)$/, li: /^li$/, dt: /^(dt|dd)$/, dd: /^(dt|dd)$/,
   option: /^(option|optgroup)$/, optgroup: /^optgroup$/, tr: /^tr$/, td: /^(td|th|tr)$/, th: /^(td|th|tr)$/, thead: /^(tbody|tfoot)$/, tbody: /^(tbody|tfoot)$/ };
 const attrOf = (a, k) => { const m = a.match(new RegExp(`(?:^|\\s)${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
@@ -90,7 +91,11 @@ function readHtml(raw) {
   const html = strip(raw);
   const all = tidy(decode(html.replace(/<[^>]+>/g, ' ')));
   const blocks = [], lines = [], headings = [], unread = [];
-  let block = '', line = '', head = null, foot = 0, skip = null, eyebrows = 0, liStack = [], liSeq = 0; const liRows = new Map();
+  let block = '', line = '', foot = 0, eyebrows = 0, liStack = [], liSeq = 0; const liRows = new Map();
+  /** @type {{ level: number, text: string, main: string, grey: { tag: string, depth: number } | null } | null} */
+  let head = null;
+  /** @type {{ tag: string, stack: string[], text: string } | null} */
+  let skip = null;
   const liCur = () => (liStack.length ? liStack[liStack.length - 1] : null);
   const flushLine = () => { const t = squash(line); if (t) lines.push({ text: t, footer: foot > 0, li: liCur() }); line = ''; };
   const flushBlock = () => { flushLine(); const t = squash(block); if (t) blocks.push({ text: t, heading: head ? head.level : 0, footer: foot > 0 }); block = ''; };

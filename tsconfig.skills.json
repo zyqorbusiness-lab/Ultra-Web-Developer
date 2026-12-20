@@ -1,5 +1,5 @@
 {
-  "//": "Type check for the skill scripts (R-27), kept apart from tsconfig.check.json because most of this code runs inside page.evaluate callbacks and needs the DOM lib, and because 14 of the 38 scripts are not clean yet. This project is a ratchet: a file joins `include` only once it typechecks clean, and tests/typecheck-ratchet.test.mjs fails if a listed file breaks, if the list shrinks, or if a parked file gains findings. Nothing here ships and nothing is a runtime dependency.",
+  "//": "Type check for the skill scripts (R-27), kept apart from tsconfig.check.json because most of this code runs inside page.evaluate callbacks and needs the DOM lib, and because 7 of the 38 scripts are not clean yet. This project is a ratchet: a file joins `include` only once it typechecks clean, and tests/typecheck-ratchet.test.mjs fails if a listed file breaks, if the list shrinks, or if a parked file gains findings. Nothing here ships and nothing is a runtime dependency.",
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -22,6 +22,7 @@
   },
   "include": [
     "skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs",
+    "skills/anti-ui-slop/scripts/gpu-check.mjs",
     "skills/anti-ui-slop/scripts/gen-fixtures.mjs",
     "skills/anti-ui-slop/scripts/slop-check.mjs",
     "skills/anti-ui-slop/scripts/slop-rules.mjs",
@@ -29,11 +30,13 @@
     "skills/asset-sources-and-licence-check/scripts/licence-probe.mjs",
     "skills/award-winning-reference-research/scripts/pin-log.mjs",
     "skills/backend-security-gate/scripts/authz-matrix.mjs",
+    "skills/build-spec-and-storyboard/scripts/spec-lint.mjs",
     "skills/client-site-delivery-workflow/scripts/brief.mjs",
     "skills/client-site-delivery-workflow/scripts/handover.mjs",
     "skills/colour-systems/scripts/palette-search.mjs",
     "skills/colour-systems/scripts/palette.mjs",
     "skills/imagery-assets-licensing/scripts/credit.mjs",
+    "skills/micro-interactions-and-cursor/scripts/magnetic-check.mjs",
     "skills/performance-desktop-max-and-mobile/scripts/vendor-size.mjs",
     "skills/pre-launch-checks/scripts/harden-check.mjs",
     "skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs",
@@ -42,9 +45,11 @@
     "skills/seo-and-meta/scripts/seo-check.mjs",
     "skills/seo-and-meta/scripts/sitemap.mjs",
     "skills/taste-skill/scripts/effects.mjs",
+    "skills/taste-skill/scripts/copy-lint.mjs",
     "skills/taste-skill/scripts/gate.mjs",
     "skills/taste-skill/scripts/icons.mjs",
     "skills/taste-skill/scripts/moments.mjs",
+    "skills/taste-skill/scripts/start.mjs",
     "skills/typography-premium/scripts/type-scale.mjs",
     "skills/unique-idea-and-concept/scripts/storyboard.mjs",
     "tools/types/*.d.ts"

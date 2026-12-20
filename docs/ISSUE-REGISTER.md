@@ -623,9 +623,9 @@ now measured by a rule that reads CSS the way the browser does.
 
 ## R-91 - four component preview screenshots need a binary upload (A361, A374)
 
-- **Severity:** Low. bento-feature-grid, bottom-nav, floating-glass-cards and stat-chips-row show inline SVG placeholder cards in components/index.html because preview.webp binaries cannot travel through a text-only push.
-- **Fix:** the owner uploads the four preview.webp files (15-21 KB each, generated from the demo pages) plus their preview.webp.credit.json sidecars, then the placeholder cards in components/index.html become img cards like the other sixteen. Validate now checks bare relative refs and orphan credits (A374), so a half-upload fails the gate instead of shipping broken cards.
-- **Status: OPEN (owner binary upload).**
+- **Severity:** Low. bento-feature-grid, bottom-nav, floating-glass-cards and stat-chips-row showed inline SVG placeholder cards in components/index.html because preview.webp binaries cannot travel through a text-only push.
+- **Fix (A413, verified 20 Dec 2026):** the four screenshots were captured from their own demo pages, resized to 720x450 WebP and published as assets on the `component-previews-2026-12-19` release; the cards point at those URLs, with provenance written in components/README.md instead of credit sidecars the filesystem credit gate would fail as orphans. All 20 previews (16 local, 4 remote) were re-verified on 20 Dec 2026: bytes and sha256 match components/previews.json exactly, every one 720x450, and tests/component-previews.test.mjs pins the manifest, the page references and the browser naturalWidth. This entry stayed OPEN after A413 landed; A569 is the register catching up, not new preview work.
+- **Status: FIXED (release-asset route).** The binary constraint itself is unchanged: if a preview is ever regenerated, it travels as a release asset (or an owner binary upload) and components/previews.json hashes move in the same change.
 
 ## R-230 - the tree and the published npm package shared one version with different contents
 

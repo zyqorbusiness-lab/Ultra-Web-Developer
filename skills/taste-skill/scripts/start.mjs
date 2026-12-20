@@ -103,6 +103,7 @@ function writeRecent(r) {
 const TRADES = ['cafe', 'bakery', 'restaurant', 'hotel', 'wellness', 'studio', 'workshop', 'wedding', 'retail', 'law', 'clinic',
   'agency', 'saas', 'devtool', 'fintech', 'ai', 'game', 'hardware', 'consumer-product'];
 // a brief's word for its trade, the first rule that matches wins
+/** @type {[RegExp, string][]} */
 const TRADE_WORDS = [
   [/wedding|bridal|\belope(?:ment)?s?\b/i, 'wedding'], [/bak(?:e|ery|er)|patisserie|boulangerie|sourdough|bread/i, 'bakery'],
   [/caf[eé]|coffee|espresso|barista|roast|tea ?room/i, 'cafe'], [/\b(?:brand|maker|manufacturer)s?\b/i, 'consumer-product'], [/restaurant|bistro|brasserie|trattoria|pizzeria|diner|\bbar\b|\bpub\b|wine|kitchen(?! ?(?:fitt|design|install|renovat|refit|cabinet|worktop))|eatery/i, 'restaurant'],
@@ -353,7 +354,7 @@ function dealTypes(h, { axis = false } = {}) {
     // the trade's group first (sections.md section 4, Look): a serif for a bakery or a guesthouse, a plain sans
     // for a shop, a workshop or a studio, a soft sans for a cafe; so the first pairing is the one to take
     const first = PLACE_GROUP[trade];
-    for (const g of Object.keys(GROUPS).sort((a, b) => (b === first) - (a === first))) {
+    for (const g of Object.keys(GROUPS).sort((a, b) => Number(b === first) - Number(a === first))) {
       const gp = pool.filter(t => t.place === g);
       const gf = gp.filter(t => !seen.includes(t.id));
       const pick = wpick(gf.length ? gf : gp, () => 1);
