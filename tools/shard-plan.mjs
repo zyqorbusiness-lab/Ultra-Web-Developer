@@ -51,6 +51,94 @@ export const BROWSER_HEAVY = new Set([
 // Files that get a window for cost, not for a browser. The reason has to carry the measurement and be reproducible by a
 // reader; the test rejects a cost claim on a file that also shows browser evidence, so this map cannot be used to park a
 // browser test out of the way.
+// The 2026-12-20 marker run. Method, so a reader can repeat it: insert a marker write before every chromium.launch /
+// puppeteer.launch / launch( call in each .mjs under skills/ and tools/ (16 files), run every test file that carries a
+// spawn call (72) one at a time with LAUNCH_LOG set, and attribute each marker to the test by reading the spawning
+// process's cmdline from /proc/<ppid>/cmdline. Four hits were transitive and are recorded as not launching here, because
+// they spawn the gate which runs the browser tests itself: repo-gate-ledger, repo-gate-shards, repo-gate-tree-clean,
+// temp-clean.
+//
+// This is what the invariant reads. Static resolution can never see a path assembled at runtime - joined segment by
+// segment, concatenated, read from a variable - so the rule is not "can I parse it" but "was it measured": every test
+// that spawns a process appears below, as launching or as measured-not-launching, and a new one reds the drift test
+// until it is measured or recorded (C359). The gate reads the committed list and never re-measures.
+export const BROWSER_MEASURED = {
+  'tests/a11y-check.test.mjs': 1,
+  'tests/a11y-opacity-contrast.test.mjs': 1,
+  'tests/a11y-unmeasured-list.test.mjs': 1,
+  'tests/budget-time-to-content.test.mjs': 1,
+  'tests/component-contrast-corpus.test.mjs': 1,
+  'tests/consistency-focus-cover.test.mjs': 1,
+  'tests/consistency-paint-order.test.mjs': 1,
+  'tests/parity-check.test.mjs': 1,
+  'tests/parity-phone-build.test.mjs': 1,
+  'tests/parity-resource-errors.test.mjs': 1,
+  'tests/qa-skill-example.test.mjs': 1,
+  'tests/qa-walk.test.mjs': 1,
+  'tests/regression.test.mjs': 1,
+  'tests/taste-smoke.test.mjs': 1,
+  'tests/visual-signature.test.mjs': 1,
+};
+// Spawning tests the same run covered and saw no launch marker for. Measured, not assumed.
+export const SPAWN_MEASURED_NOT_BROWSER = {
+  'tests/audit.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/authz-matrix.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/award-refs-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/build-spec.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/changelog-claim.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/ci-showcase-gates.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/colour-palettes.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/conflict-markers.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/copy-lint.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/craft-floor.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/credits-build.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/credits-parity.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/credits-root.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/critique-score.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/device-report.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/finish-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/gallery.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/gpu-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/handover.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/harden-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/llms.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/measure-bundle.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/measure-table.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/no-duplicate-files.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/pack-integrity.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/pack-readme.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/packed-links.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/palette-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/palette-dataset.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/playbook-skill.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/product-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/push-sh-target.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/quick-start.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/read-receipt-ack.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/read-receipts.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/repo-gate-ledger.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/repo-gate-shards.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/repo-gate-tree-clean.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/route-experience-class.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/route-must-read.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/seo-sites.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/ship-gate.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/skill-frontmatter.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/skill-text-hygiene.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/skills-add.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/slop-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/smoke.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/taste-assets.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/temp-clean.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/tier-colour.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/typecheck-ratchet.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/typography-consistency.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/unique-idea.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/update-guidance.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/validate-guidance-index.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/web-security-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+};
 export const COST_HEAVY = {
   'tests/typecheck-ratchet.test.mjs': 'runs npx tsc twice (tsconfig.skills.json, then a temp config): 12,790ms, no browser',
   'tests/slop-check.test.mjs': '79 tests scanning fixtures through slop-rules.mjs: 9,289ms, no browser',
