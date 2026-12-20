@@ -1,7 +1,7 @@
 {
   "name": "ultra-web-developer",
-  "version": "2.0.1",
-  "description": "Zyqor Studio's website-building toolkit: 44 skills + the ultra CLI in this package; the 20 UI components, vendored Modern Web Guidance and evidence-driven build workflow live in the GitHub repo.",
+  "version": "2.1.0",
+  "description": "Zyqor Studio's website-building toolkit: 44 skills + the ultra CLI in this package; the 20 UI components, vendored Modern Web Guidance, docs and build workflow are in the GitHub repo, not in this package.",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
@@ -32,7 +32,8 @@
     "!skills/motion-graphics-blender/examples/product_podium-blender-4.5.9.png",
     "!skills/motion-graphics-blender/examples/credit.json",
     "!**/__pycache__/**",
-    "!skills/taste-skill/assets/.taste-skill/**"
+    "!skills/taste-skill/assets/.taste-skill/**",
+    "!skills/reference-frame-breakdown/**"
   ],
   "repository": {
     "type": "git",

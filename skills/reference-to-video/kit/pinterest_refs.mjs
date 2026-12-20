@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 // BOX-ONLY: this script drives Tab's own signed-in Pinterest browser session (browser-step.mjs lives on Tab's box).
 // It does NOT run from a downloaded kit. Elsewhere: use pin_download.py <pin url> for a pin you already have, or ask Tab to run it.
 if (process.argv.includes("--help") || process.argv.includes("-h")) { console.log("pinterest_refs.mjs - BOX-ONLY (needs Tab's browser helper). usage: node pinterest_refs.mjs \"<topic>\" [count] [--scope=videos|pins] [--videos=8] [--no-video]\nOutside Tab's box use pin_download.py <pin url> instead."); process.exit(0); }
@@ -35,10 +36,12 @@ const scope = opt("scope") || "videos";
 const maxVideos = args.includes("--no-video") ? 0 : Number(opt("videos") || 8);
 const ctxId = process.env.PINTEREST_CONTEXT || null;
 const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 60);
-const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), "references", slug);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const OUT = path.join(HERE, "references", slug);
 for (const d of ["thumbs", "vids", "frames"]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
-const run = (cmd, argv, t = 120) => spawnSync("timeout", ["-k", "5", String(t), "nice", "-n", "10", cmd, ...argv], { encoding: "utf8", maxBuffer: 64 << 20 });
+// Argument array, no shell, no Unix-only timeout/nice wrappers: spawnSync enforces the timeout itself.
+const run = (cmd, argv, t = 120) => spawnSync(cmd, argv, { encoding: "utf8", maxBuffer: 64 << 20, shell: false, timeout: t * 1000 });
 
 // ---------- 1. search (one browser session) ----------
 async function search() {
@@ -162,6 +165,6 @@ for (const p of pins.filter(p => p.is_video).slice(0, maxVideos)) {
 }
 
 fs.writeFileSync(path.join(OUT, "pins.json"), JSON.stringify({ topic, slug, scope, searched_at: new Date().toISOString(), mode: s.signedIn ? "signed-in" : "public (logged out)", context: ctxId, session: s.session, count: pins.length, videos_downloaded: vidsDone, pins }, null, 1));
-const sheet = run("python3", [path.join(path.dirname(new URL(import.meta.url).pathname), "pinterest_sheet.py"), OUT], 120);
+const sheet = run(process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"), [path.join(HERE, "pinterest_sheet.py"), OUT], 120);
 log((sheet.stdout + sheet.stderr).trim());
 log(`done → ${OUT} (${pins.length} pins, ${pins.filter(p => p.is_video).length} video pins, ${vidsDone} videos fetched, ${(keptBytes / 1e6).toFixed(0)} MB kept)`);

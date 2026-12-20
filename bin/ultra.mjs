@@ -42,6 +42,7 @@ const describe = (s) => {
 const walk = (dir, base = dir) => existsSync(dir)
   ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
       const p = join(dir, d.name);
+      if (d.isSymbolicLink()) return []; // never list (or later copy) through a link
       return d.isDirectory() ? walk(p, base) : [relative(base, p).split('\\').join('/')];
     }).sort()
   : [];

@@ -8,11 +8,12 @@
 // Usage: node tools/credits-check.mjs [--root DIR] [--json out.json] [--allow-flagged] [--quiet]
 //   --allow-flagged  treat licences marked "review" (ITF FFL, Mixkit, CC BY-SA, CC BY 3.0 US, own work) as PASS (default: FAIL)
 import fs from 'node:fs'; import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2); const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] ?? true) : null; };
 // opt() returns the flag's value, true for a bare flag, or null: only a string is a path here, and a bare --root means
 // the default rather than the string "true" (the type check found this, R-17).
 const rootArg = opt('--root');
-const ROOT = path.resolve(typeof rootArg === 'string' ? rootArg : path.join(path.dirname(new URL(import.meta.url).pathname), '..'));
+const ROOT = path.resolve(typeof rootArg === 'string' ? rootArg : path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const ALLOW_FLAGGED = args.includes('--allow-flagged'); const QUIET = args.includes('--quiet');
 const KEYS = ['title', 'author', 'author_url', 'source_url', 'licence', 'licence_url', 'attribution', 'changes', 'downloaded'];
 const EXT = new Set(['.glb', '.gltf', '.bin', '.hdr', '.exr', '.jpg', '.jpeg', '.png', '.webp', '.avif', '.ktx2', '.woff2', '.woff', '.ttf', '.otf', '.mp4', '.webm', '.mov', '.mp3', '.ogg', '.wav', '.m4a', '.svg', '.gif']);
@@ -29,7 +30,7 @@ const isAsset = (f) => EXT.has(path.extname(assetKey(f)).toLowerCase()) && !f.en
 function walk(d, out = []) {
   if (!fs.existsSync(d)) return out;
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
+    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name) || e.isSymbolicLink()) continue; // hidden skipped by design here; symlinks never followed
     const p = path.join(d, e.name);
     if (e.isDirectory()) walk(p, out); else if (isAsset(e.name)) out.push(p);
   }
@@ -77,7 +78,7 @@ const byLic = {}; for (const r of rows) byLic[r.licence || '(none)'] = (byLic[r.
 function walkCredits(d, out = []) {
   if (!fs.existsSync(d)) return out;
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
+    if (e.name.startsWith('.') || SKIP_DIRS.has(e.name) || e.isSymbolicLink()) continue;
     const p = path.join(d, e.name);
     if (e.isDirectory()) walkCredits(p, out);
     else if (e.name.endsWith('.credit.json') || e.name === 'credit.json') out.push(p);

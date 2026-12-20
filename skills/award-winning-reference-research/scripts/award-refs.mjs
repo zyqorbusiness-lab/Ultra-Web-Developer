@@ -470,7 +470,9 @@ export async function runCli(argv, { fetchImpl, stdout = (s) => console.log(s), 
   }
 }
 
-const isCli = typeof process !== 'undefined' && process.argv && import.meta.url === `file://${process.argv[1]}`;
+// Browser-safe main-module check: argv[1] is absolute, import.meta.url is percent-encoded
+// and carries a leading slash before a Windows drive letter, so decode and normalise both.
+const isCli = typeof process !== 'undefined' && !!process.argv?.[1] && (() => { try { const self = decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:\/)/, '$1'); const invoked = process.argv[1].replace(/\\/g, '/'); return /^[A-Za-z]:/.test(self) ? self.toLowerCase() === invoked.toLowerCase() : self === invoked; } catch { return false; } })();
 if (isCli) {
   // Test hook: AWARD_REFS_TEST_FETCH_MODULE points at a module exporting
   // `mockFetch`; the CLI then uses it instead of the global fetch. Tests use

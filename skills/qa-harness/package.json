@@ -9,7 +9,7 @@
     "qa-harness": "qa.mjs"
   },
   "engines": {
-    "node": ">=18.17"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "qa": "node qa.mjs",

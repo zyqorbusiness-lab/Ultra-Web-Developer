@@ -8,7 +8,8 @@
 // Second factor: each skill ends with an ACK code; --ack <skill>:<code> records it. A speed bump, not proof of understanding.
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const a = process.argv.slice(2);
 const site = a[0]; if (!site || site.startsWith('--')) { console.error('usage: read-receipt.mjs <site-folder> <skill...> | --route --tier <t>'); process.exit(2); }
 const ackAt = a.indexOf('--ack');

@@ -7,8 +7,9 @@
 // Every entry in the dataset passes palette.mjs --check (tests/palette-dataset.test.mjs enforces it).
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { hexToRgb, rgbToOklch } from './palette.mjs';
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(fs.readFileSync(path.join(here, '../examples/combinations.json'), 'utf8'));
 const a = process.argv.slice(2);
 const opt = (k) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : undefined; };

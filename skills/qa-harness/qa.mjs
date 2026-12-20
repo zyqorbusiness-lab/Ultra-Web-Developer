@@ -10,6 +10,7 @@
 // Exit code: 0 = VERDICT PASS, 1 = VERDICT FAIL, 2 = the harness itself could not run.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { serveDir } from './lib/server.mjs';
 import { openBrowser } from './lib/browser.mjs';
 import { walkHtml, toPages, crawl, staticRefs, isSkippable } from './lib/pages.mjs';
@@ -521,6 +522,6 @@ export async function main(argv = process.argv.slice(2)) {
   } finally { if (server) await server.close(); }
 }
 
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('qa.mjs')) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().then(code => process.exit(code), e => { console.error('qa-harness could not run: ' + (e.stack || e.message)); process.exit(2); });
 }

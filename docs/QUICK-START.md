@@ -60,8 +60,15 @@ does not touch any file outside `<target>/skills/`.
 ## 2. Installing the complete repository
 
 The repository is the source of everything, and the npm package is **not** the repository. Measured with
-`npm pack --dry-run --json`: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,159 files.
-It does not carry `components/`, `docs/`, `tools/`, `showcase/`, `tests/` or `examples/`.
+`npm pack --dry-run --json` on this tree: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,156 files.
+It does not carry `components/`, `docs/`, `tools/`, `showcase/`, `tests/`, `examples/` or the vendored `guidance/`,
+and it does not carry the `reference-frame-breakdown` redirect stub either: the skill folders in the pack are
+exactly the 44 skills. Two versions must not be confused: `npx ultra-web-developer` today installs the published
+2.0.1 (10 December 2026, 43 skills, 1,124 files in the registry's record), while this tree's `package.json` says
+2.1.0, which is unpublished release preparation; publishing it needs a separate maintainer go-ahead, and until then no command
+installs this tree's skills from npm. To vendor skills from this tree instead, clone the repo and use
+`node tools/skills-add.mjs <target-dir> [skill ...]`, or copy a skill folder by hand and treat the copy as yours
+to update.
 
 ```bash
 git clone https://github.com/zyqorbusiness-lab/Ultra-Web-Developer.git

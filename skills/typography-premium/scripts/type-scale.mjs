@@ -25,7 +25,9 @@ export function evalClamp(expr, vw, rootPx = 16) {
   const val = (s) => s.split('+').map((t) => t.trim()).reduce((acc, t) => acc + (t.endsWith('rem') ? parseFloat(t) * rootPx : t.endsWith('vw') ? (parseFloat(t) * vw) / 100 : t.endsWith('px') ? parseFloat(t) : 0), 0);
   const [lo, mid, hi] = parts.map(val); return Math.min(Math.max(mid, lo), hi);
 }
-if (typeof process !== 'undefined' && process.argv && import.meta.url === `file://${process.argv[1]}`) {
+// Browser-safe main-module check: argv[1] is absolute, import.meta.url is percent-encoded
+// and carries a leading slash before a Windows drive letter, so decode and normalise both.
+if (typeof process !== 'undefined' && process.argv?.[1] && (() => { try { const self = decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:\/)/, '$1'); const invoked = process.argv[1].replace(/\\/g, '/'); return /^[A-Za-z]:/.test(self) ? self.toLowerCase() === invoked.toLowerCase() : self === invoked; } catch { return false; } })()) {
   const chk = opt('check');
   if (chk) { for (const vw of [360, 390, 768, 1024, 1440, 1920]) console.log(String(vw).padStart(5) + 'px wide -> ' + evalClamp(chk, vw).toFixed(1) + 'px'); process.exit(0); }
   const pair = (s, d) => (s ? s.split(':').map(Number) : d);

@@ -11,7 +11,8 @@
 // A markdown link ([text](url)) or "[sic]" is not a fill-in token. Exit 0 clean or WARN only,
 // 1 on any FAIL, 2 on a usage error or a missing file. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = path.join(ROOT, 'docs', 'templates', 'PRODUCT.md');
 const RULES = [
   { id: 'product-missing-section', sev: 'FAIL', threshold: 'every "## " heading in docs/templates/PRODUCT.md is present' },

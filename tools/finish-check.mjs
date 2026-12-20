@@ -28,7 +28,7 @@ if (args.includes('--rules')) { for (const r of RULES) console.log(`${r.sev.padE
 const target = args.find((x) => !x.startsWith('--'));
 if (!target || !fs.existsSync(target)) { console.error('usage: node tools/finish-check.mjs <folder-or-file> [--json] [--rules]'); process.exit(2); }
 const files = [];
-const walk = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = path.join(p, e.name); if (e.isDirectory() && e.name !== 'node_modules' && !e.name.startsWith('.')) walk(f); else if (/\.(html?|css)$/.test(e.name)) files.push(f); } };
+const walk = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { if (e.isSymbolicLink()) continue; const f = path.join(p, e.name); if (e.isDirectory() && e.name !== 'node_modules' && !e.name.startsWith('.')) walk(f); else if (e.isFile() && /\.(html?|css)$/.test(e.name)) files.push(f); } }; // symlinks never followed; hidden dirs skipped by design
 const targetAbs = path.resolve(target);
 const IS_DIR = fs.statSync(targetAbs).isDirectory();
 IS_DIR ? walk(targetAbs) : files.push(targetAbs);

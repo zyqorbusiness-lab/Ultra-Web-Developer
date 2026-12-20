@@ -95,7 +95,9 @@ export function css(p) {
   return `:root{\n  /* 3 colours, each with one job (60 / 30 / 10, accent ~1-5 % of any screen) */\n  --c-canvas:${p.canvas};   /* 60 %: page background */\n  --c-ink:${p.ink};      /* 30 %: text, rules, dark surfaces */\n  --c-accent:${p.accent};   /* rare: primary CTA, active state, focus ring, ::selection */\n  /* derived tints of the same three (not new hues) */\n  --c-muted:${p.muted};    /* secondary text, >= 4.5:1 on canvas */\n  --c-surface:${p.surface};  /* raised panels */\n  --c-hairline:${p.hairline}; /* 1px borders instead of drop shadows */\n  --c-on-accent:${p.accentInk};\n}\n::selection{background:var(--c-accent);color:var(--c-on-accent)}`;
 }
 
-if (typeof process !== 'undefined' && process.argv && import.meta.url === `file://${process.argv[1]}`) {
+// Browser-safe main-module check: argv[1] is absolute, import.meta.url is percent-encoded
+// and carries a leading slash before a Windows drive letter, so decode and normalise both.
+if (typeof process !== 'undefined' && process.argv?.[1] && (() => { try { const self = decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:\/)/, '$1'); const invoked = process.argv[1].replace(/\\/g, '/'); return /^[A-Za-z]:/.test(self) ? self.toLowerCase() === invoked.toLowerCase() : self === invoked; } catch { return false; } })()) {
   let p;
   const chk = opt('check');
   if (chk) {

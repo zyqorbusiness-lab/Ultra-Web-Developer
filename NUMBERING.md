@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 547,
-  "nextR": 230,
+  "nextA": 568,
+  "nextR": 250,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -120,6 +120,13 @@ used, or if two reservations overlap.
       "R": "R-220-R-229",
       "since": "2026-12-19",
       "note": "remove conflict markers PR 56 merge left in CHANGELOG.md; A520 because open PR 57 claims A511"
+    },
+    {
+      "by": "repair/master-p2-p3",
+      "A": "A548-A567",
+      "R": "R-230-R-249",
+      "since": "2026-12-20",
+      "note": "master remediation P2 npm consistency + P3 cross-platform, renumbered after main took A535-A546"
     }
   ]
 }```
