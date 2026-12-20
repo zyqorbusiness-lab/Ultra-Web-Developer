@@ -1,6 +1,6 @@
 # landing-page-structure (merged, redirect stub)
 
-This skill merged into [premium-website-playbook](../premium-website-playbook/SKILL.md) in A591 (R-90, third of six planned
+This skill merged into [premium-website-playbook](../premium-website-playbook/SKILL.md) in A592 (R-90, third of six planned
 skill merges). The nine-row section order, its evidence, variants and pre-ship check now live verbatim in that
 skill's Step 6, "Landing page structure" subsection. Nothing was dropped.
 

@@ -56,7 +56,7 @@ node skills/reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
 
 ## Phase 3 - Structure: section order, spec, unstyled wireframe
 
-**Skills:** `premium-website-playbook` Step 6 (landing page structure, merged A591), `build-spec-and-storyboard`.
+**Skills:** `premium-website-playbook` Step 6 (landing page structure, merged A592), `build-spec-and-storyboard`.
 **Do:** fix the section order (hero, proof, problem, solution, features, FAQ,
 CTA - the order that builds trust), then write the build spec and start the
 storyboard before any code. This pass is **structure only**: section order,

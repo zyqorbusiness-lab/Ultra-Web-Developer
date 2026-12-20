@@ -15,7 +15,7 @@ final check.
 ## The two skills (what each one does)
 
 - [reference-research](../skills/reference-research/SKILL.md) section 7
-  — *find and verify* (merged from award-winning-reference-research, A593): source ladder, `award-refs.mjs collect/verify`,
+  — *find and verify* (merged from award-winning-reference-research, A594): source ladder, `award-refs.mjs collect/verify`,
   Pinterest mining with honest review status (`pin-log.mjs`), choosing the
   3–5 references for this project.
 - [award-site-teardown-method](../skills/award-site-teardown-method/SKILL.md)

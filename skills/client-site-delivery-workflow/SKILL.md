@@ -8,7 +8,7 @@ version: 2.0.0
 
 # Client site delivery workflow
 
-A premium site can still be a bad delivery: built before the scope was agreed, launched with a placeholder in the footer, hosted on the studio's account so the client cannot touch it, or handed over with no record of which photos need credit. This skill is the order of operations that prevents all four. Every stage ends with **evidence**, not a feeling. Packaging a kit, zip or PDF for another agent is [client-delivery-kit](../client-delivery-kit/) section J (merged from kit-packaging-and-handoff, A590).
+A premium site can still be a bad delivery: built before the scope was agreed, launched with a placeholder in the footer, hosted on the studio's account so the client cannot touch it, or handed over with no record of which photos need credit. This skill is the order of operations that prevents all four. Every stage ends with **evidence**, not a feeling. Packaging a kit, zip or PDF for another agent is [client-delivery-kit](../client-delivery-kit/) section J (merged from kit-packaging-and-handoff, A591).
 
 Studio name, owner, contact details and the public pricing line live in [`docs/owner-rules.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/owner-rules.md) section 13. Use them exactly and never invent a contact detail, testimonial, client name or result.
 

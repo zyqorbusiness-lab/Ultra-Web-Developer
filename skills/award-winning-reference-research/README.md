@@ -1,6 +1,6 @@
 # award-winning-reference-research (merged, redirect stub)
 
-This skill merged into [reference-research](../reference-research/SKILL.md) in A593 (R-90, fifth of six planned
+This skill merged into [reference-research](../reference-research/SKILL.md) in A594 (R-90, fifth of six planned
 skill merges). The proof doctrine, source ladder, choosing rules, scripts usage, Pinterest honest half and
 reference-to-build guidance now live in that skill's section 7; `scripts/award-refs.mjs`,
 `scripts/pin-log.mjs` and `examples/verified/` moved unchanged to `reference-research/`. Nothing was dropped.

@@ -6,7 +6,7 @@ license: MIT (text and code). Sources in CREDITS.md.
 version: 1.0.0
 ---
 
-Review appendix: the vendored Web Interface Guidelines checklist (appendix below, merged from vercel-web-design-guidelines in A594) is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
+Review appendix: the vendored Web Interface Guidelines checklist (appendix below, merged from vercel-web-design-guidelines in A595) is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
 
 # Accessibility and reduced motion
 
@@ -199,7 +199,7 @@ Run the script on a built folder or an http URL, not a file URL (a bare file URL
 - [ ] Zoom 200% and 320 px reflow without loss.
 
 
-## Appendix. Web Interface Guidelines review (vendored from Vercel, merged A594)
+## Appendix. Web Interface Guidelines review (vendored from Vercel, merged A595)
 
 Second pair of eyes for review: the top-20 below overlaps this skill's numbers by design. Where the appendix and this skill disagree, **this skill wins** and the conflict is reported, not silently resolved. Provenance: `ATTRIBUTION.md` in this folder (upstream licence record included); inclusion does not imply Vercel endorses this repository or any site built with it.
 

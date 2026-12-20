@@ -1,6 +1,6 @@
 # kit-packaging-and-handoff (merged, redirect stub)
 
-This skill merged into [client-delivery-kit](../client-delivery-kit/SKILL.md) in A590 (R-90, second of six planned
+This skill merged into [client-delivery-kit](../client-delivery-kit/SKILL.md) in A591 (R-90, second of six planned
 skill merges). The four packaging rules now live in that skill's "J. Kit packaging and handoff" section, and the
 fill-in checklist moved to `client-delivery-kit/templates/handoff-checklist.md`. Nothing was dropped: the rules
 moved verbatim and the template moved unchanged.

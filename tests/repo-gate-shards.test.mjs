@@ -39,26 +39,49 @@ test('a list of only heavy files still gives each one its own shard, and an empt
   assert.deepEqual(planShards([]), []);
 });
 
-// C357/C358: the header promised BROWSER_HEAVY was the grep's output and it was not, and the grep itself was
-// case-sensitive and blind to a browser started through a spawned script. So this starts from evidence rather than from a
-// pattern in the file: a test carries browser evidence if its own text names a browser in any case, or if it spawns a
-// script whose source launches one. Every file with evidence is either in BROWSER_HEAVY or recorded in NOT_BROWSER with a
-// reason a reader can check, and a reason for a file with no evidence fails too, so the record cannot rot either way.
-test('every test with browser evidence is heavy or carries a recorded reason', async () => {
+// C357/C358: the header promised BROWSER_HEAVY was the grep's output and it was not, the grep was case-sensitive, and it
+// read a file's text rather than its calls. So this starts from evidence: a test's own text naming a browser in any case,
+// or a script it actually SPAWNS whose source launches one. A string literal that is only data - a compile target, an
+// allowlist, a fixture - is not evidence, because nothing is spawned (C358: typecheck-ratchet was mislabelled by exactly
+// that). Every file with evidence is either in BROWSER_HEAVY or recorded in NOT_BROWSER with a reason; a reason for a file
+// with no evidence fails; and a cost claim on a file that does show browser evidence fails, so COST_HEAVY cannot park a
+// browser test out of the way.
+test('every test with browser evidence gets a window or a recorded reason, and cost claims are not browser claims', async () => {
   const mod = await import('../tools/shard-plan.mjs');
   const NOT_BROWSER = mod.NOT_BROWSER || {};
-  const EVIDENCE = /playwright|chromium|puppeteer|launchBrowser|browser\.mjs|parity-site|qa\.mjs|consistency\.mjs/i;
+  const COST_HEAVY = mod.COST_HEAVY || {};
+  // Browser words only. The old grep's path patterns (browser.mjs, qa.mjs, consistency.mjs) were proxies for an import
+  // and they misfire on data: a ratchet table that names consistency.mjs is not a browser test (C358).
+  const EVIDENCE = /playwright|chromium|puppeteer|launchBrowser/i;
   const LAUNCHES = /chromium\s*\.\s*launch|puppeteer\s*\.\s*launch|launchBrowser|\blaunch\s*\(/;
+  const SPAWN = /\b(?:spawnSync|spawn|execFileSync|execFile|execSync)\s*\(/g;
+  const spawnedScripts = (text, testFile) => {
+    // A spawn's argument is often a name bound above it (a11y-check.test.mjs spawns A11Y, bound to a join() of the
+    // script's path), so bindings are resolved first; a literal that is only data still spawns nothing.
+    const bindings = new Map();
+    for (const m of text.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*([^;\n]*)/g)) {
+      const lit = /['"`]([^'"`\n]*\.(?:mjs|js))['"`]/.exec(m[2]);
+      if (lit) bindings.set(m[1], lit[1]);
+    }
+    const found = [];
+    for (const call of text.matchAll(SPAWN)) {
+      const body = text.slice(call.index, call.index + 500);
+      const candidates = [...body.matchAll(/['"`]([^'"`\n]*\.(?:mjs|js))['"`]/g)].map((m) => m[1]);
+      for (const [name, target] of bindings) if (new RegExp(`\\b${name}\\b`).test(body)) candidates.push(target);
+      for (const c of candidates) {
+        for (const cand of [join(ROOT, dirname(testFile), c), join(ROOT, c)]) {
+          try { if (fs.statSync(cand).isFile()) { found.push(cand); break; } } catch {}
+        }
+      }
+    }
+    return [...new Set(found)];
+  };
   const evidence = new Map();
   for (const f of files) {
     const text = fs.readFileSync(join(ROOT, f), 'utf8');
-    const spawned = [];
-    for (const m of text.matchAll(/['"`]([^'"`\n]*\.(?:mjs|js))['"`]/g)) {
-      for (const cand of [join(ROOT, dirname(f), m[1]), join(ROOT, m[1])]) {
-        try { if (fs.statSync(cand).isFile() && LAUNCHES.test(fs.readFileSync(cand, 'utf8'))) spawned.push(cand); } catch {}
-      }
-    }
-    if (EVIDENCE.test(text) || spawned.length) evidence.set(f, { self: EVIDENCE.test(text), spawned });
+    const launchers = spawnedScripts(text, f).filter((p) => LAUNCHES.test(fs.readFileSync(p, 'utf8')));
+    const launchInText = /chromium\s*\.\s*launch|puppeteer\s*\.\s*launch|launchBrowser|\blaunch\s*\(/.test(text);
+    if (EVIDENCE.test(text) || launchers.length) evidence.set(f, { self: EVIDENCE.test(text), launchers, launch: launchInText || launchers.length > 0 });
   }
   const unaccounted = [...evidence.keys()].filter((f) => !BROWSER_HEAVY.has(f) && !(f in NOT_BROWSER));
   assert.deepEqual(unaccounted, [], `browser evidence but neither in BROWSER_HEAVY nor recorded in NOT_BROWSER: ${unaccounted.join(', ')}`);
@@ -67,5 +90,10 @@ test('every test with browser evidence is heavy or carries a recorded reason', a
   for (const [f, why] of Object.entries(NOT_BROWSER)) {
     assert.ok(!BROWSER_HEAVY.has(f), `${f} is in BROWSER_HEAVY and also recorded as not browser-heavy`);
     assert.ok(typeof why === 'string' && why.length > 20, `${f} needs a reason a reader can check, not "${why}"`);
+  }
+  for (const [f, why] of Object.entries(COST_HEAVY)) {
+    assert.ok(BROWSER_HEAVY.has(f), `${f} claims a cost window, so it must be in BROWSER_HEAVY`);
+    assert.ok(!(evidence.get(f) || {}).launch, `${f} claims a cost window but launches a browser - a cost claim must not hide a browser test`);
+    assert.match(why, /\d[\d,]*\s*ms/, `${f} needs its measured time in the reason: "${why}"`);
   }
 });

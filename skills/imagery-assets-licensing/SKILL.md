@@ -8,7 +8,7 @@ version: 1.0.0
 
 # Imagery, assets and licensing
 
-> **Ownership:** this skill owns the whole asset path: *where to get an asset* (the source table with each source's terms, the licence-to-gate table and the probe scripts, merged from asset-sources-and-licence-check in A592, section 2) and *what the page needs* and *how it is treated* (the rules, the credit file format and on-page credit, photo direction, grading, crops, knockouts, own renders, icons, video).
+> **Ownership:** this skill owns the whole asset path: *where to get an asset* (the source table with each source's terms, the licence-to-gate table and the probe scripts, merged from asset-sources-and-licence-check in A593, section 2) and *what the page needs* and *how it is treated* (the rules, the credit file format and on-page credit, photo direction, grading, crops, knockouts, own renders, icons, video).
 
 Two of the studio's standing rules shape every asset decision:
 
@@ -59,7 +59,7 @@ fictional brand added in the layout, never "fake product" renders.
 
 ---
 
-## 2. Where assets come from (merged from asset-sources-and-licence-check, A592)
+## 2. Where assets come from (merged from asset-sources-and-licence-check, A593)
 
 Real photos and real models are what make a concept read as a real product. They are also the easiest way to get a
 client a takedown letter. This skill is the short path: **find it on a source with a clear licence, prove the licence
@@ -419,5 +419,5 @@ their photos.
 ## Sources
 
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: `knockout.py` approach re-implemented.
-- Creative Commons deeds, https://creativecommons.org/licenses/ ; Phosphor and Tabler (MIT); SIL OFL 1.1. Source terms live in section 2 above (merged A592).
+- Creative Commons deeds, https://creativecommons.org/licenses/ ; Phosphor and Tabler (MIT); SIL OFL 1.1. Source terms live in section 2 above (merged A593).
 - The credit gate: `tools/credits-check.mjs`.

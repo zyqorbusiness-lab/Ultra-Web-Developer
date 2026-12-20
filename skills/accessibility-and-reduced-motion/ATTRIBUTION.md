@@ -8,7 +8,7 @@
 
 Including it here does not imply Vercel endorses this repository, Zyqor Studio, or any site built with it.
 
-Moved here in A594 when vercel-web-design-guidelines merged into accessibility-and-reduced-motion as its review appendix; the stub folder keeps its own copy until the stub is removed, after which provenance lives only here.
+Moved here in A595 when vercel-web-design-guidelines merged into accessibility-and-reduced-motion as its review appendix; the stub folder keeps its own copy until the stub is removed, after which provenance lives only here.
 
 ## Upstream licence record (carried verbatim from the vendored folder's LICENSE)
 

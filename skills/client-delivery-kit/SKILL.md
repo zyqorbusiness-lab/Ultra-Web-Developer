@@ -1,6 +1,6 @@
 ---
 name: client-delivery-kit
-description: The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (websites from $300, custom-quoted, up to $10k for a full scroll story; tier contents, payment split and revision counts are fill-in templates the owner confirms before first use), a stage-by-stage timeline, the revision policy, message templates for quote, approval and launch, and the handover checklist (domain, hosting, credentials, credits, analytics, Search Console). Also packaging a kit / zip / PDF / skill folder for a person who will run it (the kit-packaging-and-handoff method, merged here in A590): nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact, with the complete handoff checklist template. Pairs with client-site-delivery-workflow, which covers the build process itself.
+description: The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (websites from $300, custom-quoted, up to $10k for a full scroll story; tier contents, payment split and revision counts are fill-in templates the owner confirms before first use), a stage-by-stage timeline, the revision policy, message templates for quote, approval and launch, and the handover checklist (domain, hosting, credentials, credits, analytics, Search Console). Also packaging a kit / zip / PDF / skill folder for a person who will run it (the kit-packaging-and-handoff method, merged here in A591): nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact, with the complete handoff checklist template. Pairs with client-site-delivery-workflow, which covers the build process itself.
 when_to_use: a lead says "interested" or "how much"; before quoting; before starting a client build; at launch; at handover; when a client asks for "one more change"; building or "slimming" any downloadable kit, zip, PDF guide or skill folder; before saying a kit is done; handing a finished build to a client or another agent
 license: MIT (text). Prices and tier contents belong to Zyqor Studio.
 version: 2.0.0
@@ -8,7 +8,7 @@ version: 2.0.0
 
 # Client delivery kit
 
-> **Which skill when:** the paperwork we send the client lives here, and so does packaging a kit / zip / PDF / skill folder for another person or agent (section J, merged from kit-packaging-and-handoff in A590). The end-to-end build-and-ship process is [client-site-delivery-workflow](../client-site-delivery-workflow/). Two different jobs, two skills.
+> **Which skill when:** the paperwork we send the client lives here, and so does packaging a kit / zip / PDF / skill folder for another person or agent (section J, merged from kit-packaging-and-handoff in A591). The end-to-end build-and-ship process is [client-site-delivery-workflow](../client-site-delivery-workflow/). Two different jobs, two skills.
 
 ## Studio facts (use these exactly — never placeholders)
 
@@ -330,7 +330,7 @@ Zyqor Studio · Sujon Hoque · zyqorbusiness@gmail.com · Instagram @yoo_zyqor
 - Keep a short record per client: domain, host, renewal dates, what was delivered, open questions. When they call in a
   year, you know everything in a minute.
 
-## J. Kit packaging and handoff (merged from kit-packaging-and-handoff, A590)
+## J. Kit packaging and handoff (merged from kit-packaging-and-handoff, A591)
 
 Package a kit / zip / PDF / skill folder for a person who will run it — nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact.
 

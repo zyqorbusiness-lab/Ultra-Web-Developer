@@ -74,7 +74,7 @@ done until the gate passes.
 | 3 | Tier and budgets (strategy) | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | Tier written with weight budget, frame-rate target, feature list. |
 | 4 | Copy (strategy) | [`taste-skill`](../taste-skill/) | `copy-lint.mjs` passes; hero sentence written. Words are strategy - they drive the structure next. |
 | 5 | Reference teardown (references) | [`reference-research`](../reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
-| 6 | Structure (structure) | Step 6 below (landing page section order, merged A591), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
+| 6 | Structure (structure) | Step 6 below (landing page section order, merged A592), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
 | 7 | Palette (colour) | [`colour-systems`](../colour-systems/) | `palette.mjs --check` VERDICT PASS; colour tokens now fill the spec. |
 | 8 | Typography (typography) | [`typography-premium`](../typography-premium/) | Display + body (+ optional mono) chosen, licences recorded, fluid scale tokens into the spec. |
 | 9 | Layout and grid (layout/UI) | [`layout-grid-spacing`](../layout-grid-spacing/) | Named structure per section, one spacing scale, one focal point, phone recomposition sketched; spec fully tokenized. |
@@ -196,7 +196,7 @@ colour, type or spacing token tables yet - they complete after palette (step 7),
 structure-only wireframe approved; the spec-lint.mjs pass happens on the full tokenized spec after step 9, before
 any build code.
 
-#### Landing page structure (merged from landing-page-structure, A591)
+#### Landing page structure (merged from landing-page-structure, A592)
 
 The claim in one public reel (see CREDITS.md): sites lose people in the first five seconds, usually not
 because the design is bad but because the order of sections does not build trust fast enough. The order says

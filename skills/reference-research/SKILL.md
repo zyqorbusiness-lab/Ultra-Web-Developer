@@ -11,7 +11,7 @@ version: 3.0.0
 
 An agent with no reference falls back on its most common pattern, and that is where generic, templated pages come from. The loop: **ask a design question, find real products that already answered it, extract the decision (not the pixels), log it with proof, build from the log.**
 
-Award claims and their scripts live in section 7 below (merged from award-winning-reference-research, A593). Sibling skills own the detail beside it: [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
+Award claims and their scripts live in section 7 below (merged from award-winning-reference-research, A594). Sibling skills own the detail beside it: [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
 
 ## 1. Ask a decision question, not a keyword
 
@@ -133,7 +133,7 @@ Where finds go: taste-matching references to the taste profile (technique only);
 | 20 references, no shortlist | 3-5, torn down, mapped to sections |
 | Starting a "free" trial to see more screens | Free sources only; paying is the user's decision |
 
-## 7. Award-winning references (merged from award-winning-reference-research, A593)
+## 7. Award-winning references (merged from award-winning-reference-research, A594)
 
 Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
 

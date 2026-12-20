@@ -103,7 +103,7 @@ Strategy names the idea; references show how the best already solved it. Pick 3-
 
 Structure comes before style (designer rule 1). Output of this step: the section order, the build spec, and a finished layout in Figma or a written wireframe - no code yet.
 
-- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6: landing page section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer; merged from landing-page-structure, A591).
+- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6: landing page section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer; merged from landing-page-structure, A592).
 - [skills/build-spec-and-storyboard/SKILL.md](skills/build-spec-and-storyboard/SKILL.md): write the full build spec and storyboard before any code. Use: after the idea, before the build.
 
 ## Step 4. Colour theory
@@ -151,7 +151,7 @@ Design is finished; now implement it. Output of this step: every page built from
 
 - [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-to-video (frame-breakdown section).
 - [components/README.md](components/README.md): 20 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
-- [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts), the licence check before anything ships, and asset treatment (merged from asset-sources-and-licence-check, A592).
+- [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts), the licence check before anything ships, and asset treatment (merged from asset-sources-and-licence-check, A593).
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
 - `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
@@ -188,7 +188,7 @@ The build is not done when it works; it is done when it measures clean. Output o
 - [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
 - [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
 - [skills/model-optimisation-phone/SKILL.md](skills/model-optimisation-phone/SKILL.md): turn one glTF/GLB into one optimised GLB that looks identical on desktop and phone, with a pixel-measured proof.
-- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md) appendix: vendored Web Interface Guidelines for reviewing UI code (accessibility, forms, motion, performance; merged from vercel-web-design-guidelines, A594). Use: to review a finished build.
+- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md) appendix: vendored Web Interface Guidelines for reviewing UI code (accessibility, forms, motion, performance; merged from vercel-web-design-guidelines, A595). Use: to review a finished build.
 - [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md): the QA checklist that goes with the quality gate.
 - Repo checks: `node tools/validate.mjs` and `npm test`.  Report the exact output; browser tests need Playwright installed or they skip.
 
@@ -463,7 +463,7 @@ node skills/reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
 
 ## Phase 3 - Structure: section order, spec, unstyled wireframe
 
-**Skills:** `premium-website-playbook` Step 6 (landing page structure, merged A591), `build-spec-and-storyboard`.
+**Skills:** `premium-website-playbook` Step 6 (landing page structure, merged A592), `build-spec-and-storyboard`.
 **Do:** fix the section order (hero, proof, problem, solution, features, FAQ,
 CTA - the order that builds trust), then write the build spec and start the
 storyboard before any code. This pass is **structure only**: section order,
@@ -953,7 +953,7 @@ license: MIT (text and code). Sources in CREDITS.md.
 version: 1.0.0
 ---
 
-Review appendix: the vendored Web Interface Guidelines checklist (appendix below, merged from vercel-web-design-guidelines in A594) is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
+Review appendix: the vendored Web Interface Guidelines checklist (appendix below, merged from vercel-web-design-guidelines in A595) is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
 
 # Accessibility and reduced motion
 
@@ -1146,7 +1146,7 @@ Run the script on a built folder or an http URL, not a file URL (a bare file URL
 - [ ] Zoom 200% and 320 px reflow without loss.
 
 
-## Appendix. Web Interface Guidelines review (vendored from Vercel, merged A594)
+## Appendix. Web Interface Guidelines review (vendored from Vercel, merged A595)
 
 Second pair of eyes for review: the top-20 below overlaps this skill's numbers by design. Where the appendix and this skill disagree, **this skill wins** and the conflict is reported, not silently resolved. Provenance: `ATTRIBUTION.md` in this folder (upstream licence record included); inclusion does not imply Vercel endorses this repository or any site built with it.
 
@@ -2023,7 +2023,7 @@ Nothing is built until the owner (concept) or client says yes to the storyboard.
 
 ---
 name: client-delivery-kit
-description: The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (websites from $300, custom-quoted, up to $10k for a full scroll story; tier contents, payment split and revision counts are fill-in templates the owner confirms before first use), a stage-by-stage timeline, the revision policy, message templates for quote, approval and launch, and the handover checklist (domain, hosting, credentials, credits, analytics, Search Console). Also packaging a kit / zip / PDF / skill folder for a person who will run it (the kit-packaging-and-handoff method, merged here in A590): nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact, with the complete handoff checklist template. Pairs with client-site-delivery-workflow, which covers the build process itself.
+description: The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (websites from $300, custom-quoted, up to $10k for a full scroll story; tier contents, payment split and revision counts are fill-in templates the owner confirms before first use), a stage-by-stage timeline, the revision policy, message templates for quote, approval and launch, and the handover checklist (domain, hosting, credentials, credits, analytics, Search Console). Also packaging a kit / zip / PDF / skill folder for a person who will run it (the kit-packaging-and-handoff method, merged here in A591): nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact, with the complete handoff checklist template. Pairs with client-site-delivery-workflow, which covers the build process itself.
 when_to_use: a lead says "interested" or "how much"; before quoting; before starting a client build; at launch; at handover; when a client asks for "one more change"; building or "slimming" any downloadable kit, zip, PDF guide or skill folder; before saying a kit is done; handing a finished build to a client or another agent
 license: MIT (text). Prices and tier contents belong to Zyqor Studio.
 version: 2.0.0
@@ -2031,7 +2031,7 @@ version: 2.0.0
 
 # Client delivery kit
 
-> **Which skill when:** the paperwork we send the client lives here, and so does packaging a kit / zip / PDF / skill folder for another person or agent (section J, merged from kit-packaging-and-handoff in A590). The end-to-end build-and-ship process is [client-site-delivery-workflow](../client-site-delivery-workflow/). Two different jobs, two skills.
+> **Which skill when:** the paperwork we send the client lives here, and so does packaging a kit / zip / PDF / skill folder for another person or agent (section J, merged from kit-packaging-and-handoff in A591). The end-to-end build-and-ship process is [client-site-delivery-workflow](../client-site-delivery-workflow/). Two different jobs, two skills.
 
 ## Studio facts (use these exactly — never placeholders)
 
@@ -2353,7 +2353,7 @@ Zyqor Studio · Sujon Hoque · zyqorbusiness@gmail.com · Instagram @yoo_zyqor
 - Keep a short record per client: domain, host, renewal dates, what was delivered, open questions. When they call in a
   year, you know everything in a minute.
 
-## J. Kit packaging and handoff (merged from kit-packaging-and-handoff, A590)
+## J. Kit packaging and handoff (merged from kit-packaging-and-handoff, A591)
 
 Package a kit / zip / PDF / skill folder for a person who will run it — nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact.
 
@@ -2429,7 +2429,7 @@ version: 2.0.0
 
 # Client site delivery workflow
 
-A premium site can still be a bad delivery: built before the scope was agreed, launched with a placeholder in the footer, hosted on the studio's account so the client cannot touch it, or handed over with no record of which photos need credit. This skill is the order of operations that prevents all four. Every stage ends with **evidence**, not a feeling. Packaging a kit, zip or PDF for another agent is [client-delivery-kit](../client-delivery-kit/) section J (merged from kit-packaging-and-handoff, A590).
+A premium site can still be a bad delivery: built before the scope was agreed, launched with a placeholder in the footer, hosted on the studio's account so the client cannot touch it, or handed over with no record of which photos need credit. This skill is the order of operations that prevents all four. Every stage ends with **evidence**, not a feeling. Packaging a kit, zip or PDF for another agent is [client-delivery-kit](../client-delivery-kit/) section J (merged from kit-packaging-and-handoff, A591).
 
 Studio name, owner, contact details and the public pricing line live in [`docs/owner-rules.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/owner-rules.md) section 13. Use them exactly and never invent a contact detail, testimonial, client name or result.
 
@@ -3308,7 +3308,7 @@ version: 1.0.0
 
 # Imagery, assets and licensing
 
-> **Ownership:** this skill owns the whole asset path: *where to get an asset* (the source table with each source's terms, the licence-to-gate table and the probe scripts, merged from asset-sources-and-licence-check in A592, section 2) and *what the page needs* and *how it is treated* (the rules, the credit file format and on-page credit, photo direction, grading, crops, knockouts, own renders, icons, video).
+> **Ownership:** this skill owns the whole asset path: *where to get an asset* (the source table with each source's terms, the licence-to-gate table and the probe scripts, merged from asset-sources-and-licence-check in A593, section 2) and *what the page needs* and *how it is treated* (the rules, the credit file format and on-page credit, photo direction, grading, crops, knockouts, own renders, icons, video).
 
 Two of the studio's standing rules shape every asset decision:
 
@@ -3359,7 +3359,7 @@ fictional brand added in the layout, never "fake product" renders.
 
 ---
 
-## 2. Where assets come from (merged from asset-sources-and-licence-check, A592)
+## 2. Where assets come from (merged from asset-sources-and-licence-check, A593)
 
 Real photos and real models are what make a concept read as a real product. They are also the easiest way to get a
 client a takedown letter. This skill is the short path: **find it on a source with a clear licence, prove the licence
@@ -3719,7 +3719,7 @@ their photos.
 ## Sources
 
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: `knockout.py` approach re-implemented.
-- Creative Commons deeds, https://creativecommons.org/licenses/ ; Phosphor and Tabler (MIT); SIL OFL 1.1. Source terms live in section 2 above (merged A592).
+- Creative Commons deeds, https://creativecommons.org/licenses/ ; Phosphor and Tabler (MIT); SIL OFL 1.1. Source terms live in section 2 above (merged A593).
 - The credit gate: `tools/credits-check.mjs`.
 
 
@@ -6482,7 +6482,7 @@ done until the gate passes.
 | 3 | Tier and budgets (strategy) | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | Tier written with weight budget, frame-rate target, feature list. |
 | 4 | Copy (strategy) | [`taste-skill`](../taste-skill/) | `copy-lint.mjs` passes; hero sentence written. Words are strategy - they drive the structure next. |
 | 5 | Reference teardown (references) | [`reference-research`](../reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
-| 6 | Structure (structure) | Step 6 below (landing page section order, merged A591), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
+| 6 | Structure (structure) | Step 6 below (landing page section order, merged A592), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
 | 7 | Palette (colour) | [`colour-systems`](../colour-systems/) | `palette.mjs --check` VERDICT PASS; colour tokens now fill the spec. |
 | 8 | Typography (typography) | [`typography-premium`](../typography-premium/) | Display + body (+ optional mono) chosen, licences recorded, fluid scale tokens into the spec. |
 | 9 | Layout and grid (layout/UI) | [`layout-grid-spacing`](../layout-grid-spacing/) | Named structure per section, one spacing scale, one focal point, phone recomposition sketched; spec fully tokenized. |
@@ -6604,7 +6604,7 @@ colour, type or spacing token tables yet - they complete after palette (step 7),
 structure-only wireframe approved; the spec-lint.mjs pass happens on the full tokenized spec after step 9, before
 any build code.
 
-#### Landing page structure (merged from landing-page-structure, A591)
+#### Landing page structure (merged from landing-page-structure, A592)
 
 The claim in one public reel (see CREDITS.md): sites lose people in the first five seconds, usually not
 because the design is bad but because the order of sections does not build trust fast enough. The order says
@@ -7166,7 +7166,7 @@ version: 3.0.0
 
 An agent with no reference falls back on its most common pattern, and that is where generic, templated pages come from. The loop: **ask a design question, find real products that already answered it, extract the decision (not the pixels), log it with proof, build from the log.**
 
-Award claims and their scripts live in section 7 below (merged from award-winning-reference-research, A593). Sibling skills own the detail beside it: [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
+Award claims and their scripts live in section 7 below (merged from award-winning-reference-research, A594). Sibling skills own the detail beside it: [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
 
 ## 1. Ask a decision question, not a keyword
 
@@ -7288,7 +7288,7 @@ Where finds go: taste-matching references to the taste profile (technique only);
 | 20 references, no shortlist | 3-5, torn down, mapped to sections |
 | Starting a "free" trial to see more screens | Free sources only; paying is the user's decision |
 
-## 7. Award-winning references (merged from award-winning-reference-research, A593)
+## 7. Award-winning references (merged from award-winning-reference-research, A594)
 
 Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
 

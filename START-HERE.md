@@ -96,7 +96,7 @@ Strategy names the idea; references show how the best already solved it. Pick 3-
 
 Structure comes before style (designer rule 1). Output of this step: the section order, the build spec, and a finished layout in Figma or a written wireframe - no code yet.
 
-- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6: landing page section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer; merged from landing-page-structure, A591).
+- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6: landing page section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer; merged from landing-page-structure, A592).
 - [skills/build-spec-and-storyboard/SKILL.md](skills/build-spec-and-storyboard/SKILL.md): write the full build spec and storyboard before any code. Use: after the idea, before the build.
 
 ## Step 4. Colour theory
@@ -144,7 +144,7 @@ Design is finished; now implement it. Output of this step: every page built from
 
 - [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-to-video (frame-breakdown section).
 - [components/README.md](components/README.md): 20 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
-- [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts), the licence check before anything ships, and asset treatment (merged from asset-sources-and-licence-check, A592).
+- [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts), the licence check before anything ships, and asset treatment (merged from asset-sources-and-licence-check, A593).
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
 - `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
@@ -181,7 +181,7 @@ The build is not done when it works; it is done when it measures clean. Output o
 - [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
 - [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
 - [skills/model-optimisation-phone/SKILL.md](skills/model-optimisation-phone/SKILL.md): turn one glTF/GLB into one optimised GLB that looks identical on desktop and phone, with a pixel-measured proof.
-- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md) appendix: vendored Web Interface Guidelines for reviewing UI code (accessibility, forms, motion, performance; merged from vercel-web-design-guidelines, A594). Use: to review a finished build.
+- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md) appendix: vendored Web Interface Guidelines for reviewing UI code (accessibility, forms, motion, performance; merged from vercel-web-design-guidelines, A595). Use: to review a finished build.
 - [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md): the QA checklist that goes with the quality gate.
 - Repo checks: `node tools/validate.mjs` and `npm test`.  Report the exact output; browser tests need Playwright installed or they skip.
 

@@ -11,7 +11,7 @@ Free reference sources whose availability was checked 5 Dec 2026 and re-run 8-9 
 
 Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.
 
-## Award-winning references (merged A593)
+## Award-winning references (merged A594)
 
 - Awwwards (awwwards.com) - Site of the Day archive, jury score pages. Data fetched live from their public pages; no content is redistributed, entries are links and titles with the check date.
 - The FWA (thefwa.com) - winners RSS feed (`/feed/winners.xml`). Entries are links, titles and feed descriptions with the check date.

@@ -21,7 +21,7 @@ Fonts from `../typography-premium/examples/fonts/` (SIL OFL 1.1).
 | Credit rule and licence allow-list | Zyqor Studio house rule (repo tool `tools/credits-check.mjs`) |
 | Lottie free items only | *lottie-icon-click-animation-note.txt* |
 
-## Asset sources and licence check (merged A592)
+## Asset sources and licence check (merged A593)
 
 Licence facts summarised from each source's own terms page (read 8 Dec 2026):
 
