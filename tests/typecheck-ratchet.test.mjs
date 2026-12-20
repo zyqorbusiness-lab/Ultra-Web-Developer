@@ -33,7 +33,7 @@ const PARKED = {
   'skills/taste-skill/scripts/perf.mjs': 19,
   'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs': 13,
   'skills/taste-skill/scripts/shoot.mjs': 12,
-  'skills/award-winning-reference-research/scripts/award-refs.mjs': 10,
+  'skills/reference-research/scripts/award-refs.mjs': 10,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));

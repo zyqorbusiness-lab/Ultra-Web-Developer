@@ -96,10 +96,10 @@ test('every packed skill carries frontmatter whose name is its folder and a non-
       description = lines.slice(at + 1)
         .filter((l) => /^\s+\S/.test(l)).map((l) => l.trim()).join(' ');
     }
-    // Two vendored skills keep their upstream frontmatter names; every other
+    // One vendored skill keeps its upstream frontmatter name; every other
     // skill's name is its folder. The aliases are pinned here so a new
     // mismatch cannot hide behind them.
-    const ALIASES = { 'taste-skill': 'design-taste-frontend', 'vercel-web-design-guidelines': 'web-design-guidelines' };
+    const ALIASES = { 'taste-skill': 'design-taste-frontend' };
     const expectedName = ALIASES[s] || s;
     assert.equal(name, expectedName, `skills/${s}/SKILL.md frontmatter name is ${name}`);
     assert.ok(description && description.length > 20, `skills/${s}/SKILL.md description is missing or trivial`);

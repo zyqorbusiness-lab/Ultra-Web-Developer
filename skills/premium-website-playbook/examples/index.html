@@ -99,8 +99,8 @@ render();
 // self-tests
 let pass = 0, fail = 0; const notes = [];
 const t = (ok, msg) => { ok ? pass++ : (fail++, notes.push(msg)); };
-t(SKILLS.length === 26, 'expected 26 skills, got ' + SKILLS.length);
-t(new Set(SKILLS.map((s) => s.name)).size === 27, 'skill names not unique');
+t(SKILLS.length === 25, 'expected 25 skills, got ' + SKILLS.length);
+t(new Set(SKILLS.map((s) => s.name)).size === 25, 'skill names not unique');
 const n = route({ tier: 'normal' }).map((s) => s.id);
 t(!n.includes('3d') && !n.includes('video'), 'normal must not include 3d/video');
 const p = route({ tier: 'premium', video: true }).map((s) => s.id);
@@ -110,7 +110,7 @@ t(p.indexOf('motion') < p.indexOf('assets'), 'motion before build (assets)');
 t(p.indexOf('a11y') < p.indexOf('qa') && p.indexOf('seo') < p.indexOf('qa') && p.indexOf('security') < p.indexOf('deliver'), 'a11y and seo before qa; security before delivery');
 t(p[0] === 'brief' && p[p.length - 1] === 'deliver', 'route must start at brief and end at deliver');
 const used = new Set(route({ tier: 'premium', video: true, configurator: true, glass: true }).flatMap((s) => s.skills.map((k) => k.name)));
-t(SKILLS.filter((s) => s.name !== 'premium-website-playbook').every((s) => used.has(s.name)), 'a full route must reach all 26 other skills');
+t(SKILLS.filter((s) => s.name !== 'premium-website-playbook').every((s) => used.has(s.name)), 'a full route must reach all 25 other skills');
 t(ol.children.length > 0, 'route rendered');
 window.__skillTest = { pass, fail, notes };
 </script>

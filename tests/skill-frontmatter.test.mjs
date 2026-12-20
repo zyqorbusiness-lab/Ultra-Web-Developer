@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Vendored third-party skills keep their upstream frontmatter (their name may differ from the folder).
-const VENDORED = new Set(['taste-skill', 'vercel-web-design-guidelines', 'emil-design-engineering']);
+const VENDORED = new Set(['taste-skill', 'emil-design-engineering']);
 const fm = (t) => { const m = t.match(/^---\n([\s\S]*?)\n---/); const o = {}; if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([A-Za-z_-]+):\s*(.*)$/); if (k) o[k[1]] = k[2]; } return o; };
 const skills = readdirSync(join(ROOT, 'skills'), { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(ROOT, 'skills', e.name, 'SKILL.md'))).map((e) => e.name);
 
@@ -25,7 +25,7 @@ test('every own skill carries the required frontmatter (name = folder, descripti
   assert.deepEqual(bad, []);
 });
 
-test('vendored skills are still exactly the three listed (adding one means adding its reason here)', () => {
+test('vendored skills are still exactly the two listed (adding one means adding its reason here)', () => {
   for (const v of VENDORED) assert.ok(skills.includes(v), v + ' is listed as vendored but missing');
 });
 

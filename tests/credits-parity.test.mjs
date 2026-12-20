@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = readFileSync(join(ROOT, 'tools', 'credits-check.mjs'), 'utf8');
 const CREDIT = readFileSync(join(ROOT, 'skills', 'imagery-assets-licensing', 'scripts', 'credit.mjs'), 'utf8');
 const IMG_SKILL = readFileSync(join(ROOT, 'skills', 'imagery-assets-licensing', 'SKILL.md'), 'utf8');
-const SRC_SKILL = readFileSync(join(ROOT, 'skills', 'asset-sources-and-licence-check', 'SKILL.md'), 'utf8');
+const SRC_SKILL = readFileSync(join(ROOT, 'skills', 'imagery-assets-licensing', 'SKILL.md'), 'utf8');
 
 const listLine = (src, name) => {
   const m = src.match(new RegExp(`^const ${name} = \\[.*\\];$`, 'm'));
@@ -24,12 +24,12 @@ test('credit.mjs and the gate use the identical licence lists', () => {
   }
 });
 
-test('both skills spell the public-domain kinds exactly as the gate accepts them', () => {
+test('the merged skill spells the public-domain kinds exactly as the gate accepts them', () => {
   const m = GATE.match(/\^Public domain \\\(\(([^)]+)\)\\\)\$/);
   assert.ok(m, 'gate PD regex not found');
   const kinds = m[1].split('|');
   assert.ok(IMG_SKILL.includes(`Public domain (${kinds.join('|')})`), 'imagery-assets-licensing SKILL.md PD list differs from the gate');
-  for (const k of kinds) assert.ok(SRC_SKILL.includes(`(\`${k}\`)`) || SRC_SKILL.includes(`(${k})`) || SRC_SKILL.includes(k), `asset-sources-and-licence-check SKILL.md does not name PD kind ${k}`);
+  for (const k of kinds) assert.ok(SRC_SKILL.includes(`(\`${k}\`)`) || SRC_SKILL.includes(`(${k})`) || SRC_SKILL.includes(k), `imagery-assets-licensing SKILL.md (merged section 2) does not name PD kind ${k}`);
 });
 
 const check = (dir, extra = []) => spawnSync(process.execPath, [join(ROOT, 'skills', 'imagery-assets-licensing', 'scripts', 'credit.mjs'), 'check', dir, ...extra], { encoding: 'utf8' });

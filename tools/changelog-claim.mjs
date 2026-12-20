@@ -106,7 +106,7 @@ const baseBullets = new Set(bulletsOf(spanFrom));
 // and blind to the thing that mattered: a bullet joined onto the end of the previous line reads as one bullet that
 // starts with the newest id, so the older one was never looked for and eight of them were missing by A280 (R-38).
 const childBullets = new Set([...bulletsOf(spanTo), ...archiveBulletsOf(spanTo)]);
-const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w.-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b', 'g');
+const PATHRE = new RegExp('(?:skills|tools|tests|docs|components|showcase|guidance|vendor|examples|bin)\\/[\\w./-]+|\\.(?:github|githooks)\\/[\\w./-]+|\\b[\\w.-]+\\.(?:md|json|ya?ml|txt)\\b|\\.(?:gitignore|gitattributes|editorconfig|nvmrc|npmrc)\\b|\\b(?:NOTICE|LICENSE)\\b', 'g');
 // the reverse guard is rule-based: EVERY touched tracked path must be named (full path, parent folder
 // or bare file name) by a new bullet, except the allow list below
 const ALLOW = new Set(['llms-full.txt', 'llms.txt', 'CHANGELOG.md']);

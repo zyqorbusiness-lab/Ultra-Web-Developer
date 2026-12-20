@@ -11,7 +11,7 @@ MIT licensed. Free. Static files plus Node scripts, no paid services. Built by [
 *Also known as:* Ultra Web Developer, Ultra-Web-Developer, an AI web design skill pack, agent skills for Claude Code, Codex and Cursor, a free website builder toolkit, premium and award-level (Awwwards-style) web design, anti-AI-slop design rules, Framer Motion and GSAP animation, UI component library, website QA and security checklist.
 
 One free toolkit for designing and building premium websites with an AI coding
-agent: **44 skills** that teach the craft (design, build and tool skills), **20 production UI
+agent: **39 skills** that teach the craft (design, build and tool skills), **20 production UI
 components** you can drop in, **214 modern-web guides with a search
 CLI** that keep the code current, and a **workflow** that ties them together
 with an evidence gate before anything ships.
@@ -32,9 +32,9 @@ The repo doubles as an npm package (`ultra-web-developer`), and the two are not 
 
 | Surface | What you get | What you do not get |
 |---|---|---|
-| This GitHub repo (clone) | Everything: the 44 skills, the 20 components, the vendored `guidance/`, `docs/`, `tools/`, `tests/` and `showcase/` | Nothing is held back; this is the source of truth |
+| This GitHub repo (clone) | Everything: the 39 skills, the 20 components, the vendored `guidance/`, `docs/`, `tools/`, `tests/` and `showcase/` | Nothing is held back; this is the source of truth |
 | npm `ultra-web-developer@2.0.1` (what `npx` installs today) | The 43 skills as they stood at that release (published 10 December 2026, still carrying `reference-frame-breakdown` as a skill, without `app-redesign-system` and `client-delivery-kit`) plus the `ultra` CLI | The components, the vendored guidance, the docs and the current tree's skills; its registry description still says "43 skills + 16 reusable components + vendored Modern Web Guidance", and the components and guidance were never in the tarball |
-| A pack of this tree (`package.json` says 2.1.0, unpublished) | The 44 current skills plus the `ultra` CLI | The same repo-only layers as above; 2.1.0 is release preparation in the tree, not a published version, and publishing it needs a separate maintainer go-ahead |
+| A pack of this tree (`package.json` says 2.1.0, unpublished) | The 39 current skills plus the `ultra` CLI | The same repo-only layers as above; 2.1.0 is release preparation in the tree, not a published version, and publishing it needs a separate maintainer go-ahead |
 
 Vendoring a skill means copying its folder into your project (`ultra install`, or `tools/skills-add.mjs` from a clone) and letting `ultra doctor` report drift against the package copy; the vendored Modern Web Guidance in `guidance/` is repo-only and is never installed by the CLI. The package carries a small zero-dependency CLI (Node 22+) that puts the skills into any project:
 
@@ -45,7 +45,7 @@ npx ultra-web-developer install --all --to .                # copy all skills
 npx ultra-web-developer doctor --to .                       # flag drifted, missing, extra or unknown files
 ```
 
-`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. A pack of this tree ships 1,157 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from `npm pack --dry-run --json`, and tests/pack-integrity.test.mjs pins what may and may not be inside). That count describes this tree's pack, not the published 2.0.1 tarball, which the registry records at 1,124 files. The root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only; so does the `reference-frame-breakdown` redirect stub, so the skill folders in the pack are exactly the 44 skills, with no stub counted or shipped.
+`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. A pack of this tree ships 1,137 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from `npm pack --dry-run --json`, and tests/pack-integrity.test.mjs pins what may and may not be inside). That count describes this tree's pack, not the published 2.0.1 tarball, which the registry records at 1,124 files. The root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only; so do the `reference-frame-breakdown`, `kit-packaging-and-handoff`, `landing-page-structure` `asset-sources-and-licence-check` `award-winning-reference-research` and `vercel-web-design-guidelines` redirect stubs, so the skill folders in the pack are exactly the 39 skills, with no stub counted or shipped.
 
 ## Quickstart
 
@@ -87,7 +87,7 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
 
 ## What's inside
 
-- **[skills/](skills/README.md)** - 44 self-contained skills. Each skill is a folder
+- **[skills/](skills/README.md)** - 39 self-contained skills. Each skill is a folder
   an agent (or a person) can read: `SKILL.md` with rules, numbers and reasons,
   runnable scripts, a working example and a pre-ship checklist. Start with
   [premium-website-playbook](skills/premium-website-playbook/) - it names the

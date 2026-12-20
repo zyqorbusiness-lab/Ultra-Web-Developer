@@ -12,9 +12,9 @@
   "acked": true
  },
  "accessibility-and-reduced-motion": {
-  "sha256": "9b76c93f5f1fb2b371573c35c180a4d9a65342aac7076bb5b64923a96ccc6de1",
-  "bytes": 12203,
-  "at": "2026-12-18T11:37:22.319Z",
+  "sha256": "930b4fa8603a179e68034590417c945e8b1eba8c179d5c58a4f5ba43116eeb3e",
+  "bytes": 22868,
+  "at": "2026-12-20T06:49:04.742Z",
   "acked": true
  },
  "seo-and-meta": {
@@ -48,27 +48,27 @@
   "acked": true
  },
  "build-spec-and-storyboard": {
-  "sha256": "87d777146b15c4ef53bc91d3338ca5a47a5f3cb174d4530e767c36d518a2c43f",
-  "bytes": 10557,
-  "at": "2026-12-18T11:37:22.316Z",
+  "sha256": "428df72dd46dd25657caa91bb77d9971d91ad228b9d910d72ddeb59c4a2c4bf4",
+  "bytes": 10556,
+  "at": "2026-12-20T06:49:04.699Z",
   "acked": true
  },
  "award-site-teardown-method": {
-  "sha256": "4bcda42c88b7290dc382fb78a09e3822e9c47f50d0c2011a851cc9bfdbc6b6b7",
-  "bytes": 10889,
-  "at": "2026-12-12T17:09:05.449Z",
+  "sha256": "2b62e96248ecf6ad73494035cf46a58b955ad54109bd672cb070108f796e0817",
+  "bytes": 10883,
+  "at": "2026-12-20T06:49:04.699Z",
   "acked": true
  },
  "client-site-delivery-workflow": {
-  "sha256": "1f0b29ec146a0051dc1b2b59ed53334636adb687a014f00f05e560631a10b3a9",
-  "bytes": 22880,
-  "at": "2026-12-12T17:09:05.445Z",
+  "sha256": "7eb5109a5ab1515e86ac0e3febb01c35a2878ca38b5edff864148b1c6fe37023",
+  "bytes": 22924,
+  "at": "2026-12-20T06:49:04.657Z",
   "acked": true
  },
  "imagery-assets-licensing": {
-  "sha256": "4248577c33e64a3a312c0d877e48e79b5b1ed57b340edfcd1610dd1d93f7d33a",
-  "bytes": 15044,
-  "at": "2026-12-12T17:09:05.452Z",
+  "sha256": "213ae3789a36398b20352685065316237a8675cdd93a7d7e949d0560c7d54570",
+  "bytes": 31778,
+  "at": "2026-12-20T06:49:04.724Z",
   "acked": true
  },
  "unique-idea-and-concept": {
@@ -117,6 +117,12 @@
   "sha256": "05c88e18fa7c4034331cedab1844cda4caad0a7999fdb8b8c563b46df9aba18a",
   "bytes": 18821,
   "at": "2026-12-16T04:55:44.237Z",
+  "acked": true
+ },
+ "reference-research": {
+  "sha256": "240e07367ae70e75514ee69879bb7746f0abc36d890a5a4a5a92ed7cf6958fbe",
+  "bytes": 20069,
+  "at": "2026-12-20T06:49:04.697Z",
   "acked": true
  }
 }

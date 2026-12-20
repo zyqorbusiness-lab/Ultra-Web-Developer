@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = join(ROOT, 'skills/award-winning-reference-research/scripts/award-refs.mjs');
+const SCRIPT = join(ROOT, 'skills/reference-research/scripts/award-refs.mjs');
 const MOCK_MODULE = join(ROOT, 'tests/fixtures/award-refs-test-fetch.mjs');
 const { runCli } = await import(SCRIPT);
 const { AWW_LISTING, AWW_SITE, AWW_PAGE_MARK_NO_JURY, FWA_FEED, CSSDA_LISTING } = await import(join(ROOT, 'tests/fixtures/award-refs-pages.mjs'));

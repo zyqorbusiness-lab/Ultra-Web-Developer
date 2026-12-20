@@ -35,7 +35,7 @@ The full tokenized spec is complete before any build code; only the styling deci
 
 **Write these into sections 1 and 2 of every spec** (the lint cannot catch a missing idea): the one-sentence concept, the signature moment, the cut list, the palette sentence, the performance budget (target devices, frame rate, payload, the one interaction that must never stutter), and the one-clock motion setup (smooth scroll driven from the same ticker as the tweens and shader uniforms).
 
-House rules the lint enforces: no `#000000`, no purple or violet hue (255-320 deg), no decorative gradients, no lorem ipsum, no fake social proof, assets with URL and licence, 4-8 storyboard frames, 3+ sections with desktop and phone positions. Colours from [`colour-systems`](../colour-systems/), type from [`typography-premium`](../typography-premium/), spacing from [`layout-grid-spacing`](../layout-grid-spacing/), motion from [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/), licences from [`asset-sources-and-licence-check`](../asset-sources-and-licence-check/). Phone is recomposed, not shrunk ([`responsive-phone-pc-parity`](../responsive-phone-pc-parity/)).
+House rules the lint enforces: no `#000000`, no purple or violet hue (255-320 deg), no decorative gradients, no lorem ipsum, no fake social proof, assets with URL and licence, 4-8 storyboard frames, 3+ sections with desktop and phone positions. Colours from [`colour-systems`](../colour-systems/), type from [`typography-premium`](../typography-premium/), spacing from [`layout-grid-spacing`](../layout-grid-spacing/), motion from [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/), licences from [`imagery-assets-licensing`](../imagery-assets-licensing/) section 2. Phone is recomposed, not shrunk ([`responsive-phone-pc-parity`](../responsive-phone-pc-parity/)).
 
 For other work the ten sections stay and the content changes: a small-business site treats the hero photo and main CTA as the hero element; a configurator lists every layer, drag rule and order state ([`interactive-product-configurator`](../interactive-product-configurator/)); a logo reveal or reel lists output formats and a timeline in seconds; a redesign adds a "before" section with measured weight, LCP and CLS.
 
@@ -108,4 +108,4 @@ Nothing is built until the owner (concept) or client says yes to the storyboard.
 ## Sources
 
 - WCAG 2.2 contrast thresholds (4.5:1 body, 3:1 large text and graphics): https://www.w3.org/TR/WCAG22/.
-- Licences as checked in `asset-sources-and-licence-check` (Poly Haven and ambientCG CC0; Google Fonts OFL).
+- Licences as checked in `imagery-assets-licensing` section 2 (Poly Haven and ambientCG CC0; Google Fonts OFL).
