@@ -60,14 +60,26 @@ test('every test with browser evidence gets a window or a recorded reason, and c
     // script's path), so bindings are resolved first; a literal that is only data still spawns nothing.
     const bindings = new Map();
     for (const m of text.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*([^;\n]*)/g)) {
-      const lit = /['"`]([^'"`\n]*\.(?:mjs|js))['"`]/.exec(m[2]);
-      if (lit) bindings.set(m[1], lit[1]);
+      // The binding's value is often a join() of segments, so the segments are reassembled into candidate paths rather
+      // than read as a basename that resolves nowhere (C359).
+      const parts = [...m[2].matchAll(/['"`]([^'"`\n]{1,120})['"`]/g)].map((x) => x[1]);
+      const script = parts.find((x) => /\.(?:mjs|js)$/.test(x));
+      if (!script) continue;
+      bindings.set(m[1], script);
+      for (const o of parts) if (o !== script && !/\.(?:mjs|js)$/.test(o)) bindings.set(`${m[1]}|${o}`, `${o.replace(/\/$/, '')}/${script}`);
     }
     const found = [];
     for (const call of text.matchAll(SPAWN)) {
       const body = text.slice(call.index, call.index + 500);
-      const candidates = [...body.matchAll(/['"`]([^'"`\n]*\.(?:mjs|js))['"`]/g)].map((m) => m[1]);
-      for (const [name, target] of bindings) if (new RegExp(`\\b${name}\\b`).test(body)) candidates.push(target);
+      // Segments joined inside the call (join(ROOT, 'skills', 'x', 'scripts', 'y.mjs')) are reassembled here, so a path
+      // spelled that way is resolved rather than slipping past as a basename (C359).
+      const segs = [...body.matchAll(/['"`]([^'"`\n]{1,120})['"`]/g)].map((m) => m[1]);
+      const candidates = segs.filter((x) => /\.(?:mjs|js)$/.test(x));
+      for (const sc of [...candidates]) for (const o of segs) if (o !== sc && !/\.(?:mjs|js)$/.test(o)) candidates.push(`${o.replace(/\/$/, '')}/${sc}`);
+      for (const [name, target] of bindings) {
+        const key = name.split('|')[0];
+        if (new RegExp(`\\b${key}\\b`).test(body)) candidates.push(target);
+      }
       for (const c of candidates) {
         for (const cand of [join(ROOT, dirname(testFile), c), join(ROOT, c)]) {
           try { if (fs.statSync(cand).isFile()) { found.push(cand); break; } } catch {}
@@ -96,4 +108,38 @@ test('every test with browser evidence gets a window or a recorded reason, and c
     assert.ok(!(evidence.get(f) || {}).launch, `${f} claims a cost window but launches a browser - a cost claim must not hide a browser test`);
     assert.match(why, /\d[\d,]*\s*ms/, `${f} needs its measured time in the reason: "${why}"`);
   }
+});
+
+// C359: static resolution cannot see a path built at runtime - joined segment by segment, concatenated, read from a
+// variable - so a rule that parses literals will always have a spelling it misses. The rule here is the measurement
+// instead: every test that spawns a process appears in the 2026-12-20 marker run, either as launching a browser or as
+// measured-not-launching. A new spawning test reds this until it is measured or recorded, and the gate reads the
+// committed lists, so it never re-measures.
+test('every spawning test is measured as launching or as measured-not-launching', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const MEASURED = mod.BROWSER_MEASURED || {};
+  const NOT_LAUNCHING = mod.SPAWN_MEASURED_NOT_BROWSER || {};
+  const NOT_BROWSER = mod.NOT_BROWSER || {};
+  const SPAWN = /\b(?:spawnSync|spawn|execFileSync|execFile|execSync)\s*\(/;
+  // A test spawns if its own text does, or if a local module it imports does - cross-platform-tools goes through runSync
+  // in tools/cross-platform.mjs and label-floor through labelFloor in tools/label-floor.mjs. Without this a helper that
+  // launched a browser would be invisible to the drift test, one indirection out (C359 follow-up).
+  const spawnsViaImport = (f) => {
+    const text = fs.readFileSync(join(ROOT, f), 'utf8');
+    for (const m of text.matchAll(/from\s+['"]([^'"]+\.mjs)['"]/g)) {
+      const rel = m[1];
+      for (const cand of [join(ROOT, dirname(f), rel), join(ROOT, rel)]) {
+        try { if (fs.statSync(cand).isFile() && SPAWN.test(fs.readFileSync(cand, 'utf8'))) return true; } catch {}
+      }
+    }
+    return false;
+  };
+  const spawning = files.filter((f) => SPAWN.test(fs.readFileSync(join(ROOT, f), 'utf8')) || spawnsViaImport(f));
+  const unmeasured = spawning.filter((f) => !(f in MEASURED) && !(f in NOT_LAUNCHING) && !(f in NOT_BROWSER));
+  assert.deepEqual(unmeasured, [], `these tests spawn a process and the marker run does not cover them, so nothing here knows whether they start a browser: ${unmeasured.join(', ')}`);
+  const stale = [...Object.keys(MEASURED), ...Object.keys(NOT_LAUNCHING)].filter((f) => !spawning.includes(f));
+  assert.deepEqual(stale, [], `measured as spawning but no longer spawns anything: ${stale.join(', ')}`);
+  const both = Object.keys(MEASURED).filter((f) => f in NOT_LAUNCHING);
+  assert.deepEqual(both, [], `measured as both launching and not launching: ${both.join(', ')}`);
+  for (const f of Object.keys(MEASURED)) assert.ok(BROWSER_HEAVY.has(f), `${f} was measured as launching a browser, so it must be in BROWSER_HEAVY`);
 });
