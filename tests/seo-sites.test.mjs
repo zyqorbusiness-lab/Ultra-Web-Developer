@@ -85,7 +85,7 @@ test('seo-check reads a title that carries attributes', async () => {
 // its title. Pinned at the source, because those paths fetch from the network rather than a fixture.
 test('every place the repo reads a page title accepts attributes on the tag', async () => {
   const { readFileSync } = await import('node:fs');
-  for (const f of ['skills/seo-and-meta/scripts/seo-check.mjs', 'skills/award-winning-reference-research/scripts/award-refs.mjs', 'skills/award-winning-reference-research/scripts/pin-log.mjs']) {
+  for (const f of ['skills/seo-and-meta/scripts/seo-check.mjs', 'skills/reference-research/scripts/award-refs.mjs', 'skills/reference-research/scripts/pin-log.mjs']) {
     const src = readFileSync(f, 'utf8');
     assert.doesNotMatch(src, /<title>\(\[/, `${f} still matches the bare title tag`);
     assert.match(src, /<title\\b\[\^>\]\*>/, `${f} does not read a title with attributes`);

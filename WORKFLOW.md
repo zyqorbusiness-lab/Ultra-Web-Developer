@@ -41,22 +41,22 @@ fake proof.
 
 ## Phase 2 - References
 
-**Skills:** `award-winning-reference-research`, `award-site-teardown-method`.
+**Skills:** `reference-research` section 7 (award-winning references), `award-site-teardown-method`.
 **Do:** collect the reference pool - verified award winners (Awwwards first,
 then FWA / CSSDA / Webby Awards, check dates recorded) plus Pinterest visual
 references - then tear down 3-5 of them, each card saying what to take
 (structure, rhythm, choreography) and what never to take (logo, copy, photos).
 
 ```bash
-node skills/award-winning-reference-research/scripts/award-refs.mjs collect --out work/references
-node skills/award-winning-reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
+node skills/reference-research/scripts/award-refs.mjs collect --out work/references
+node skills/reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
 ```
 
 **Gate:** 3-5 teardown cards with verified sources and check dates.
 
 ## Phase 3 - Structure: section order, spec, unstyled wireframe
 
-**Skills:** `landing-page-structure`, `build-spec-and-storyboard`.
+**Skills:** `premium-website-playbook` Step 6 (landing page structure, merged A591), `build-spec-and-storyboard`.
 **Do:** fix the section order (hero, proof, problem, solution, features, FAQ,
 CTA - the order that builds trust), then write the build spec and start the
 storyboard before any code. This pass is **structure only**: section order,
@@ -162,12 +162,12 @@ Topic map for which guides exist: [docs/INTEGRATION.md](docs/INTEGRATION.md).
 Queries describe the platform feature, never your app or framework names.
 
 **Assets and credits** (`imagery-assets-licensing`,
-`asset-sources-and-licence-check`, `model-optimisation-phone`): real assets
+`model-optimisation-phone`): real assets
 only, free sources, a `<file>.credit.json` next to every asset, unclear
 licence means skip. Optimise 3D for phones.
 
 ```bash
-node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs <url>
+node skills/imagery-assets-licensing/scripts/licence-probe.mjs <url>
 ```
 
 **Gravitas invariant 4.** When a build step fails, change the diagnosis,

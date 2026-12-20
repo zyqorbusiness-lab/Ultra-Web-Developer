@@ -1,16 +1,10 @@
-# kit-packaging-and-handoff
+# kit-packaging-and-handoff (merged, redirect stub)
 
-Package a kit / zip / PDF / skill folder for a person who will run it — nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact. Includes the complete handoff checklist template (files, credits, licences, deploy notes, client instructions) usable as-is.
+This skill merged into [client-delivery-kit](../client-delivery-kit/SKILL.md) in A590 (R-90, second of six planned
+skill merges). The four packaging rules now live in that skill's "J. Kit packaging and handoff" section, and the
+fill-in checklist moved to `client-delivery-kit/templates/handoff-checklist.md`. Nothing was dropped: the rules
+moved verbatim and the template moved unchanged.
 
-Use when: building or "slimming" any downloadable kit, zip, PDF guide or skill folder; before saying a kit is done; handing a finished build to a client or another agent
-
-Start with [SKILL.md](SKILL.md); it is the method, this page is only the door.
-
-## In this folder
-
-- `CREDITS.md`
-- `LICENSE`
-- `SKILL.md`
-- `templates`
-
-Licence: MIT. Credits in CREDITS.md where present.
+This folder is a redirect stub for one release so old links land somewhere true. It is not a skill any more:
+there is no SKILL.md here, the skill count does not include it, and `ultra list` / `ultra install` skip it.
+LICENSE and CREDITS.md stay for provenance until the stub itself is removed.

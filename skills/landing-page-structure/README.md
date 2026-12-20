@@ -1,15 +1,9 @@
-# landing-page-structure
+# landing-page-structure (merged, redirect stub)
 
-The section order for a landing page or home page that builds trust fast - nine rows: hero, social proof, problem, solution, features, how it works, FAQ, final CTA, footer (one public reel names seven; features and footer are split out by us) - with the job, content formula and numbers for each section, a service-agency variant, and a pre-ship check. Source credited in CREDITS.md; checked against two live sites on 8 Dec 2026.
+This skill merged into [premium-website-playbook](../premium-website-playbook/SKILL.md) in A591 (R-90, third of six planned
+skill merges). The nine-row section order, its evidence, variants and pre-ship check now live verbatim in that
+skill's Step 6, "Landing page structure" subsection. Nothing was dropped.
 
-Use when: starting any landing page or home page, a page "looks good but does not convert", reordering sections, writing the brief for a client site, reviewing a build before delivery
-
-Start with [SKILL.md](SKILL.md); it is the method, this page is only the door.
-
-## In this folder
-
-- `CREDITS.md`
-- `LICENSE`
-- `SKILL.md`
-
-Licence: MIT (text). Sources credited in CREDITS.md.. Credits in CREDITS.md where present.
+This folder is a redirect stub for one release so old links land somewhere true. It is not a skill any more:
+there is no SKILL.md here, the skill count does not include it, and `ultra list` / `ultra install` skip it.
+LICENSE and CREDITS.md stay for provenance until the stub itself is removed.

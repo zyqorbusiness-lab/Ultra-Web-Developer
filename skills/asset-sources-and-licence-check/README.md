@@ -1,16 +1,10 @@
-# asset-sources-and-licence-check
+# asset-sources-and-licence-check (merged, redirect stub)
 
-Where to get real, free photos, textures, HDRIs and 3D models for premium sites (Wikimedia Commons, Poly Haven, ambientCG, Smithsonian Open Access, Sketchfab with licence filters, Openverse, Pexels and Unsplash), how to prove an asset's licence before it touches the repo, and what each licence means for the repo's credit gate. Each source row records when its terms were last read. Includes scripts/licence-probe.mjs, which reads the licence from Commons, Poly Haven and ambientCG's own APIs and prints a credit.json draft.
+This skill merged into [imagery-assets-licensing](../imagery-assets-licensing/SKILL.md) in A592 (R-90, fourth of six planned
+skill merges). The source table with each source's terms, the licence-to-gate table, the verify procedure and
+the fastest paths now live in that skill's section 2, and `scripts/commons-search.mjs` and
+`scripts/licence-probe.mjs` moved unchanged to `imagery-assets-licensing/scripts/`. Nothing was dropped.
 
-Use when: before downloading any photo, texture, HDRI, model, video or font; when a client sends "an image from Google"; when tools/credits-check.mjs fails; when filling the assets table of a site spec (build-spec-and-storyboard)
-
-Start with [SKILL.md](SKILL.md); it is the method, this page is only the door.
-
-## In this folder
-
-- `CREDITS.md`
-- `LICENSE`
-- `SKILL.md`
-- `scripts`
-
-Licence: MIT (text and code). Licence facts are summarised from each source's own licence page, listed under Sources.. Credits in CREDITS.md where present.
+This folder is a redirect stub for one release so old links land somewhere true. It is not a skill any more:
+there is no SKILL.md here, the skill count does not include it, and `ultra list` / `ultra install` skip it.
+LICENSE and CREDITS.md stay for provenance until the stub itself is removed.

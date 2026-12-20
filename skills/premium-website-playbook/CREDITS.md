@@ -11,3 +11,10 @@ No third-party code, images or fonts are included. The example page uses system 
 | Core Web Vitals thresholds | Google, https://web.dev/articles/vitals | step 15 |
 | Target size minimum | W3C WCAG 2.2 SC 2.5.8 | step 16 |
 | Mistakes table | common failure modes seen in review | section 9 |
+
+## Landing page structure (merged A591)
+
+Order and formulas: one public Instagram reel by a named designer, audio transcribed and caption read 5 Dec 2026. The order table is paraphrased. The reel's author is not credited by handle here on purpose; the study notes are ours.
+Site observations: two26.studio and linear.app, fetched live 8 Dec 2026.
+Our paraphrase only. The agency variant is our own reading and is marked as such.
+(Provenance carried from landing-page-structure/CREDITS.md; that stub keeps its copy until removed.)

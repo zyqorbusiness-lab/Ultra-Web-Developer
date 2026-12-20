@@ -101,7 +101,7 @@ Numbers (margins, sizes, tap targets) are not fixed here. Take them from the cur
 
 ## 7. Keep it from coming back, and the report
 
-Keep the locks in tokens, `DESIGN.md` or agent instructions so every session starts from them. Give the agent real references when a layout choice is open ([reference-research](../reference-research/), [award-winning-reference-research](../award-winning-reference-research/)). Require 1440/390/360 screenshots viewed, not just taken.
+Keep the locks in tokens, `DESIGN.md` or agent instructions so every session starts from them. Give the agent real references when a layout choice is open ([reference-research](../reference-research/) section 7 for award references). Require 1440/390/360 screenshots viewed, not just taken.
 
 ```
 Anti-slop pass - {page} - {date}

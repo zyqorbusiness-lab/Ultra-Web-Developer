@@ -23,7 +23,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 
 ### Folders
 
-- [skills/](skills/README.md): all 44 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
+- [skills/](skills/README.md): all 39 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
 - [components/](components/README.md): 20 ready-made animated components (plain HTML/CSS/JS). Use when: you need a new UI piece; start from one of these and customise it instead of writing from scratch.
 - **Before pushing:** check the exact range CI will receive, not the whole branch. Read the destination ref from the remote (`git ls-remote origin refs/heads/<branch>`) and resolve the commit you are sending (`git rev-parse HEAD`). Run `node tools/changelog-claim.mjs --range <remote-tip>..<candidate-tip>` before the full repo gate. For a new branch, use forty zeros for the remote tip so the checker uses its merge-base fallback. If the destination ref changes before you push, read it again and recheck the new range. For a scratch merge, record the exact base and head commits at the start. `tools/push.sh` stages with `git add -A` and then refuses a staged symlink, naming it, because a link is never content this repo ships - a `node_modules` symlink made to reuse an install reached a release branch exactly that way. So if push.sh aborts on a symlink, remove it (`git rm --cached <path>`) or exclude it rather than reaching for a wider stage, and check `git show --stat` against the list you meant before the first push. Check the scratch merge from its first parent to its merge commit, using both full SHAs. If main moves, rebuild the scratch merge and rerun the checks. The claim check has two scopes and only one of them is the local gate's: the gate judges origin/main..HEAD, while CI judges each commit against its own parent, so a follow-up commit that rewrites an earlier bullet passes locally and fails in CI every time - restore that bullet, do not edit it. Do not amend a bullet at all: the changelog is a log, so a follow-up gets its own line naming only the files that commit touches, which also leaves a record of what happened rather than of what someone wished had happened. A bullet belongs to the commit that first added it, and that holds inside a merge too: a merge resolves conflicts in files, not in bullets, so if a merge makes a bullet's file list wrong the bullet gets a new line rather than an edit. This is the one place the mistake keeps happening, because editing a bullet inside a merge feels like resolving a conflict instead of rewriting history. Any change to a skill or a core doc also requires the generated output in the same commit: run `node tools/build-llms.mjs` and commit what it rewrites before you push, because a skill or doc edit that leaves `llms-full.txt` stale fails CI on a file the change never mentioned.
 - [NUMBERING.md](NUMBERING.md): the A-number and R-number allocator. Use when: before your first commit on a branch - reserve a block there, because `CHANGELOG.md` and `docs/ISSUE-REGISTER.md` are written by more than one workstream at a time and `tests/numbering.test.mjs` fails on a collision.
@@ -89,14 +89,14 @@ Strategy names the idea; references show how the best already solved it. Pick 3-
 
 - [skills/reference-research/SKILL.md](skills/reference-research/SKILL.md): free way to find, log and use design references. Use: before any page, hero or app screen.
 - [docs/taste-profile/TASTE-PROFILE.md](docs/taste-profile/TASTE-PROFILE.md) the owner's taste. Use: to choose 3 to 5 references per project.
-- [skills/award-winning-reference-research/SKILL.md](skills/award-winning-reference-research/SKILL.md) and [skills/award-site-teardown-method/SKILL.md](skills/award-site-teardown-method/SKILL.md): how to collect award references and break them down (technique, never copied assets).
+- [skills/reference-research/SKILL.md](skills/reference-research/SKILL.md) section 7 and [skills/award-site-teardown-method/SKILL.md](skills/award-site-teardown-method/SKILL.md): how to collect award references and break them down (technique, never copied assets).
 - [docs/research-playbook.md](docs/research-playbook.md): how the reference research rounds in this repo were run. Use: to add more references without lowering the bar.
 
 ## Step 3. Structure: section order, spec and storyboard
 
 Structure comes before style (designer rule 1). Output of this step: the section order, the build spec, and a finished layout in Figma or a written wireframe - no code yet.
 
-- [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md): section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer).
+- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6: landing page section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer; merged from landing-page-structure, A591).
 - [skills/build-spec-and-storyboard/SKILL.md](skills/build-spec-and-storyboard/SKILL.md): write the full build spec and storyboard before any code. Use: after the idea, before the build.
 
 ## Step 4. Colour theory
@@ -144,7 +144,7 @@ Design is finished; now implement it. Output of this step: every page built from
 
 - [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-to-video (frame-breakdown section).
 - [components/README.md](components/README.md): 20 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
-- [skills/asset-sources-and-licence-check/SKILL.md](skills/asset-sources-and-licence-check/SKILL.md) and [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts) and the licence check before anything ships.
+- [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts), the licence check before anything ships, and asset treatment (merged from asset-sources-and-licence-check, A592).
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
 - `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
@@ -181,7 +181,7 @@ The build is not done when it works; it is done when it measures clean. Output o
 - [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
 - [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
 - [skills/model-optimisation-phone/SKILL.md](skills/model-optimisation-phone/SKILL.md): turn one glTF/GLB into one optimised GLB that looks identical on desktop and phone, with a pixel-measured proof.
-- [skills/vercel-web-design-guidelines/SKILL.md](skills/vercel-web-design-guidelines/SKILL.md): interface guidelines for reviewing UI code (accessibility, forms, motion, performance). Use: to review a finished build.
+- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md) appendix: vendored Web Interface Guidelines for reviewing UI code (accessibility, forms, motion, performance; merged from vercel-web-design-guidelines, A594). Use: to review a finished build.
 - [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md): the QA checklist that goes with the quality gate.
 - Repo checks: `node tools/validate.mjs` and `npm test`.  Report the exact output; browser tests need Playwright installed or they skip.
 
@@ -199,7 +199,7 @@ The build is not done when it works; it is done when it measures clean. Output o
 
 Output of this step: the site shipped, search set up, and the hand-off kit in the client's hands.
 
-- [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/kit-packaging-and-handoff/SKILL.md](skills/kit-packaging-and-handoff/SKILL.md): ship, search setup, hand-off.
+- [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/client-delivery-kit/SKILL.md](skills/client-delivery-kit/SKILL.md) section J: ship, search setup, hand-off.
 - Full skills index: [skills/README.md](skills/README.md). Full docs index: [docs/README.md](docs/README.md).
 
 ## Reels and promo videos (a separate arm of this repo)
