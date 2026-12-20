@@ -121,7 +121,20 @@ test('every spawning test is measured as launching or as measured-not-launching'
   const NOT_LAUNCHING = mod.SPAWN_MEASURED_NOT_BROWSER || {};
   const NOT_BROWSER = mod.NOT_BROWSER || {};
   const SPAWN = /\b(?:spawnSync|spawn|execFileSync|execFile|execSync)\s*\(/;
-  const spawning = files.filter((f) => SPAWN.test(fs.readFileSync(join(ROOT, f), 'utf8')));
+  // A test spawns if its own text does, or if a local module it imports does - cross-platform-tools goes through runSync
+  // in tools/cross-platform.mjs and label-floor through labelFloor in tools/label-floor.mjs. Without this a helper that
+  // launched a browser would be invisible to the drift test, one indirection out (C359 follow-up).
+  const spawnsViaImport = (f) => {
+    const text = fs.readFileSync(join(ROOT, f), 'utf8');
+    for (const m of text.matchAll(/from\s+['"]([^'"]+\.mjs)['"]/g)) {
+      const rel = m[1];
+      for (const cand of [join(ROOT, dirname(f), rel), join(ROOT, rel)]) {
+        try { if (fs.statSync(cand).isFile() && SPAWN.test(fs.readFileSync(cand, 'utf8'))) return true; } catch {}
+      }
+    }
+    return false;
+  };
+  const spawning = files.filter((f) => SPAWN.test(fs.readFileSync(join(ROOT, f), 'utf8')) || spawnsViaImport(f));
   const unmeasured = spawning.filter((f) => !(f in MEASURED) && !(f in NOT_LAUNCHING) && !(f in NOT_BROWSER));
   assert.deepEqual(unmeasured, [], `these tests spawn a process and the marker run does not cover them, so nothing here knows whether they start a browser: ${unmeasured.join(', ')}`);
   const stale = [...Object.keys(MEASURED), ...Object.keys(NOT_LAUNCHING)].filter((f) => !spawning.includes(f));

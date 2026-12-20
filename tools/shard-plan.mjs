@@ -52,16 +52,21 @@ export const BROWSER_HEAVY = new Set([
 // reader; the test rejects a cost claim on a file that also shows browser evidence, so this map cannot be used to park a
 // browser test out of the way.
 // The 2026-12-20 marker run. Method, so a reader can repeat it: insert a marker write before every chromium.launch /
-// puppeteer.launch / launch( call in each .mjs under skills/ and tools/ (16 files), run every test file that carries a
-// spawn call (72) one at a time with LAUNCH_LOG set, and attribute each marker to the test by reading the spawning
-// process's cmdline from /proc/<ppid>/cmdline. Four hits were transitive and are recorded as not launching here, because
-// they spawn the gate which runs the browser tests itself: repo-gate-ledger, repo-gate-shards, repo-gate-tree-clean,
-// temp-clean.
+// puppeteer.launch / launch( call in each .mjs and .js under skills/ and tools/ that matches those patterns (16 files),
+// run every test that spawns a process - itself or through a local helper it imports - one at a time with LAUNCH_LOG set,
+// and attribute each marker to the test by reading the spawning process's cmdline from /proc/<ppid>/cmdline.
 //
-// This is what the invariant reads. Static resolution can never see a path assembled at runtime - joined segment by
-// segment, concatenated, read from a variable - so the rule is not "can I parse it" but "was it measured": every test
-// that spawns a process appears below, as launching or as measured-not-launching, and a new one reds the drift test
-// until it is measured or recorded (C359). The gate reads the committed list and never re-measures.
+// The 16 are not 16 launchers. 12 of them call a browser launcher: nine call chromium.launch directly (a11y-check,
+// teardown, magnetic-check, model-optimisation verify, budget-check, qa-harness/lib/browser.mjs, qa-harness weight,
+// parity-check, visual-signature), consistency.mjs and effects.mjs go through qa-harness/lib/browser.mjs, and qa.mjs
+// through the harness. The other four matched the pattern without launching a browser: tools/shard-plan.mjs, which
+// carries the pattern as this rule's own text, and three template .js files under skills/reference-to-video/kit/templates
+// that no test reaches. A reader who greps gets 12 for the launchers, and that is the honest number.
+//
+// Two tests spawn through a local helper rather than in their own text - cross-platform-tools through runSync in
+// tools/cross-platform.mjs, label-floor through labelFloor in tools/label-floor.mjs - so the run covered them too and
+// they are recorded below. The drift test counts a test as spawning when its own text spawns or when a module it imports
+// does, so a helper-spawner that launched a browser could not hide.
 export const BROWSER_MEASURED = {
   'tests/a11y-check.test.mjs': 1,
   'tests/a11y-opacity-contrast.test.mjs': 1,
@@ -79,7 +84,8 @@ export const BROWSER_MEASURED = {
   'tests/taste-smoke.test.mjs': 1,
   'tests/visual-signature.test.mjs': 1,
 };
-// Spawning tests the same run covered and saw no launch marker for. Measured, not assumed.
+// Spawning tests the same run covered and saw no launch marker for - including the two that spawn through a local
+// helper. Measured, not assumed.
 export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/audit.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/authz-matrix.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
@@ -138,6 +144,8 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/update-guidance.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/validate-guidance-index.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/web-security-check.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/cross-platform-tools.test.mjs': 'spawns through runSync in tools/cross-platform.mjs; covered by the 2026-12-20 marker run, no launch',
+  'tests/label-floor.test.mjs': 'spawns through labelFloor in tools/label-floor.mjs; covered by the 2026-12-20 marker run, no launch',
 };
 export const COST_HEAVY = {
   'tests/typecheck-ratchet.test.mjs': 'runs npx tsc twice (tsconfig.skills.json, then a temp config): 12,790ms, no browser',
