@@ -14,7 +14,7 @@ cd qa-harness && npm install && npx playwright install chromium                 
 node qa.mjs ../your-site                                                            # a folder, or https://your-preview.url
 ```
 
-Already have Google Chrome? Skip `npx playwright install` — the harness finds Chrome on its own, or pass `--chrome /path/to/chrome`. Node 18 or newer.
+Already have Google Chrome? Skip `npx playwright install` — the harness finds Chrome on its own, or pass `--chrome /path/to/chrome`. Node 22 or newer (the repo root and CI run Node 22; the locked Playwright 1.65.2 itself needs Node 20 or newer, so 18 would install a harness that cannot start).
 
 For a skill's `example/` or `examples/` folder next to `SKILL.md`, pass the example folder itself. The harness tests only its pages and keeps its URL depth inside the skill so `../` references to the skill's own CSS and JavaScript still load. Keep the parent skill files when copying the example out of the repository.
 

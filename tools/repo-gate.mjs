@@ -18,13 +18,13 @@
           node tools/repo-gate.mjs --only test-1  one step, no ledger, for measuring a step on its own
           node tools/repo-gate.mjs --shards     the shard split, printed
           node tools/repo-gate.mjs --force    ignore the ledger and run everything */
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
+import { npmInvocation, runSync } from './cross-platform.mjs';
 import { planShards } from './shard-plan.mjs';
 import { parseTestSummary } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
@@ -34,7 +34,8 @@ const TMP_PRELOAD = join(import.meta.dirname, '..', 'tests', '_tmp-clean.mjs');
 // something the changelog claims: a directory still there after a shard fails that shard (A416).
 const TMP_ROOT = mkdtempSync(join(tmpdir(), 'repo-gate-tmp-'));
 process.on('exit', () => { try { rmSync(TMP_ROOT, { recursive: true, force: true }); } catch { /* already gone */ } });
-const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
+const run = (cmd, args, opts = {}) => runSync(cmd, args, { maxBuffer: 1 << 28, ...opts });
+const runNpm = (args) => { const inv = npmInvocation(args); return run(inv.command, inv.args); };
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
@@ -53,7 +54,7 @@ const treeKey = (() => {
 })();
 // The ledger must not live inside the repo: it would be an untracked file, so it would change the tree key on every
 // run and no pass would ever be reused.
-const LEDGER = process.env.GATE_LEDGER || '/tmp/repo-gate-ledger.json';
+const LEDGER = process.env.GATE_LEDGER || join(tmpdir(), 'repo-gate-ledger.json');
 const ledger = (() => { try { const j = JSON.parse(readFileSync(LEDGER, 'utf8')); return j && j.tree === treeKey && Array.isArray(j.passed) ? j : { tree: treeKey, passed: [] }; } catch { return { tree: treeKey, passed: [] }; } })();
 const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id); writeFileSync(LEDGER, JSON.stringify({ tree: treeKey, passed: ledger.passed, at: new Date().toISOString() }, null, 1)); };
 
@@ -74,7 +75,7 @@ const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
 const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')));
 
 const steps = [
-  { id: 'build-llms', run: () => run('node', ['tools/build-llms.mjs']) },
+  { id: 'build-llms', run: () => run(process.execPath, ['tools/build-llms.mjs']) },
   {
     // A generator that writes anything a commit cannot carry makes the tests below pass on a tree that is not the tree
     // being pushed. That is how A263 reached CI red: build-llms rewrote llms-full.txt in the working tree, the suite passed
@@ -115,7 +116,7 @@ const steps = [
   {
     id: 'validate',
     run: () => {
-      const v = run('npm', ['run', 'validate', '--silent']);
+      const v = runNpm(['run', 'validate', '--silent']);
       const ok = /validate: PASS/.test(v.stdout + v.stderr);
       say(`validate: ${ok ? 'PASS' : 'NOT PASS'}`);
       return { status: ok ? 0 : 1, out: (v.stdout || '') + (v.stderr || '') };
@@ -128,7 +129,7 @@ const steps = [
     // it with `npm install` and run the gate again.
     id: 'typecheck',
     run: () => {
-      const t = run('npm', ['run', 'typecheck', '--silent']);
+      const t = runNpm(['run', 'typecheck', '--silent']);
       const out = ((t.stdout || '') + (t.stderr || '')).trim();
       if (t.status !== 0 && /not found|ENOENT|Cannot find module/.test(out)) say('typecheck: tsc is not installed here; run `npm install` at the repo root (dev tooling only, nothing ships)');
       else say(`typecheck: ${t.status === 0 ? 'PASS' : 'FAIL'}${out && t.status !== 0 ? '\n' + out.split('\n').slice(0, 20).join('\n') : ''}`);
@@ -173,7 +174,7 @@ const steps = [
       // Judge the range this push will be judged on, not the whole branch. See tools/claim-range.mjs for the two ways the
       // old no-range call disagreed with CI, including the branch that has never been pushed (R-20 in docs/ISSUE-REGISTER.md).
       const pick = claimRange({ run });
-      const c = run('node', ['tools/changelog-claim.mjs', ...(pick.range ? ['--range', pick.range] : [])]);
+      const c = run(process.execPath, ['tools/changelog-claim.mjs', ...(pick.range ? ['--range', pick.range] : [])]);
       if (pick.range) say(`claim range: ${pick.range} (${pick.why})`);
       else if (pick.refreshed && pick.refreshed !== 'refreshed') say(`claim range: ${pick.why}`);
       const co = ((c.stdout || '') + (c.stderr || '')).trim();

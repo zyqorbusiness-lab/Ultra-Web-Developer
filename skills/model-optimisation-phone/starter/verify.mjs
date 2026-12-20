@@ -15,7 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const require = createRequire(import.meta.url);
@@ -25,7 +26,7 @@ const pos = argv.filter((a, i) => !a.startsWith('--') && !(argv[i - 1] || '').st
 if (pos.length < 2) { console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 14).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(1); }
 const [REF, OPT] = pos.map(p => path.resolve(p));
 const OUT = path.resolve(flag('out', 'verify'));
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HDR = path.resolve(flag('hdr', path.join(HERE, 'studio_1k.hdr')));
 const VIEWS = flag('views') ? JSON.parse(fs.readFileSync(flag('views'), 'utf8')) : null;
 const PSNR_MIN = +flag('psnr-min', 38), CHANGED_MAX = +flag('changed-max', 1.0); // % of pixels whose max channel moved > 12/255
@@ -46,11 +47,11 @@ if (!argv.includes('--no-wait')) {
   // then go ahead only if at least 2.5 GB of memory is free
   const waitS = +flag('wait', 90); let i = 0;
   for (; i < waitS / 5; i++) {
-    let busy = ''; try { busy = execSync("pgrep -f '[c]hrome-headless-shell|[c]hromium/chrome' || true").toString().trim(); } catch {}
+    let busy = ''; try { busy = execFileSync('pgrep', ['-f', 'chrome-headless-shell|chromium/chrome'], { encoding: 'utf8' }).trim(); } catch {} // no pgrep (Windows) or no match: not busy
     if (!busy) break; if (i === 0) console.log('another headless Chrome is running; waiting up to ' + waitS + ' s (one browser at a time)...');
     await new Promise(r => setTimeout(r, 5000));
   }
-  if (i >= waitS / 5) { const avail = +execSync("awk '/MemAvailable/{print $2}' /proc/meminfo").toString() / 1048576; // /proc/meminfo is KiB, so this is GiB;
+  if (i >= waitS / 5) { let avail = Infinity; try { avail = +(fs.readFileSync('/proc/meminfo', 'utf8').match(/^MemAvailable:\s+(\d+)/m) || [0, Infinity])[1] / 1048576; } catch {} // /proc/meminfo is KiB, so this is GiB; absent off Linux means no reading, not zero free;
     if (avail < 2.5) { console.error(`still busy and only ${avail.toFixed(1)} GB free: try again later`); process.exit(6); }
     console.log(`still busy, but ${avail.toFixed(1)} GB is free: going ahead`); }
 }

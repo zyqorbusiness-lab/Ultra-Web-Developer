@@ -40,7 +40,9 @@ export function storyboard({ idea, category = 'default', chapters = 5 }) {
   const n = Math.min(6, Math.max(4, chapters)); const picks = n === 6 ? ARC : n === 5 ? [ARC[0], ARC[1], ARC[2], ARC[3], ARC[5]] : [ARC[0], ARC[2], ARC[3], ARC[5]];
   return { idea, check: checkIdea(idea), camera: GRAMMAR[category] || GRAMMAR.default, staysOnScreen: 'the object or place named after "as" in the idea sentence', chapters: picks.map(([name, job], i) => ({ n: i + 1, name, job, line: '(one sentence, 3-6 word title)', picture: '(one picture: what the object is doing)', interaction: name === 'How it works' ? '(the signature interaction, with a touch equivalent)' : '-', phone: '(how this chapter is re-composed at 390px)' })) };
 }
-if (typeof process !== 'undefined' && process.argv && import.meta.url === `file://${process.argv[1]}`) {
+// Browser-safe main-module check: argv[1] is absolute, import.meta.url is percent-encoded
+// and carries a leading slash before a Windows drive letter, so decode and normalise both.
+if (typeof process !== 'undefined' && process.argv?.[1] && (() => { try { const self = decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:\/)/, '$1'); const invoked = process.argv[1].replace(/\\/g, '/'); return /^[A-Za-z]:/.test(self) ? self.toLowerCase() === invoked.toLowerCase() : self === invoked; } catch { return false; } })()) {
   const chk = opt('check');
   if (chk) { const r = checkIdea(chk); console.log(r.ok ? 'PASS ' + chk : 'FAIL ' + chk + '\n  - ' + r.reasons.join('\n  - ')); process.exit(r.ok ? 0 : 1); }
   const sbd = storyboard({ idea: opt('idea', ''), category: opt('category', 'default'), chapters: +opt('chapters', 5) });

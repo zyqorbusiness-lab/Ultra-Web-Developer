@@ -10,6 +10,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, cpSync }
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { npmInvocation } from './cross-platform.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -25,6 +26,7 @@ export function indexGap(dest) {
   const walk = (dir, rel) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isSymbolicLink()) continue; // a vendored guide reached through a link is not on disk here
       if (e.isDirectory()) walk(join(dir, e.name), r);
       else if (e.name.endsWith('.md')) onDisk.push({ id: e.name.slice(0, -3), rel: r });
     }
@@ -88,8 +90,10 @@ function main() {
   const version = resolveVersion(process.argv[2]);
   const tmp = mkdtempSync(join(tmpdir(), 'mwg-'));
   try {
-    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const pack = spawnSync(npm, packArgs(version), { cwd: tmp, stdio: 'inherit', shell: false });
+    // node + npm-cli.js, never npm.cmd: a .cmd cannot be spawned shell-free on modern
+    // Node, and the version argument must stay one array element (see packArgs above).
+    const inv = npmInvocation(packArgs(version));
+    const pack = spawnSync(inv.command, inv.args, { cwd: tmp, stdio: 'inherit', shell: false });
     if (pack.error) throw pack.error;
     if (pack.status !== 0) throw new Error(`npm pack exited ${pack.status}${pack.signal ? ` (${pack.signal})` : ''}`);
     const args = extractArgs(readdirSync(tmp));

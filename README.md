@@ -28,7 +28,15 @@ No paid dependencies. Static files, Node >= 22 scripts, self-hosted assets.
 
 ## CLI
 
-The repo doubles as an npm package (`ultra-web-developer`). npm's latest is 2.0.1, published 10 December 2026; this tree has moved past it, so an `npx` install gets the package as it stood at that release, not the skills in this repo. The package carries a small zero-dependency CLI (Node 22+) that puts the skills into any project:
+The repo doubles as an npm package (`ultra-web-developer`), and the two are not the same artifact. The distribution contract, verified against the live registry on 19 December 2026:
+
+| Surface | What you get | What you do not get |
+|---|---|---|
+| This GitHub repo (clone) | Everything: the 44 skills, the 20 components, the vendored `guidance/`, `docs/`, `tools/`, `tests/` and `showcase/` | Nothing is held back; this is the source of truth |
+| npm `ultra-web-developer@2.0.1` (what `npx` installs today) | The 43 skills as they stood at that release (published 10 December 2026, still carrying `reference-frame-breakdown` as a skill, without `app-redesign-system` and `client-delivery-kit`) plus the `ultra` CLI | The components, the vendored guidance, the docs and the current tree's skills; its registry description still says "43 skills + 16 reusable components + vendored Modern Web Guidance", and the components and guidance were never in the tarball |
+| A pack of this tree (`package.json` says 2.1.0, unpublished) | The 44 current skills plus the `ultra` CLI | The same repo-only layers as above; 2.1.0 is release preparation in the tree, not a published version, and publishing it needs a separate maintainer go-ahead |
+
+Vendoring a skill means copying its folder into your project (`ultra install`, or `tools/skills-add.mjs` from a clone) and letting `ultra doctor` report drift against the package copy; the vendored Modern Web Guidance in `guidance/` is repo-only and is never installed by the CLI. The package carries a small zero-dependency CLI (Node 22+) that puts the skills into any project:
 
 ```bash
 npx ultra-web-developer list                                # every skill, with its one-line description
@@ -37,7 +45,7 @@ npx ultra-web-developer install --all --to .                # copy all skills
 npx ultra-web-developer doctor --to .                       # flag drifted, missing, extra or unknown files
 ```
 
-`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. The package ships 1,159 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from npm pack --dry-run --json). Two files are not in the package: the root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only.
+`install` refuses to overwrite without `--force`. `doctor` compares every installed skill against the package's own copy (missing, extra and changed files) and exits non-zero on any mismatch. A pack of this tree ships 1,156 files as a 13.2 MB tarball (the skills carry tested example assets; tests/pack-readme.test.mjs recomputes these two numbers from `npm pack --dry-run --json`, and tests/pack-integrity.test.mjs pins what may and may not be inside). That count describes this tree's pack, not the published 2.0.1 tarball, which the registry records at 1,124 files. The root favicon and the Blender podium test render are the studio's own brand assets, all rights reserved, and stay in the GitHub repo only; so does the `reference-frame-breakdown` redirect stub, so the skill folders in the pack are exactly the 44 skills, with no stub counted or shipped.
 
 ## Quickstart
 
@@ -114,7 +122,7 @@ There is no hosted demo. Run the component demos locally: `npx serve components`
   with a message when it is not installed; they run wherever
   the browser is installed, and the CI workflow installs it).
 - **CI status:** the workflow is at [.github/workflows/ci.yml](.github/workflows/ci.yml). Check the repo's Actions tab for the real result of the latest run; local results come from `npm run validate` and `npm test` (the exact commands are in [AGENTS.md](AGENTS.md) and [WORKFLOW.md](WORKFLOW.md)).
-  There is no second copy of the workflow in this repo: a copy drifts, and the stale one that lived at `tools/ci.yml` was deleted in A299 (R-05).
+  There is no second copy of the workflow in this repo: a copy drifts, so `tools/ci.yml` is only a pointer to the live workflow, not a copy of it (R-05; an earlier line here claimed an A299 deletion that never landed on main, and that claim was wrong).
 
 ## The method in one paragraph
 

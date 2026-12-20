@@ -122,6 +122,7 @@ test('the gate fails a shard that leaves a temp directory behind', () => {
     cp('tools/claim-range.mjs', 'tools/claim-range.mjs');
     cp('tools/shard-plan.mjs', 'tools/shard-plan.mjs');
     cp('tools/test-summary.mjs', 'tools/test-summary.mjs');
+    cp('tools/cross-platform.mjs', 'tools/cross-platform.mjs');
     cp('tests/_tmp-clean.mjs', 'tests/_tmp-clean.mjs');
     writeFileSync(join(dir, 'tools/build-llms.mjs'), "console.log('llms built');\n");
     writeFileSync(join(dir, 'tools/changelog-claim.mjs'), "console.log('changelog-claim: PASS (0 bullets)');\n");

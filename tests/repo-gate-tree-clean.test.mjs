@@ -30,6 +30,7 @@ const fixture = (llmsBody) => {
   fs.writeFileSync(path.join(dir, 'tools', 'claim-range.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'claim-range.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'test-summary.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'test-summary.mjs')));
+  fs.writeFileSync(path.join(dir, 'tools', 'cross-platform.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'cross-platform.mjs')));
   // The shard step runs node --test with the temp-dir preload (A416), so the fixture carries it for the same reason it
   // carries the gate's imports: without it the shard fails on a missing file and the fixture tests a gate that does not exist.
   fs.writeFileSync(path.join(dir, 'tests', '_tmp-clean.mjs'), fs.readFileSync(path.join(ROOT, 'tests', '_tmp-clean.mjs')));

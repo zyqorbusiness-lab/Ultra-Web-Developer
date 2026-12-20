@@ -5,13 +5,14 @@
 // one row per source (files sharing the same source + licence are folded into one row with their file list).
 // Usage: node tools/credits-build.mjs [--out CREDITS_generated.md]
 import fs from 'node:fs'; import path from 'node:path';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2); const oi = args.indexOf('--out'); const OUT = path.resolve(ROOT, oi >= 0 ? args[oi + 1] : 'CREDITS_generated.md');
 const WALK_DIRS = ['skills', 'components', 'showcase'].filter((d) => fs.existsSync(path.join(ROOT, d)));
 const creds = [];
 for (const d of WALK_DIRS) {
   (function walk(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'vendor' || e.name === '_template' || e.name === '_test') continue;
+    if (e.name.startsWith('.') || e.isSymbolicLink() || e.name === 'node_modules' || e.name === 'vendor' || e.name === '_template' || e.name === '_test') continue; // hidden skipped by design here; symlinks never followed
     const p = path.join(dir, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.credit.json') || e.name === 'credit.json') creds.push(p); } })(path.join(ROOT, d));
 }
 for (const e of fs.readdirSync(ROOT, { withFileTypes: true })) {

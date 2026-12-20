@@ -12,12 +12,13 @@
 // Exit 1 when any FAIL is found. Automated checks catch part of WCAG only: do the keyboard and screen-reader passes too.
 // MIT, Zyqor Studio 2026.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
+import { fileURLToPath } from 'node:url';
 const args = process.argv.slice(2);
 const target = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 if (!target) { console.error('usage: node a11y-check.mjs <url|folder> [--pages a.html,b.html] [--json out.json]'); process.exit(2); }
 const MAX = +opt('max', 12);
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const pwCandidates = [process.env.PLAYWRIGHT, 'playwright', path.join(here, '../../../skills/qa-harness/node_modules/playwright/index.mjs')].filter(Boolean);
 let pw; for (const c of pwCandidates) { try { pw = await import(c); break; } catch {} }
 if (!pw) { console.error('Playwright not found: npm i -D playwright (or set PLAYWRIGHT)'); process.exit(2); }

@@ -8,7 +8,8 @@
 // is present, else 0. --json prints {dir, fails, warns, infos, fragment, browserChecks, checkers, findings}. The two browser checks
 // (a11y-check, qa-harness) stay in tools/ship-gate.mjs. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const a = process.argv.slice(2);
 const opt = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
 const site = a.find((x, i) => !x.startsWith('--') && a[i - 1] !== '--tier');

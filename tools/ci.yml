@@ -1,29 +1,12 @@
-name: ci
-on:
-  push:
-  pull_request:
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2  # changelog-claim.mjs needs HEAD~1
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Validate repo structure
-        run: node tools/validate.mjs
-      - name: CHANGELOG claim check
-        run: node tools/changelog-claim.mjs
-      - name: Install qa-harness browser (for the collision regression tests)
-        working-directory: skills/qa-harness
-        run: |
-          npm install
-          npx playwright install --with-deps chromium
-      - name: Smoke + regression tests (structure, guidance CLI, components, router modes, collision checks)
-        run: npm test
-        env:
-          DISABLE_TELEMETRY: "1"
-      - name: Legacy-scan the component library
-        run: node tools/guidance.mjs legacy-scan components
+# Not a workflow, and not a copy of one.
+#
+# The one live CI workflow in this repository is .github/workflows/ci.yml.
+# This file used to hold a stale copy of it (R-05 in docs/ISSUE-REGISTER.md):
+# it lacked fetch-depth: 0, the changelog-claim --range argument, the type
+# check, the dependency audit and the showcase ship gate, so anyone who read
+# it to learn what CI does, or copied it into .github/workflows, silently
+# lost those checks. A copy drifts; a pointer cannot.
+#
+# If you are looking for what CI runs, open ../.github/workflows/ci.yml.
+# tests/pack-integrity.test.mjs fails if workflow keys (jobs:, on:, steps:)
+# ever come back into this file.

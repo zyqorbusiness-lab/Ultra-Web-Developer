@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { walkFiles, isPathInside } from './cross-platform.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let failures = 0;
@@ -51,7 +52,9 @@ if (!existsSync(join(ROOT, 'guidance', 'LICENSE'))) fail('guidance/LICENSE (Apac
 if (build !== vendored.skill_content_build) fail(`VENDORED.json build ${vendored.skill_content_build} != vendored ${build}`);
 else ok(`guidance v${vendored.npm_version} content ${build} matches VENDORED.json`);
 const guidesDir = join(ROOT, 'guidance/skills/modern-web-guidance/guides');
-const guideFiles = execFileSync('find', [guidesDir, '-name', '*.md'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+// Native traversal (tools/cross-platform.mjs): no external find (absent on Windows),
+// deterministic order, symlinks never followed, hidden files included as find included them.
+const guideFiles = walkFiles(guidesDir).filter((p) => p.endsWith('.md'));
 const guideCount = guideFiles.length;
 const indexedIds = new Set(JSON.parse(readFileSync(join(ROOT, 'guidance', 'skills', 'modern-web-guidance', 'gen', 'guides.json'), 'utf8')).map(g => g.id));
 const indexedGuides = indexedIds.size;
@@ -79,18 +82,14 @@ const refRe = [
   /from\s+["']([^"']+)["']/g,
   /import\s*\(\s*["']([^"']+)["']/g,
 ];
-function* walk(dir) {
-  for (const d of readdirSync(dir, { withFileTypes: true })) {
-    if (d.isDirectory() && (d.name === '.git' || d.name === 'node_modules')) continue;
-    const p = join(dir, d.name);
-    if (d.isDirectory()) yield* walk(p);
-    else yield p;
-  }
-}
+// One traversal for every check below: sorted, symlink-free, hidden files included,
+// .git and node_modules skipped by name. A symlinked file is not repo content and a
+// symlinked folder is never descended into, so nothing outside ROOT is read here.
+const walk = (dir) => walkFiles(dir, { skipDirs: ['.git', 'node_modules'] });
 let checked = 0;
 for (const p of walk(join(ROOT, 'components'))) {
   if (!/\.(html|css|js)$/.test(p)) continue;
-  if (p.includes('_shared/vendor')) continue; // third-party, importmap-resolved
+  if (p.split(/[\\/]/).join('/').includes('_shared/vendor')) continue; // third-party, importmap-resolved
   // The gallery quotes each component's source as text inside <pre>, so its import lines read as references to a regex.
   // Its real references - the iframes and the favicon - are checked by tests/gallery.test.mjs, where they can be told
   // apart from the quoted source.
@@ -112,7 +111,7 @@ for (const p of walk(join(ROOT, 'components'))) {
     if (!r || r.startsWith('/')) continue;
     checked++;
     const target = resolve(dirname(p), r);
-    if (!target.startsWith(resolve(ROOT, 'components'))) fail(`${relative(ROOT, p)}: escapes components/ -> ${r}`);
+    if (!isPathInside(resolve(ROOT, 'components'), target)) fail(`${relative(ROOT, p)}: escapes components/ -> ${r}`);
     else if (!existsSync(target)) fail(`${relative(ROOT, p)}: missing -> ${r}`);
   }
 }
@@ -120,7 +119,7 @@ ok(`${checked} component local refs resolve`);
 
 // 6. No stale source-repo layout references
 for (const p of [...walk(join(ROOT, 'components')), ...walk(join(ROOT, 'skills'))]) {
-  if (!/\.(html|css|js|md)$/.test(p) || p.includes('_shared/vendor')) continue;
+  if (!/\.(html|css|js|md)$/.test(p) || p.split(/[\\/]/).join('/').includes('_shared/vendor')) continue;
   const t = readFileSync(p, 'utf8');
   for (const bad of ['../../site/', 'tree/main/site/components', 'blob/main/site/']) {
     if (t.includes(bad)) fail(`${relative(ROOT, p)}: stale reference ${bad}`);
