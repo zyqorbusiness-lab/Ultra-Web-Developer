@@ -27,7 +27,19 @@ export const acceptedSelectors = (dir) => {
   const set = new Set();
   for (const f of acceptanceSources(dir)) {
     const text = fs.readFileSync(f, 'utf8');
-    for (const m of text.matchAll(/tiny-text accepted:\s*([^\s,;]+)/g)) set.add(m[1].replace(/[.`'"]+$/, ''));
+    for (const m of text.matchAll(/tiny-text accepted:\s*([^\n]+)/g)) {
+      // The form is `tiny-text accepted: <selector> - <reason>`, and a selector is not always one word: a descendant
+      // selector carries a space and one block can carry a comma list, so reading to the first whitespace recorded
+      // `.hero` for `.hero .eyebrow` and `.a` for `.a, .b` - an acceptance that was written down and still failed the
+      // gate (A601). The whole selector before the reason is read now, split on the commas a block shares, and the old
+      // first-word reading is kept beside it so every acceptance written before this change closes what it closed.
+      const first = m[1].match(/^[^\s,;]+/);
+      if (first) set.add(first[0].replace(/[.`'"]+$/, ''));
+      for (const one of m[1].split(' - ')[0].split(',')) {
+        const sel = one.replace(/\s+/g, ' ').trim().replace(/[.`'"]+$/, '');
+        if (sel) set.add(sel);
+      }
+    }
   }
   return set;
 };
@@ -40,7 +52,14 @@ export const labelFloor = (dir) => {
   if (!j) return { error: (r.stderr || r.stdout || 'slop-check gave no JSON').trim().split('\n').pop() };
   const findings = (j.results || []).filter((x) => x.rule === 'tiny-text');
   const accepted = acceptedSelectors(dir);
-  const open = findings.filter((x) => { const sel = (/"([^"]+)"/.exec(x.detail || '') || [])[1]; return !sel || !accepted.has(sel); });
+  // A finding names the selector as the stylesheet writes it, so the same space and comma reach this side. The reading
+  // is normalised, and every selector in a shared block has to be named: accepting one of two selectors must not
+  // silence the other (A601).
+  const names = (sel) => String(sel || '').replace(/\s+/g, ' ').split(',').map((x) => x.trim()).filter(Boolean);
+  const open = findings.filter((x) => {
+    const parts = names((/"([^"]+)"/.exec(x.detail || '') || [])[1]);
+    return !parts.length || !parts.every((p) => accepted.has(p));
+  });
   return { findings, accepted: [...accepted], open };
 };
 
