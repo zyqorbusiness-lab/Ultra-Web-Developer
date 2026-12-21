@@ -5,7 +5,13 @@
 // finding on a showcase folder to a FAIL - unless a recorded acceptance names that selector. An acceptance lives with
 // the page's own decisions: SPEC.md in the folder, or docs/critique-examples/<site>.json for a scored page. The form is
 //   tiny-text accepted: <selector> - <reason>
-// and the reason is for the reader who audits it later, not for this script.
+// and the reason is for the reader who audits it later, not for this script. The selector is read as written, so a
+// descendant selector keeps its space and a shared block keeps its commas, and every selector in a block has to be
+// named before the block is closed.
+// Known limitation: the first-word reading is kept for every acceptance, not only for ones written before A601, so an
+// acceptance naming `.hero .eyebrow` also closes a finding on `.hero`. That was true before A601 and is still true;
+// narrowing it to old acceptances would break the backward-compatibility guarantee that change makes, so it is stated
+// here instead of being left for the next auditor to prove.
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +33,19 @@ export const acceptedSelectors = (dir) => {
   const set = new Set();
   for (const f of acceptanceSources(dir)) {
     const text = fs.readFileSync(f, 'utf8');
-    for (const m of text.matchAll(/tiny-text accepted:\s*([^\s,;]+)/g)) set.add(m[1].replace(/[.`'"]+$/, ''));
+    for (const m of text.matchAll(/tiny-text accepted:\s*([^\n]+)/g)) {
+      // The form is `tiny-text accepted: <selector> - <reason>`, and a selector is not always one word: a descendant
+      // selector carries a space and one block can carry a comma list, so reading to the first whitespace recorded
+      // `.hero` for `.hero .eyebrow` and `.a` for `.a, .b` - an acceptance that was written down and still failed the
+      // gate (A601). The whole selector before the reason is read now, split on the commas a block shares, and the old
+      // first-word reading is kept beside it so every acceptance written before this change closes what it closed.
+      const first = m[1].match(/^[^\s,;]+/);
+      if (first) set.add(first[0].replace(/[.`'"]+$/, ''));
+      for (const one of m[1].split(' - ')[0].split(',')) {
+        const sel = one.replace(/\s+/g, ' ').trim().replace(/[.`'"]+$/, '');
+        if (sel) set.add(sel);
+      }
+    }
   }
   return set;
 };
@@ -40,7 +58,14 @@ export const labelFloor = (dir) => {
   if (!j) return { error: (r.stderr || r.stdout || 'slop-check gave no JSON').trim().split('\n').pop() };
   const findings = (j.results || []).filter((x) => x.rule === 'tiny-text');
   const accepted = acceptedSelectors(dir);
-  const open = findings.filter((x) => { const sel = (/"([^"]+)"/.exec(x.detail || '') || [])[1]; return !sel || !accepted.has(sel); });
+  // A finding names the selector as the stylesheet writes it, so the same space and comma reach this side. The reading
+  // is normalised, and every selector in a shared block has to be named: accepting one of two selectors must not
+  // silence the other (A601).
+  const names = (sel) => String(sel || '').replace(/\s+/g, ' ').split(',').map((x) => x.trim()).filter(Boolean);
+  const open = findings.filter((x) => {
+    const parts = names((/"([^"]+)"/.exec(x.detail || '') || [])[1]);
+    return !parts.length || !parts.every((p) => accepted.has(p));
+  });
   return { findings, accepted: [...accepted], open };
 };
 

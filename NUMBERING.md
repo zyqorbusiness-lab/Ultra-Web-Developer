@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 593,
-  "nextR": 260,
+  "nextA": 611,
+  "nextR": 270,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -134,6 +134,13 @@ used, or if two reservations overlap.
       "R": "R-250-R-259",
       "since": "2026-12-20",
       "note": "master remediation P8 preview register close, P5 component destroy/lifecycle fixes with runtime test, P6 typecheck ratchet small parked files"
+    },
+    {
+      "by": "repair/label-floor-acceptance",
+      "A": "A601-A610",
+      "R": "R-260-R-269",
+      "since": "2026-12-21",
+      "note": "label-floor reads an acceptance selector as written; starts at A601 rather than main's nextA 593 because repair/p7-skill-merges at 6ce6080 reserves A591-A600, so a block taken at 593 would collide with a live reservation. Takes A601 only; the rest of the block is unused"
     }
   ]
 }```
