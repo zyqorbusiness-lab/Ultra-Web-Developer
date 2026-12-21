@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 611,
-  "nextR": 270,
+  "nextA": 621,
+  "nextR": 280,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -141,6 +141,13 @@ used, or if two reservations overlap.
       "R": "R-260-R-269",
       "since": "2026-12-21",
       "note": "label-floor reads an acceptance selector as written; starts at A601 rather than main's nextA 593 because repair/p7-skill-merges at 6ce6080 reserves A591-A600, so a block taken at 593 would collide with a live reservation. Takes A601 only; the rest of the block is unused"
+    }
+    ,{
+      "by": "upgrade/aas-ai-search-seo",
+      "A": "A611-A620",
+      "R": "R-270-R-279",
+      "since": "2026-12-21",
+      "note": "agentic-awesome-skills audit: ai-seo (AEO) adapted into seo-and-meta; starts at A611 above PR 75 reservation A593-A602 and PR 77 block A601-A610, so P7 merge path untouched"
     }
   ]
 }```

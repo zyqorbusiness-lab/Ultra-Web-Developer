@@ -7875,8 +7875,8 @@ For several scenes in a row (dive, connector, dive), see [scroll-world](https://
 
 ---
 name: seo-and-meta
-description: Real search and sharing setup for a premium static site - titles and descriptions that earn the click, one H1, canonical URLs (including the desktop + separate phone build pattern), Open Graph and Twitter/X cards with a 1200x630 image, favicons, JSON-LD (LocalBusiness, Organization, Person, WebSite, BreadcrumbList) without fake reviews, sitemap.xml and robots.txt, and Google Search Console from adding the property to submitting the sitemap. Includes scripts/seo-check.mjs (static audit, exit 1 on errors), scripts/sitemap.mjs (writes sitemap.xml + robots.txt), and a tested example page with live search/preview renderings.
-when_to_use: before any site goes live, when a client asks "why can't I find my site on Google", when connecting Google Search Console, when link previews on WhatsApp / iMessage / LinkedIn look wrong, when adding a sitemap or robots.txt, when a site has a separate phone build (m.html)
+description: Real search and sharing setup for a premium static site - titles and descriptions that earn the click, one H1, canonical URLs (including the desktop + separate phone build pattern), Open Graph and Twitter/X cards with a 1200x630 image, favicons, JSON-LD (LocalBusiness, Organization, Person, WebSite, BreadcrumbList) without fake reviews, sitemap.xml and robots.txt, Google Search Console from adding the property to submitting the sitemap, and AI-search (AEO) readiness: extractable answer blocks, AI crawler controls in robots.txt, and a repeatable citation baseline for AI Overviews, ChatGPT and Perplexity. Includes scripts/seo-check.mjs (static audit, exit 1 on errors), scripts/sitemap.mjs (writes sitemap.xml + robots.txt), and a tested example page with live search/preview renderings.
+when_to_use: before any site goes live, when a client asks "why can't I find my site on Google", when connecting Google Search Console, when link previews on WhatsApp / iMessage / LinkedIn look wrong, when adding a sitemap or robots.txt, when a client asks why ChatGPT / Perplexity / AI Overviews never cite them, when a site has a separate phone build (m.html)
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.0.0
 ---
@@ -8184,6 +8184,7 @@ Bing and some other engines support IndexNow for instant URL pings; Google does 
 | Search Console | set up, sitemap submitted, owner added | + key URLs inspected, Pages report checked at week 1 | + monthly Performance note to the client |
 | Content | one H1, real text, alt text | + service pages with their own headings | + copy written for search intent per page (`taste-skill`) |
 | Phone build | responsive | responsive or annotated m.html pair | same, plus parity of every tag |
+| AI search | crawler controls decided, direct-answer block under each H1 | + FAQ/comparison blocks where true, citation baseline logged | + monthly citation re-check, third-party presence work |
 
 ---
 
@@ -8219,6 +8220,7 @@ Don't:
 - [ ] Favicon (SVG + 48 px PNG) and apple-touch-icon (180 px).
 - [ ] After deploy: Search Console property verified, sitemap submitted (*Success*), key URLs inspected, client added as Owner.
 - [ ] Core Web Vitals inside "good" (performance skill).
+- [ ] AI search: robots.txt crawler decision recorded (search vs training bots, section 14); each key page answers its main question in one direct paragraph under the H1; no invented stats, reviews or credentials anywhere a model could quote them.
 
 ---
 
@@ -8234,6 +8236,85 @@ Don't:
 | `CREDITS.md` | sources |
 
 
+---
+
+## 14. AI search (AEO): getting cited, not just ranked
+
+Traditional SEO gets a page ranked; AI search (Google AI Overviews, ChatGPT with search, Perplexity,
+Gemini, Copilot) gets a page **cited** inside a generated answer. The foundation is the same work as
+sections 1-8 - a correct head, real headings, structured data that matches visible content, a sitemap,
+Search Console. AI search adds three things on top: extractable structure, citable authority, and a
+measured baseline. Adapted 21 Dec 2026 from the `ai-seo` skill in agentic-awesome-skills
+(sickn33/agentic-awesome-skills, MIT), itself adapted from coreyhaines31/marketingskills (MIT);
+trimmed to this repo's house rules and credited in CREDITS.md. Nothing here puts AI wording on the
+client's pages (section 11) - this is about how answer engines read the page, not what the page says
+about itself.
+
+**No magic file.** Google states no special schema or file is required for its Search AI features, and
+no `llms.txt` or similar file guarantees citation anywhere. Anyone selling a guaranteed citation
+uplift percentage is inventing it: results vary by query, locale, product mode and date, so measure
+your own baseline (below) instead of quoting someone else's benchmark.
+
+### 14.1 Structure: passages, not pages
+
+Answer engines extract passages. A key claim should survive being quoted alone:
+
+- **One direct answer under the H1.** The first paragraph says what the business/page is and does, in
+  plain words a person would repeat. This fits the house minimal-copy rule: statement headline, then
+  one short line that actually answers, not a label.
+- **Headings phrased as the question** where the section answers one ("How much does X cost in
+  [city]?" beats "Pricing" when price is truly stated on the page - never invent the number).
+- **Tables for comparisons, numbered lists for processes.** Both extract cleanly; prose walls do not.
+- **FAQ blocks only with real questions** clients actually ask, answered truthfully on the page.
+  `FAQPage` schema only when the same Q&A is visible (section 6 rules still apply).
+- **Dates and authorship where true.** "Last updated" on content that changes; a named person behind
+  expertise claims. Undated, unattributed pages lose to dated ones.
+- **Open, not gated.** Content behind a login or a PDF-only brochure cannot be cited. The citable
+  version is real HTML text (section 0 already demands this for scroll stories).
+
+### 14.2 Authority: only proof that exists
+
+- Specific numbers **with their source and date**, or no number. An invented statistic quoted back by
+  an answer engine is worse than none - it is the client's name on a false claim.
+- Original data (the studio's own measured results, with permission) beats aggregated roundups.
+- Entity consistency: the same name, address, phone and `sameAs` profiles in JSON-LD, the footer and
+  the Google Business Profile (section 9), so engines resolve one business, not three near-matches.
+- Third-party presence is where many citations come from: real review profiles kept current, genuine
+  participation in the communities clients read, honest listings. Never manufacture notability,
+  reviews or Wikipedia presence; suggest sourced corrections through the proper process or not at all.
+
+### 14.3 Crawler controls: decide, do not drift
+
+Search crawling, training collection and user-triggered fetching are separate switches, and blocking
+one does not block the others. OpenAI documents `OAI-SearchBot` (search), `GPTBot` (potential
+training) and `ChatGPT-User` (user-triggered visits) as independent controls; for Google, Googlebot
+plus snippet/index controls govern Search AI features, while `Google-Extended` covers other uses and
+does not decide AI Overviews eligibility. Rules:
+
+- Record the client's decision in the handover note: which bots are allowed, which are not, and why.
+  The default for a client who wants to be found is to allow search bots; training bots are the
+  client's call, made knowingly, not by a copied robots.txt.
+- Verify each provider's current official bot documentation before changing rules; names and
+  behaviour change, and a robots rule is neither authentication nor a guarantee of inclusion.
+- Check CDN/WAF rules too - a bot allowed in robots.txt and blocked at the edge is blocked.
+- Never blanket-allow everything or publish private content just to chase citations.
+
+### 14.4 Baseline and re-check (free, manual, repeatable)
+
+Before changing anything, log a baseline; repeat it monthly on the same terms:
+
+1. Pick 10-20 queries that matter ("best [trade] in [city]", "[brand] vs [competitor]",
+   "how much does [service] cost", "what is [category]").
+2. Run each in Google (AI Overview present?), ChatGPT with search, and Perplexity. Record date,
+   locale, mode, whether the client is cited, which page, and who is cited instead.
+3. Where a competitor is cited and the client is not, read the cited page: structure, freshness,
+   schema, third-party presence. Fix the gap that is real; do not copy their claims.
+4. Keep the log with the Search Console notes (section 8) and report movement honestly - a query set
+   this small shows direction, not a market share.
+
+Paid AI-visibility tools exist; none is required, and none replaces reading the actual answers.
+
+
 ## Sources
 
 - Zyqor Studio house rules: PC no compromise, phone parity after; no AI wording anywhere on sites.
@@ -8242,6 +8323,7 @@ Don't:
 - The Open Graph protocol, https://ogp.me/ ; Meta for Developers, sharing best practices (1200x630); X Developer docs, Summary Card with Large Image (2:1, 300x157 minimum, 5 MB).
 - sitemaps.org protocol 0.9, https://www.sitemaps.org/protocol.html ; schema.org types LocalBusiness, AutoRepair, Organization, Person, WebSite, BreadcrumbList, Product.
 - Bing Webmaster Tools (import from Search Console); IndexNow, https://www.indexnow.org/.
+- `ai-seo` skill in agentic-awesome-skills by sickn33 (MIT), https://github.com/sickn33/agentic-awesome-skills, adapted there from coreyhaines31/marketingskills (MIT): section 14's structure/authority/presence pillars, crawler-control separation and citation baseline, trimmed and reworded to house rules 21 Dec 2026. Provider bot behaviour per OpenAI's bot documentation (https://developers.openai.com/api/docs/bots) and Google's AI-features documentation (https://developers.google.com/search/docs/appearance/ai-features), read via that skill; re-verify before changing a client's robots.txt.
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: its engine builds the story copy as real DOM text (eyebrow, title, one sentence) over the video with a readability scrim, which is the pattern section 0 asks for (SW-T15 copy choreography, engine L244-256).
 
 
