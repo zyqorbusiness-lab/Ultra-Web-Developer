@@ -67,3 +67,13 @@ test('an acceptance naming a descendant selector also closes a finding on its fi
   const other = labelFloor(site(acceptance, '.panel{font-size:11px}', '<div class="panel">A small kicker</div>'));
   assert.equal(other.open.length, 1, 'a selector the acceptance does not name stays open');
 });
+
+// A selector list can be written across two lines, and the block reader reports the selector as written: `.card .meta,` then
+// `.card .note`. Reading it as written is what makes both halves match an acceptance, and both have to be named.
+test('a comma block written across two lines is closed only when both selectors are named', () => {
+  const css = '.card .meta,\n.card .note{font-size:11px}', body = '<p class="meta">One label</p><p class="note">Two label</p>';
+  const both = labelFloor(site('# Spec\n\ntiny-text accepted: .card .meta, .card .note - both labels are small by design\n', css, body));
+  assert.equal(both.open.length, 0, 'naming both halves of the multi-line block closes it: ' + JSON.stringify(both.open));
+  const one = labelFloor(site('# Spec\n\ntiny-text accepted: .card .meta - only the first label is small\n', css, body));
+  assert.equal(one.open.length, 1, 'naming one half leaves the block open');
+});
