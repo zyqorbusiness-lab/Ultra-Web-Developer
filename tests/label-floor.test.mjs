@@ -55,3 +55,15 @@ test('a comma block is closed only when every selector in it is named', () => {
   assert.equal(one.open.length, 1, 'naming one selector of two does not silence the other');
   assert.match(one.open[0].detail, /\.a, \.b/);
 });
+
+// The header states this limitation, and this is the test that keeps the statement true: because the first-word reading
+// is kept for every acceptance and not only old ones, an acceptance naming `.hero .eyebrow` also closes a finding on
+// `.hero` itself. Narrowing that to old acceptances would break the backward-compatibility guarantee A601 makes, so the
+// behaviour is pinned rather than fixed.
+test('an acceptance naming a descendant selector also closes a finding on its first word', () => {
+  const acceptance = '# Spec\n\ntiny-text accepted: .hero .eyebrow - the kicker is printed small by design\n';
+  const plain = labelFloor(site(acceptance, '.hero{font-size:11px}', '<div class="hero">A small kicker</div>'));
+  assert.equal(plain.open.length, 0, 'the first word .hero is recorded and closes the plain class too');
+  const other = labelFloor(site(acceptance, '.panel{font-size:11px}', '<div class="panel">A small kicker</div>'));
+  assert.equal(other.open.length, 1, 'a selector the acceptance does not name stays open');
+});

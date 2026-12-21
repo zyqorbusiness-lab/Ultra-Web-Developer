@@ -5,7 +5,13 @@
 // finding on a showcase folder to a FAIL - unless a recorded acceptance names that selector. An acceptance lives with
 // the page's own decisions: SPEC.md in the folder, or docs/critique-examples/<site>.json for a scored page. The form is
 //   tiny-text accepted: <selector> - <reason>
-// and the reason is for the reader who audits it later, not for this script.
+// and the reason is for the reader who audits it later, not for this script. The selector is read as written, so a
+// descendant selector keeps its space and a shared block keeps its commas, and every selector in a block has to be
+// named before the block is closed.
+// Known limitation: the first-word reading is kept for every acceptance, not only for ones written before A601, so an
+// acceptance naming `.hero .eyebrow` also closes a finding on `.hero`. That was true before A601 and is still true;
+// narrowing it to old acceptances would break the backward-compatibility guarantee that change makes, so it is stated
+// here instead of being left for the next auditor to prove.
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs';
 import path from 'node:path';
