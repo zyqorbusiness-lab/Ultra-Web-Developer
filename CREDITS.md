@@ -12,7 +12,7 @@
 | Gravitas (six invariants adapted) | udaysharmadev | MIT | `skills/gravitas-thinking/` (the agreements and verification order; runtime not vendored), referenced in `WORKFLOW.md` and `AGENTS.md` |
 | Taste Skill (design-taste-frontend) | Leonxlnx | MIT | `skills/taste-skill/` (vendored from github.com/Leonxlnx/taste-skill) |
 | Emil Design Engineering (3 of 21 sub-skills) | Emil Kowalski | MIT | `skills/emil-design-engineering/` (vendored from github.com/emilkowalski/skills, commit f2a50de, trimmed 8 Dec 2026) |
-| Web Design Guidelines | Vercel | MIT (per upstream README) | `skills/vercel-web-design-guidelines/` (from github.com/vercel-labs/agent-skills) |
+| Web Design Guidelines | Vercel | MIT (per upstream README) | `skills/accessibility-and-reduced-motion/` appendix + `references/command.md` (from github.com/vercel-labs/agent-skills; merged A597) |
 | Uizze | its owner | n/a | pointer skill only, nothing vendored |
 
 ## Bundled assets (components/_shared/assets/)

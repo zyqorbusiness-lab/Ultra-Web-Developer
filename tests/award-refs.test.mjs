@@ -1,4 +1,4 @@
-// Offline tests for award-winning-reference-research: parsers run on saved fixtures,
+// Offline tests for reference-research section 7 (award references): parsers run on saved fixtures,
 // never the network. Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,8 +10,8 @@ const {
   parseAwwwardsListing, parseAwwwardsSite, parseFwaFeed, parseCssdaListing,
   validateAwwwardsSiteUrl, validateAwwwardsListingUrl, validateFwaFeedUrl, validateCssdaListingUrl,
   evaluateVerification, sourceStatus, fetchGuarded, UA, FETCH_HEADERS,
-} = await import(join(ROOT, 'skills/award-winning-reference-research/scripts/award-refs.mjs'));
-const { pinIdFromUrl, renderMarkdown } = await import(join(ROOT, 'skills/award-winning-reference-research/scripts/pin-log.mjs'));
+} = await import(join(ROOT, 'skills/reference-research/scripts/award-refs.mjs'));
+const { pinIdFromUrl, renderMarkdown } = await import(join(ROOT, 'skills/reference-research/scripts/pin-log.mjs'));
 const {
   AWW_LISTING, AWW_SITE, AWW_PAGE_SOTD_TEXT_ONLY, AWW_PAGE_MARK_NO_JURY,
   AWW_TITLE_SUFFIX_TRAP, AWW_UNRELATED_SCORE, AWW_UNRECOGNIZED_AXES, AWW_OUT_OF_RANGE_SCORE,

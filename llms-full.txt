@@ -30,7 +30,7 @@ Precedence when two sources disagree: **1.** the owner's latest instruction ([do
 
 ### Folders
 
-- [skills/](skills/README.md): all 44 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
+- [skills/](skills/README.md): all 39 design and build skills, each with its own SKILL.md. Use when: any page, hero, colour, motion or client task; open the matching skill first.
 - [components/](components/README.md): 20 ready-made animated components (plain HTML/CSS/JS). Use when: you need a new UI piece; start from one of these and customise it instead of writing from scratch.
 - **Before pushing:** check the exact range CI will receive, not the whole branch. Read the destination ref from the remote (`git ls-remote origin refs/heads/<branch>`) and resolve the commit you are sending (`git rev-parse HEAD`). Run `node tools/changelog-claim.mjs --range <remote-tip>..<candidate-tip>` before the full repo gate. For a new branch, use forty zeros for the remote tip so the checker uses its merge-base fallback. If the destination ref changes before you push, read it again and recheck the new range. For a scratch merge, record the exact base and head commits at the start. `tools/push.sh` stages with `git add -A` and then refuses a staged symlink, naming it, because a link is never content this repo ships - a `node_modules` symlink made to reuse an install reached a release branch exactly that way. So if push.sh aborts on a symlink, remove it (`git rm --cached <path>`) or exclude it rather than reaching for a wider stage, and check `git show --stat` against the list you meant before the first push. Check the scratch merge from its first parent to its merge commit, using both full SHAs. If main moves, rebuild the scratch merge and rerun the checks. The claim check has two scopes and only one of them is the local gate's: the gate judges origin/main..HEAD, while CI judges each commit against its own parent, so a follow-up commit that rewrites an earlier bullet passes locally and fails in CI every time - restore that bullet, do not edit it. Do not amend a bullet at all: the changelog is a log, so a follow-up gets its own line naming only the files that commit touches, which also leaves a record of what happened rather than of what someone wished had happened. A bullet belongs to the commit that first added it, and that holds inside a merge too: a merge resolves conflicts in files, not in bullets, so if a merge makes a bullet's file list wrong the bullet gets a new line rather than an edit. This is the one place the mistake keeps happening, because editing a bullet inside a merge feels like resolving a conflict instead of rewriting history. Any change to a skill or a core doc also requires the generated output in the same commit: run `node tools/build-llms.mjs` and commit what it rewrites before you push, because a skill or doc edit that leaves `llms-full.txt` stale fails CI on a file the change never mentioned.
 - [NUMBERING.md](NUMBERING.md): the A-number and R-number allocator. Use when: before your first commit on a branch - reserve a block there, because `CHANGELOG.md` and `docs/ISSUE-REGISTER.md` are written by more than one workstream at a time and `tests/numbering.test.mjs` fails on a collision.
@@ -96,14 +96,14 @@ Strategy names the idea; references show how the best already solved it. Pick 3-
 
 - [skills/reference-research/SKILL.md](skills/reference-research/SKILL.md): free way to find, log and use design references. Use: before any page, hero or app screen.
 - [docs/taste-profile/TASTE-PROFILE.md](docs/taste-profile/TASTE-PROFILE.md) the owner's taste. Use: to choose 3 to 5 references per project.
-- [skills/award-winning-reference-research/SKILL.md](skills/award-winning-reference-research/SKILL.md) and [skills/award-site-teardown-method/SKILL.md](skills/award-site-teardown-method/SKILL.md): how to collect award references and break them down (technique, never copied assets).
+- [skills/reference-research/SKILL.md](skills/reference-research/SKILL.md) section 7 and [skills/award-site-teardown-method/SKILL.md](skills/award-site-teardown-method/SKILL.md): how to collect award references and break them down (technique, never copied assets).
 - [docs/research-playbook.md](docs/research-playbook.md): how the reference research rounds in this repo were run. Use: to add more references without lowering the bar.
 
 ## Step 3. Structure: section order, spec and storyboard
 
 Structure comes before style (designer rule 1). Output of this step: the section order, the build spec, and a finished layout in Figma or a written wireframe - no code yet.
 
-- [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md): section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer).
+- [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6: landing page section order that builds trust fast (hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer; merged from landing-page-structure, A594).
 - [skills/build-spec-and-storyboard/SKILL.md](skills/build-spec-and-storyboard/SKILL.md): write the full build spec and storyboard before any code. Use: after the idea, before the build.
 
 ## Step 4. Colour theory
@@ -151,7 +151,7 @@ Design is finished; now implement it. Output of this step: every page built from
 
 - [skills/figma-to-code-workflow/SKILL.md](skills/figma-to-code-workflow/SKILL.md): carry a Figma (or any design) file into code: Dev Mode steps, export checklist, parity checks, delta log. Motion comparison is in reference-to-video (frame-breakdown section).
 - [components/README.md](components/README.md): 20 ready animated components (plain HTML, CSS, JS). Start from one before writing from scratch.
-- [skills/asset-sources-and-licence-check/SKILL.md](skills/asset-sources-and-licence-check/SKILL.md) and [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts) and the licence check before anything ships.
+- [skills/imagery-assets-licensing/SKILL.md](skills/imagery-assets-licensing/SKILL.md): free, real asset sources (photos, textures, HDRIs, 3D, fonts), the licence check before anything ships, and asset treatment (merged from asset-sources-and-licence-check, A595).
 - [skills/interactive-product-configurator/SKILL.md](skills/interactive-product-configurator/SKILL.md): drag-to-build and customise-your-product experiences (builders, colourways, finishes), for builds whose strategy calls for one.
 - `npm run guidance -- search "<pattern>"` and `npm run guidance -- legacy-scan <dir>`: vendored platform guidance, see [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
@@ -188,7 +188,7 @@ The build is not done when it works; it is done when it measures clean. Output o
 - [skills/qa-harness/SKILL.md](skills/qa-harness/SKILL.md): one command that opens every page at desktop and phone sizes, plus a reduced-motion pass, and reports console errors and overflow.
 - [skills/performance-desktop-max-and-mobile/SKILL.md](skills/performance-desktop-max-and-mobile/SKILL.md) and [skills/responsive-phone-pc-parity/SKILL.md](skills/responsive-phone-pc-parity/SKILL.md): speed and phone layout without lowering quality.
 - [skills/model-optimisation-phone/SKILL.md](skills/model-optimisation-phone/SKILL.md): turn one glTF/GLB into one optimised GLB that looks identical on desktop and phone, with a pixel-measured proof.
-- [skills/vercel-web-design-guidelines/SKILL.md](skills/vercel-web-design-guidelines/SKILL.md): interface guidelines for reviewing UI code (accessibility, forms, motion, performance). Use: to review a finished build.
+- [skills/accessibility-and-reduced-motion/SKILL.md](skills/accessibility-and-reduced-motion/SKILL.md) appendix: vendored Web Interface Guidelines for reviewing UI code (accessibility, forms, motion, performance; merged from vercel-web-design-guidelines, A597). Use: to review a finished build.
 - [docs/QA_CHECKLIST.md](docs/QA_CHECKLIST.md): the QA checklist that goes with the quality gate.
 - Repo checks: `node tools/validate.mjs` and `npm test`.  Report the exact output; browser tests need Playwright installed or they skip.
 
@@ -206,7 +206,7 @@ The build is not done when it works; it is done when it measures clean. Output o
 
 Output of this step: the site shipped, search set up, and the hand-off kit in the client's hands.
 
-- [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/kit-packaging-and-handoff/SKILL.md](skills/kit-packaging-and-handoff/SKILL.md): ship, search setup, hand-off.
+- [skills/client-site-delivery-workflow/SKILL.md](skills/client-site-delivery-workflow/SKILL.md), [skills/seo-and-meta/SKILL.md](skills/seo-and-meta/SKILL.md), [skills/client-delivery-kit/SKILL.md](skills/client-delivery-kit/SKILL.md) section J: ship, search setup, hand-off.
 - Full skills index: [skills/README.md](skills/README.md). Full docs index: [docs/README.md](docs/README.md).
 
 ## Reels and promo videos (a separate arm of this repo)
@@ -321,7 +321,7 @@ Independent reads and searches run in parallel; dependent steps run in order. Re
 
 ## Layout
 
-- `skills/`: 44 self-contained design and build skills. Start with
+- `skills/`: 39 self-contained design and build skills. Start with
   `skills/premium-website-playbook/`.
 - `components/`: 20 reusable UI components (plain HTML/CSS/JS, keyboard,
   touch, reduced motion handled). Start from one before writing from scratch.
@@ -448,22 +448,22 @@ fake proof.
 
 ## Phase 2 - References
 
-**Skills:** `award-winning-reference-research`, `award-site-teardown-method`.
+**Skills:** `reference-research` section 7 (award-winning references), `award-site-teardown-method`.
 **Do:** collect the reference pool - verified award winners (Awwwards first,
 then FWA / CSSDA / Webby Awards, check dates recorded) plus Pinterest visual
 references - then tear down 3-5 of them, each card saying what to take
 (structure, rhythm, choreography) and what never to take (logo, copy, photos).
 
 ```bash
-node skills/award-winning-reference-research/scripts/award-refs.mjs collect --out work/references
-node skills/award-winning-reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
+node skills/reference-research/scripts/award-refs.mjs collect --out work/references
+node skills/reference-research/scripts/award-refs.mjs verify <awwwards-site-url>
 ```
 
 **Gate:** 3-5 teardown cards with verified sources and check dates.
 
 ## Phase 3 - Structure: section order, spec, unstyled wireframe
 
-**Skills:** `landing-page-structure`, `build-spec-and-storyboard`.
+**Skills:** `premium-website-playbook` Step 6 (landing page structure, merged A594), `build-spec-and-storyboard`.
 **Do:** fix the section order (hero, proof, problem, solution, features, FAQ,
 CTA - the order that builds trust), then write the build spec and start the
 storyboard before any code. This pass is **structure only**: section order,
@@ -569,12 +569,12 @@ Topic map for which guides exist: [docs/INTEGRATION.md](docs/INTEGRATION.md).
 Queries describe the platform feature, never your app or framework names.
 
 **Assets and credits** (`imagery-assets-licensing`,
-`asset-sources-and-licence-check`, `model-optimisation-phone`): real assets
+`model-optimisation-phone`): real assets
 only, free sources, a `<file>.credit.json` next to every asset, unclear
 licence means skip. Optimise 3D for phones.
 
 ```bash
-node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs <url>
+node skills/imagery-assets-licensing/scripts/licence-probe.mjs <url>
 ```
 
 **Gravitas invariant 4.** When a build step fails, change the diagnosis,
@@ -644,8 +644,8 @@ Clean, product-focused, animated hero, clear hierarchy, minimal clutter. Not hea
 ## Layout
 - One idea per screen. One big rounded browser or app card, or a full-bleed product stage. Large corner radius everywhere.
 - Structure first: write the pre-build map (what goes where, which button, which animation, when) before any code. [docs/owner-rules.md](docs/owner-rules.md) section 3
-- Section order that visitors expect: hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer. Reorder only with a reason. [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md)
-- The footer is a designed closing moment, not a shrunken nav. [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md)
+- Section order that visitors expect: hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer. Reorder only with a reason. [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6
+- The footer is a designed closing moment, not a shrunken nav. [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6
 
 ## Colour
 - One saturated colour per screen, set by the product. Everything else neutral. No second loud colour.
@@ -947,13 +947,13 @@ Techniques and structures only; no designs, assets, copy or screenshots from any
 
 ---
 name: accessibility-and-reduced-motion
-description: Accessibility for premium, motion-heavy websites without dumbing them down - WCAG 2.2 AA as numbers (contrast 4.5/3:1, focus, 24/44 px targets, reflow at 320 px), semantic structure and landmarks, keyboard paths and focus management for menus, dialogs, carousels and configurators, accessible 3D/canvas/video, alt text that says something, forms and errors, reduced motion that still tells the story, forced colours and high contrast, and an automated checker (contrast, names, alt, headings, landmarks, targets, focus ring) that runs at 1440 and 390.
-when_to_use: "make it accessible", "WCAG", "screen reader", "keyboard navigation", "focus outline", "reduced motion", "alt text", "contrast", "accessibility audit", before shipping any page, whenever motion, 3D, drag or custom controls are added
+description: Accessibility for premium, motion-heavy websites without dumbing them down - WCAG 2.2 AA as numbers (contrast 4.5/3:1, focus, 24/44 px targets, reflow at 320 px), semantic structure and landmarks, keyboard paths and focus management for menus, dialogs, carousels and configurators, accessible 3D/canvas/video, alt text that says something, forms and errors, reduced motion that still tells the story, forced colours and high contrast, a vendored Web Interface Guidelines review appendix (top-20 checklist plus the full pinned rule set in references/command.md), and an automated checker (contrast, names, alt, headings, landmarks, targets, focus ring) that runs at 1440 and 390.
+when_to_use: "make it accessible", "WCAG", "screen reader", "keyboard navigation", "focus outline", "reduced motion", "alt text", "contrast", "accessibility audit", before shipping any page, whenever motion, 3D, drag or custom controls are added, "review my UI", "check accessibility", "audit design", "review UX", "check my site against best practices"
 license: MIT (text and code). Sources in CREDITS.md.
 version: 1.0.0
 ---
 
-Review appendix: the vendored interface checklist in vercel-web-design-guidelines is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
+Review appendix: the vendored Web Interface Guidelines checklist (appendix below, merged from vercel-web-design-guidelines in A597) is a second pair of eyes for review; where it disagrees with this skill's numbers, this skill wins.
 
 # Accessibility and reduced motion
 
@@ -1145,9 +1145,209 @@ Run the script on a built folder or an http URL, not a file URL (a bare file URL
 - [ ] Reduced motion designed per scene; forced colours keep structure.
 - [ ] Zoom 200% and 320 px reflow without loss.
 
+
+## Appendix. Web Interface Guidelines review (vendored from Vercel, merged A597)
+
+Second pair of eyes for review: the top-20 below overlaps this skill's numbers by design. Where the appendix and this skill disagree, **this skill wins** and the conflict is reported, not silently resolved. Provenance: `ATTRIBUTION.md` in this folder (upstream licence record included); inclusion does not imply Vercel endorses this repository or any site built with it.
+
+Review files for compliance with Vercel's Web Interface Guidelines: a living,
+mostly framework-agnostic list of small interface decisions (focus, hit
+targets, loading states, animation, forms, performance). This skill carries
+two layers: the **top-20 checklist below** (paraphrased in our own words, for
+fast reviews and for building correctly the first time) and the **full
+bundled rule set** in [references/command.md](references/command.md) (the
+complete review command, pinned to an upstream commit).
+
+### How it works
+
+1. Read the bundled guidelines at [references/command.md](references/command.md)
+2. Read the specified files (or prompt user for files/pattern)
+3. Check against all rules in the guidelines
+4. Output findings in the terse `file:line` format
+
+For a quick pass, check the top-20 below first — they catch the failures
+that most often make an AI-built page feel cheap — then run the full file
+for the complete list.
+
+### Top-20 checklist (paraphrased; full text in references/command.md)
+
+**Keyboard, focus, targets**
+
+1. **Keyboard operates everything.** Every flow works from the keyboard and
+   follows the WAI-ARIA Authoring Patterns. A `<div onClick>` with no key
+   handler fails this.
+2. **Visible focus, never hidden.** Every focusable element shows a clear,
+   unobscured focus ring. Prefer `:focus-visible` (ring for keyboard, not
+   for mouse clicks) and `:focus-within` for grouped controls. Never
+   `outline: none` without a replacement ring. Sticky headers, footers and
+   overlays must not cover the focused element — give anchored headings
+   `scroll-margin-top`.
+3. **Hit targets match what looks tappable.** If the visual target is under
+   24 px, grow the hit area to at least 24 px; on mobile the minimum is
+   44 px. If part of a control looks interactive, it must be interactive —
+   no dead zones (checkbox label + box share one generous target).
+4. **Mobile inputs at 16 px.** `<input>` font size ≥ 16 px on mobile, or iOS
+   Safari zooms/pans on focus. Never disable browser zoom
+   (`user-scalable=no` / `maximum-scale=1` is an anti-pattern).
+5. **Real links for navigation.** Navigation uses `<a>`/`<Link>` so
+   Cmd/Ctrl+click, middle-click and open-in-new-tab work. Buttons do
+   actions; links go places. Never a `<div>`/`<span>` with a click handler
+   where a `<button>` or `<a>` belongs.
+
+**Forms**
+
+6. **Every control is labelled.** `<label>` or `aria-label` on every form
+   control; clicking the label focuses the control. Icon-only buttons carry
+   an `aria-label`; decorative icons are `aria-hidden="true"`.
+7. **Correct input types and autofill.** Right `type` (`email`, `tel`,
+   `url`, `number`) + `inputmode`, meaningful `name`, and `autocomplete`.
+   Disable spellcheck on emails, codes and usernames. Non-auth fields get
+   `autocomplete="off"` so password managers don't trigger on search boxes.
+8. **Never block paste or typing.** No `onPaste` + `preventDefault`, no
+   keystroke filtering that silently swallows input. Accept the input,
+   then validate and explain.
+9. **Errors next to fields, focus the first.** Inline error beside its
+   field, and on submit move focus to the first error. Submit stays enabled
+   until the request starts (so validation can surface), then shows a
+   spinner during the request and keeps its label.
+10. **Warn before losing work.** Unsaved changes trigger a `beforeunload`
+    or router guard before navigation.
+
+**Motion**
+
+11. **Reduced motion is a design, not an off-switch.** Honour
+    `prefers-reduced-motion` with a reduced variant (calmer or static),
+    not a broken page. Muted decorative loops stop under it; autoplay
+    motion longer than 5 s next to other content gets pause/stop/hide
+    controls.
+12. **Animate compositor-friendly properties only.** `transform` and
+    `opacity`; avoid animating layout properties (`width`, `top`, …).
+    Never `transition: all` — list the properties. Set `transform-origin`
+    where the motion physically starts; SVG transforms go on a `<g>`
+    wrapper with `transform-box: fill-box; transform-origin: center`.
+13. **Interruptible, input-driven motion.** Animations respond to user
+    input mid-flight instead of queueing. Prefer CSS over main-thread JS
+    animation where possible.
+
+**Content, images, performance**
+
+14. **Images carry dimensions.** Explicit `width`/`height` on every `<img>`
+    (no layout shift); below-fold images `loading="lazy"`, above-fold
+    critical images `priority`/`fetchpriority="high"`. Every image has
+    `alt` (or `alt=""` when decorative).
+15. **Text survives real content.** Containers handle long strings
+    (`truncate`, `line-clamp`, `break-words`; flex children `min-w-0`).
+    Empty states are designed, not broken. `text-wrap: balance`/`pretty`
+    on headings; `font-variant-numeric: tabular-nums` where numbers are
+    compared.
+16. **No layout thrash.** No layout reads (`getBoundingClientRect`,
+    `offsetHeight`, …) during render; batch DOM reads/writes. Large lists
+    (> 50 items) virtualise or use `content-visibility: auto`.
+17. **Video beats animated GIF.** Short loops use
+    `<video autoplay muted loop playsinline>` with a still alternative and
+    a reduced-motion gate. Preconnect to asset/CDN origins; preload
+    critical fonts with `font-display: swap`.
+
+**State, touch, polish**
+
+18. **URL reflects state.** Filters, tabs, pagination and expanded panels
+    live in the URL so share/refresh/Back work. Destructive actions need a
+    confirmation or an undo window — never immediate.
+19. **Touch details set on purpose.** `touch-action: manipulation` (no
+    double-tap zoom delay), an intentional `-webkit-tap-highlight-color`,
+    `overscroll-behavior: contain` inside modals/drawers/sheets. Drag,
+    swipe and pinch always have a tap/click + keyboard alternative unless
+    the gesture itself is the point. `autoFocus` is desktop-only, single
+    primary input, and rare.
+20. **Copy and locale are correct.** Active voice, specific labels
+    ("Save API Key", not "Continue"), errors that say the fix, numerals
+    for counts, `…` not `...`, curly quotes, non-breaking spaces in units
+    (`10&nbsp;MB`). Dates/numbers via `Intl.DateTimeFormat` /
+    `Intl.NumberFormat`, language from `Accept-Language` /
+    `navigator.languages` (never IP), brand/code tokens wrapped in
+    `translate="no"`. Dark themes set `color-scheme: dark` and a matching
+    `<meta name="theme-color">`; native `<select>` gets explicit colours
+    for Windows dark mode.
+
+Anti-patterns the full list flags on sight: `transition: all`,
+`outline-none` without a focus replacement, click-handler `<div>`s,
+unlabelled inputs, icon buttons without `aria-label`, images without
+dimensions, hardcoded date/number formats, gesture-only actions, animated
+GIF where compressed video fits.
+
+### Guidelines source
+
+The full rules are bundled with this skill in the [references/command.md](references/command.md) file. Read that file before each review. Do not fetch rules from the network.
+
+The snapshot is pinned to a specific upstream commit:
+
+Source: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
+
+SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
+
+The file contains all the rules and output format instructions.
+Where it says `$ARGUMENTS`, use the files or pattern the user asked to review.
+
+Freshness check (2026-12-05; snapshot re-compared 2026-12-08: upstream `main` `command.md` has the same SHA-256 as the bundled file): the public guidelines page at
+https://vercel.com/design/guidelines was read and compared against the
+bundled snapshot. The live page covers the same ground (keyboard, focus,
+hit targets, forms, motion, performance, design polish) in a slightly
+different order and with a few newer wordings (e.g. minimum loading-state
+duration, layered shadows, APCA contrast preference). The top-20 above is
+paraphrased from the bundled snapshot + that live page; the bundled
+`command.md` stays the authority for a full review until the snapshot is
+updated (below). The guidelines are Vercel's product choices, not a web
+standard: where they conflict with this repo's own rules (house rules,
+tier budgets, `accessibility-and-reduced-motion`), the repo rules win and
+the conflict is reported, not silently resolved.
+
+### Usage
+
+When a user provides a file or pattern argument:
+1. Read [references/command.md](references/command.md)
+2. Read the specified files
+3. Apply all rules from the guidelines
+4. Output findings using the format specified in the guidelines
+
+If no files specified, ask the user which files to review.
+
+### Worked example (terse output)
+
+Reviewing a hypothetical `src/Card.tsx` + `src/Modal.tsx`:
+
+```text
+### src/Card.tsx
+
+src/Card.tsx:42 - icon button missing aria-label
+src/Card.tsx:18 - input lacks label
+src/Card.tsx:55 - animation missing prefers-reduced-motion
+src/Card.tsx:67 - transition: all → list properties
+
+### src/Modal.tsx
+
+src/Modal.tsx:12 - missing overscroll-behavior: contain
+src/Modal.tsx:34 - "..." → "…"
+
+### src/Button.tsx
+
+✓ pass
+```
+
+Group by file, `file:line`, state the issue and the fix direction, skip
+explanation unless the fix is non-obvious. No preamble.
+
+### Updating the Guidelines
+
+To update the snapshot to a newer upstream version:
+
+1. Get the latest commit SHA: `gh api repos/vercel-labs/web-interface-guidelines/commits/main --jq .sha`
+2. Download it: `curl -fsSL https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/<SHA>/command.md -o references/command.md`
+3. Review the changes, then update the Source URL and SHA-256 above (`shasum -a 256 references/command.md`)
+4. Re-check the top-20 above against the new snapshot and note the date here.
+
 ## Files
 
-`scripts/a11y-check.mjs` (contrast, alt, names, headings, landmarks, targets, focus ring, zoom block; 1440 + 390 + reduced motion; exit 1 on failure) and `examples/index.html` (skip link, dialog menu with focus trap, pausable carousel, accessible canvas, form errors, reduced motion and forced colours).
+`references/command.md` (vendored Web Interface Guidelines, byte for byte, SHA-256 pinned in the appendix), `ATTRIBUTION.md` (Vercel provenance and upstream licence record), `scripts/a11y-check.mjs` (contrast, alt, names, headings, landmarks, targets, focus ring, zoom block; 1440 + 390 + reduced motion; exit 1 on failure) and `examples/index.html` (skip link, dialog menu with focus trap, pausable carousel, accessible canvas, form errors, reduced motion and forced colours).
 
 ## Sources
 
@@ -1261,7 +1461,7 @@ Numbers (margins, sizes, tap targets) are not fixed here. Take them from the cur
 
 ## 7. Keep it from coming back, and the report
 
-Keep the locks in tokens, `DESIGN.md` or agent instructions so every session starts from them. Give the agent real references when a layout choice is open ([reference-research](../reference-research/), [award-winning-reference-research](../award-winning-reference-research/)). Require 1440/390/360 screenshots viewed, not just taken.
+Keep the locks in tokens, `DESIGN.md` or agent instructions so every session starts from them. Give the agent real references when a layout choice is open ([reference-research](../reference-research/) section 7 for award references). Require 1440/390/360 screenshots viewed, not just taken.
 
 ```
 Anti-slop pass - {page} - {date}
@@ -1474,211 +1674,6 @@ the landing pages that link into these screens.
   `build-spec-and-storyboard` (PRE-BUILD-MAP), `WORKFLOW.md` Phase 6 QA gates.
 
 
-======== skills/asset-sources-and-licence-check/SKILL.md ========
-
----
-name: asset-sources-and-licence-check
-description: Where to get real, free photos, textures, HDRIs and 3D models for premium sites (Wikimedia Commons, Poly Haven, ambientCG, Smithsonian Open Access, Sketchfab with licence filters, Openverse, Pexels and Unsplash), how to prove an asset's licence before it touches the repo, and what each licence means for the repo's credit gate. Each source row records when its terms were last read. Includes scripts/licence-probe.mjs, which reads the licence from Commons, Poly Haven and ambientCG's own APIs and prints a credit.json draft.
-when_to_use: before downloading any photo, texture, HDRI, model, video or font; when a client sends "an image from Google"; when tools/credits-check.mjs fails; when filling the assets table of a site spec (build-spec-and-storyboard)
-license: MIT (text and code). Licence facts are summarised from each source's own licence page, listed under Sources.
-version: 2.0.0
----
-
-# Asset sources and licence check
-
-> **Ownership:** this skill owns *where to get an asset*: the source table with each source's terms, the licence-to-gate table and the probe scripts. [imagery-assets-licensing](../imagery-assets-licensing/) owns what the page needs and how assets are treated: rules, the `credit.json` format, on-page credit (CC BY text), grading, crops, knockouts, video.
-
-Real photos and real models are what make a concept read as a real product. They are also the easiest way to get a
-client a takedown letter. This skill is the short path: **find it on a source with a clear licence, prove the licence
-on the asset's own page, write the credit file, show the credit where the licence asks for it.** Nothing goes into
-`site/` or `skills/` without passing `node tools/credits-check.mjs`.
-
-Two rules sit above everything here:
-
-1. **No AI-generated images, ever** (not even as a placeholder). If no real photo exists, build the thing, use a CC0 model, or design around it with type and colour (section 8).
-2. **Unclear means skip.** If you cannot point at the licence line on the asset's own page, you do not have a licence.
-
----
-
-## 1. Where to look, by asset type
-
-Start with the narrowest, clearest licence: CC0 first, then CC BY, then platform licences that need a per-photo check.
-"Checked" means the source's own terms page was read on 8 Dec 2026 (URL in the last column); rows marked **verify before
-use** could not be confirmed that day, so read the page before relying on them.
-
-| Need | Source | Terms (what the page said) | Checked 8 Dec 2026 |
-|---|---|---|---|
-| HDRI, PBR textures, models | [Poly Haven](https://polyhaven.com/) | all assets CC0, credit appreciated not required. Pick 1k/2k for web | yes: polyhaven.com/license |
-| PBR textures | [ambientCG](https://ambientcg.com/list) | all assets CC0; ids like `Marble012`; take 1K or 2K JPG | yes: ambientcg.com/license |
-| Simple 3D models | [Kenney](https://kenney.nl/assets) | game assets CC0 (needs a material pass to look premium) | yes: kenney.nl/support |
-| Simple 3D models | [Quaternius](https://quaternius.com/) | CC0 as listed on each pack | **verify before use** |
-| Specific 3D objects | [Sketchfab](https://sketchfab.com/search?features=downloadable&type=models) | per model. Site terms distinguish "Standard" and "Editorial" licences; Editorial bars commercial or promotional use. Only CC0 and CC BY pass the gate; CC BY-SA review; ND, NC, Standard, Editorial skip | terms page yes: sketchfab.com/licenses. The per-model CC filter and download login **verify before use** |
-| Photos of real things | [Wikimedia Commons](https://commons.wikimedia.org/) | free content only, but each file page lists its own licence and any non-copyright restrictions (people, trademarks). Read the box per file | yes: commons.wikimedia.org/wiki/Commons:Licensing |
-| Museum objects, specimens | [Smithsonian Open Access](https://www.si.edu/openaccess) | page says millions of items can be reused without asking; whether an item is CC0 is shown on the item | partly: si.edu/openaccess. Per-item CC0 mark and API key **verify before use** |
-| Search across CC sources | [Openverse](https://openverse.org/) | it does not verify licences or attribution; always open the original page | yes: openverse.org/about |
-| Mood and lifestyle photos | [Unsplash](https://unsplash.com/) | free commercial use, no permission or credit needed; not allowed: selling unmodified images, building a competing service. Terms do not cover trademarks or recognisable people; gate wants `"verified": true` | yes: unsplash.com/license. Unsplash+ paid tier not on that page: **verify before use** |
-| Mood and lifestyle photos | [Pexels](https://www.pexels.com/) | free use, no credit required; not allowed: identifiable people in a bad light, unaltered resale, implying endorsement, use as a trade mark | yes: pexels.com/license |
-| Space imagery | [NASA Image Library](https://images.nasa.gov/) | content generally not copyrighted in the US; insignia, logotype and identifiers are not public domain; third-party images are marked; NASA to be acknowledged. Record as `Public domain (NASA)` | yes: nasa.gov/nasa-brand-center/images-and-media |
-| Fonts | [Google Fonts](https://fonts.google.com/) | mostly SIL OFL 1.1; check each family. Fontshare's ITF Free Font License is a review licence in the gate | **verify before use** |
-
-Search tips:
-- Commons: search in English and the object's home language, open a good hit's **category** page, add `filetype:bitmap`; under 1600 px wide is too small for a desktop hero.
-- Sketchfab: Downloadable, then Licence; use a narrow query ("brass desk lamp"). The filter is a hint, the model page is the proof.
-- Poly Haven and ambientCG ids are stable: put the id in the spec.
-- A product that does not exist (every concept): build it in 3D and photograph the *context* from CC0 sources (section 8).
-
-## 2. What each licence lets you do
-
-| Licence | Commercial client site | Must credit | Can modify | Repo gate |
-|---|---|---|---|---|
-| CC0 1.0 | yes | no (we credit anyway) | yes | PASS |
-| CC BY 4.0 / 3.0 / 2.0 | yes | yes, visibly, with title, author, source, licence; say if you changed it | yes | PASS, plus visible-attribution check |
-| CC BY-SA | yes, but your adapted asset must carry CC BY-SA too | yes | yes, under the same licence | REVIEW (fails unless `--allow-flagged`) |
-| CC BY-ND | only unmodified; a crop or recolour can count as a modification | yes | no | FAIL |
-| CC BY-NC | no: a client site and a studio portfolio are commercial | yes | yes | FAIL |
-| Public domain (USDA, NASA, Smithsonian, USFWS, NPS, author release) | yes | no (we credit anyway) | yes | PASS when written exactly as the gate spells it |
-| Unsplash / Pexels licence | yes, not as a bare resale or stock-competitor use | no (we credit anyway) | yes | PASS only with `"verified": true` |
-| SIL OFL 1.1 (fonts) | yes | keep the licence with the font files | yes, rename if modified | PASS |
-| "Free for personal use", "Royalty free" with no licence text, Pinterest, Google Images, Behance shots | no | n/a | n/a | FAIL: skip |
-
-"Commercial" in plain words: if the page helps anyone make money (a client's site, the owner's portfolio), it is commercial. NC licences are out for all of it.
-
-## 3. How to verify a licence (5 minutes per asset, written down)
-
-Do this **before** the download, and save what you saw.
-
-1. **Open the asset's own page**, not a search result or a blog that embedded it. For Commons, the `File:` page; for
-   Sketchfab, the model page; for Unsplash, the photo page.
-2. **Read the licence where the asset lives.** Commons: the licence box under "Licensing". Sketchfab: the licence line
-   under the description. Poly Haven and ambientCG: the site licence covers every asset (CC0).
-3. **Check the author really is the author.** On Commons, "own work" by an uploader who also uploaded film stills or
-   magazine scans is a red flag. A Flickr import shows the Flickr review template; that is good.
-4. **Look for extra restrictions.** Commons templates for personality rights, trademarks, or freedom-of-panorama notes;
-   Smithsonian items without the CC0 mark; Unsplash photos with a visible brand front and centre.
-5. **Run the probe** where an API exists, so the credit file is copied, not typed:
-
-```bash
-node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs \
-  "https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg"
-# -> prints a credit.json draft; stderr says: licence: CC BY 2.0 -> ON the allow-list, attribution required
-node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs https://polyhaven.com/a/studio_small_09 \
-  --write ./studio_small_09_1k.hdr
-# -> writes studio_small_09_1k.hdr.credit.json (author Sergej Majboroda, CC0 1.0)
-```
-
-   Exit code 0 = on the allow-list, 2 = needs review or no API (Sketchfab, Unsplash, Pexels: it prints the manual
-   checklist), 1 = error (no such file, network).
-6. **Public domain on Commons** comes back as "Public domain (check which...)" on purpose: the gate only accepts the
-   named kinds (`Public domain (USDA)`, `(NASA)`, `(Smithsonian)`, `(USFWS)`, `(NPS)`, `(author release)`). Read the template on the page
-   (for example PD-USGov-USDA-ARS or PD-self) and write the matching words.
-7. **Write the date** you checked into `downloaded`. Licences can change later; what counts is what the page said
-   when you took it.
-
-Tested 8 Dec 2026: the probe returned CC0 1.0 (author Sergej Majboroda, exit 0) for Poly Haven `studio_small_09`; `commons-search.mjs "neapolitan pizza" --min 1600` kept 26 of 40 hits. The Commons probe, ambientCG, and the exit-1 case were tested earlier and not re-run on 8 Dec.
-
-## 4. Common mistakes and the fix
-
-| Mistake | What happens | Fix |
-|---|---|---|
-| Took a "free" image from Google Images or Pinterest | no licence at all; a client can get a takedown or an invoice | find the original source; if none, skip |
-| Trusted Openverse/Sketchfab search filters | the filter was stale or the model was re-licensed | the asset's own page is the proof; screenshot the licence line |
-| CC BY photo with the credit only in `credits.json` | gate FAIL: "CC BY attribution not visible" | add the visible TASL line on the page |
-| Licence typed as `CC-BY 4.0` or `CC BY 4` | gate FAIL: not on the allow-list | copy the spelling from the probe output |
-| A crop of a CC BY-ND photo | modification of a no-derivatives work | pick another photo |
-| A Sketchfab model under "Standard" licence used in a public repo | paid licences rarely allow redistribution of the file | buy only for client sites where the file stays private, or use CC0/CC BY |
-| Unsplash photo of a person used in an ad-like hero | personality rights can still apply | choose shots without recognisable faces, or get a release |
-| A Commons "public domain" photo credited as just "Public domain" | gate FAIL | read the PD template and write `Public domain (author release)` etc. |
-| A client sends a reference image (magazine, competitor site) | it is a style reference, not an asset | never ship it; `"licence": "Reference only"` lives in `credits.json` only |
-| Placeholder needed | an AI image would ship | a flat colour block with the asset id written on it |
-
-## 5. Source by source: the fastest path
-
-### Wikimedia Commons (photos of real things)
-
-```bash
-node skills/asset-sources-and-licence-check/scripts/commons-search.mjs "neapolitan pizza" --min 1600
-#  3024x3024  CC BY 2.0   Bex Walton from London, England   https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg
-#  2252x1756  Public domain  [PD: name the kind] Stevemconst61   https://commons.wikimedia.org/wiki/File:Neapolitan_pizza.jpg
-#  ... 26 of 40 hits shown (min width 1600px, gate-passing licences only)
-```
-
-- The search reads Commons' own API (`generator=search` in the File namespace, `filetype:bitmap`) and keeps only files
-  at least `--min` px wide whose licence passes the gate. `--all` also shows CC BY-SA ([REVIEW]) and failing licences.
-- Pick 3-5 candidates, open each page, look at the photo at 100 %: focus, noise, white balance, whether the light
-  direction matches your other assets. A sharp 2000 px photo beats a soft 6000 px one.
-- Then `licence-probe.mjs <File: URL> --write <asset>` for the one you keep.
-- Download the original from the "Original file" link (the probe prints it). Never save the page preview.
-
-### Poly Haven (HDRIs, textures, models; all CC0)
-
-```bash
-curl -s https://api.polyhaven.com/files/studio_small_09 | jq -r '.hdri["1k"].hdr.url'
-# https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr   (1.6 MB)
-curl -sLo ./studio_small_09_1k.hdr "$(curl -s https://api.polyhaven.com/files/studio_small_09 | jq -r '.hdri["1k"].hdr.url')"
-node skills/asset-sources-and-licence-check/scripts/licence-probe.mjs https://polyhaven.com/a/studio_small_09 \
-  --write ./studio_small_09_1k.hdr
-```
-
-- `api.polyhaven.com/info/<id>` gives the name, authors and type; `api.polyhaven.com/files/<id>` gives a download URL
-  per resolution and format.
-- Web sizes: HDRI 1k for lighting and soft reflections, 2k only when a polished surface reflects it in a close-up.
-  Textures 1k (phone and most desktop), 2k for a surface that fills the screen.
-- Credit the named author (the probe reads it from the API), even though CC0 does not ask for it.
-
-### ambientCG (PBR textures; all CC0)
-
-- Asset ids are stable (`Marble012`, `Wood066`, `Metal034`, `Paper002`, `Fabric026`); the page is
-  `https://ambientcg.com/view?id=<id>`.
-- Download the `1K-JPG` or `2K-JPG` zip, keep only the maps you use (colour, normal, roughness; skip displacement for
-  the web), convert to WebP or KTX2.
-- Re-tint into your palette instead of hunting for "the right colour" marble: one build converted Marble012 to luminance
-  and tinted it warm (Lab a* +1.5, b* +7.5) so it would not read lavender next to tomato red.
-
-### Smithsonian Open Access (museum objects, specimens)
-
-- (API details: verify before use.) Search on si.edu/openaccess and filter to CC0, or use the API (`api.si.edu/openaccess/api/v1.0/search?q=...&api_key=KEY`,
-  free key from api.data.gov).
-- In the API record, use only items whose usage says CC0 (`content.descriptiveNonRepeating.metadata_usage.access`).
-  Many items are shown but not CC0.
-- Credit as `Public domain (Smithsonian)` only when the record says CC0 or public domain; otherwise skip.
-
-### Sketchfab (specific 3D models)
-
-1. Search with Downloadable on and a narrow query; open the model page.
-2. Read the licence under the description. CC0 or CC BY 4.0: continue. CC BY-SA: only after review. Anything else: skip.
-3. Check the triangle count and textures on the page: under ~100k triangles and 2k textures is a web-sized start.
-4. Download glTF/GLB (a login may be required: verify before use), optimise ([`model-optimisation-phone`](../model-optimisation-phone/)), and
-   write the credit by hand with the exact model URL; the probe prints the manual checklist for Sketchfab.
-5. CC BY: the author's name and "CC BY 4.0" go on the page that shows the model (the gate checks it).
-
-## 6. Workflow for one site
-
-1. Spec assets table: `id | URL | use | licence | status` (candidate, verified, downloaded, credited), see [`build-spec-and-storyboard`](../build-spec-and-storyboard/).
-2. Verify and probe before downloading; keep the original and probe output in `work/<project>/src/`.
-3. Optimise into `site/...` ([`performance-desktop-max-and-mobile`](../performance-desktop-max-and-mobile/)).
-4. Write the credit file and the visible CC BY line ([`imagery-assets-licensing`](../imagery-assets-licensing/) section 4).
-5. `node tools/credits-check.mjs` must print `"fail": 0`; commit only then.
-
-## 7. Checklist
-
-- [ ] asset traced to its own page; licence read there; date written
-- [ ] licence on the allow-list, spelled exactly; Unsplash/Pexels `"verified": true` only after the photo page was read
-- [ ] no NC, ND, Standard/Editorial, "personal use", Google/Pinterest images, AI images
-- [ ] `node tools/credits-check.mjs` -> `"fail": 0`; `CREDITS.md` rebuilt (`node tools/credits-build.mjs`)
-
-## 8. When the right asset does not exist
-
-Build it (three.js primitives, CC0 textures and HDRI) or use a CC0 model as a base; photograph context, not the product; or design around it with type. Never an AI image, a redraw of someone's product photo, or a screenshot of another brand's site. Worked example: [`build-spec-and-storyboard`](../build-spec-and-storyboard/).
-
-## Files
-
-`scripts/commons-search.mjs` (Commons search filtered to gate-passing licences and a minimum width; `--all` also shows review and failing licences), `scripts/licence-probe.mjs` (licence plus credit draft from Commons, Poly Haven and ambientCG APIs; manual checklist for other hosts; Node 22+, exit 0 / 2 / 1). The gate: `tools/credits-check.mjs`.
-
-## Sources
-
-Terms pages read 8 Dec 2026: polyhaven.com/license, ambientcg.com/license, kenney.nl/support, sketchfab.com/licenses, commons.wikimedia.org/wiki/Commons:Licensing, si.edu/openaccess, openverse.org/about, unsplash.com/license, pexels.com/license, nasa.gov/nasa-brand-center/images-and-media. Creative Commons deeds and TASL practice: creativecommons.org/licenses, wiki.creativecommons.org/wiki/Recommended_practices_for_attribution. APIs: api.polyhaven.com, ambientcg.com/api/v2/full_json, mediawiki.org/wiki/API:Imageinfo. The repo's gate: `tools/credits-check.mjs`.
-
-
 ======== skills/award-site-teardown-method/SKILL.md ========
 
 ---
@@ -1691,7 +1686,7 @@ version: 2.0.0
 
 # Award-site teardown method
 
-> Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one route for a new project. Choosing and logging references lives in `reference-research` and `award-winning-reference-research`; this skill is the study of one chosen site.
+> Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one route for a new project. Choosing and logging references lives in `reference-research` (section 7 for award references); this skill is the study of one chosen site.
 
 Measure what is there, judge why it works, take the technique, leave everything that belongs to them. A teardown that
 ends in "it has nice 3D" is wasted; one that ends in "calm product-first grid, one lime accent, 3D viewer only on
@@ -1840,117 +1835,6 @@ Reference idea shape: "an object assembled by scroll". Client: an ADVANCED-tier 
 - Floema, https://floema.com/en (Site of the Day 13 May 2026, jury 7.65, verified 8 Dec 2026 with `award-refs.mjs verify`; coverage in `docs/featured-site-coverage/awwwards-sotd/floema/COVERAGE.md`), measured 8 Dec 2026; inspiration only.
 
 
-======== skills/award-winning-reference-research/SKILL.md ========
-
----
-name: award-winning-reference-research
-description: Collect and verify award-winning website references from the top award galleries - Awwwards first, then FWA, CSS Design Awards and the Webby Awards, with curated galleries labelled as curated (never "award-winning") - plus Pinterest for visual web-design references. Every award claim must be verified on the gallery's own award page or feed with the date checked; thumbnails, footer badges and search snippets never count as proof. Includes scripts/award-refs.mjs (collect winners lists, verify one site's award and jury scores) and scripts/pin-log.mjs (log Pinterest references: cover seen vs pin page opened).
-when_to_use: before designing any site ("take references from Pinterest and award-winning sites", "use the best award websites as reference"), step 5 of the premium-website-playbook, when a reference list must only contain verified winners, when judging whether a site really won something
-license: MIT (text and code). Sources credited in CREDITS.md.
-version: 1.3.0
----
-
-# Award-winning reference research
-
-Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
-
-**A reference is only as good as its proof.** "Award-winning" is a claim to verify, not a look. A gallery thumbnail, a badge the site drew on itself, or a search snippet is not proof. Proof is the gallery's own award page or feed, opened and read, with the date you checked.
-
-```
-pick sources from the ladder -> award-refs.mjs collect (winners lists, dated)
-  -> choose 3-5 that fit THIS project -> award-refs.mjs verify <site> (award + jury scores + live URL)
-  -> Pinterest for layout / type / motion ideas (pin-log.mjs)
-  -> hand the shortlist to award-site-teardown-method
-  -> take structure / rhythm / choreography; never content
-```
-
-## 1. The source ladder
-
-| # | Source | What it gives | How to verify | Scriptable |
-|---|---|---|---|---|
-| 1 | **Awwwards** (awwwards.com) | Site of the Day / Month / Year, jury scores (Design 40, Usability 30, Creativity 20, Content 10), tech tags | The site's `/sites/<slug>` page: title carries the award mark, the jury box carries the scores | yes: `collect --source awwwards`, `verify` (tested 8 Dec 2026, rule 7) |
-| 2 | **The FWA** (thefwa.com) | FWA of the Day / Month / Year | Winners feed (`/feed/winners.xml`) and the winner's `/w/<slug>` page | `collect --source fwa` (tested 8 Dec: 44 candidates) |
-| 3 | **CSS Design Awards** (cssdesignawards.com) | Website of the Day, scored UI / UX / Innovation | The site's award page with its three scores | often blocks scripts: collect in the browser, record what you saw |
-| 4 | **Webby Awards** (winners.webbyawards.com) | Websites and mobile sites winners | The winner's page naming year and category | JS app: verify in the browser |
-| 5 | **Curated, NOT awards**: siteinspire, Land-book, Lapa Ninja, Minimal Gallery | Calm, filtered references | Their listing is the whole claim | label every entry `curated` |
-| 6 | **Pinterest** | Widest visual net for layout, type, motion ideas | A pin is never an award claim | `pin-log.mjs` |
-
-Rules:
-
-1. Award claims come from the gallery's own page or feed, opened and read the day you use them. Record the URL and check date.
-2. Thumbnails, self-drawn badges, footers and snippets are leads. A site saying "Awwwards SOTD" in its footer is confirmed only when its Awwwards page says so.
-3. A source that is down is down. Record `unavailable` with the HTTP status and time; never substitute a similar site or fabricate entries. If the script gets a non-200, verify in the browser and record what you saw.
-4. "Curated" is not "award-winning". Never mix curated entries into the award tier.
-5. Scores are quoted, not invented. No number on the page, no number in the entry.
-6. `collect` output is listing candidates. A claim stands only after `verify` passes for that site. The script fails closed (validates URLs and redirects before fetching, needs the exact title mark plus the jury box); its exit codes and statuses are in the header of `scripts/award-refs.mjs` and covered by `tests/award-refs*.test.mjs`.
-7. The scripts identify themselves honestly (`award-refs/1.2 ...`), never as a browser. On 8 Dec 2026 a spoofed mixed browser UA string got HTTP 403 from Awwwards while the honest tool UA got 200; keep it that way.
-
-## 2. Choosing the 3-5 references for a project
-
-1. 3-5 per project. More becomes a mood board.
-2. Awwwards first: at least one current Site of the Day and one Month or Year winner.
-3. At least two from outside the client's industry; the unexpected idea comes from there.
-4. Not three from the same agency.
-5. Match the tier: for a NORMAL site, study well-made simple winners too.
-6. Still live, opens in a normal browser, works on a phone. `verify` prints the live URL it found; a dead winner is history, not a reference.
-7. Relevance beats fame.
-
-## 3. Scripts
-
-Node >= 22, no dependencies. Both write dated, source-stamped files for the project notes.
-
-```bash
-node skills/award-winning-reference-research/scripts/award-refs.mjs collect --out work/references
-node skills/award-winning-reference-research/scripts/award-refs.mjs verify https://www.awwwards.com/sites/floema
-node skills/award-winning-reference-research/scripts/award-refs.mjs verify <url> --json
-node skills/award-winning-reference-research/scripts/pin-log.mjs add https://www.pinterest.com/pin/<id>/ --out work/references --note "sticky chapter nav"
-node skills/award-winning-reference-research/scripts/pin-log.mjs list --out work/references
-```
-
-One request at a time, a delay between pages (`--delay`, default 1500 ms), no crawling. If a gallery rate-limits or blocks you, stop and use the browser.
-
-## 4. Pinterest for website references (the honest half)
-
-Pinterest is where the volume is; honesty about what you saw is what keeps it useful.
-
-1. Search per design need, not per vibe: "awwwards winning website design", "landing page design inspiration",
-   "website hero section design", "web design typography layout", "<industry> website design". Save nothing, follow
-   nothing; you are mining, not socialising.
-2. **`reviewed: cover-only` means the cover thumbnail was seen and the pin page was not opened.** Say that wherever
-   you give a count. Open the pin page (and the outbound site) for the ones that make the shortlist; upgrade the log
-   entry to `pin-page`.
-3. Learn layout, type scale, colour relationships, spacing rhythm and composition. **Never download or reuse the
-   pin's images, logos, fonts or illustrations** - that content belongs to someone (see
-   `asset-sources-and-licence-check`: unclear licence means skip).
-4. Palette caution: skip pins whose look is purple / violet / blue neon / cyan glow as palette references - learn
-   the layout, never the palette (per `colour-systems`).
-5. A pin is never "award-winning" evidence, even when its title says so. Verify any award claim on the gallery.
-
-Query table (search the need, not the vibe; run 2-3 queries, open the best 3-5 pins, log each one kept; add `"<industry> website design"` to narrow):
-
-| Design need | Search terms | What to look for |
-|---|---|---|
-| Product hero | `product hero section design`, `ecommerce product page design` | Giant type behind product, variant switch, one CTA |
-| App/product page | `app landing page design`, `saas landing page ui` | Title, key fact, CTA hierarchy; card discipline |
-| Floating glass cards | `glassmorphism ui design`, `dashboard ui design` | Blur, hairline border, soft shadow; one idea per card |
-| Bento features | `bento grid ui design`, `feature section web design` | Asymmetric grid, one accent card, rhythm |
-| Pricing | `pricing page design`, `saas pricing ui` | One highlighted tier, numerals, specific CTA labels |
-| Typography/layout | `editorial web design`, `swiss typography website` | Type scale, tracking, whitespace |
-| Colour | `one color website design`, `brand color palette design` | One saturated colour per screen, neutrals doing the rest |
-| Motion | `scroll animation website`, `micro interaction ui` | What moves, how, triggered by what |
-| Navigation | `website navigation design`, `mobile bottom navigation` | Rail or pill nav, clear current state |
-| Social proof | `testimonial section design`, `stats section web design` | Real numbers only, logo row placement |
-
-6. Credit what taught you: when a technique clearly comes from one pin or designer, name them in `CREDITS.md` as inspiration. Credit is honesty, not permission to copy.
-7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (house rule). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
-
-## 5. From reference to build
-
-The shortlist feeds `award-site-teardown-method`: one `teardown.mjs` run per site, then the playbook route. Take structure, rhythm, hierarchy, choreography, a measured technique. Never take logo, brand, copy, photos, illustrations, models, fonts or code without a licence. The result must read as designed, not collected.
-
-Worked example: `examples/verified/` holds two cards from `verify` run 8 Dec 2026 (floema: Site of the Day, jury 7.65; continuance: Site of the Day, jury 7.47), each with the gallery URL, award mark evidence, jury score, live URL and check time. Pool to pick from: [`docs/taste-profile/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) and [`docs/featured-site-coverage/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/featured-site-coverage/INDEX.md).
-
-
 ======== skills/backend-security-gate/SKILL.md ========
 
 ---
@@ -2059,7 +1943,7 @@ The full tokenized spec is complete before any build code; only the styling deci
 
 **Write these into sections 1 and 2 of every spec** (the lint cannot catch a missing idea): the one-sentence concept, the signature moment, the cut list, the palette sentence, the performance budget (target devices, frame rate, payload, the one interaction that must never stutter), and the one-clock motion setup (smooth scroll driven from the same ticker as the tweens and shader uniforms).
 
-House rules the lint enforces: no `#000000`, no purple or violet hue (255-320 deg), no decorative gradients, no lorem ipsum, no fake social proof, assets with URL and licence, 4-8 storyboard frames, 3+ sections with desktop and phone positions. Colours from [`colour-systems`](../colour-systems/), type from [`typography-premium`](../typography-premium/), spacing from [`layout-grid-spacing`](../layout-grid-spacing/), motion from [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/), licences from [`asset-sources-and-licence-check`](../asset-sources-and-licence-check/). Phone is recomposed, not shrunk ([`responsive-phone-pc-parity`](../responsive-phone-pc-parity/)).
+House rules the lint enforces: no `#000000`, no purple or violet hue (255-320 deg), no decorative gradients, no lorem ipsum, no fake social proof, assets with URL and licence, 4-8 storyboard frames, 3+ sections with desktop and phone positions. Colours from [`colour-systems`](../colour-systems/), type from [`typography-premium`](../typography-premium/), spacing from [`layout-grid-spacing`](../layout-grid-spacing/), motion from [`motion-and-scroll-storytelling`](../motion-and-scroll-storytelling/), licences from [`imagery-assets-licensing`](../imagery-assets-licensing/) section 2. Phone is recomposed, not shrunk ([`responsive-phone-pc-parity`](../responsive-phone-pc-parity/)).
 
 For other work the ten sections stay and the content changes: a small-business site treats the hero photo and main CTA as the hero element; a configurator lists every layer, drag rule and order state ([`interactive-product-configurator`](../interactive-product-configurator/)); a logo reveal or reel lists output formats and a timeline in seconds; a redesign adds a "before" section with measured weight, LCP and CLS.
 
@@ -2132,22 +2016,22 @@ Nothing is built until the owner (concept) or client says yes to the storyboard.
 ## Sources
 
 - WCAG 2.2 contrast thresholds (4.5:1 body, 3:1 large text and graphics): https://www.w3.org/TR/WCAG22/.
-- Licences as checked in `asset-sources-and-licence-check` (Poly Haven and ambientCG CC0; Google Fonts OFL).
+- Licences as checked in `imagery-assets-licensing` section 2 (Poly Haven and ambientCG CC0; Google Fonts OFL).
 
 
 ======== skills/client-delivery-kit/SKILL.md ========
 
 ---
 name: client-delivery-kit
-description: The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (websites from $300, custom-quoted, up to $10k for a full scroll story; tier contents, payment split and revision counts are fill-in templates the owner confirms before first use), a stage-by-stage timeline, the revision policy, message templates for quote, approval and launch, and the handover checklist (domain, hosting, credentials, credits, analytics, Search Console). Pairs with client-site-delivery-workflow, which covers the build process itself.
-when_to_use: a lead says "interested" or "how much"; before quoting; before starting a client build; at launch; at handover; when a client asks for "one more change"
+description: The ready-to-send paperwork for selling and delivering a website to a real client - the brief form (questions to send before quoting), the price tiers (websites from $300, custom-quoted, up to $10k for a full scroll story; tier contents, payment split and revision counts are fill-in templates the owner confirms before first use), a stage-by-stage timeline, the revision policy, message templates for quote, approval and launch, and the handover checklist (domain, hosting, credentials, credits, analytics, Search Console). Also packaging a kit / zip / PDF / skill folder for a person who will run it (the kit-packaging-and-handoff method, merged here in A593): nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact, with the complete handoff checklist template. Pairs with client-site-delivery-workflow, which covers the build process itself.
+when_to_use: a lead says "interested" or "how much"; before quoting; before starting a client build; at launch; at handover; when a client asks for "one more change"; building or "slimming" any downloadable kit, zip, PDF guide or skill folder; before saying a kit is done; handing a finished build to a client or another agent
 license: MIT (text). Prices and tier contents belong to Zyqor Studio.
 version: 2.0.0
 ---
 
 # Client delivery kit
 
-> **Which skill when:** the paperwork we send the client lives here. The end-to-end build-and-ship process is [client-site-delivery-workflow](../client-site-delivery-workflow/); packaging a kit / zip / PDF for another AI agent is [kit-packaging-and-handoff](../kit-packaging-and-handoff/). Three different jobs, three skills.
+> **Which skill when:** the paperwork we send the client lives here, and so does packaging a kit / zip / PDF / skill folder for another person or agent (section J, merged from kit-packaging-and-handoff in A593). The end-to-end build-and-ship process is [client-site-delivery-workflow](../client-site-delivery-workflow/). Two different jobs, two skills.
 
 ## Studio facts (use these exactly — never placeholders)
 
@@ -2469,6 +2353,23 @@ Zyqor Studio · Sujon Hoque · zyqorbusiness@gmail.com · Instagram @yoo_zyqor
 - Keep a short record per client: domain, host, renewal dates, what was delivered, open questions. When they call in a
   year, you know everything in a minute.
 
+## J. Kit packaging and handoff (merged from kit-packaging-and-handoff, A593)
+
+Package a kit / zip / PDF / skill folder for a person who will run it — nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact.
+
+### Four rules
+
+1. **Clean-unzip test, every time**, in a fresh directory: `--help` on every script, a dry run of the main builder, the QC gate on the demo spec, `check` on every shipped data folder, `bash -n` on shell scripts, `pip install --dry-run -r requirements.txt`, a real run of any downloader, `grep -rI '/home/'` on shipped scripts. Fix what breaks.
+2. **Box-only scripts say so** on line 1 and exit with a clear code and message elsewhere, not a silent failure in a stranger's folder.
+3. **Exact claims.** "Reviewed", "viewed", "live" each get their real meaning in one sentence (cover seen, audio not heard; 2 fps sample, 60 fps measured; 66 of 66 links 200, pins only sampled). Never "all links work" without a check.
+4. **Render and look at the PDF pages** (pdftoppm at low dpi, montage): overflow, tiny text and bad colours show up there. Fonts embedded.
+
+Also: heavy media (frames, audio, video) is regenerated by scripts, not zipped. State a size budget up front and report the real size. Never put passwords in a handoff; accounts are listed by login email only. Never deploy without the owner's explicit say-so ([owner-rules](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/owner-rules.md) section 10).
+
+### The checklist
+
+Copy [`templates/handoff-checklist.md`](templates/handoff-checklist.md) into the project and fill every line. A box that does not apply gets `N/A - {reason}`, never a blank; do not say "done" while a box is empty. Blocks: A files, B rules coverage, C credits and licences, D clean-unzip run test, E deploy or install notes, F receiver instructions and the report of what was NOT verified. For the website process around it see [client-site-delivery-workflow](../client-site-delivery-workflow/) and [imagery-assets-licensing](../imagery-assets-licensing/). Section E above is the client-facing subset of the same handover; the template is the complete fill-in version — fill the template, send the client the section E summary.
+
 ## Common mistakes and the fix
 
 | Mistake | What it causes | Fix |
@@ -2485,6 +2386,7 @@ Zyqor Studio · Sujon Hoque · zyqorbusiness@gmail.com · Instagram @yoo_zyqor
 ## Files
 
 - `templates/brief-form.md`: the full brief form, printable, for a call or to send as a file.
+- `templates/handoff-checklist.md`: the complete fill-in handoff checklist (section J), usable as-is.
 
 ## Owner confirmation checklist (do once, then delete this section)
 
@@ -2527,7 +2429,7 @@ version: 2.0.0
 
 # Client site delivery workflow
 
-A premium site can still be a bad delivery: built before the scope was agreed, launched with a placeholder in the footer, hosted on the studio's account so the client cannot touch it, or handed over with no record of which photos need credit. This skill is the order of operations that prevents all four. Every stage ends with **evidence**, not a feeling. Packaging a kit, zip or PDF for another agent is [kit-packaging-and-handoff](../kit-packaging-and-handoff/).
+A premium site can still be a bad delivery: built before the scope was agreed, launched with a placeholder in the footer, hosted on the studio's account so the client cannot touch it, or handed over with no record of which photos need credit. This skill is the order of operations that prevents all four. Every stage ends with **evidence**, not a feeling. Packaging a kit, zip or PDF for another agent is [client-delivery-kit](../client-delivery-kit/) section J (merged from kit-packaging-and-handoff, A593).
 
 Studio name, owner, contact details and the public pricing line live in [`docs/owner-rules.md`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/owner-rules.md) section 13. Use them exactly and never invent a contact detail, testimonial, client name or result.
 
@@ -3398,15 +3300,15 @@ What this prevents: editing the font size on a hunch (ungrounded), declaring don
 
 ---
 name: imagery-assets-licensing
-description: Finding, licensing, crediting and treating real images, video, 3D, icons, fonts and animations for premium websites - the "unclear means skip" rule, the credit file format and on-page credit the repo's gate reads, photo direction and consistent grading in the site's palette, crops for desktop and portrait, knockouts that keep contact shadows, own renders instead of AI images, icon and Lottie rules, and what never goes on a page (AI mentions, brand logos, recognisable people without release). Scripts write and validate credit files and cut product knockouts.
-when_to_use: "find images for the site", "is this free to use", "credit / attribution", "licence", "stock photo", "hero photo", "make the photos look consistent", "remove background", "icons", "Lottie animation", any time an outside asset is added to a page
+description: Finding, licensing, crediting and treating real images, video, 3D, icons, fonts and animations for premium websites - where to get real, free photos, textures, HDRIs and 3D models (Wikimedia Commons, Poly Haven, ambientCG, Smithsonian Open Access, Sketchfab with licence filters, Openverse, Pexels and Unsplash), how to prove an asset's licence before it touches the repo, and what each licence means for the repo's credit gate, each source row recording when its terms were last read - the "unclear means skip" rule, the credit file format and on-page credit the repo's gate reads, photo direction and consistent grading in the site's palette, crops for desktop and portrait, knockouts that keep contact shadows, own renders instead of AI images, icon and Lottie rules, and what never goes on a page (AI mentions, brand logos, recognisable people without release). Scripts write and validate credit files, cut product knockouts, search Commons, and read licences from Commons, Poly Haven and ambientCG APIs (licence-probe.mjs prints a credit.json draft).
+when_to_use: "find images for the site", "is this free to use", "credit / attribution", "licence", "stock photo", "hero photo", "make the photos look consistent", "remove background", "icons", "Lottie animation", before downloading any photo, texture, HDRI, model, video or font, when a client sends "an image from Google", when tools/credits-check.mjs fails, when filling the assets table of a site spec, any time an outside asset is added to a page
 license: MIT (text and code). The demo's photos are CC0 (credited in CREDITS.md).
 version: 1.0.0
 ---
 
 # Imagery, assets and licensing
 
-> **Which skill when:** this one owns *what the page needs* and *how it is treated*: the rules, the credit file format and on-page credit, photo direction, grading, crops, knockouts, own renders, icons, video. [asset-sources-and-licence-check](../asset-sources-and-licence-check/) owns *where to get an asset*: the source table with each source's terms, the licence-to-gate table and the probe scripts.
+> **Ownership:** this skill owns the whole asset path: *where to get an asset* (the source table with each source's terms, the licence-to-gate table and the probe scripts, merged from asset-sources-and-licence-check in A595, section 2) and *what the page needs* and *how it is treated* (the rules, the credit file format and on-page credit, photo direction, grading, crops, knockouts, own renders, icons, video).
 
 Two of the studio's standing rules shape every asset decision:
 
@@ -3422,7 +3324,7 @@ what does the story need to SHOW? (section 1) -> source by type (2) -> read the 
 `scripts/credit.mjs` writes a credit file next to an asset (`new`) and validates every asset in a folder against the
 same rules as the repo's gate (`check`). `scripts/knockout.py` removes a flat background from a product shot by a
 border-connected flood fill, so same-coloured areas inside the object survive and the contact shadow stays.
-`examples/index.html` shows the treatments on two real CC0 photos.
+`scripts/commons-search.mjs` searches Commons filtered to gate-passing licences; `scripts/licence-probe.mjs` reads the licence from Commons, Poly Haven and ambientCG APIs and drafts the credit file. `examples/index.html` shows the treatments on two real CC0 photos.
 
 ---
 
@@ -3457,13 +3359,197 @@ fictional brand added in the layout, never "fake product" renders.
 
 ---
 
-## 2. Where assets come from
+## 2. Where assets come from (merged from asset-sources-and-licence-check, A595)
 
-Sources, each one's terms and the licence-to-gate table live in
-[asset-sources-and-licence-check](../asset-sources-and-licence-check/) (section 1 and 2), with `licence-probe.mjs` and
-`commons-search.mjs`. This skill takes over once an asset is chosen. **Never**: paid or Pro items, "free for personal
-use" assets on client work, images found through image search, assets from other agencies' sites, a GitHub repo with no
-licence file (all rights reserved), AI generators.
+Real photos and real models are what make a concept read as a real product. They are also the easiest way to get a
+client a takedown letter. This skill is the short path: **find it on a source with a clear licence, prove the licence
+on the asset's own page, write the credit file, show the credit where the licence asks for it.** Nothing goes into
+`site/` or `skills/` without passing `node tools/credits-check.mjs`.
+
+Two rules sit above everything here:
+
+1. **No AI-generated images, ever** (not even as a placeholder). If no real photo exists, build the thing, use a CC0 model, or design around it with type and colour (see "When the right asset does not exist" below).
+2. **Unclear means skip.** If you cannot point at the licence line on the asset's own page, you do not have a licence.
+
+### Where to look, by asset type
+
+Start with the narrowest, clearest licence: CC0 first, then CC BY, then platform licences that need a per-photo check.
+"Checked" means the source's own terms page was read on 8 Dec 2026 (URL in the last column); rows marked **verify before
+use** could not be confirmed that day, so read the page before relying on them.
+
+| Need | Source | Terms (what the page said) | Checked 8 Dec 2026 |
+|---|---|---|---|
+| HDRI, PBR textures, models | [Poly Haven](https://polyhaven.com/) | all assets CC0, credit appreciated not required. Pick 1k/2k for web | yes: polyhaven.com/license |
+| PBR textures | [ambientCG](https://ambientcg.com/list) | all assets CC0; ids like `Marble012`; take 1K or 2K JPG | yes: ambientcg.com/license |
+| Simple 3D models | [Kenney](https://kenney.nl/assets) | game assets CC0 (needs a material pass to look premium) | yes: kenney.nl/support |
+| Simple 3D models | [Quaternius](https://quaternius.com/) | CC0 as listed on each pack | **verify before use** |
+| Specific 3D objects | [Sketchfab](https://sketchfab.com/search?features=downloadable&type=models) | per model. Site terms distinguish "Standard" and "Editorial" licences; Editorial bars commercial or promotional use. Only CC0 and CC BY pass the gate; CC BY-SA review; ND, NC, Standard, Editorial skip | terms page yes: sketchfab.com/licenses. The per-model CC filter and download login **verify before use** |
+| Photos of real things | [Wikimedia Commons](https://commons.wikimedia.org/) | free content only, but each file page lists its own licence and any non-copyright restrictions (people, trademarks). Read the box per file | yes: commons.wikimedia.org/wiki/Commons:Licensing |
+| Museum objects, specimens | [Smithsonian Open Access](https://www.si.edu/openaccess) | page says millions of items can be reused without asking; whether an item is CC0 is shown on the item | partly: si.edu/openaccess. Per-item CC0 mark and API key **verify before use** |
+| Search across CC sources | [Openverse](https://openverse.org/) | it does not verify licences or attribution; always open the original page | yes: openverse.org/about |
+| Mood and lifestyle photos | [Unsplash](https://unsplash.com/) | free commercial use, no permission or credit needed; not allowed: selling unmodified images, building a competing service. Terms do not cover trademarks or recognisable people; gate wants `"verified": true` | yes: unsplash.com/license. Unsplash+ paid tier not on that page: **verify before use** |
+| Mood and lifestyle photos | [Pexels](https://www.pexels.com/) | free use, no credit required; not allowed: identifiable people in a bad light, unaltered resale, implying endorsement, use as a trade mark | yes: pexels.com/license |
+| Space imagery | [NASA Image Library](https://images.nasa.gov/) | content generally not copyrighted in the US; insignia, logotype and identifiers are not public domain; third-party images are marked; NASA to be acknowledged. Record as `Public domain (NASA)` | yes: nasa.gov/nasa-brand-center/images-and-media |
+| Fonts | [Google Fonts](https://fonts.google.com/) | mostly SIL OFL 1.1; check each family. Fontshare's ITF Free Font License is a review licence in the gate | **verify before use** |
+
+Search tips:
+- Commons: search in English and the object's home language, open a good hit's **category** page, add `filetype:bitmap`; under 1600 px wide is too small for a desktop hero.
+- Sketchfab: Downloadable, then Licence; use a narrow query ("brass desk lamp"). The filter is a hint, the model page is the proof.
+- Poly Haven and ambientCG ids are stable: put the id in the spec.
+- A product that does not exist (every concept): build it in 3D and photograph the *context* from CC0 sources (see "When the right asset does not exist" below).
+
+### What each licence lets you do
+
+| Licence | Commercial client site | Must credit | Can modify | Repo gate |
+|---|---|---|---|---|
+| CC0 1.0 | yes | no (we credit anyway) | yes | PASS |
+| CC BY 4.0 / 3.0 / 2.0 | yes | yes, visibly, with title, author, source, licence; say if you changed it | yes | PASS, plus visible-attribution check |
+| CC BY-SA | yes, but your adapted asset must carry CC BY-SA too | yes | yes, under the same licence | REVIEW (fails unless `--allow-flagged`) |
+| CC BY-ND | only unmodified; a crop or recolour can count as a modification | yes | no | FAIL |
+| CC BY-NC | no: a client site and a studio portfolio are commercial | yes | yes | FAIL |
+| Public domain (USDA, NASA, Smithsonian, USFWS, NPS, author release) | yes | no (we credit anyway) | yes | PASS when written exactly as the gate spells it |
+| Unsplash / Pexels licence | yes, not as a bare resale or stock-competitor use | no (we credit anyway) | yes | PASS only with `"verified": true` |
+| SIL OFL 1.1 (fonts) | yes | keep the licence with the font files | yes, rename if modified | PASS |
+| "Free for personal use", "Royalty free" with no licence text, Pinterest, Google Images, Behance shots | no | n/a | n/a | FAIL: skip |
+
+"Commercial" in plain words: if the page helps anyone make money (a client's site, the owner's portfolio), it is commercial. NC licences are out for all of it.
+
+### How to verify a licence (5 minutes per asset, written down)
+
+Do this **before** the download, and save what you saw.
+
+1. **Open the asset's own page**, not a search result or a blog that embedded it. For Commons, the `File:` page; for
+   Sketchfab, the model page; for Unsplash, the photo page.
+2. **Read the licence where the asset lives.** Commons: the licence box under "Licensing". Sketchfab: the licence line
+   under the description. Poly Haven and ambientCG: the site licence covers every asset (CC0).
+3. **Check the author really is the author.** On Commons, "own work" by an uploader who also uploaded film stills or
+   magazine scans is a red flag. A Flickr import shows the Flickr review template; that is good.
+4. **Look for extra restrictions.** Commons templates for personality rights, trademarks, or freedom-of-panorama notes;
+   Smithsonian items without the CC0 mark; Unsplash photos with a visible brand front and centre.
+5. **Run the probe** where an API exists, so the credit file is copied, not typed:
+
+```bash
+node skills/imagery-assets-licensing/scripts/licence-probe.mjs \
+  "https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg"
+# -> prints a credit.json draft; stderr says: licence: CC BY 2.0 -> ON the allow-list, attribution required
+node skills/imagery-assets-licensing/scripts/licence-probe.mjs https://polyhaven.com/a/studio_small_09 \
+  --write ./studio_small_09_1k.hdr
+# -> writes studio_small_09_1k.hdr.credit.json (author Sergej Majboroda, CC0 1.0)
+```
+
+   Exit code 0 = on the allow-list, 2 = needs review or no API (Sketchfab, Unsplash, Pexels: it prints the manual
+   checklist), 1 = error (no such file, network).
+6. **Public domain on Commons** comes back as "Public domain (check which...)" on purpose: the gate only accepts the
+   named kinds (`Public domain (USDA)`, `(NASA)`, `(Smithsonian)`, `(USFWS)`, `(NPS)`, `(author release)`). Read the template on the page
+   (for example PD-USGov-USDA-ARS or PD-self) and write the matching words.
+7. **Write the date** you checked into `downloaded`. Licences can change later; what counts is what the page said
+   when you took it.
+
+Tested 8 Dec 2026: the probe returned CC0 1.0 (author Sergej Majboroda, exit 0) for Poly Haven `studio_small_09`; `commons-search.mjs "neapolitan pizza" --min 1600` kept 26 of 40 hits. The Commons probe, ambientCG, and the exit-1 case were tested earlier and not re-run on 8 Dec.
+
+### Common mistakes and the fix
+
+| Mistake | What happens | Fix |
+|---|---|---|
+| Took a "free" image from Google Images or Pinterest | no licence at all; a client can get a takedown or an invoice | find the original source; if none, skip |
+| Trusted Openverse/Sketchfab search filters | the filter was stale or the model was re-licensed | the asset's own page is the proof; screenshot the licence line |
+| CC BY photo with the credit only in `credits.json` | gate FAIL: "CC BY attribution not visible" | add the visible TASL line on the page |
+| Licence typed as `CC-BY 4.0` or `CC BY 4` | gate FAIL: not on the allow-list | copy the spelling from the probe output |
+| A crop of a CC BY-ND photo | modification of a no-derivatives work | pick another photo |
+| A Sketchfab model under "Standard" licence used in a public repo | paid licences rarely allow redistribution of the file | buy only for client sites where the file stays private, or use CC0/CC BY |
+| Unsplash photo of a person used in an ad-like hero | personality rights can still apply | choose shots without recognisable faces, or get a release |
+| A Commons "public domain" photo credited as just "Public domain" | gate FAIL | read the PD template and write `Public domain (author release)` etc. |
+| A client sends a reference image (magazine, competitor site) | it is a style reference, not an asset | never ship it; `"licence": "Reference only"` lives in `credits.json` only |
+| Placeholder needed | an AI image would ship | a flat colour block with the asset id written on it |
+
+### Source by source: the fastest path
+
+#### Wikimedia Commons (photos of real things)
+
+```bash
+node skills/imagery-assets-licensing/scripts/commons-search.mjs "neapolitan pizza" --min 1600
+#  3024x3024  CC BY 2.0   Bex Walton from London, England   https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg
+#  2252x1756  Public domain  [PD: name the kind] Stevemconst61   https://commons.wikimedia.org/wiki/File:Neapolitan_pizza.jpg
+#  ... 26 of 40 hits shown (min width 1600px, gate-passing licences only)
+```
+
+- The search reads Commons' own API (`generator=search` in the File namespace, `filetype:bitmap`) and keeps only files
+  at least `--min` px wide whose licence passes the gate. `--all` also shows CC BY-SA ([REVIEW]) and failing licences.
+- Pick 3-5 candidates, open each page, look at the photo at 100 %: focus, noise, white balance, whether the light
+  direction matches your other assets. A sharp 2000 px photo beats a soft 6000 px one.
+- Then `licence-probe.mjs <File: URL> --write <asset>` for the one you keep.
+- Download the original from the "Original file" link (the probe prints it). Never save the page preview.
+
+#### Poly Haven (HDRIs, textures, models; all CC0)
+
+```bash
+curl -s https://api.polyhaven.com/files/studio_small_09 | jq -r '.hdri["1k"].hdr.url'
+# https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr   (1.6 MB)
+curl -sLo ./studio_small_09_1k.hdr "$(curl -s https://api.polyhaven.com/files/studio_small_09 | jq -r '.hdri["1k"].hdr.url')"
+node skills/imagery-assets-licensing/scripts/licence-probe.mjs https://polyhaven.com/a/studio_small_09 \
+  --write ./studio_small_09_1k.hdr
+```
+
+- `api.polyhaven.com/info/<id>` gives the name, authors and type; `api.polyhaven.com/files/<id>` gives a download URL
+  per resolution and format.
+- Web sizes: HDRI 1k for lighting and soft reflections, 2k only when a polished surface reflects it in a close-up.
+  Textures 1k (phone and most desktop), 2k for a surface that fills the screen.
+- Credit the named author (the probe reads it from the API), even though CC0 does not ask for it.
+
+#### ambientCG (PBR textures; all CC0)
+
+- Asset ids are stable (`Marble012`, `Wood066`, `Metal034`, `Paper002`, `Fabric026`); the page is
+  `https://ambientcg.com/view?id=<id>`.
+- Download the `1K-JPG` or `2K-JPG` zip, keep only the maps you use (colour, normal, roughness; skip displacement for
+  the web), convert to WebP or KTX2.
+- Re-tint into your palette instead of hunting for "the right colour" marble: one build converted Marble012 to luminance
+  and tinted it warm (Lab a* +1.5, b* +7.5) so it would not read lavender next to tomato red.
+
+#### Smithsonian Open Access (museum objects, specimens)
+
+- (API details: verify before use.) Search on si.edu/openaccess and filter to CC0, or use the API (`api.si.edu/openaccess/api/v1.0/search?q=...&api_key=KEY`,
+  free key from api.data.gov).
+- In the API record, use only items whose usage says CC0 (`content.descriptiveNonRepeating.metadata_usage.access`).
+  Many items are shown but not CC0.
+- Credit as `Public domain (Smithsonian)` only when the record says CC0 or public domain; otherwise skip.
+
+#### Sketchfab (specific 3D models)
+
+1. Search with Downloadable on and a narrow query; open the model page.
+2. Read the licence under the description. CC0 or CC BY 4.0: continue. CC BY-SA: only after review. Anything else: skip.
+3. Check the triangle count and textures on the page: under ~100k triangles and 2k textures is a web-sized start.
+4. Download glTF/GLB (a login may be required: verify before use), optimise ([`model-optimisation-phone`](../model-optimisation-phone/)), and
+   write the credit by hand with the exact model URL; the probe prints the manual checklist for Sketchfab.
+5. CC BY: the author's name and "CC BY 4.0" go on the page that shows the model (the gate checks it).
+
+### Workflow for one site
+
+1. Spec assets table: `id | URL | use | licence | status` (candidate, verified, downloaded, credited), see [`build-spec-and-storyboard`](../build-spec-and-storyboard/).
+2. Verify and probe before downloading; keep the original and probe output in `work/<project>/src/`.
+3. Optimise into `site/...` ([`performance-desktop-max-and-mobile`](../performance-desktop-max-and-mobile/)).
+4. Write the credit file and the visible CC BY line (section 4 below).
+5. `node tools/credits-check.mjs` must print `"fail": 0`; commit only then.
+
+### Checklist
+
+- [ ] asset traced to its own page; licence read there; date written
+- [ ] licence on the allow-list, spelled exactly; Unsplash/Pexels `"verified": true` only after the photo page was read
+- [ ] no NC, ND, Standard/Editorial, "personal use", Google/Pinterest images, AI images
+- [ ] `node tools/credits-check.mjs` -> `"fail": 0`; `CREDITS.md` rebuilt (`node tools/credits-build.mjs`)
+
+### When the right asset does not exist
+
+Build it (three.js primitives, CC0 textures and HDRI) or use a CC0 model as a base; photograph context, not the product; or design around it with type. Never an AI image, a redraw of someone's product photo, or a screenshot of another brand's site. Worked example: [`build-spec-and-storyboard`](../build-spec-and-storyboard/).
+
+### Files (asset sources)
+
+`scripts/commons-search.mjs` (Commons search filtered to gate-passing licences and a minimum width; `--all` also shows review and failing licences), `scripts/licence-probe.mjs` (licence plus credit draft from Commons, Poly Haven and ambientCG APIs; manual checklist for other hosts; Node 22+, exit 0 / 2 / 1). The gate: `tools/credits-check.mjs`.
+
+### Sources (asset terms)
+
+Terms pages read 8 Dec 2026: polyhaven.com/license, ambientcg.com/license, kenney.nl/support, sketchfab.com/licenses, commons.wikimedia.org/wiki/Commons:Licensing, si.edu/openaccess, openverse.org/about, unsplash.com/license, pexels.com/license, nasa.gov/nasa-brand-center/images-and-media. Creative Commons deeds and TASL practice: creativecommons.org/licenses, wiki.creativecommons.org/wiki/Recommended_practices_for_attribution. APIs: api.polyhaven.com, ambientcg.com/api/v2/full_json, mediawiki.org/wiki/API:Imageinfo. The repo's gate: `tools/credits-check.mjs`.
+
+**Never**: paid or Pro items, "free for personal use" assets on client work, images found through image search, assets from other agencies' sites, a GitHub repo with no licence file (all rights reserved), AI generators.
 
 ---
 
@@ -3471,7 +3557,7 @@ licence file (all rights reserved), AI generators.
 
 | # | Rule | Why |
 |---|---|---|
-| IM-R1 | **Unclear, paid, Pro or missing licence = skip**; read it on the owner's page first (gate table: [asset-sources-and-licence-check](../asset-sources-and-licence-check/)) | aggregators mislabel |
+| IM-R1 | **Unclear, paid, Pro or missing licence = skip**; read it on the owner's page first (gate table: section 2 above) | aggregators mislabel |
 | IM-R2 | For mixed libraries, **only the free part**, with attribution | the paid part is not licensed to you |
 | IM-R3 | **Crop out or paint out logos, labels and trademarks** on photos and scans | free-photo licences do not cover trademarks |
 | IM-R4 | **No recognisable people** in commercial contexts without a model release; prefer hands, backs, distance | licence edges; privacy |
@@ -3633,7 +3719,7 @@ their photos.
 ## Sources
 
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world: `knockout.py` approach re-implemented.
-- Creative Commons deeds, https://creativecommons.org/licenses/ ; Phosphor and Tabler (MIT); SIL OFL 1.1. Source terms live in asset-sources-and-licence-check.
+- Creative Commons deeds, https://creativecommons.org/licenses/ ; Phosphor and Tabler (MIT); SIL OFL 1.1. Source terms live in section 2 above (merged A595).
 - The credit gate: `tools/credits-check.mjs`.
 
 
@@ -3947,111 +4033,6 @@ enables and disables honestly.
 
 - Photo credits for the demo: [CREDITS.md](CREDITS.md) and the `.credit.json` next to each file.
 - W3C WCAG 2.2 SC 2.5.7 Dragging Movements, 2.5.8 Target Size; MDN Pointer Events (`setPointerCapture`), Web Animations API.
-
-
-======== skills/kit-packaging-and-handoff/SKILL.md ========
-
----
-name: kit-packaging-and-handoff
-description: Package a kit / zip / PDF / skill folder for a person who will run it — nothing the user ever said may go missing, every script runs from a clean unzip, claims about what was viewed or checked are exact. Includes the complete handoff checklist template (files, credits, licences, deploy notes, client instructions) usable as-is.
-when_to_use: building or "slimming" any downloadable kit, zip, PDF guide or skill folder; before saying a kit is done; handing a finished build to a client or another agent
-license: MIT
-version: 3.1.0
----
-
-# Kit packaging and handoff
-
-> **Which skill when:** this one packages kits / zips / PDFs / skill folders so another person can run them from a clean unzip. Delivering a client website (process and paperwork) is [client-site-delivery-workflow](../client-site-delivery-workflow/).
-
-## Four rules
-
-1. **Clean-unzip test, every time**, in a fresh directory: `--help` on every script, a dry run of the main builder, the QC gate on the demo spec, `check` on every shipped data folder, `bash -n` on shell scripts, `pip install --dry-run -r requirements.txt`, a real run of any downloader, `grep -rI '/home/'` on shipped scripts. Fix what breaks.
-2. **Box-only scripts say so** on line 1 and exit with a clear code and message elsewhere, not a silent failure in a stranger's folder.
-3. **Exact claims.** "Reviewed", "viewed", "live" each get their real meaning in one sentence (cover seen, audio not heard; 2 fps sample, 60 fps measured; 66 of 66 links 200, pins only sampled). Never "all links work" without a check.
-4. **Render and look at the PDF pages** (pdftoppm at low dpi, montage): overflow, tiny text and bad colours show up there. Fonts embedded.
-
-Also: heavy media (frames, audio, video) is regenerated by scripts, not zipped. State a size budget up front and report the real size. Never put passwords in a handoff; accounts are listed by login email only. Never deploy without the owner's explicit say-so ([owner-rules](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/owner-rules.md) section 10).
-
-## The checklist
-
-Copy [`templates/handoff-checklist.md`](templates/handoff-checklist.md) into the project and fill every line. A box that does not apply gets `N/A - {reason}`, never a blank; do not say "done" while a box is empty. Blocks: A files, B rules coverage, C credits and licences, D clean-unzip run test, E deploy or install notes, F receiver instructions and the report of what was NOT verified. For the website process around it see [client-site-delivery-workflow](../client-site-delivery-workflow/) and [imagery-assets-licensing](../imagery-assets-licensing/).
-
-
-======== skills/landing-page-structure/SKILL.md ========
-
----
-name: landing-page-structure
-description: The section order for a landing page or home page that builds trust fast - nine rows: hero, social proof, problem, solution, features, how it works, FAQ, final CTA, footer (one public reel names seven; features and footer are split out by us) - with the job, content formula and numbers for each section, a service-agency variant, and a pre-ship check. Source credited in CREDITS.md; checked against two live sites on 8 Dec 2026.
-when_to_use: starting any landing page or home page, a page "looks good but does not convert", reordering sections, writing the brief for a client site, reviewing a build before delivery
-license: MIT (text). Sources credited in CREDITS.md.
-version: 1.1.0
----
-
-# Landing page structure
-
-The claim in one public reel (see CREDITS.md): sites lose people in the first five seconds, usually not
-because the design is bad but because the order of sections does not build trust fast enough. The order says
-what you think matters most. Leading with features before the visitor believes you understand their problem
-loses them.
-
-## The order and the job of each section
-
-| # | Section | Job | Formula (as taught) |
-|---|---|---|---|
-| 1 | Hero | Say what they get | The end result they want plus the thing they fear removed ("X, without Y"). Benefit headline, one CTA. |
-| 2 | Social proof + visuals | Tell them they are on the right page | Logos or numbers plus a visual that supports the claim. Then results other people got from the same thing. Once they are anchored here, they stay. |
-| 3 | Problem | Show you understand | Describe exactly what they deal with and make the real cost of it felt. |
-| 4 | Solution / value | Offer the better way | Introduce the product or service as the better way. |
-| 5 | Features | Prove it works | 5 to 8 as taught (a starting range, no data behind it), depending on the business. Each is feature + benefit + a visual. |
-| 6 | How it works | Remove fear of commitment | 3 to 4 steps at most, as taught. Shows how easy it is. |
-| 7 | FAQ | Answer what stops the decision | Real questions, short answers. |
-| 8 | Final CTA | Catch people on the fence | Benefit-driven headline plus the CTA button. |
-| 9 | Footer | Navigation and trust | All the links. |
-
-The reel calls the first seven "hero, social proof, problem statement, solution or value, how it works,
-FAQs, CTA" and treats the features block as part of the solution step. Our table keeps features separate so each gets its own check.
-
-## What two live sites do (read 8 Dec 2026)
-
-- two26.studio (design studio, agency variant): hero line, a short "about us", selected works, services, testimonials, contact. Proof comes late and through client quotes, and the page works because the work itself is the hero.
-- linear.app (product): one-line product promise, a statement of who it is for, four feature groups, a changelog as live proof, closing CTA. No problem section, because the product is already known. The order above is for visitors who do not know you yet.
-- Both put the proof of work on the page, not a claim about it.
-- Honesty rule: a slots-left pill or a "trusted by N" count must be true today. Update it or remove it.
-
-## Agency or portfolio variant
-
-Keep the same logic, swap the content: hero (result for the client), proof (logos, count of clients), services as the
-features block (each with what is included), process in 3 steps, case studies in place of features visuals, FAQ on
-pricing and timeline, final CTA with a booking link. This variant is our own reading, not something the reel said.
-
-## Section copy checks
-
-- Hero: does it name a result and a removed fear? Could a stranger repeat it in one breath?
-- Proof: is it specific (a number, a name) and real? Never invent logos or counts.
-- Problem: does it say what the problem costs (time, money, risk)?
-- Features: does each one have a benefit sentence and a visual, not just a label?
-- Steps: 4 or fewer.
-- FAQ: written from real objections.
-- Final CTA: not a repeat of the hero text; a new reason to act now.
-
-## Pre-ship check
-
-- [ ] Order matches the table, or the changes are written down with a reason.
-- [ ] First screen has the result, one CTA and a proof signal.
-- [ ] Nothing about features appears before the problem is stated (exception: a product the visitor already knows, written down as the reason, as in the Linear example).
-- [ ] Every claim and number is true and sourced.
-- [ ] Mobile keeps the same order (re-compose, do not hide proof).
-- [ ] The close is designed: the final CTA and footer get a deliberate treatment (a theme flip or a
-      bold brand sign-off), not a shrunken repeat of the nav (two26.studio and floema.com both turn the footer into a brand moment; see `docs/featured-site-coverage/`).
-
-## Variants
-
-- **Real-estate developer:** hero (homes, city, why you, one primary and one secondary CTA), proof as numbers, 5 to 6 featured projects (location, unit type, status, visual), process in 3 to 4 steps, about paragraph, testimonials (name, photo, project, quote), FAQ, final CTA, footer.
-- **Headline test:** a visitor knows what you sell, who it is for and why it matters within 3 seconds.
-- **Hero checklist:** clear headline, a CTA that looks different from everything else, an action phrase on the CTA, visuals worth staying for. Replace "explore 150 recipes" style banners with a curated grid.
-- Section count is 4 to 12 depending on the product; the order of trust (result, proof, problem, solution) does not change.
-
-See also [anti-ui-slop](../anti-ui-slop/) for the consistency checks.
 
 
 ======== skills/layout-grid-spacing/SKILL.md ========
@@ -6427,15 +6408,15 @@ Real runs, so you know what the tool can and cannot tell you:
 
 ---
 name: premium-website-playbook
-description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (section order, build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 26 route skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 26 skills exist and are linked) and a route planner page.
-when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, before quoting a tier, when an agent is about to start coding without a brief
+description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (landing page section order - nine rows hero to footer with job and formula per section (one public reel names seven; features and footer are split out by us), agency variant, pre-ship check - build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 25 route skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 25 skills exist and are linked) and a route planner page.
+when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, starting any landing page or home page, a page "looks good but does not convert", reordering sections, before quoting a tier, when an agent is about to start coding without a brief
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.1.0
 ---
 
 # Premium website playbook (start here)
 
-This is the map. The 26 skills on this route each teach one craft in depth (the repo holds 44; the rest are support and tool skills); this one says **which craft, in
+This is the map. The 25 skills on this route each teach one craft in depth (the repo holds 39; the rest are support and tool skills); this one says **which craft, in
 which order, and what must be true before moving on**. An agent that follows it does not skip the brief, does not
 start with a hero animation, and does not ship anything it has not checked.
 
@@ -6452,10 +6433,10 @@ node skills/premium-website-playbook/scripts/route.mjs --tier premium --video --
 node skills/premium-website-playbook/scripts/route.mjs --tier normal --type local-business --json > route.json
 node skills/premium-website-playbook/scripts/route.mjs --steps --tier premium   # just the step ids, to see the shape
 node skills/premium-website-playbook/scripts/route.mjs --step copy --tier premium  # only the step you are on: its 1-2 skills, its gate, what comes next
-node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 26 skills present, named, linked; start commands exist
+node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 25 skills present, named, linked; start commands exist
 ```
 
-**Context discipline.** This repo has 44 skills and 340+ guides (markdown files under `skills/` and `docs/`, counted 19 Dec 2026); no agent should hold them all at once.
+**Context discipline.** This repo has 39 skills and 340+ guides (markdown files under `skills/` and `docs/`, counted 19 Dec 2026); no agent should hold them all at once.
 Work one step at a time: ask `route.mjs --step <id>` for the step you are on, open only the 1-2 skills
 it names, and do not open the next skill until the current gate has passed. Query the guidance CLI one
 pattern at a time (`npm run guidance -- search "..."`), never in bulk. If a build loses track of which
@@ -6500,8 +6481,8 @@ done until the gate passes.
 | 2 | The one idea (strategy) | [`unique-idea-and-concept`](../unique-idea-and-concept/) | Idea sentence "[product] as [thing/place]" passes `storyboard.mjs`; 3-7 chapters; 3 signature details. |
 | 3 | Tier and budgets (strategy) | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | Tier written with weight budget, frame-rate target, feature list. |
 | 4 | Copy (strategy) | [`taste-skill`](../taste-skill/) | `copy-lint.mjs` passes; hero sentence written. Words are strategy - they drive the structure next. |
-| 5 | Reference teardown (references) | [`award-winning-reference-research`](../award-winning-reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
-| 6 | Structure (structure) | [`landing-page-structure`](../landing-page-structure/), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
+| 5 | Reference teardown (references) | [`reference-research`](../reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
+| 6 | Structure (structure) | Step 6 below (landing page section order, merged A594), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
 | 7 | Palette (colour) | [`colour-systems`](../colour-systems/) | `palette.mjs --check` VERDICT PASS; colour tokens now fill the spec. |
 | 8 | Typography (typography) | [`typography-premium`](../typography-premium/) | Display + body (+ optional mono) chosen, licences recorded, fluid scale tokens into the spec. |
 | 9 | Layout and grid (layout/UI) | [`layout-grid-spacing`](../layout-grid-spacing/) | Named structure per section, one spacing scale, one focal point, phone recomposition sketched; spec fully tokenized. |
@@ -6526,7 +6507,7 @@ structure-only, unstyled wireframe: colour and type tokens enter the spec only a
 steps, so nobody dresses a layout before the system exists. Accessibility and SEO come after interaction but before
 QA because they change markup, and QA must test the final markup. QA and security stay before delivery.
 
-## 2. The 26 skills, grouped by job
+## 2. The 25 skills, grouped by job
 
 Grouped by the canonical phases of [START-HERE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/START-HERE.md).
 
@@ -6537,9 +6518,8 @@ Grouped by the canonical phases of [START-HERE.md](https://github.com/zyqorbusin
 | Strategy | [`unique-idea-and-concept`](../unique-idea-and-concept/) | the one big idea, metaphor, chapters, camera grammar |
 | Strategy | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | what separates NORMAL / ADVANCED / PREMIUM work |
 | Strategy | [`taste-skill`](../taste-skill/) | headlines, body, CTAs, honest proof - words are strategy |
-| References | [`award-winning-reference-research`](../award-winning-reference-research/) | verified award winners, collected with check dates |
+| References | [`reference-research`](../reference-research/) | verified award winners, collected with check dates |
 | References | [`award-site-teardown-method`](../award-site-teardown-method/) | study award sites, extract techniques not content |
-| Structure | [`landing-page-structure`](../landing-page-structure/) | section order that builds trust fast |
 | Structure | [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | the spec and storyboard before code; structure-only first pass |
 | Colour | [`colour-systems`](../colour-systems/) | 3-colour OKLCH palettes with contrast checks |
 | Typography | [`typography-premium`](../typography-premium/) | pairing, fluid scale, licences, loading |
@@ -6601,9 +6581,9 @@ Write every word before motion is designed. Specific nouns and numbers, no fille
 no AI wording, no fake testimonials or logos, one language per site, calm and specific CTAs
 (H12). `copy-lint.mjs` passes.
 
-### Step 5. Reference teardown  ->  `award-winning-reference-research`, `award-site-teardown-method`
+### Step 5. Reference teardown  ->  `reference-research`, `award-site-teardown-method`
 
-Collect the pool first with `award-winning-reference-research`: Awwwards first, then FWA, CSSDA and
+Collect the pool first with `reference-research` section 7 (award-winning references): Awwwards first, then FWA, CSSDA and
 the Webby Awards, plus Pinterest for visual ideas. Every award claim verified on the gallery's own page or feed
 with the check date (`award-refs.mjs collect`, then `verify` per shortlisted site); curated galleries are labelled
 curated, never "award-winning"; a gallery that is down is recorded as down, never substituted. Then pick 3-5 references: at least two outside the client's industry (that is where the unexpected idea comes from), at
@@ -6614,15 +6594,81 @@ illustrations, copy, photos, models).
 
 Gate: cards saved in the project notes. No reference's content appears anywhere in the build.
 
-### Step 6. Structure: section order, build spec, unstyled wireframe  ->  `landing-page-structure`, `build-spec-and-storyboard`
+### Step 6. Structure: section order, build spec, unstyled wireframe  ->  this step (landing page structure), `build-spec-and-storyboard`
 
-Fix the section order first (hero, proof, problem, solution, features, how it works, FAQ, CTA, footer - the order that builds trust; `landing-page-structure` owns it and its one exception),
+Fix the section order first (hero, proof, problem, solution, features, how it works, FAQ, CTA, footer - the order that builds trust; the subsection below owns it and its one exception),
 then write the build spec and start the storyboard before any code. **This pass is structure only**: section
 order, DOM order, what is fixed or pinned, layering, and an unstyled wireframe or grey mockup. Do not write
 colour, type or spacing token tables yet - they complete after palette (step 7), typography (step 8) and layout
 (step 9), and the styled storyboard stills come once the tokens exist. Gate: section order agreed and the
 structure-only wireframe approved; the spec-lint.mjs pass happens on the full tokenized spec after step 9, before
 any build code.
+
+#### Landing page structure (merged from landing-page-structure, A594)
+
+The claim in one public reel (see CREDITS.md): sites lose people in the first five seconds, usually not
+because the design is bad but because the order of sections does not build trust fast enough. The order says
+what you think matters most. Leading with features before the visitor believes you understand their problem
+loses them.
+
+## The order and the job of each section
+
+| # | Section | Job | Formula (as taught) |
+|---|---|---|---|
+| 1 | Hero | Say what they get | The end result they want plus the thing they fear removed ("X, without Y"). Benefit headline, one CTA. |
+| 2 | Social proof + visuals | Tell them they are on the right page | Logos or numbers plus a visual that supports the claim. Then results other people got from the same thing. Once they are anchored here, they stay. |
+| 3 | Problem | Show you understand | Describe exactly what they deal with and make the real cost of it felt. |
+| 4 | Solution / value | Offer the better way | Introduce the product or service as the better way. |
+| 5 | Features | Prove it works | 5 to 8 as taught (a starting range, no data behind it), depending on the business. Each is feature + benefit + a visual. |
+| 6 | How it works | Remove fear of commitment | 3 to 4 steps at most, as taught. Shows how easy it is. |
+| 7 | FAQ | Answer what stops the decision | Real questions, short answers. |
+| 8 | Final CTA | Catch people on the fence | Benefit-driven headline plus the CTA button. |
+| 9 | Footer | Navigation and trust | All the links. |
+
+The reel calls the first seven "hero, social proof, problem statement, solution or value, how it works,
+FAQs, CTA" and treats the features block as part of the solution step. Our table keeps features separate so each gets its own check.
+
+## What two live sites do (read 8 Dec 2026)
+
+- two26.studio (design studio, agency variant): hero line, a short "about us", selected works, services, testimonials, contact. Proof comes late and through client quotes, and the page works because the work itself is the hero.
+- linear.app (product): one-line product promise, a statement of who it is for, four feature groups, a changelog as live proof, closing CTA. No problem section, because the product is already known. The order above is for visitors who do not know you yet.
+- Both put the proof of work on the page, not a claim about it.
+- Honesty rule: a slots-left pill or a "trusted by N" count must be true today. Update it or remove it.
+
+## Agency or portfolio variant
+
+Keep the same logic, swap the content: hero (result for the client), proof (logos, count of clients), services as the
+features block (each with what is included), process in 3 steps, case studies in place of features visuals, FAQ on
+pricing and timeline, final CTA with a booking link. This variant is our own reading, not something the reel said.
+
+## Section copy checks
+
+- Hero: does it name a result and a removed fear? Could a stranger repeat it in one breath?
+- Proof: is it specific (a number, a name) and real? Never invent logos or counts.
+- Problem: does it say what the problem costs (time, money, risk)?
+- Features: does each one have a benefit sentence and a visual, not just a label?
+- Steps: 4 or fewer.
+- FAQ: written from real objections.
+- Final CTA: not a repeat of the hero text; a new reason to act now.
+
+## Pre-ship check
+
+- [ ] Order matches the table, or the changes are written down with a reason.
+- [ ] First screen has the result, one CTA and a proof signal.
+- [ ] Nothing about features appears before the problem is stated (exception: a product the visitor already knows, written down as the reason, as in the Linear example).
+- [ ] Every claim and number is true and sourced.
+- [ ] Mobile keeps the same order (re-compose, do not hide proof).
+- [ ] The close is designed: the final CTA and footer get a deliberate treatment (a theme flip or a
+      bold brand sign-off), not a shrunken repeat of the nav (two26.studio and floema.com both turn the footer into a brand moment; see `docs/featured-site-coverage/`).
+
+## Variants
+
+- **Real-estate developer:** hero (homes, city, why you, one primary and one secondary CTA), proof as numbers, 5 to 6 featured projects (location, unit type, status, visual), process in 3 to 4 steps, about paragraph, testimonials (name, photo, project, quote), FAQ, final CTA, footer.
+- **Headline test:** a visitor knows what you sell, who it is for and why it matters within 3 seconds.
+- **Hero checklist:** clear headline, a CTA that looks different from everything else, an action phrase on the CTA, visuals worth staying for. Replace "explore 150 recipes" style banners with a curated grid.
+- Section count is 4 to 12 depending on the product; the order of trust (result, proof, problem, solution) does not change.
+
+See also [anti-ui-slop](../anti-ui-slop/) for the consistency checks.
 
 ### Step 7. Palette  ->  `colour-systems`
 
@@ -6854,7 +6900,7 @@ Don't:
 
 | File | What |
 |---|---|
-| `scripts/route.mjs` | the router: route for a tier + features (text or `--json`), `--steps` / `--step <id>` for one step at a time (context discipline), and `--lint` for the repo (26 skills present, frontmatter names match, all linked from this file, every `node ...` start command exists). Importable as an ES module. |
+| `scripts/route.mjs` | the router: route for a tier + features (text or `--json`), `--steps` / `--step <id>` for one step at a time (context discipline), and `--lint` for the repo (25 skills present, frontmatter names match, all linked from this file, every `node ...` start command exists). Importable as an ES module. |
 | `examples/index.html` | route planner page using the same module, with self-tests (`window.__skillTest`). |
 | `examples/brief.example.json` | a filled brief for a PREMIUM product site, the shape step 1 produces. |
 | `CREDITS.md` | sources |
@@ -6898,15 +6944,14 @@ Reference: `docs/liquid-2027/reference/README.md` and
 
 ## Companion skills (designer rules, added 2026-12-05)
 
-Optional reading. They sit beside the 26 route skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
+Optional reading. They sit beside the 25 route skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
 
 | Step | Companion skills |
 |---|---|
 | brief | [client-site-delivery-workflow](../client-site-delivery-workflow/) |
-| research | [award-winning-reference-research](../award-winning-reference-research/) |
+| research | [reference-research](../reference-research/) |
 | palette | [colour-systems](../colour-systems/) |
 | type | [typography-premium](../typography-premium/) |
-| structure | [landing-page-structure](../landing-page-structure/) |
 | layout | [layout-grid-spacing](../layout-grid-spacing/) |
 | assets | [imagery-assets-licensing](../imagery-assets-licensing/) |
 | motion | [motion-and-scroll-storytelling](../motion-and-scroll-storytelling/) |
@@ -7110,10 +7155,10 @@ Exit code `0` = PASS, `1` = FAIL, `2` = the harness itself could not run (bad pa
 
 ---
 name: reference-research
-description: How to find, read, log and use free references (shipped sites, app screens, this repo's own taste profile) so an agent builds from evidence instead of its most common pattern. A decision question first, then sources, then a reference card with URL, date and viewed status, then 3 to 5 references mapped to sections. Free sources only.
-when_to_use: Before designing any page, hero, paywall, pricing block, empty state or app screen; when a build "feels invented"; when choosing the 3-5 references for a project; when logging a new reference.
+description: How to find, read, log and use free references (shipped sites, app screens, this repo's own taste profile) so an agent builds from evidence instead of its most common pattern. A decision question first, then sources, then a reference card with URL, date and viewed status, then 3 to 5 references mapped to sections. Free sources only. Also collect and verify award-winning website references from the top award galleries - Awwwards first, then FWA, CSS Design Awards and the Webby Awards, with curated galleries labelled as curated (never "award-winning") - plus Pinterest for visual web-design references; every award claim verified on the gallery's own award page or feed with the date checked, thumbnails, footer badges and search snippets never proof. Includes scripts/award-refs.mjs (collect winners lists, verify one site's award and jury scores) and scripts/pin-log.mjs (log Pinterest references: cover seen vs pin page opened).
+when_to_use: Before designing any page, hero, paywall, pricing block, empty state or app screen; when a build "feels invented"; when choosing the 3-5 references for a project; when logging a new reference; before designing any site ("take references from Pinterest and award-winning sites", "use the best award websites as reference"), step 5 of the premium-website-playbook, when a reference list must only contain verified winners, when judging whether a site really won something.
 when_not_to_use: As a reason to start a trial, create an account or pay for any reference service. Never; free sources cover every job here.
-license: MIT (text). Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.
+license: MIT (text and code). Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.
 version: 3.0.0
 ---
 
@@ -7121,7 +7166,7 @@ version: 3.0.0
 
 An agent with no reference falls back on its most common pattern, and that is where generic, templated pages come from. The loop: **ask a design question, find real products that already answered it, extract the decision (not the pixels), log it with proof, build from the log.**
 
-Sibling skills own the detail: [award-winning-reference-research](../award-winning-reference-research/) (award claims and scripts, section 4 for logging), [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
+Award claims and their scripts live in section 7 below (merged from award-winning-reference-research, A596). Sibling skills own the detail beside it: [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
 
 ## 1. Ask a decision question, not a keyword
 
@@ -7147,7 +7192,7 @@ stop and rephrase before opening any gallery.
 
 Source status below was checked on 2026-12-05 and re-run on 2026-12-08 and 2026-12-09 (HTTP status from a plain request: Pttrns 200, App Store 200, Google Play 200, Figma Community 403 to scripts but a normal site in a browser). Sites change and block scripts: open the page in a browser, and log `unavailable` with the date if it is down. Never substitute a "similar" site silently.
 
-- **Whole websites** (structure, hierarchy, motion): award galleries and curated galleries, with award claims verified on the gallery's own page. Use [award-winning-reference-research](../award-winning-reference-research/). Pinterest (section 4 of that skill) for volume and mood only. Pinterest is never award evidence and never a licence to reuse an image.
+- **Whole websites** (structure, hierarchy, motion): award galleries and curated galleries, with award claims verified on the gallery's own page. Use section 7 below (the award source ladder and scripts). Pinterest (section 7, "Pinterest for website references") for volume and mood only. Pinterest is never award evidence and never a licence to reuse an image.
 - **Shipped app and product screens** (flows, states, small decisions): Pttrns (pttrns.com, free, screenshots only), the App Store and Google Play listings (always current, but you see the marketing crop; installing an app is the user's choice), Figma Community (check whether a file is a real system or a fan recreation). Paid libraries with a free slice (Mobbin, Refero and similar) are demos, not working sources: do not create accounts or start trials.
 - **Dead ends (each re-read 8 and 9 Dec 2026):** screenlane.com redirects to pageflows.com (Page Flows); uisources.com redirects to screensdesign.com (ScreensDesign). UX Archive could not be read by script (403, then a crawl timeout), so it is neither recommended nor ruled out: open it in a browser first.
 - **This repo first.** Before any external gallery read [docs/taste-profile/TASTE-PROFILE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) (the house taste and the 14 study photos).
@@ -7213,7 +7258,7 @@ Honesty rules for every card:
 - **Award claims come from the gallery's own award page or feed only**,
   opened and read, with the check date. Thumbnails, self-drawn badges
   and search snippets are leads, not proof
-  ([award-winning-reference-research](../award-winning-reference-research/) section 1).
+  (section 7, "The source ladder").
 - **A source that is down is down.** Record `unavailable` + HTTP status
   + time. Never fabricate entries, scores or screenshots.
 - **Scores are quoted, not invented.** No published number = no number.
@@ -7242,6 +7287,106 @@ Where finds go: taste-matching references to the taste profile (technique only);
 | Presenting motion inferred from a screenshot as measured | Label `inferred`; use [reference-to-video](../reference-to-video/) (frame-breakdown section) for video |
 | 20 references, no shortlist | 3-5, torn down, mapped to sections |
 | Starting a "free" trial to see more screens | Free sources only; paying is the user's decision |
+
+## 7. Award-winning references (merged from award-winning-reference-research, A596)
+
+Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
+
+**A reference is only as good as its proof.** "Award-winning" is a claim to verify, not a look. A gallery thumbnail, a badge the site drew on itself, or a search snippet is not proof. Proof is the gallery's own award page or feed, opened and read, with the date you checked.
+
+```
+pick sources from the ladder -> award-refs.mjs collect (winners lists, dated)
+  -> choose 3-5 that fit THIS project -> award-refs.mjs verify <site> (award + jury scores + live URL)
+  -> Pinterest for layout / type / motion ideas (pin-log.mjs)
+  -> hand the shortlist to award-site-teardown-method
+  -> take structure / rhythm / choreography; never content
+```
+
+### The source ladder
+
+| # | Source | What it gives | How to verify | Scriptable |
+|---|---|---|---|---|
+| 1 | **Awwwards** (awwwards.com) | Site of the Day / Month / Year, jury scores (Design 40, Usability 30, Creativity 20, Content 10), tech tags | The site's `/sites/<slug>` page: title carries the award mark, the jury box carries the scores | yes: `collect --source awwwards`, `verify` (tested 8 Dec 2026, rule 7) |
+| 2 | **The FWA** (thefwa.com) | FWA of the Day / Month / Year | Winners feed (`/feed/winners.xml`) and the winner's `/w/<slug>` page | `collect --source fwa` (tested 8 Dec: 44 candidates) |
+| 3 | **CSS Design Awards** (cssdesignawards.com) | Website of the Day, scored UI / UX / Innovation | The site's award page with its three scores | often blocks scripts: collect in the browser, record what you saw |
+| 4 | **Webby Awards** (winners.webbyawards.com) | Websites and mobile sites winners | The winner's page naming year and category | JS app: verify in the browser |
+| 5 | **Curated, NOT awards**: siteinspire, Land-book, Lapa Ninja, Minimal Gallery | Calm, filtered references | Their listing is the whole claim | label every entry `curated` |
+| 6 | **Pinterest** | Widest visual net for layout, type, motion ideas | A pin is never an award claim | `pin-log.mjs` |
+
+Rules:
+
+1. Award claims come from the gallery's own page or feed, opened and read the day you use them. Record the URL and check date.
+2. Thumbnails, self-drawn badges, footers and snippets are leads. A site saying "Awwwards SOTD" in its footer is confirmed only when its Awwwards page says so.
+3. A source that is down is down. Record `unavailable` with the HTTP status and time; never substitute a similar site or fabricate entries. If the script gets a non-200, verify in the browser and record what you saw.
+4. "Curated" is not "award-winning". Never mix curated entries into the award tier.
+5. Scores are quoted, not invented. No number on the page, no number in the entry.
+6. `collect` output is listing candidates. A claim stands only after `verify` passes for that site. The script fails closed (validates URLs and redirects before fetching, needs the exact title mark plus the jury box); its exit codes and statuses are in the header of `scripts/award-refs.mjs` and covered by `tests/award-refs*.test.mjs`.
+7. The scripts identify themselves honestly (`award-refs/1.2 ...`), never as a browser. On 8 Dec 2026 a spoofed mixed browser UA string got HTTP 403 from Awwwards while the honest tool UA got 200; keep it that way.
+
+### Choosing the 3-5 references for a project
+
+1. 3-5 per project. More becomes a mood board.
+2. Awwwards first: at least one current Site of the Day and one Month or Year winner.
+3. At least two from outside the client's industry; the unexpected idea comes from there.
+4. Not three from the same agency.
+5. Match the tier: for a NORMAL site, study well-made simple winners too.
+6. Still live, opens in a normal browser, works on a phone. `verify` prints the live URL it found; a dead winner is history, not a reference.
+7. Relevance beats fame.
+
+### Scripts
+
+Node >= 22, no dependencies. Both write dated, source-stamped files for the project notes.
+
+```bash
+node skills/reference-research/scripts/award-refs.mjs collect --out work/references
+node skills/reference-research/scripts/award-refs.mjs verify https://www.awwwards.com/sites/floema
+node skills/reference-research/scripts/award-refs.mjs verify <url> --json
+node skills/reference-research/scripts/pin-log.mjs add https://www.pinterest.com/pin/<id>/ --out work/references --note "sticky chapter nav"
+node skills/reference-research/scripts/pin-log.mjs list --out work/references
+```
+
+One request at a time, a delay between pages (`--delay`, default 1500 ms), no crawling. If a gallery rate-limits or blocks you, stop and use the browser.
+
+### Pinterest for website references (the honest half)
+
+Pinterest is where the volume is; honesty about what you saw is what keeps it useful.
+
+1. Search per design need, not per vibe: "awwwards winning website design", "landing page design inspiration",
+   "website hero section design", "web design typography layout", "<industry> website design". Save nothing, follow
+   nothing; you are mining, not socialising.
+2. **`reviewed: cover-only` means the cover thumbnail was seen and the pin page was not opened.** Say that wherever
+   you give a count. Open the pin page (and the outbound site) for the ones that make the shortlist; upgrade the log
+   entry to `pin-page`.
+3. Learn layout, type scale, colour relationships, spacing rhythm and composition. **Never download or reuse the
+   pin's images, logos, fonts or illustrations** - that content belongs to someone (see
+   `imagery-assets-licensing` section 2: unclear licence means skip).
+4. Palette caution: skip pins whose look is purple / violet / blue neon / cyan glow as palette references - learn
+   the layout, never the palette (per `colour-systems`).
+5. A pin is never "award-winning" evidence, even when its title says so. Verify any award claim on the gallery.
+
+Query table (search the need, not the vibe; run 2-3 queries, open the best 3-5 pins, log each one kept; add `"<industry> website design"` to narrow):
+
+| Design need | Search terms | What to look for |
+|---|---|---|
+| Product hero | `product hero section design`, `ecommerce product page design` | Giant type behind product, variant switch, one CTA |
+| App/product page | `app landing page design`, `saas landing page ui` | Title, key fact, CTA hierarchy; card discipline |
+| Floating glass cards | `glassmorphism ui design`, `dashboard ui design` | Blur, hairline border, soft shadow; one idea per card |
+| Bento features | `bento grid ui design`, `feature section web design` | Asymmetric grid, one accent card, rhythm |
+| Pricing | `pricing page design`, `saas pricing ui` | One highlighted tier, numerals, specific CTA labels |
+| Typography/layout | `editorial web design`, `swiss typography website` | Type scale, tracking, whitespace |
+| Colour | `one color website design`, `brand color palette design` | One saturated colour per screen, neutrals doing the rest |
+| Motion | `scroll animation website`, `micro interaction ui` | What moves, how, triggered by what |
+| Navigation | `website navigation design`, `mobile bottom navigation` | Rail or pill nav, clear current state |
+| Social proof | `testimonial section design`, `stats section web design` | Real numbers only, logo row placement |
+
+6. Credit what taught you: when a technique clearly comes from one pin or designer, name them in `CREDITS.md` as inspiration. Credit is honesty, not permission to copy.
+7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (house rule). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
+
+### From reference to build
+
+The shortlist feeds `award-site-teardown-method`: one `teardown.mjs` run per site, then the playbook route. Take structure, rhythm, hierarchy, choreography, a measured technique. Never take logo, brand, copy, photos, illustrations, models, fonts or code without a licence. The result must read as designed, not collected.
+
+Worked example: `examples/verified/` holds two cards from `verify` run 8 Dec 2026 (floema: Site of the Day, jury 7.65; continuance: Site of the Day, jury 7.47), each with the gallery URL, award mark evidence, jury score, live URL and check time. Pool to pick from: [`docs/taste-profile/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) and [`docs/featured-site-coverage/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/featured-site-coverage/INDEX.md).
 
 
 ======== skills/reference-to-video/SKILL.md ========
@@ -9959,215 +10104,6 @@ Real proof:               [what proves it, honestly]
 ## Sources
 
 - scroll-world by cyw (MIT), https://github.com/oso95/scroll-world (`SKILL.md`, `references/prompts.md`, `references/scrub-engine.js`): camera grammar by concept and the locked-isometric variant, pacing and linger, copy choreography and limits, one shared style preamble, asking the subject openly, asking about mobile.
-
-
-======== skills/vercel-web-design-guidelines/SKILL.md ========
-
----
-name: web-design-guidelines
-description: Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices".
-metadata:
-  author: vercel
-  version: "1.1.0"
-  argument-hint: <file-or-pattern>
----
-
-# Web Interface Guidelines
-
-Review files for compliance with Vercel's Web Interface Guidelines: a living,
-mostly framework-agnostic list of small interface decisions (focus, hit
-targets, loading states, animation, forms, performance). This skill carries
-two layers: the **top-20 checklist below** (paraphrased in our own words, for
-fast reviews and for building correctly the first time) and the **full
-bundled rule set** in [references/command.md](references/command.md) (the
-complete review command, pinned to an upstream commit).
-
-## How it works
-
-1. Read the bundled guidelines at [references/command.md](references/command.md)
-2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the guidelines
-4. Output findings in the terse `file:line` format
-
-For a quick pass, check the top-20 below first — they catch the failures
-that most often make an AI-built page feel cheap — then run the full file
-for the complete list.
-
-## Top-20 checklist (paraphrased; full text in references/command.md)
-
-**Keyboard, focus, targets**
-
-1. **Keyboard operates everything.** Every flow works from the keyboard and
-   follows the WAI-ARIA Authoring Patterns. A `<div onClick>` with no key
-   handler fails this.
-2. **Visible focus, never hidden.** Every focusable element shows a clear,
-   unobscured focus ring. Prefer `:focus-visible` (ring for keyboard, not
-   for mouse clicks) and `:focus-within` for grouped controls. Never
-   `outline: none` without a replacement ring. Sticky headers, footers and
-   overlays must not cover the focused element — give anchored headings
-   `scroll-margin-top`.
-3. **Hit targets match what looks tappable.** If the visual target is under
-   24 px, grow the hit area to at least 24 px; on mobile the minimum is
-   44 px. If part of a control looks interactive, it must be interactive —
-   no dead zones (checkbox label + box share one generous target).
-4. **Mobile inputs at 16 px.** `<input>` font size ≥ 16 px on mobile, or iOS
-   Safari zooms/pans on focus. Never disable browser zoom
-   (`user-scalable=no` / `maximum-scale=1` is an anti-pattern).
-5. **Real links for navigation.** Navigation uses `<a>`/`<Link>` so
-   Cmd/Ctrl+click, middle-click and open-in-new-tab work. Buttons do
-   actions; links go places. Never a `<div>`/`<span>` with a click handler
-   where a `<button>` or `<a>` belongs.
-
-**Forms**
-
-6. **Every control is labelled.** `<label>` or `aria-label` on every form
-   control; clicking the label focuses the control. Icon-only buttons carry
-   an `aria-label`; decorative icons are `aria-hidden="true"`.
-7. **Correct input types and autofill.** Right `type` (`email`, `tel`,
-   `url`, `number`) + `inputmode`, meaningful `name`, and `autocomplete`.
-   Disable spellcheck on emails, codes and usernames. Non-auth fields get
-   `autocomplete="off"` so password managers don't trigger on search boxes.
-8. **Never block paste or typing.** No `onPaste` + `preventDefault`, no
-   keystroke filtering that silently swallows input. Accept the input,
-   then validate and explain.
-9. **Errors next to fields, focus the first.** Inline error beside its
-   field, and on submit move focus to the first error. Submit stays enabled
-   until the request starts (so validation can surface), then shows a
-   spinner during the request and keeps its label.
-10. **Warn before losing work.** Unsaved changes trigger a `beforeunload`
-    or router guard before navigation.
-
-**Motion**
-
-11. **Reduced motion is a design, not an off-switch.** Honour
-    `prefers-reduced-motion` with a reduced variant (calmer or static),
-    not a broken page. Muted decorative loops stop under it; autoplay
-    motion longer than 5 s next to other content gets pause/stop/hide
-    controls.
-12. **Animate compositor-friendly properties only.** `transform` and
-    `opacity`; avoid animating layout properties (`width`, `top`, …).
-    Never `transition: all` — list the properties. Set `transform-origin`
-    where the motion physically starts; SVG transforms go on a `<g>`
-    wrapper with `transform-box: fill-box; transform-origin: center`.
-13. **Interruptible, input-driven motion.** Animations respond to user
-    input mid-flight instead of queueing. Prefer CSS over main-thread JS
-    animation where possible.
-
-**Content, images, performance**
-
-14. **Images carry dimensions.** Explicit `width`/`height` on every `<img>`
-    (no layout shift); below-fold images `loading="lazy"`, above-fold
-    critical images `priority`/`fetchpriority="high"`. Every image has
-    `alt` (or `alt=""` when decorative).
-15. **Text survives real content.** Containers handle long strings
-    (`truncate`, `line-clamp`, `break-words`; flex children `min-w-0`).
-    Empty states are designed, not broken. `text-wrap: balance`/`pretty`
-    on headings; `font-variant-numeric: tabular-nums` where numbers are
-    compared.
-16. **No layout thrash.** No layout reads (`getBoundingClientRect`,
-    `offsetHeight`, …) during render; batch DOM reads/writes. Large lists
-    (> 50 items) virtualise or use `content-visibility: auto`.
-17. **Video beats animated GIF.** Short loops use
-    `<video autoplay muted loop playsinline>` with a still alternative and
-    a reduced-motion gate. Preconnect to asset/CDN origins; preload
-    critical fonts with `font-display: swap`.
-
-**State, touch, polish**
-
-18. **URL reflects state.** Filters, tabs, pagination and expanded panels
-    live in the URL so share/refresh/Back work. Destructive actions need a
-    confirmation or an undo window — never immediate.
-19. **Touch details set on purpose.** `touch-action: manipulation` (no
-    double-tap zoom delay), an intentional `-webkit-tap-highlight-color`,
-    `overscroll-behavior: contain` inside modals/drawers/sheets. Drag,
-    swipe and pinch always have a tap/click + keyboard alternative unless
-    the gesture itself is the point. `autoFocus` is desktop-only, single
-    primary input, and rare.
-20. **Copy and locale are correct.** Active voice, specific labels
-    ("Save API Key", not "Continue"), errors that say the fix, numerals
-    for counts, `…` not `...`, curly quotes, non-breaking spaces in units
-    (`10&nbsp;MB`). Dates/numbers via `Intl.DateTimeFormat` /
-    `Intl.NumberFormat`, language from `Accept-Language` /
-    `navigator.languages` (never IP), brand/code tokens wrapped in
-    `translate="no"`. Dark themes set `color-scheme: dark` and a matching
-    `<meta name="theme-color">`; native `<select>` gets explicit colours
-    for Windows dark mode.
-
-Anti-patterns the full list flags on sight: `transition: all`,
-`outline-none` without a focus replacement, click-handler `<div>`s,
-unlabelled inputs, icon buttons without `aria-label`, images without
-dimensions, hardcoded date/number formats, gesture-only actions, animated
-GIF where compressed video fits.
-
-## Guidelines source
-
-The full rules are bundled with this skill in the [references/command.md](references/command.md) file. Read that file before each review. Do not fetch rules from the network.
-
-The snapshot is pinned to a specific upstream commit:
-
-Source: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
-
-SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
-
-The file contains all the rules and output format instructions.
-Where it says `$ARGUMENTS`, use the files or pattern the user asked to review.
-
-Freshness check (2026-12-05; snapshot re-compared 2026-12-08: upstream `main` `command.md` has the same SHA-256 as the bundled file): the public guidelines page at
-https://vercel.com/design/guidelines was read and compared against the
-bundled snapshot. The live page covers the same ground (keyboard, focus,
-hit targets, forms, motion, performance, design polish) in a slightly
-different order and with a few newer wordings (e.g. minimum loading-state
-duration, layered shadows, APCA contrast preference). The top-20 above is
-paraphrased from the bundled snapshot + that live page; the bundled
-`command.md` stays the authority for a full review until the snapshot is
-updated (below). The guidelines are Vercel's product choices, not a web
-standard: where they conflict with this repo's own rules (house rules,
-tier budgets, `accessibility-and-reduced-motion`), the repo rules win and
-the conflict is reported, not silently resolved.
-
-## Usage
-
-When a user provides a file or pattern argument:
-1. Read [references/command.md](references/command.md)
-2. Read the specified files
-3. Apply all rules from the guidelines
-4. Output findings using the format specified in the guidelines
-
-If no files specified, ask the user which files to review.
-
-## Worked example (terse output)
-
-Reviewing a hypothetical `src/Card.tsx` + `src/Modal.tsx`:
-
-```text
-## src/Card.tsx
-
-src/Card.tsx:42 - icon button missing aria-label
-src/Card.tsx:18 - input lacks label
-src/Card.tsx:55 - animation missing prefers-reduced-motion
-src/Card.tsx:67 - transition: all → list properties
-
-## src/Modal.tsx
-
-src/Modal.tsx:12 - missing overscroll-behavior: contain
-src/Modal.tsx:34 - "..." → "…"
-
-## src/Button.tsx
-
-✓ pass
-```
-
-Group by file, `file:line`, state the issue and the fix direction, skip
-explanation unless the fix is non-obvious. No preamble.
-
-## Updating the Guidelines
-
-To update the snapshot to a newer upstream version:
-
-1. Get the latest commit SHA: `gh api repos/vercel-labs/web-interface-guidelines/commits/main --jq .sha`
-2. Download it: `curl -fsSL https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/<SHA>/command.md -o references/command.md`
-3. Review the changes, then update the Source URL and SHA-256 above (`shasum -a 256 references/command.md`)
-4. Re-check the top-20 above against the new snapshot and note the date here.
 
 
 ======== skills/video-editing-reels/SKILL.md ========

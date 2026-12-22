@@ -19,7 +19,7 @@ test('every skill has a non-empty LICENSE', () => {
   }
 });
 
-test('LICENSE files are the repo MIT text, or the vercel upstream-licence record', () => {
+test('LICENSE files are the repo MIT text, or the vercel upstream-licence record (stub folder, kept until stub removal)', () => {
   for (const s of SKILLS) {
     const t = readFileSync(join(ROOT, 'skills', s, 'LICENSE'), 'utf8');
     if (s === 'vercel-web-design-guidelines') assert.ok(t.startsWith('Upstream licence record'), 'vercel LICENSE lost its no-invented-text note');

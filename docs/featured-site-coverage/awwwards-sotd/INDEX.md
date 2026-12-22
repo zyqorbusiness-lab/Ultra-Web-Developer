@@ -1,6 +1,6 @@
 # Awwwards Sites of the Day, 2026 set (10 sites)
 
-Only 2026 winners are kept. Award type, jury score and award date were each read from the site's own Awwwards page on 8 Dec 2026 (`skills/award-winning-reference-research/scripts/award-refs.mjs verify` for award and score). Each folder has a COVERAGE.md with credits and screenshots; its notes are design notes by observation, not measured, except where a number is stated.
+Only 2026 winners are kept. Award type, jury score and award date were each read from the site's own Awwwards page on 8 Dec 2026 (`skills/reference-research/scripts/award-refs.mjs verify` for award and score). Each folder has a COVERAGE.md with credits and screenshots; its notes are design notes by observation, not measured, except where a number is stated.
 
 | Site | Award, jury score | Date (own Awwwards page) | Live URL | Teardown run, 8 Dec |
 |---|---|---|---|---|

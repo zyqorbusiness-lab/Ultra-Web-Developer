@@ -1,15 +1,10 @@
-# award-winning-reference-research
+# award-winning-reference-research (merged, redirect stub)
 
-Collect and verify award-winning website references from the top award galleries - **Awwwards first** (SOTD/SOTM/SOTY with jury scores), then FWA, CSS Design Awards and the Webby Awards, with curated galleries labelled as curated, never "award-winning" - plus Pinterest for visual web-design references, logged with an honest record of what was actually seen.
+This skill merged into [reference-research](../reference-research/SKILL.md) in A596 (R-90, fifth of six planned
+skill merges). The proof doctrine, source ladder, choosing rules, scripts usage, Pinterest honest half and
+reference-to-build guidance now live in that skill's section 7; `scripts/award-refs.mjs`,
+`scripts/pin-log.mjs` and `examples/verified/` moved unchanged to `reference-research/`. Nothing was dropped.
 
-```bash
-node scripts/award-refs.mjs collect --out work/references     # verified winners lists, dated
-node scripts/award-refs.mjs verify <awwwards-site-url>        # URL validated before dispatch, every redirect hop validated before it is fetched, exact title award mark corroborated by the jury box; fails closed
-node scripts/pin-log.mjs add <pin-url> --out work/references  # Pinterest refs, review status honest
-```
-
-Rules: award claims only from the gallery's own page or feed, read on the day you use them; collected lists are candidates until `verify` passes; an unreachable source is recorded unavailable, never substituted. Scripts use an honest tool user agent. Tests: `tests/award-refs*.test.mjs`.
-
-Feeds step 2 (reference teardown) of [`premium-website-playbook`](../premium-website-playbook/); the shortlist is torn down with [`award-site-teardown-method`](../award-site-teardown-method/). Full method in [SKILL.md](SKILL.md); two dated verify cards in [examples/verified/](examples/verified/).
-
-MIT (text and code), (c) 2026 Sujon Hoque (Zyqor Studio).
+This folder is a redirect stub for one release so old links land somewhere true. It is not a skill any more:
+there is no SKILL.md here, the skill count does not include it, and `ultra list` / `ultra install` skip it.
+LICENSE and CREDITS.md stay for provenance until the stub itself is removed.

@@ -16,8 +16,8 @@ test('copies one skill, skips an existing one, refuses unknown names and repo ta
   assert.deepEqual(readdirSync(d), ['seo-and-meta']);
 });
 test('--dry-run writes nothing; --list matches the skill count; package is publish-ready', async () => {
-  const d = mkdtempSync(join(tmpdir(), 'sa-')); assert.match(run(d, '--dry-run').stdout, /44 to copy/); assert.deepEqual(readdirSync(d), []);
-  assert.equal(run('--list').stdout.trim().split("\n").length, 44);
+  const d = mkdtempSync(join(tmpdir(), 'sa-')); assert.match(run(d, '--dry-run').stdout, /39 to copy/); assert.deepEqual(readdirSync(d), []);
+  assert.equal(run('--list').stdout.trim().split("\n").length, 39);
   const pkg = JSON.parse((await import('node:fs')).readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.notEqual(pkg.private, true, 'the owner approved npm publish (9 Dec 2026); private must stay off');
   assert.equal(pkg.license, 'MIT');

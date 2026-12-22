@@ -1,9 +1,9 @@
 ---
 name: reference-research
-description: How to find, read, log and use free references (shipped sites, app screens, this repo's own taste profile) so an agent builds from evidence instead of its most common pattern. A decision question first, then sources, then a reference card with URL, date and viewed status, then 3 to 5 references mapped to sections. Free sources only.
-when_to_use: Before designing any page, hero, paywall, pricing block, empty state or app screen; when a build "feels invented"; when choosing the 3-5 references for a project; when logging a new reference.
+description: How to find, read, log and use free references (shipped sites, app screens, this repo's own taste profile) so an agent builds from evidence instead of its most common pattern. A decision question first, then sources, then a reference card with URL, date and viewed status, then 3 to 5 references mapped to sections. Free sources only. Also collect and verify award-winning website references from the top award galleries - Awwwards first, then FWA, CSS Design Awards and the Webby Awards, with curated galleries labelled as curated (never "award-winning") - plus Pinterest for visual web-design references; every award claim verified on the gallery's own award page or feed with the date checked, thumbnails, footer badges and search snippets never proof. Includes scripts/award-refs.mjs (collect winners lists, verify one site's award and jury scores) and scripts/pin-log.mjs (log Pinterest references: cover seen vs pin page opened).
+when_to_use: Before designing any page, hero, paywall, pricing block, empty state or app screen; when a build "feels invented"; when choosing the 3-5 references for a project; when logging a new reference; before designing any site ("take references from Pinterest and award-winning sites", "use the best award websites as reference"), step 5 of the premium-website-playbook, when a reference list must only contain verified winners, when judging whether a site really won something.
 when_not_to_use: As a reason to start a trial, create an account or pay for any reference service. Never; free sources cover every job here.
-license: MIT (text). Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.
+license: MIT (text and code). Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.
 version: 3.0.0
 ---
 
@@ -11,7 +11,7 @@ version: 3.0.0
 
 An agent with no reference falls back on its most common pattern, and that is where generic, templated pages come from. The loop: **ask a design question, find real products that already answered it, extract the decision (not the pixels), log it with proof, build from the log.**
 
-Sibling skills own the detail: [award-winning-reference-research](../award-winning-reference-research/) (award claims and scripts, section 4 for logging), [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
+Award claims and their scripts live in section 7 below (merged from award-winning-reference-research, A596). Sibling skills own the detail beside it: [award-site-teardown-method](../award-site-teardown-method/) (per-site teardown), [reference-to-video](../reference-to-video/) (reels and video, frame-breakdown section), [build-spec-and-storyboard](../build-spec-and-storyboard/) (pre-build map).
 
 ## 1. Ask a decision question, not a keyword
 
@@ -37,7 +37,7 @@ stop and rephrase before opening any gallery.
 
 Source status below was checked on 2026-12-05 and re-run on 2026-12-08 and 2026-12-09 (HTTP status from a plain request: Pttrns 200, App Store 200, Google Play 200, Figma Community 403 to scripts but a normal site in a browser). Sites change and block scripts: open the page in a browser, and log `unavailable` with the date if it is down. Never substitute a "similar" site silently.
 
-- **Whole websites** (structure, hierarchy, motion): award galleries and curated galleries, with award claims verified on the gallery's own page. Use [award-winning-reference-research](../award-winning-reference-research/). Pinterest (section 4 of that skill) for volume and mood only. Pinterest is never award evidence and never a licence to reuse an image.
+- **Whole websites** (structure, hierarchy, motion): award galleries and curated galleries, with award claims verified on the gallery's own page. Use section 7 below (the award source ladder and scripts). Pinterest (section 7, "Pinterest for website references") for volume and mood only. Pinterest is never award evidence and never a licence to reuse an image.
 - **Shipped app and product screens** (flows, states, small decisions): Pttrns (pttrns.com, free, screenshots only), the App Store and Google Play listings (always current, but you see the marketing crop; installing an app is the user's choice), Figma Community (check whether a file is a real system or a fan recreation). Paid libraries with a free slice (Mobbin, Refero and similar) are demos, not working sources: do not create accounts or start trials.
 - **Dead ends (each re-read 8 and 9 Dec 2026):** screenlane.com redirects to pageflows.com (Page Flows); uisources.com redirects to screensdesign.com (ScreensDesign). UX Archive could not be read by script (403, then a crawl timeout), so it is neither recommended nor ruled out: open it in a browser first.
 - **This repo first.** Before any external gallery read [docs/taste-profile/TASTE-PROFILE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) (the house taste and the 14 study photos).
@@ -103,7 +103,7 @@ Honesty rules for every card:
 - **Award claims come from the gallery's own award page or feed only**,
   opened and read, with the check date. Thumbnails, self-drawn badges
   and search snippets are leads, not proof
-  ([award-winning-reference-research](../award-winning-reference-research/) section 1).
+  (section 7, "The source ladder").
 - **A source that is down is down.** Record `unavailable` + HTTP status
   + time. Never fabricate entries, scores or screenshots.
 - **Scores are quoted, not invented.** No published number = no number.
@@ -132,3 +132,103 @@ Where finds go: taste-matching references to the taste profile (technique only);
 | Presenting motion inferred from a screenshot as measured | Label `inferred`; use [reference-to-video](../reference-to-video/) (frame-breakdown section) for video |
 | 20 references, no shortlist | 3-5, torn down, mapped to sections |
 | Starting a "free" trial to see more screens | Free sources only; paying is the user's decision |
+
+## 7. Award-winning references (merged from award-winning-reference-research, A596)
+
+Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the teardown method and the taste profile into one route for a new project.
+
+**A reference is only as good as its proof.** "Award-winning" is a claim to verify, not a look. A gallery thumbnail, a badge the site drew on itself, or a search snippet is not proof. Proof is the gallery's own award page or feed, opened and read, with the date you checked.
+
+```
+pick sources from the ladder -> award-refs.mjs collect (winners lists, dated)
+  -> choose 3-5 that fit THIS project -> award-refs.mjs verify <site> (award + jury scores + live URL)
+  -> Pinterest for layout / type / motion ideas (pin-log.mjs)
+  -> hand the shortlist to award-site-teardown-method
+  -> take structure / rhythm / choreography; never content
+```
+
+### The source ladder
+
+| # | Source | What it gives | How to verify | Scriptable |
+|---|---|---|---|---|
+| 1 | **Awwwards** (awwwards.com) | Site of the Day / Month / Year, jury scores (Design 40, Usability 30, Creativity 20, Content 10), tech tags | The site's `/sites/<slug>` page: title carries the award mark, the jury box carries the scores | yes: `collect --source awwwards`, `verify` (tested 8 Dec 2026, rule 7) |
+| 2 | **The FWA** (thefwa.com) | FWA of the Day / Month / Year | Winners feed (`/feed/winners.xml`) and the winner's `/w/<slug>` page | `collect --source fwa` (tested 8 Dec: 44 candidates) |
+| 3 | **CSS Design Awards** (cssdesignawards.com) | Website of the Day, scored UI / UX / Innovation | The site's award page with its three scores | often blocks scripts: collect in the browser, record what you saw |
+| 4 | **Webby Awards** (winners.webbyawards.com) | Websites and mobile sites winners | The winner's page naming year and category | JS app: verify in the browser |
+| 5 | **Curated, NOT awards**: siteinspire, Land-book, Lapa Ninja, Minimal Gallery | Calm, filtered references | Their listing is the whole claim | label every entry `curated` |
+| 6 | **Pinterest** | Widest visual net for layout, type, motion ideas | A pin is never an award claim | `pin-log.mjs` |
+
+Rules:
+
+1. Award claims come from the gallery's own page or feed, opened and read the day you use them. Record the URL and check date.
+2. Thumbnails, self-drawn badges, footers and snippets are leads. A site saying "Awwwards SOTD" in its footer is confirmed only when its Awwwards page says so.
+3. A source that is down is down. Record `unavailable` with the HTTP status and time; never substitute a similar site or fabricate entries. If the script gets a non-200, verify in the browser and record what you saw.
+4. "Curated" is not "award-winning". Never mix curated entries into the award tier.
+5. Scores are quoted, not invented. No number on the page, no number in the entry.
+6. `collect` output is listing candidates. A claim stands only after `verify` passes for that site. The script fails closed (validates URLs and redirects before fetching, needs the exact title mark plus the jury box); its exit codes and statuses are in the header of `scripts/award-refs.mjs` and covered by `tests/award-refs*.test.mjs`.
+7. The scripts identify themselves honestly (`award-refs/1.2 ...`), never as a browser. On 8 Dec 2026 a spoofed mixed browser UA string got HTTP 403 from Awwwards while the honest tool UA got 200; keep it that way.
+
+### Choosing the 3-5 references for a project
+
+1. 3-5 per project. More becomes a mood board.
+2. Awwwards first: at least one current Site of the Day and one Month or Year winner.
+3. At least two from outside the client's industry; the unexpected idea comes from there.
+4. Not three from the same agency.
+5. Match the tier: for a NORMAL site, study well-made simple winners too.
+6. Still live, opens in a normal browser, works on a phone. `verify` prints the live URL it found; a dead winner is history, not a reference.
+7. Relevance beats fame.
+
+### Scripts
+
+Node >= 22, no dependencies. Both write dated, source-stamped files for the project notes.
+
+```bash
+node skills/reference-research/scripts/award-refs.mjs collect --out work/references
+node skills/reference-research/scripts/award-refs.mjs verify https://www.awwwards.com/sites/floema
+node skills/reference-research/scripts/award-refs.mjs verify <url> --json
+node skills/reference-research/scripts/pin-log.mjs add https://www.pinterest.com/pin/<id>/ --out work/references --note "sticky chapter nav"
+node skills/reference-research/scripts/pin-log.mjs list --out work/references
+```
+
+One request at a time, a delay between pages (`--delay`, default 1500 ms), no crawling. If a gallery rate-limits or blocks you, stop and use the browser.
+
+### Pinterest for website references (the honest half)
+
+Pinterest is where the volume is; honesty about what you saw is what keeps it useful.
+
+1. Search per design need, not per vibe: "awwwards winning website design", "landing page design inspiration",
+   "website hero section design", "web design typography layout", "<industry> website design". Save nothing, follow
+   nothing; you are mining, not socialising.
+2. **`reviewed: cover-only` means the cover thumbnail was seen and the pin page was not opened.** Say that wherever
+   you give a count. Open the pin page (and the outbound site) for the ones that make the shortlist; upgrade the log
+   entry to `pin-page`.
+3. Learn layout, type scale, colour relationships, spacing rhythm and composition. **Never download or reuse the
+   pin's images, logos, fonts or illustrations** - that content belongs to someone (see
+   `imagery-assets-licensing` section 2: unclear licence means skip).
+4. Palette caution: skip pins whose look is purple / violet / blue neon / cyan glow as palette references - learn
+   the layout, never the palette (per `colour-systems`).
+5. A pin is never "award-winning" evidence, even when its title says so. Verify any award claim on the gallery.
+
+Query table (search the need, not the vibe; run 2-3 queries, open the best 3-5 pins, log each one kept; add `"<industry> website design"` to narrow):
+
+| Design need | Search terms | What to look for |
+|---|---|---|
+| Product hero | `product hero section design`, `ecommerce product page design` | Giant type behind product, variant switch, one CTA |
+| App/product page | `app landing page design`, `saas landing page ui` | Title, key fact, CTA hierarchy; card discipline |
+| Floating glass cards | `glassmorphism ui design`, `dashboard ui design` | Blur, hairline border, soft shadow; one idea per card |
+| Bento features | `bento grid ui design`, `feature section web design` | Asymmetric grid, one accent card, rhythm |
+| Pricing | `pricing page design`, `saas pricing ui` | One highlighted tier, numerals, specific CTA labels |
+| Typography/layout | `editorial web design`, `swiss typography website` | Type scale, tracking, whitespace |
+| Colour | `one color website design`, `brand color palette design` | One saturated colour per screen, neutrals doing the rest |
+| Motion | `scroll animation website`, `micro interaction ui` | What moves, how, triggered by what |
+| Navigation | `website navigation design`, `mobile bottom navigation` | Rail or pill nav, clear current state |
+| Social proof | `testimonial section design`, `stats section web design` | Real numbers only, logo row placement |
+
+6. Credit what taught you: when a technique clearly comes from one pin or designer, name them in `CREDITS.md` as inspiration. Credit is honesty, not permission to copy.
+7. Study notes stay study notes: screenshots of reference sites may stay in the repo with credit to the source (house rule). Frame grabs of other people's videos and Pinterest media stay in the project folder, not in the repo. Never put any of it in a portfolio or client deliverable.
+
+### From reference to build
+
+The shortlist feeds `award-site-teardown-method`: one `teardown.mjs` run per site, then the playbook route. Take structure, rhythm, hierarchy, choreography, a measured technique. Never take logo, brand, copy, photos, illustrations, models, fonts or code without a licence. The result must read as designed, not collected.
+
+Worked example: `examples/verified/` holds two cards from `verify` run 8 Dec 2026 (floema: Site of the Day, jury 7.65; continuance: Site of the Day, jury 7.47), each with the gallery URL, award mark evidence, jury score, live URL and check time. Pool to pick from: [`docs/taste-profile/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/taste-profile/TASTE-PROFILE.md) and [`docs/featured-site-coverage/`](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/featured-site-coverage/INDEX.md).
