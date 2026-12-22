@@ -14,3 +14,4 @@
 | Bing import, IndexNow | Bing Webmaster Tools; indexnow.org | section 8 |
 | Story copy as real DOM text over video | scroll-world by cyw, MIT, https://github.com/oso95/scroll-world (SW-T15) | section 0 |
 | `examples/og-card.jpg` | own work, Zyqor Studio, MIT (drawn with Pillow, DejaVu fonts); credit file beside it | example |
+| AI-search (AEO) structure/authority/presence, crawler-control separation, citation baseline | `ai-seo` in agentic-awesome-skills (sickn33, MIT), adapted from coreyhaines31/marketingskills (MIT) | section 14, tiers, checklist |
