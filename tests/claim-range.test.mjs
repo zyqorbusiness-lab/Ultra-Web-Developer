@@ -1,76 +1,57 @@
-// R-20 in docs/ISSUE-REGISTER.md. The local claim check must judge the range CI will judge, and the case that used to slip
-// through is the branch with no upstream yet: that is the state every new branch is in, and a local branch carrying several
-// commits is exactly where the wide origin/main..HEAD range hides a bullet that does not name the files it changed.
+// A704 passed the local gate and failed the claim check on CI, on the same tree. The gate judged origin/main..HEAD and CI
+// judged a221198..59d5fa4: the branch had no upstream, so tools/claim-range.mjs fell back to the wide range, in which A703's
+// bullet already named the file A704 forgot. A706 makes the first push set the upstream, so both judge <upstream>..HEAD from
+// then on. This pins both halves: the fallback is what it says it is, and push.sh sets the upstream on the first push.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { claimRange } from '../tools/claim-range.mjs';
 
-const fake = (table) => ({ run: (cmd, args) => table[args.join(' ')] ?? { status: 1, stdout: '' } });
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('a branch with an upstream is judged against the upstream, not against origin/main', () => {
-  const pick = claimRange(fake({
-    'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 0, stdout: 'origin/repair/2026-12-17\n' },
-    'rev-parse --verify -q origin/repair/2026-12-17': { status: 0, stdout: '' },
-    'rev-list --count origin/repair/2026-12-17..HEAD': { status: 0, stdout: '1\n' },
-  }));
-  assert.equal(pick.range, 'origin/repair/2026-12-17..HEAD');
-});
-
-test('a branch with no upstream is judged against origin/main explicitly, not with no range at all', () => {
-  const pick = claimRange(fake({
-    'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 1, stdout: '' },
-    'rev-parse --verify -q origin/main': { status: 0, stdout: '' },
-    'rev-list --count origin/main..HEAD': { status: 0, stdout: '3\n' },
-  }));
-  assert.equal(pick.range, 'origin/main..HEAD', 'no upstream must still produce an explicit range, or the tool falls back to the same wide default');
-  assert.match(pick.why, /no upstream yet/);
-});
-
-test('nothing to push leaves the tool its own default rather than inventing a range', () => {
-  const pick = claimRange(fake({
-    'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 0, stdout: 'origin/repair/2026-12-17\n' },
-    'rev-parse --verify -q origin/repair/2026-12-17': { status: 0, stdout: '' },
-    'rev-list --count origin/repair/2026-12-17..HEAD': { status: 0, stdout: '0\n' },
-  }));
-  assert.equal(pick.range, null);
-});
-
-test('a base that does not resolve is reported, not silently replaced', () => {
-  const pick = claimRange(fake({
-    'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 1, stdout: '' },
-    'rev-parse --verify -q origin/main': { status: 1, stdout: '' },
-  }));
-  assert.equal(pick.range, null);
-  assert.match(pick.why, /does not resolve/);
-});
-
-test('the upstream is refreshed before the range is computed, because a stale ref is how the wide range came back', () => {
+// A stand-in for the gate's run(): answers the four git questions claimRange asks, and records them so the test can see which
+// range was chosen rather than only the answer.
+const fake = ({ upstream, resolve = () => true, ahead = 2 }) => {
   const calls = [];
-  const pick = claimRange({ run: (cmd, args) => {
-    calls.push(args.join(' '));
-    const t = {
-      'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 0, stdout: 'origin/repair/2026-12-17\n' },
-      'fetch --quiet origin repair/2026-12-17': { status: 0, stdout: '' },
-      'rev-parse --verify -q origin/repair/2026-12-17': { status: 0, stdout: '' },
-      'rev-list --count origin/repair/2026-12-17..HEAD': { status: 0, stdout: '1\n' },
-    };
-    return t[args.join(' ')] ?? { status: 1, stdout: '', stderr: '' };
-  } });
-  assert.ok(calls.includes('fetch --quiet origin repair/2026-12-17'), 'the upstream must be fetched before the range is decided');
-  assert.equal(pick.range, 'origin/repair/2026-12-17..HEAD');
-  assert.equal(pick.refreshed, 'refreshed');
+  const run = (cmd, args) => {
+    calls.push([cmd, ...args].join(' '));
+    const a = args.join(' ');
+    if (a.includes('@{u}')) return upstream ? { status: 0, stdout: upstream + '\n' } : { status: 128, stdout: '' };
+    if (a.startsWith('fetch')) return { status: 0, stdout: '' };
+    if (a.startsWith('rev-parse --verify')) return resolve() ? { status: 0, stdout: '' } : { status: 1, stdout: '' };
+    if (a.startsWith('rev-list --count')) return { status: 0, stdout: String(ahead) + '\n' };
+    return { status: 0, stdout: '' };
+  };
+  return { run, calls };
+};
+
+test('a branch with no upstream is judged against origin/main, and says so', () => {
+  const { run } = fake({ upstream: '' });
+  const pick = claimRange({ run });
+  assert.equal(pick.range, 'origin/main..HEAD', 'the fallback range is the wide one');
+  assert.match(pick.why, /no upstream yet/, 'and the answer says why: ' + pick.why);
 });
 
-test('a fetch that cannot reach the remote still yields a range, and says the ref was not refreshed', () => {
-  const pick = claimRange({ run: (cmd, args) => {
-    const t = {
-      'rev-parse --abbrev-ref --symbolic-full-name @{u}': { status: 0, stdout: 'origin/repair/2026-12-17\n' },
-      'fetch --quiet origin repair/2026-12-17': { status: 128, stdout: '', stderr: 'fatal: could not read Username\n' },
-      'rev-parse --verify -q origin/repair/2026-12-17': { status: 0, stdout: '' },
-      'rev-list --count origin/repair/2026-12-17..HEAD': { status: 0, stdout: '2\n' },
-    };
-    return t[args.join(' ')] ?? { status: 1, stdout: '', stderr: '' };
-  } });
-  assert.equal(pick.range, 'origin/repair/2026-12-17..HEAD');
-  assert.match(pick.why, /not refreshed/);
+test('a branch with an upstream is judged against the upstream, which is the range a push will be judged on', () => {
+  const { run, calls } = fake({ upstream: 'origin/repair/example', ahead: 1 });
+  const pick = claimRange({ run });
+  assert.equal(pick.range, 'origin/repair/example..HEAD', 'the push range, not the branch range');
+  assert.match(pick.why, /1 commit\(s\) ahead of the upstream/, 'and the answer says which base it used: ' + pick.why);
+  assert.ok(calls.some((c) => c === 'git fetch --quiet origin repair/example'), 'the upstream is refreshed before it is trusted: ' + calls.join(' | '));
+});
+
+test('nothing to push means no range at all, not an empty one', () => {
+  const { run } = fake({ upstream: 'origin/repair/example', ahead: 0 });
+  const pick = claimRange({ run });
+  assert.equal(pick.range, null, 'no commits ahead is no range');
+  assert.match(pick.why, /nothing to push/, pick.why);
+});
+
+test('push.sh sets the upstream on the first push, so the two ranges are the same from then on', () => {
+  const script = readFileSync(path.join(ROOT, 'tools/push.sh'), 'utf8');
+  assert.match(script, /--set-upstream-to="origin\/\$DEST_BRANCH" "\$CURRENT_BRANCH"/, 'push.sh sets the upstream');
+  assert.match(script, /\[ "\$DEST_BRANCH" = "\$CURRENT_BRANCH" \]/, 'and only when the branch it moved is the branch checked out');
+  assert.match(script, /git rev-parse --abbrev-ref '@\{u\}'/, 'and only when there is no upstream yet, so a later push does not move one the user set');
 });

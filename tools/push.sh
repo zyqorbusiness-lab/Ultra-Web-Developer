@@ -160,6 +160,14 @@ push_head() {
   git -c credential.helper="$CRED" fetch -q origin "$DEST_BRANCH" 2>/dev/null || true
   AFTER=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); AFTER="${AFTER:-absent}"
   LOCAL=$(git rev-parse --short "$SRC")
+  # The local gate judges <upstream>..HEAD, which is the range CI judges, and it falls back to origin/main when a branch has no
+  # upstream - a wider range, in which an earlier bullet on the branch already names the file this commit forgot. That is how A704
+  # passed the gate and failed the claim check on CI (A706). So the first push of a branch sets the upstream, once, and every gate
+  # run after it judges the same range the next push will.
+  if [ "$DEST_BRANCH" = "$CURRENT_BRANCH" ] && [ -z "$(git rev-parse --abbrev-ref '@{u}' 2>/dev/null || true)" ]; then
+    git branch --quiet --set-upstream-to="origin/$DEST_BRANCH" "$CURRENT_BRANCH" >/dev/null 2>&1 || true
+    echo "upstream: $CURRENT_BRANCH now tracks origin/$DEST_BRANCH, so the local gate judges the push range from here on"
+  fi
   echo "destination ref: refs/heads/$DEST_BRANCH   remote before: $BEFORE   remote after: $AFTER   local $SRC: $LOCAL"
   [ "$AFTER" = "$LOCAL" ] || { echo "ABORT: refs/heads/$DEST_BRANCH holds $AFTER on the remote, not the pushed source $SRC ($LOCAL)" >&2; exit 1; }
   echo "=== origin/$DEST_BRANCH~1..origin/$DEST_BRANCH ==="; git diff --stat "origin/$DEST_BRANCH~1..origin/$DEST_BRANCH" 2>/dev/null | tail -12 || true
