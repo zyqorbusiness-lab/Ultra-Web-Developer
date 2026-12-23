@@ -66,8 +66,17 @@ export const floorFor = (dir, rule, marker = rule) => {
   // is normalised, and every selector in a shared block has to be named: accepting one of two selectors must not
   // silence the other (A601).
   const names = (sel) => String(sel || '').replace(/\s+/g, ' ').split(',').map((x) => x.trim()).filter(Boolean);
+  // A finding names a selector in quotes, or - when the rule reads a literal rather than a block - the literal itself
+  // (`cubic-bezier(.68,-.55,.27,1.55): the curve overshoots`). The literal is the stable key an acceptance can name, so a
+  // deliberate exception is writable for those rules too instead of the finding being impossible to accept (A694).
+  const keyOf = (detail) => {
+    const quoted = (/"([^"]+)"/.exec(detail || '') || [])[1];
+    if (quoted) return quoted;
+    const literal = (/^([^:]+):/.exec(detail || '') || [])[1];
+    return literal ? literal.trim() : '';
+  };
   const open = findings.filter((x) => {
-    const parts = names((/"([^"]+)"/.exec(x.detail || '') || [])[1]);
+    const parts = names(keyOf(x.detail));
     return !parts.length || !parts.every((p) => accepted.has(p));
   });
   return { findings, accepted: [...accepted], open };
@@ -77,6 +86,15 @@ export const floorFor = (dir, rule, marker = rule) => {
 export const labelFloor = (dir) => floorFor(dir, 'tiny-text', 'tiny-text');
 // The gradient floor: text filled by a gradient on a shipped page, unless SPEC.md accepts that selector.
 export const gradientFloor = (dir) => floorFor(dir, 'gradient-text', 'gradient-text');
+// Two of the three taste floors: docs/quality-gate.md names linear easing on a state change and a bounce curve on card
+// frames as banned, slop-check reports each as a WARN, so the gate passed them and the doc and the gate disagreed (A694).
+// Same mechanism as the label and gradient floors, so the acceptance is the same form in the same two places:
+// `<rule> accepted: <key> - <reason>`. The third, purple-blue-gradient, is not promoted here and the reason is that its
+// finding names the gradient rather than the selector (`gradient with 3 violet/blue stops`), so no page could write an
+// acceptance that closes it - the A601 defect, a floor with an escape that does not work. It lands when that rule names
+// the block it read.
+export const linearEasingFloor = (dir) => floorFor(dir, 'linear-easing', 'linear-easing');
+export const bounceEasingFloor = (dir) => floorFor(dir, 'bounce-easing', 'bounce-easing');
 // The contrast floor: slop-check asks one threshold of every pair (4.5:1, or 3:1 for the FAIL under it), and the gate used
 // to pass the warning above 3:1. Promoting it as-is made the floor size-blind, so a 40px heading at 3.44:1 failed while
 // a11y-check passed it and WCAG calls it compliant - which punishes exactly the light display type this repo is built

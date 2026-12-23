@@ -108,7 +108,12 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       travelling product, colourway morph, giant-type entrance, floating
       cards stagger-in, count-ups, marquee, carousel moves.
 - [ ] Motion is smooth and eased (no linear defaults, no bounce on card
-      frames; move the image inside, not the frame).
+      frames; move the image inside, not the frame). The ship gate fails a
+      `linear-easing` or `bounce-easing` finding unless SPEC.md records
+      `linear-easing accepted: <key> - <reason>` (the same form for
+      `bounce-easing`, where the key is the selector or the curve itself); the
+      purple-gradient ban is not gated yet, because that finding names the
+      gradient rather than the selector and no acceptance could close it.
 - [ ] Reduced motion: everything stills, content fully visible, no
       information lost.
 - [ ] No-JS / failed-JS state still shows all content (no

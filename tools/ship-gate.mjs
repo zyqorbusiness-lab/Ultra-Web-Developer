@@ -111,6 +111,25 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
   }
 }
 
+// Two of the three taste floors: docs/quality-gate.md bans a linear default on a state change and a bounce curve on a
+// shipped page, and slop-check only warns about each, so the gate passed them (A694). Same mechanism as the label and
+// gradient floors above, so an exception is written down rather than silently allowed. purple-blue-gradient is not here
+// yet: its finding names the gradient rather than the selector, so its acceptance would have nothing to name.
+{
+  const { linearEasingFloor, bounceEasingFloor } = await import('./label-floor.mjs');
+  /** @type {[string, (d: string) => any, string, string][]} */
+  const floors = [
+    ['linear-easing-floor', linearEasingFloor, 'linear-easing', 'use an ease-out curve on the state change'],
+    ['bounce-easing-floor', bounceEasingFloor, 'bounce-easing', 'use a curve that does not overshoot'],
+  ];
+  for (const [name, fn, rule, fix] of floors) {
+    const out = fn(dir);
+    if (out.error) push(name, 'ERROR', out.error.slice(0, 200));
+    else if (out.open.length) push(name, 'FAIL', `${out.open.length} ${rule} finding(s): ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; ${fix} or record "${rule} accepted: <key> - <reason>" in SPEC.md`);
+    else push(name, 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+  }
+}
+
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
 const verdict = fail ? `GATE: FAIL ${fail}` : notrun ? `GATE: INCOMPLETE ${notrun} (checks not run: a site is not done until they run and pass)` : 'GATE: PASS';
 fs.mkdirSync(path.join(dir, '.build'), { recursive: true });
