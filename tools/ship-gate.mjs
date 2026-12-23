@@ -111,14 +111,14 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
   }
 }
 
-// Two of the three taste floors: docs/quality-gate.md bans a linear default on a state change and a bounce curve on a
-// shipped page, and slop-check only warns about each, so the gate passed them (A694). Same mechanism as the label and
-// gradient floors above, so an exception is written down rather than silently allowed. purple-blue-gradient is not here
-// yet: its finding names the gradient rather than the selector, so its acceptance would have nothing to name.
+// The three taste floors: docs/quality-gate.md bans a violet-to-blue gradient, a linear default on a state change and a
+// bounce curve on a shipped page, and slop-check only warns about each, so the gate passed them (A694, A696). Same
+// mechanism as the label and gradient floors above, so an exception is written down rather than silently allowed.
 {
-  const { linearEasingFloor, bounceEasingFloor } = await import('./label-floor.mjs');
+  const { purpleGradientFloor, linearEasingFloor, bounceEasingFloor } = await import('./label-floor.mjs');
   /** @type {[string, (d: string) => any, string, string][]} */
   const floors = [
+    ['purple-gradient-floor', purpleGradientFloor, 'purple-blue-gradient', "set the surface in the palette's own inks"],
     ['linear-easing-floor', linearEasingFloor, 'linear-easing', 'use an ease-out curve on the state change'],
     ['bounce-easing-floor', bounceEasingFloor, 'bounce-easing', 'use a curve that does not overshoot'],
   ];

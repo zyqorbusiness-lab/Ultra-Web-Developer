@@ -115,9 +115,13 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       canonical spelling, so `cubic-bezier(.68,-.55,.27,1.55)` and
       `cubic-bezier(0.68, -0.55, 0.27, 1.55)` are the same key; a spring declared
       in `:root` and used as `var(--spring)` is reported by its curve literal, so
-      the acceptance names the curve, not the property); the purple-gradient ban
-      is not gated yet, because that finding names the gradient rather than the
-      selector and no acceptance could close it.
+      the acceptance names the curve, not the property). The purple-gradient ban
+      is gated the same way - `purple-blue-gradient accepted: <selector> - <reason>`
+      - and its finding names the block that declares the gradient, so a
+      deliberate violet-to-blue gradient is accepted by selector. For the
+      named-animation finding the key is the selector, not the animation name:
+      `bounce-easing accepted: .tag` closes a wobble, `bounce-easing accepted:
+      wobble` does not.
 - [ ] Reduced motion: everything stills, content fully visible, no
       information lost.
 - [ ] No-JS / failed-JS state still shows all content (no

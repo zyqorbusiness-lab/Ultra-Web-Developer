@@ -100,13 +100,13 @@ export const floorFor = (dir, rule, marker = rule) => {
 export const labelFloor = (dir) => floorFor(dir, 'tiny-text', 'tiny-text');
 // The gradient floor: text filled by a gradient on a shipped page, unless SPEC.md accepts that selector.
 export const gradientFloor = (dir) => floorFor(dir, 'gradient-text', 'gradient-text');
-// Two of the three taste floors: docs/quality-gate.md names linear easing on a state change and a bounce curve on card
-// frames as banned, slop-check reports each as a WARN, so the gate passed them and the doc and the gate disagreed (A694).
-// Same mechanism as the label and gradient floors, so the acceptance is the same form in the same two places:
-// `<rule> accepted: <key> - <reason>`. The third, purple-blue-gradient, is not promoted here and the reason is that its
-// finding names the gradient rather than the selector (`gradient with 3 violet/blue stops`), so no page could write an
-// acceptance that closes it - the A601 defect, a floor with an escape that does not work. It lands when that rule names
-// the block it read.
+// The three taste floors: docs/quality-gate.md names a violet-to-blue gradient, linear easing on a state change and a bounce
+// curve on card frames as banned, and slop-check reports each as a WARN, so the gate passed them and the doc and the gate
+// disagreed (A694). Same mechanism as the label and gradient floors, so the acceptance is the same form in the same two
+// places: `<rule> accepted: <key> - <reason>`. purple-blue-gradient waited one change longer than the other two, because its
+// finding named the gradient rather than the selector, so no page could write an acceptance that closed it - a floor whose
+// escape does not work is the A601 defect. It names the block now (A696), so it is promoted here.
+export const purpleGradientFloor = (dir) => floorFor(dir, 'purple-blue-gradient', 'purple-blue-gradient');
 export const linearEasingFloor = (dir) => floorFor(dir, 'linear-easing', 'linear-easing');
 export const bounceEasingFloor = (dir) => floorFor(dir, 'bounce-easing', 'bounce-easing');
 // The contrast floor: slop-check asks one threshold of every pair (4.5:1, or 3:1 for the FAIL under it), and the gate used

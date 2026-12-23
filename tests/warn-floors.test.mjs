@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { linearEasingFloor, bounceEasingFloor } from '../tools/label-floor.mjs';
+import { purpleGradientFloor, linearEasingFloor, bounceEasingFloor } from '../tools/label-floor.mjs';
 
 const site = (css, spec = '') => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-'));
@@ -78,4 +78,24 @@ test('a named wobble is a finding that names its selector and closes by it', () 
   assert.equal(open.open.length, 1, 'and it is open');
   const closed = bounceEasingFloor(site(css, 'bounce-easing accepted: .card - the card really does wobble\n'));
   assert.equal(closed.open.length, 0, 'the selector closes it: ' + JSON.stringify(closed.open));
+});
+
+// A696: purple-blue-gradient names the block it read, so the floor can be promoted without shipping an escape that does not
+// work. And the key for a named animation is the selector, not the animation's name - the first thing an author tries.
+test('the violet-to-blue gradient names its block and closes by that selector', () => {
+  const css = '.grad{background:linear-gradient(135deg,#7b5cff,#5b3bff)}';
+  const open = purpleGradientFloor(site(css));
+  assert.equal(open.findings.length, 1, 'slop-check warns: ' + JSON.stringify(open.findings));
+  assert.match(open.findings[0].detail, /^"\.grad": gradient with /, 'the finding names the block: ' + open.findings[0].detail);
+  assert.equal(open.open.length, 1, 'and the gate fails it');
+  const closed = purpleGradientFloor(site(css, 'purple-blue-gradient accepted: .grad - the reference banner really is this gradient\n'));
+  assert.equal(closed.open.length, 0, 'the selector closes it: ' + JSON.stringify(closed.open));
+});
+
+test('a named wobble is not closed by the animation name, only by its selector', () => {
+  const css = '.tag{animation:wobble .6s ease-in-out}';
+  const byName = bounceEasingFloor(site(css, 'bounce-easing accepted: wobble - the tag really does wobble\n'));
+  assert.equal(byName.open.length, 1, 'the animation name is not the key: ' + JSON.stringify(byName.open));
+  const bySelector = bounceEasingFloor(site(css, 'bounce-easing accepted: .tag - the tag really does wobble\n'));
+  assert.equal(bySelector.open.length, 0, 'the selector is: ' + JSON.stringify(bySelector.open));
 });
