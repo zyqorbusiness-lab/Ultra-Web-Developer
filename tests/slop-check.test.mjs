@@ -459,8 +459,23 @@ test('no allow comment in a first-party tree names a FAIL rule', () => {
   assert.deepEqual(offenders, [], `an allow comment names a FAIL rule: ${offenders.join(', ')}`);
 });
 
-test('the rule table has 42 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 42);
+// touch-action-none reads the selector, not the class name: html, body and * are the whole page; a scoped surface is
+// the thing the kit asks for, so it passes.
+test('touch-action-none fails on the whole page and passes on a scoped surface', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-touch-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p>Plain readable copy.</p><div class="stage">x</div>`); return run(d); };
+  for (const css of ['html{touch-action:none}', 'body{touch-action:none}', '*{touch-action:none}', 'body,html{touch-action:none}']) {
+    const r = page(css);
+    assert.equal(r.status, 1, css + ': ' + r.stdout);
+    assert.match(r.stdout, /FAIL touch-action-none:/, r.stdout);
+  }
+  for (const css of ['.stage{touch-action:none}', 'body{touch-action:pan-y}', '.stage{touch-action:none}body{touch-action:manipulation}']) {
+    assert.doesNotMatch(page(css).stdout, /touch-action-none:/, `not a whole-page lock: ${css}`);
+  }
+});
+
+test('the rule table has 43 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 43);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -475,7 +490,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 42);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 43);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {
@@ -536,6 +551,7 @@ test('an allow comment cannot silence a FAIL rule, wherever it is written', () =
   const r = run(d);
   assert.equal(r.status, 1, 'a FAIL rule cannot be allowed: ' + r.stdout);
   assert.match(r.stdout, /FAIL dead-control:/, r.stdout);
+  assert.match(r.stdout, /ignored allow - dead-control is a FAIL rule/, 'the refused comment is said out loud, not left to look broken: ' + r.stdout);
 });
 
 // A shared stylesheet reports a finding on each page that loads it, so the finding has to say which page it is on.

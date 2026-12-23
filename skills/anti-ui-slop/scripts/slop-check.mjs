@@ -61,7 +61,9 @@ for (const f of htmlFiles) {
 }
 for (const f of files) if (/\.css$/i.test(f) && !usedSheets.has(path.resolve(f))) groups.push({ path: f, html: '', css: read(f) });
 const FAIL_IDS = new Set(RULES.filter((r) => r.sev === 'FAIL').map((r) => r.id));
+const notices = [];
 const res = [];
+// The one finding with no page: there is no page to name when the target held no .html or .css at all, so its `page` is absent by design.
 if (!files.length) res.push({ sev: 'FAIL', rule: 'no-input', detail: 'no .html or .css files found' });
 for (const g of groups) {
   // Documented exception: `/* slop-check: allow <rule-id> - <reason> */` silences that rule for THIS page. The reason is
@@ -69,7 +71,12 @@ for (const g of groups) {
   // fails on one, so the gate's own rules cannot be switched off by a comment.
   // An allow is for a WARN. One that names a FAIL rule is refused here, by the severity the rule table already carries, so
   // the escape cannot switch off a gate rule wherever it is written; tests/slop-check.test.mjs holds the same line.
-  const allowed = new Set([...g.css.matchAll(ALLOW)].map((m) => m[1]).filter((id) => !FAIL_IDS.has(id)));
+  const named = [...g.css.matchAll(ALLOW)].map((m) => m[1]);
+  // A refused allow is said out loud: a reader who wrote one and then saw the FAILs had no way to tell the comment had been
+  // refused rather than broken (C376 follow-up).
+  const pageName = path.relative(process.cwd(), g.path) || g.path;
+  for (const id of named) if (FAIL_IDS.has(id)) notices.push(`slop-check: ignored allow - ${id} is a FAIL rule and cannot be allowed [${pageName}]`);
+  const allowed = new Set(named.filter((id) => !FAIL_IDS.has(id)));
   let css = stripCssComments(g.css);
   // A `content:"..."` string can hold text that reads like a declaration: `.body::after{content:"font-size:8px"}` made the
   // contrast rule measure a colour written inside a string. No rule measures words inside generated content, so the string
@@ -85,6 +92,6 @@ for (const g of groups) {
   for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: `${hit.detail} [${pageLabel}]`, page: g.path });
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
-if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
-else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`slop-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files, ${RULES.length} rules)`); }
+if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails, notices }, null, 1));
+else { for (const n of notices) console.log(n); for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`slop-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files, ${RULES.length} rules)`); }
 process.exit(fails ? 1 : 0);
