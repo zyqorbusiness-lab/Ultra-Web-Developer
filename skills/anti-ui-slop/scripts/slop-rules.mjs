@@ -366,8 +366,14 @@ export const RULES = [
     check: ({ blocks }) => { const body = blocks.filter((b) => /^(html|body|html,\s*body|:root)$/i.test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).find((v) => v !== null); const h1 = blocks.filter((b) => /(^|,\s*)h1$/i.test(b.sel)).map((b) => px(decl(b.body, 'font-size'))).find((v) => v !== null); return body && h1 && h1 / body < 1.8 ? [{ detail: `h1 ${h1}px, body ${body}px (ratio ${(h1 / body).toFixed(2)}): the headline barely stands out; aim for 2x or more` }] : []; } },
   { id: 'long-lines', sev: 'WARN', threshold: 'max-width over 75ch on reading text',
     check: ({ blocks, css }) => effective(blocks, css, 'max-width').flatMap((b) => { const m = (decl(b.body, 'max-width') || '').match(/^([\d.]+)ch$/); return m && +m[1] > 75 && READING.test(b.sel) ? [{ detail: `"${b.sel}": max-width ${m[1]}ch; lines above about 75 characters tire the eye` }] : []; }) },
-  { id: 'purple-blue-gradient', sev: 'WARN', threshold: 'a gradient with two or more stops of hue 230-300 and saturation over 0.35 (the violet-to-blue default)',
-    check: ({ css }) => gradients(css).flatMap((g) => { const hs = [...g.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)].map((m) => hex(m[0])).filter(Boolean).filter((c) => sat(c) > 0.35).map(hue).filter((h) => h >= 230 && h <= 300); return hs.length >= 2 ? [{ detail: `gradient with ${hs.length} violet/blue stops: the default AI-template gradient` }] : []; }) },
+  { id: 'purple-blue-gradient', sev: 'WARN', threshold: 'a gradient with two or more stops of hue 230-300 and saturation over 0.35 (the violet-to-blue default), reported against the block that declares it so a page can accept it by selector (A696); a gradient outside any block the reader parses is not read',
+    // The finding names the block it read. It used to be one sentence about the whole stylesheet with no selector and no colon,
+    // so the ship gate could promote the rule but no page could accept a deliberate violet-to-blue gradient - an escape that
+    // cannot be used is the defect A601 fixed one layer up. One shape only: no second, older finding text is kept beside it.
+    check: ({ blocks }) => (blocks || []).flatMap((b) => gradients(b.body || '').flatMap((g) => {
+      const hs = [...g.matchAll(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi)].map((m) => hex(m[0])).filter(Boolean).filter((c) => sat(c) > 0.35).map(hue).filter((h) => h >= 230 && h <= 300);
+      return hs.length >= 2 ? [{ detail: `"${b.sel}": gradient with ${hs.length} violet/blue stops: the default AI-template gradient` }] : [];
+    })) },
   { id: 'gradient-text', sev: 'WARN', threshold: 'background-clip:text (or -webkit-) together with a gradient',
     check: ({ blocks, css }) => effective(blocks, css, (body) => /(-webkit-)?background-clip\s*:/i.test(body)).filter((b) => /(-webkit-)?background-clip\s*:\s*text/i.test(b.body) && /gradient\(/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": gradient-filled text` })) },
   { id: 'glass-overuse', sev: 'WARN', threshold: 'more than 3 backdrop-filter rules, one rule being one glass surface (a rule with its -webkit- prefix is still one surface)',
