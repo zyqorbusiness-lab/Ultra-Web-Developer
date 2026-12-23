@@ -1,13 +1,14 @@
 // markdown-links.mjs: the relative inline links a markdown file really makes.
 //
 // The syntax a document shows is not a link it makes. A fenced code block or an inline code span that demonstrates
-// `[text](path)` was reported by tools/validate.mjs as a broken link on a page that has none (A622), which is a false
+// `[text](path)` was reported by tools/validate.mjs as a broken link on a page that has none (A631), which is a false
 // positive in a check that can fail a push. The two are separated here so the reading is one function with tests rather
 // than a regex inside a script nobody can drive from the outside.
 //
 // The reading is deliberately shallow and says so: only the inline `](...)` form is covered, as it was in validate.mjs
-// before this file existed - reference-style links, raw HTML anchors and autolinks are not read, and a fence that is
-// never closed swallows the rest of the file rather than guessing where it ends.
+// before this file existed - reference-style links, raw HTML anchors and autolinks are not read, a fence inside a
+// blockquote is not read as a fence (two files carry one today and neither holds a link, so the gap is latent rather
+// than red), and a fence that is never closed swallows the rest of the file rather than guessing where it ends.
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 
 /** The text of a markdown document with fenced code blocks and inline code spans removed. */
