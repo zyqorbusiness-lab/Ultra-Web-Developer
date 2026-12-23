@@ -110,8 +110,10 @@ const ENV = {
 
 const git = (cwd, ...args) => spawnSync('git', args, { cwd, encoding: 'utf8', env: ENV });
 
-// A throwaway repo on one branch, one commit, plus the extra branches and remote-tracking refs a case needs.
-const tempRepo = ({ branch = 'feature', branches = [], tracking = [] } = {}) => {
+// A throwaway repo on one branch, one commit, plus the extra branches, remotes and remote-tracking refs a case needs.
+// `remotes` configures remote.<name>.fetch, which is the whole of what git needs to accept <name>/<branch> as an upstream;
+// no remote has to exist for it (A708, driven by the court).
+const tempRepo = ({ branch = 'feature', branches = [], remotes = [], tracking = [] } = {}) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'upstream-step-'));
   for (const args of [['init', '-q', '.'], ['checkout', '-q', '-b', branch]]) {
     const r = git(dir, ...args);
@@ -124,6 +126,10 @@ const tempRepo = ({ branch = 'feature', branches = [], tracking = [] } = {}) => 
   for (const name of branches) {
     const r = git(dir, 'branch', name);
     assert.equal(r.status, 0, `git branch ${name} failed: ${r.stderr}`);
+  }
+  for (const name of remotes) {
+    const r = git(dir, 'config', `remote.${name}.fetch`, `+refs/heads/*:refs/remotes/${name}/*`);
+    assert.equal(r.status, 0, `git config remote.${name}.fetch failed: ${r.stderr}`);
   }
   for (const ref of tracking) {
     const r = git(dir, 'update-ref', `refs/remotes/${ref}`, 'HEAD');
@@ -178,11 +184,18 @@ test('a set-upstream git refuses is reported as a failure, never as success', ()
   assert.equal(upstreamOf(dir), null);
 });
 
-// The one line the tests above cannot drive: push.sh composes the ref from the remote it pushed to. Reaching that line
-// needs a push, a push needs a scratch remote, and this harness refuses to make one. A source assertion that says so.
-test('push.sh composes the tracking ref from the remote it pushed to, and hands it to the step', () => {
-  const push = readFileSync(path.join(ROOT, 'tools', 'push.sh'), 'utf8');
-  assert.match(push, /bash tools\/upstream\.sh "\$REMOTE\/\$DEST_BRANCH" "\$DEST_BRANCH" "\$CURRENT_BRANCH"/, 'the ref comes from $REMOTE, the same variable the push uses');
-  assert.ok(!/set-upstream-to/.test(push), 'push.sh no longer sets the upstream inline: the decision is in tools/upstream.sh, where it can be run');
-  assert.match(push, /^  REMOTE="origin"$/m, 'the remote name lives in one variable, not in every command line');
+test('the upstream step records a real remote-tracking ref, so @{u} answers origin/<branch>', () => {
+  const dir = tempRepo({ remotes: ['origin'], tracking: ['origin/feature'] });
+  const r = upstreamStep(dir, 'origin/feature', 'feature', 'feature');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /now tracks origin\/feature/, r.stdout);
+  assert.equal(upstreamOf(dir), 'origin/feature', 'a remote-tracking upstream, set for real and read back from git');
+});
+
+test('the upstream step records the remote it was handed, not a literal origin', () => {
+  const dir = tempRepo({ remotes: ['fork'], tracking: ['fork/feature'] });
+  const r = upstreamStep(dir, 'fork/feature', 'feature', 'feature');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(upstreamOf(dir), 'fork/feature', 'the remote the caller composed into the ref is the one @{u} answers');
+  assert.match(r.stdout, /now tracks fork\/feature/, r.stdout);
 });
