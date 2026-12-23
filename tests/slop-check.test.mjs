@@ -401,6 +401,9 @@ test('dead-control reads each dead shape, and leaves a real link, a real button 
     assert.doesNotMatch(page(`<a class="${cls}">Not a control</a>`).stdout, /dead-control:/, `class="${cls}" is not a control name`);
   }
   assert.match(page('<a class="tabs">Tabs</a>').stdout, /FAIL dead-control:/, 'a plural token still names a control');
+  for (const cls of ['myBtn', 'navButton', 'menuButton', 'heroCta', 'toggleSwitch']) {
+    assert.match(page(`<a class="${cls}">Go</a>`).stdout, /FAIL dead-control:/, `class="${cls}" names a control after a lowercase letter`);
+  }
   assert.match(page('<a class="btn-primary">Go</a>').stdout, /FAIL dead-control:/, 'a hyphenated token still names a control');
   const hash = page('<a href="#">Start</a>');
   assert.equal(hash.status, 1, 'href="#" fails: ' + hash.stdout);
@@ -428,12 +431,32 @@ test('dead-control skips the vendored taste-skill demo pages by path, and only t
 
 // The gap this closes is the one that made every rule tonight optional: the components and examples test covered a
 // sample, so CI stayed green while a first-party page violated a FAIL rule. Every tree this repo ships is scanned whole.
-test('no first-party tree carries a slop-check FAIL: showcase, components, skills', () => {
-  for (const tree of ['showcase', 'components', 'skills']) {
+test('no first-party tree carries a slop-check FAIL: showcase, components, skills, examples', () => {
+  for (const tree of ['showcase', 'components', 'skills', 'examples']) {
     const r = run(join(ROOT, tree));
     const fails = r.stdout.split('\n').filter((l) => l.startsWith('FAIL'));
     assert.equal(r.status, 0, `${tree} carries a FAIL: ${fails.slice(0, 5).join(' | ')}`);
   }
+});
+
+// An allow comment is an escape hatch for a WARN, never for a rule the gate blocks on: if one names a FAIL rule, the
+// comment is the defect, whatever page it sits on.
+test('no allow comment in a first-party tree names a FAIL rule', () => {
+  const fails = new Set(RULE_TABLE.filter((r) => r.sev === 'FAIL').map((r) => r.id));
+  const offenders = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === '.git' || e.name === 'vendor') continue;
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(html?|css)$/i.test(e.name)) {
+        const text = readFileSync(p, 'utf8');
+        for (const m of text.matchAll(/\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g)) if (fails.has(m[1])) offenders.push(`${p}: ${m[1]}`);
+      }
+    }
+  };
+  for (const tree of ['showcase', 'components', 'skills', 'examples']) walk(join(ROOT, tree));
+  assert.deepEqual(offenders, [], `an allow comment names a FAIL rule: ${offenders.join(', ')}`);
 });
 
 test('the rule table has 42 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
@@ -492,6 +515,17 @@ test('tiny-text measures SVG text against the viewBox when the svg has a declare
   assert.doesNotMatch(page(fig, '.lbl{font-size:9.5px}').stdout, /tiny-text:/, 'no width means no scale to measure');
   // another svg's width is not this svg's width: the 26px logo mark must not scale the 340-wide figure (it did before this guard)
   assert.doesNotMatch(page(fig, '.mark svg{width:26px}.lbl{font-size:9.5px}').stdout, /tiny-text:/, 'a rule for a different svg is not this svg width');
+});
+
+// C376: the allow set was collected from the whole run, so a comment in one page silenced the rule on every page in the
+// tree - a page with a dead link passed because a different page allowed the rule. Driven: two pages, one comment.
+test('an allow comment silences its own page, not the run', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-allow-'));
+  writeFileSync(join(d, 'quiet.html'), '<!doctype html><html><head><style>/* slop-check: allow dead-control - this page explains the rule */a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Allowed here</a></body></html>');
+  writeFileSync(join(d, 'loud.html'), '<!doctype html><html><head><style>a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Not allowed here</a></body></html>');
+  const r = run(d);
+  assert.equal(r.status, 1, 'the second page still fails: ' + r.stdout);
+  assert.match(r.stdout, /FAIL dead-control:/, r.stdout);
 });
 
 test('an allow comment with a reason silences a rule; one without a reason does not', () => {

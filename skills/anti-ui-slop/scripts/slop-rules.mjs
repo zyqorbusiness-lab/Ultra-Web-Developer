@@ -327,7 +327,7 @@ export const LABEL_FLOOR = 12;
 // `table`, `portable`, `stable`, `notable`, `spectacular`, `switchboard` and `tabpanel` are not, and a bare substring
 // test failed every one of them (C375).
 const CONTROL_WORD = /^(?:btn|button|cta|toggle|tab|switch)(?:s|es)?$/i;
-const CONTROL_CAMEL = /^(?:btn|button|cta|toggle|tab|switch)[A-Z]/;
+const CONTROL_CAMEL = /^(?:btn|button|cta|toggle|tab|switch)[A-Z]|[a-z](?:Btn|Button|Cta|Toggle|Tab|Switch)/;
 const isControlClass = (cls) => cls.split(/\s+/).filter(Boolean)
   .some((tok) => tok.split(/[-_]+/).some((seg) => CONTROL_WORD.test(seg) || CONTROL_CAMEL.test(seg)));
 
@@ -511,7 +511,7 @@ export const RULES = [
       }
       return o;
     } },
-  { id: 'dead-control', sev: 'FAIL', threshold: 'a link that pretends to be a control and goes nowhere: href="#", href="", href="javascript:void(0)", href="javascript:;" or a bare href="javascript:", or an <a> with no href that declares itself a control (role="button"/"tab"/"switch"/"option"/"menuitem"/"checkbox", an onclick, or a class whose whitespace token, split on hyphens and underscores, is one of btn/button/cta/toggle/tab/switch (plural allowed) or starts with one of them followed by a capital, which is what catches btn-primary, ctaButton and tabs and leaves table, portable, stable, notable, spectacular, switchboard and tabpanel alone). FAIL on every page this repo ships, with one stated exclusion by path: the vendored third-party demo pages under skills/taste-skill/assets/, which this repo does not edit (R-56). A <button> with no type is NOT this rule: it is the correct HTML default and a working submit button (docs/liquid-2027/RULE-INVENTORY.md)',
+  { id: 'dead-control', sev: 'FAIL', threshold: 'a link that pretends to be a control and goes nowhere: href="#", href="", href="javascript:void(0)", href="javascript:;" or a bare href="javascript:", or an <a> with no href that declares itself a control (role="button"/"tab"/"switch"/"option"/"menuitem"/"checkbox", an onclick, or a class whose whitespace token, split on hyphens and underscores, is one of btn/button/cta/toggle/tab/switch (plural allowed) or starts with one of them followed by a capital, or carries one of them as a capitalised word after a lowercase letter, which is what catches btn-primary, ctaButton, tabs, myBtn, navButton and menuButton and leaves table, portable, stable, notable, spectacular, switchboard and tabpanel alone). FAIL on every page this repo ships, with one stated exclusion by path: the vendored third-party demo pages under skills/taste-skill/assets/, which this repo does not edit (R-56). A <button> with no type is NOT this rule: it is the correct HTML default and a working submit button (docs/liquid-2027/RULE-INVENTORY.md)',
     // Guardrail 9 of the kit: no fake controls. consistency.mjs already reads href="#" and empty hrefs, but it is
     // report-only and not in the ship gate, which is why this rule exists for the gate half. It reads the markup
     // declaration - href, role, class, onclick - and never infers a control from where a link sits on the page.
