@@ -143,6 +143,9 @@ push_head() {
   } > "$CRED"
   chmod 700 "$CRED"
   export GH_TOKEN_FILE="$TOKEN_FILE" GIT_TERMINAL_PROMPT=0
+  # The remote name lives here and only here: the push, both ls-remote reads, the fetch and the upstream step below all
+  # name this variable, so the upstream cannot be recorded against a different remote than the one the push went to (C372).
+  REMOTE="origin"
   # The destination is the branch the guards above judged, and it is printed with the remote's value for that ref
   # before and after, because "the push arrived" and "the branch I meant moved" are different questions and this
   # script once answered only the first.
@@ -151,15 +154,23 @@ push_head() {
   # `HEAD` is only the right question when HEAD is what was pushed: a deliberate `other:repair/x` push moves the
   # remote to `other`, and comparing it to HEAD then reports a failure after a push that worked (C314).
   SRC="${REFSPEC%%:*}"; [ "$SRC" = "$REFSPEC" ] && SRC="HEAD"
-  BEFORE=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); BEFORE="${BEFORE:-absent}"
+  BEFORE=$(git -c credential.helper="$CRED" ls-remote "$REMOTE" "refs/heads/$DEST_BRANCH" | cut -c1-7); BEFORE="${BEFORE:-absent}"
   if [ "$REFSPEC" = "$DEST_BRANCH" ]; then
-    git -c credential.helper="$CRED" push -q origin "$REFSPEC"
+    git -c credential.helper="$CRED" push -q "$REMOTE" "$REFSPEC"
   else
-    git -c credential.helper="$CRED" push -q origin "$REFSPEC"
+    git -c credential.helper="$CRED" push -q "$REMOTE" "$REFSPEC"
   fi
-  git -c credential.helper="$CRED" fetch -q origin "$DEST_BRANCH" 2>/dev/null || true
-  AFTER=$(git -c credential.helper="$CRED" ls-remote origin "refs/heads/$DEST_BRANCH" | cut -c1-7); AFTER="${AFTER:-absent}"
+  git -c credential.helper="$CRED" fetch -q "$REMOTE" "$DEST_BRANCH" 2>/dev/null || true
+  AFTER=$(git -c credential.helper="$CRED" ls-remote "$REMOTE" "refs/heads/$DEST_BRANCH" | cut -c1-7); AFTER="${AFTER:-absent}"
   LOCAL=$(git rev-parse --short "$SRC")
+  # The local gate judges <upstream>..HEAD, which is the range CI judges, and it falls back to origin/main when a branch has no
+  # upstream - a wider range, in which an earlier bullet on the branch already names the file this commit forgot. That is how A704
+  # passed the gate and failed the claim check on CI (A706). So the first push of a branch sets the upstream, once, and every gate
+  # run after it judges the same range the next push will. The decision lives in tools/upstream.sh because it has to be run to be
+  # judged: this line used to swallow the set-upstream's failure and print that it had worked (C372), and the test that guarded it
+  # read this file's text instead of running it (C373). The ref it is handed is composed from $REMOTE, the same variable the push,
+  # the fetch and both ls-remote reads use, so the upstream cannot name a remote the push did not go to.
+  bash tools/upstream.sh "$REMOTE/$DEST_BRANCH" "$DEST_BRANCH" "$CURRENT_BRANCH"
   echo "destination ref: refs/heads/$DEST_BRANCH   remote before: $BEFORE   remote after: $AFTER   local $SRC: $LOCAL"
   [ "$AFTER" = "$LOCAL" ] || { echo "ABORT: refs/heads/$DEST_BRANCH holds $AFTER on the remote, not the pushed source $SRC ($LOCAL)" >&2; exit 1; }
   echo "=== origin/$DEST_BRANCH~1..origin/$DEST_BRANCH ==="; git diff --stat "origin/$DEST_BRANCH~1..origin/$DEST_BRANCH" 2>/dev/null | tail -12 || true
