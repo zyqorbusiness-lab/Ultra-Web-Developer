@@ -75,8 +75,11 @@ export const floorFor = (dir, rule, marker = rule) => {
 
 /** The label floor: a label under 12px on a shipped page, unless SPEC.md accepts that selector. */
 export const labelFloor = (dir) => floorFor(dir, 'tiny-text', 'tiny-text');
-/** The gradient floor: text filled by a gradient on a shipped page, unless SPEC.md accepts that selector. */
+// The gradient floor: text filled by a gradient on a shipped page, unless SPEC.md accepts that selector.
 export const gradientFloor = (dir) => floorFor(dir, 'gradient-text', 'gradient-text');
+// The contrast floor: a pair between 3:1 and 4.5:1, which slop-check warns about and the gate used to pass. A pair under
+// 3:1 is a FAIL at slop-check itself, so an acceptance here can only ever waive the band, never a genuinely failing pair.
+export const contrastFloor = (dir) => floorFor(dir, 'low-contrast', 'contrast');
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);

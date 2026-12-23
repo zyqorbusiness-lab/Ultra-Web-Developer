@@ -56,7 +56,10 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
 ### 2. Colour theory
 - [ ] Colour is decided by the art direction: the hard part is that every
       ink and background pair passes WCAG contrast and the text stays ink, not
-      accent. Which colours, and how many, is section 6 (house taste).
+      accent. Which colours, and how many, is section 6 (house taste). The ship
+      gate fails a pair between 3:1 and 4.5:1 unless SPEC.md records
+      `contrast accepted: <selector> - <reason>`; a pair under 3:1 fails on its
+      own and no acceptance can waive it.
 - [ ] Palette passes WCAG contrast checks (`palette.mjs` verdict pasted).
 - [ ] No banned defaults: no purple gradients, no neon-on-black, no pure
       black/white canvas, no banned hexes (tier-check red flags = 0).
