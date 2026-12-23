@@ -10,6 +10,7 @@ import { join, dirname, resolve, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { walkFiles, isPathInside } from './cross-platform.mjs';
+import { relativeLinks } from './markdown-links.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let failures = 0;
@@ -137,8 +138,11 @@ const MD_ALLOW = [/ref8_breakdown\/breakdown\.md:.*sheets\/sec_\d+\.jpg$/];
 for (const p of walk(ROOT)) {
   if (!p.endsWith('.md')) continue;
   const t = readFileSync(p, 'utf8');
-  for (const m of t.matchAll(/\]\(([^)\s]+)\)/g)) {
-    let r = m[1];
+  // A link shown as syntax is not a link: tools/markdown-links.mjs drops fenced blocks and inline code spans before
+  // the scan, so a document that demonstrates `[text](path)` is no longer reported as broken (A622). Every real link
+  // outside a fence is still checked, which is what this step is for.
+  for (const target of relativeLinks(t)) {
+    let r = target;
     if (/^(https?:|mailto:|tel:|#)/.test(r)) continue;
     r = decodeURIComponent(r.split('#')[0]);
     if (!r) continue;
@@ -148,7 +152,7 @@ for (const p of walk(ROOT)) {
     if (!existsSync(resolve(dirname(p), r))) fail(`${relative(ROOT, p)}: broken markdown link -> ${r}`);
   }
 }
-ok(`${mdChecked} relative inline markdown links resolve (](...) syntax only; external URLs, reference-style and raw-HTML links not covered)`);
+ok(`${mdChecked} relative inline markdown links resolve (](...) syntax only, code excluded; external URLs, reference-style and raw-HTML links not covered)`);
 
 // 8. Playbook route lint: all routed skills present, named, linked, start commands exist
 try {
