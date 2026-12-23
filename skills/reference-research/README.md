@@ -11,5 +11,7 @@ Start with [SKILL.md](SKILL.md); it is the method, this page is only the door.
 - `CREDITS.md`
 - `LICENSE`
 - `SKILL.md`
+- `scripts/award-refs.mjs`, `scripts/pin-log.mjs`
+- `examples/verified/`
 
-Licence: MIT (text). Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.. Credits in CREDITS.md where present.
+Licence: MIT (text and code). Referenced sites and screens belong to their owners: technique and structure only, never their assets, copy or code.. Credits in CREDITS.md where present.

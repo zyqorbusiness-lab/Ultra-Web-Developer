@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 621,
-  "nextR": 280,
+  "nextA": 631,
+  "nextR": 300,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -64,8 +64,8 @@ used, or if two reservations overlap.
       "R": "R-120-R-129",
       "since": "2026-12-19",
       "note": "visual regression signatures for the 16 original components"
-    }
-    ,{
+    },
+    {
       "by": "upgrade/2026-12-19-news-patterns",
       "A": "A420-A429",
       "R": "R-130-R-139",
@@ -141,16 +141,31 @@ used, or if two reservations overlap.
       "R": "R-260-R-269",
       "since": "2026-12-21",
       "note": "label-floor reads an acceptance selector as written; starts at A601 rather than main's nextA 593 because repair/p7-skill-merges at 6ce6080 reserves A591-A600, so a block taken at 593 would collide with a live reservation. Takes A601 only; the rest of the block is unused"
-    }
-    ,{
+    },
+    {
       "by": "upgrade/aas-ai-search-seo",
       "A": "A611-A620",
       "R": "R-270-R-279",
       "since": "2026-12-21",
       "note": "agentic-awesome-skills audit: ai-seo (AEO) adapted into seo-and-meta; starts at A611 above PR 75 reservation A593-A602 and PR 77 block A601-A610, so P7 merge path untouched"
+    },
+    {
+      "by": "repair/p7-skill-merges",
+      "A": "A593-A600",
+      "R": "R-280-R-289",
+      "since": "2026-12-20",
+      "note": "R-90 remaining five duplicate-skill merges A593-A599; R block moved R-260s to R-280s on reconcile because repair/label-floor-acceptance took R-260-R-269 on main and no P7 register entry used the old block; A block shrunk A593-A602 to A593-A600 on reconcile because repair/label-floor-acceptance holds A601-A610 and P7 used only A593-A599"
+    },
+    {
+      "by": "repair/p7-skill-merges-v3",
+      "A": "A621-A630",
+      "R": "R-290-R-299",
+      "since": "2026-12-22",
+      "note": "reconcile P7 onto main 5dd68e6 (PR 77/78 landed); takes A621 only"
     }
   ]
-}```
+}
+```
 
 A reservation is only visible inside the branch that writes it, so two branches cut from the same base can reserve the same block and neither test can see the other - the collision first appears as a merge conflict in this file, or as a changelog asserting numbers another change already owns. Anyone merging a branch that carries a reservation should expect to resolve it here and renumber rather than assume the block is theirs.
 

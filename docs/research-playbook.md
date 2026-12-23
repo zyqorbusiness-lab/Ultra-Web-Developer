@@ -14,8 +14,8 @@ final check.
 
 ## The two skills (what each one does)
 
-- [award-winning-reference-research](../skills/award-winning-reference-research/SKILL.md)
-  — *find and verify*: source ladder, `award-refs.mjs collect/verify`,
+- [reference-research](../skills/reference-research/SKILL.md) section 7
+  — *find and verify* (merged from award-winning-reference-research, A596): source ladder, `award-refs.mjs collect/verify`,
   Pinterest mining with honest review status (`pin-log.mjs`), choosing the
   3–5 references for this project.
 - [award-site-teardown-method](../skills/award-site-teardown-method/SKILL.md)
@@ -24,8 +24,8 @@ final check.
   lens. For video references, add
   [reference-to-video](../skills/reference-to-video/SKILL.md) (frame-breakdown section)
   (`ref_breakdown.py`, the one frame-breakdown tool, for a
-  rebuild) and [award-winning-reference-research](../skills/award-winning-reference-research/SKILL.md)
-  (section 4: Pinterest query table, sourcing rules).
+  rebuild) and [reference-research](../skills/reference-research/SKILL.md)
+  (section 7: Pinterest query table, sourcing rules).
 
 ## Step-by-step for a new project
 

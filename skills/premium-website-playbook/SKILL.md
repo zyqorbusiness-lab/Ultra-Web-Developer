@@ -1,14 +1,14 @@
 ---
 name: premium-website-playbook
-description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (section order, build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 26 route skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 26 skills exist and are linked) and a route planner page.
-when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, before quoting a tier, when an agent is about to start coding without a brief
+description: The master skill. How an AI agent goes from a one-line brief to a unique, premium, award-level website, in the START-HERE order - strategy (intake and brief, the one idea, tier, copy), references, structure (landing page section order - nine rows hero to footer with job and formula per section (one public reel names seven; features and footer are split out by us), agency variant, pre-ship check - build spec, unstyled wireframe), palette, type, layout, motion, scroll video, 3D, then build (assets, interaction, glass, configurator), quality gate (phone parity, performance, accessibility, SEO, security, QA) and delivery - naming which of the 25 route skills to open at each step, the command to run, and the gate that must pass before the next step. Includes scripts/route.mjs (prints the route for a tier and feature set, and lints that all 25 skills exist and are linked) and a route planner page.
+when_to_use: "build me a premium website", "make a site for this client", any new website from scratch, when you do not know which skill to open next, starting any landing page or home page, a page "looks good but does not convert", reordering sections, before quoting a tier, when an agent is about to start coding without a brief
 license: MIT (text and code). Sources credited in CREDITS.md.
 version: 1.1.0
 ---
 
 # Premium website playbook (start here)
 
-This is the map. The 26 skills on this route each teach one craft in depth (the repo holds 44; the rest are support and tool skills); this one says **which craft, in
+This is the map. The 25 skills on this route each teach one craft in depth (the repo holds 39; the rest are support and tool skills); this one says **which craft, in
 which order, and what must be true before moving on**. An agent that follows it does not skip the brief, does not
 start with a hero animation, and does not ship anything it has not checked.
 
@@ -25,10 +25,10 @@ node skills/premium-website-playbook/scripts/route.mjs --tier premium --video --
 node skills/premium-website-playbook/scripts/route.mjs --tier normal --type local-business --json > route.json
 node skills/premium-website-playbook/scripts/route.mjs --steps --tier premium   # just the step ids, to see the shape
 node skills/premium-website-playbook/scripts/route.mjs --step copy --tier premium  # only the step you are on: its 1-2 skills, its gate, what comes next
-node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 26 skills present, named, linked; start commands exist
+node skills/premium-website-playbook/scripts/route.mjs --lint .     # all 25 skills present, named, linked; start commands exist
 ```
 
-**Context discipline.** This repo has 44 skills and 340+ guides (markdown files under `skills/` and `docs/`, counted 19 Dec 2026); no agent should hold them all at once.
+**Context discipline.** This repo has 39 skills and 340+ guides (markdown files under `skills/` and `docs/`, counted 19 Dec 2026); no agent should hold them all at once.
 Work one step at a time: ask `route.mjs --step <id>` for the step you are on, open only the 1-2 skills
 it names, and do not open the next skill until the current gate has passed. Query the guidance CLI one
 pattern at a time (`npm run guidance -- search "..."`), never in bulk. If a build loses track of which
@@ -73,8 +73,8 @@ done until the gate passes.
 | 2 | The one idea (strategy) | [`unique-idea-and-concept`](../unique-idea-and-concept/) | Idea sentence "[product] as [thing/place]" passes `storyboard.mjs`; 3-7 chapters; 3 signature details. |
 | 3 | Tier and budgets (strategy) | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | Tier written with weight budget, frame-rate target, feature list. |
 | 4 | Copy (strategy) | [`taste-skill`](../taste-skill/) | `copy-lint.mjs` passes; hero sentence written. Words are strategy - they drive the structure next. |
-| 5 | Reference teardown (references) | [`award-winning-reference-research`](../award-winning-reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
-| 6 | Structure (structure) | [`landing-page-structure`](../landing-page-structure/), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
+| 5 | Reference teardown (references) | [`reference-research`](../reference-research/), [`award-site-teardown-method`](../award-site-teardown-method/) | References from verified award pages with check dates; 3-5 teardown cards: what to take, what never to take. |
+| 6 | Structure (structure) | Step 6 below (landing page section order, merged A594), [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | Section order written; structure-only, UNSTYLED wireframe + spec pass 1. No colour or type tokens yet. |
 | 7 | Palette (colour) | [`colour-systems`](../colour-systems/) | `palette.mjs --check` VERDICT PASS; colour tokens now fill the spec. |
 | 8 | Typography (typography) | [`typography-premium`](../typography-premium/) | Display + body (+ optional mono) chosen, licences recorded, fluid scale tokens into the spec. |
 | 9 | Layout and grid (layout/UI) | [`layout-grid-spacing`](../layout-grid-spacing/) | Named structure per section, one spacing scale, one focal point, phone recomposition sketched; spec fully tokenized. |
@@ -99,7 +99,7 @@ structure-only, unstyled wireframe: colour and type tokens enter the spec only a
 steps, so nobody dresses a layout before the system exists. Accessibility and SEO come after interaction but before
 QA because they change markup, and QA must test the final markup. QA and security stay before delivery.
 
-## 2. The 26 skills, grouped by job
+## 2. The 25 skills, grouped by job
 
 Grouped by the canonical phases of [START-HERE.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/START-HERE.md).
 
@@ -110,9 +110,8 @@ Grouped by the canonical phases of [START-HERE.md](https://github.com/zyqorbusin
 | Strategy | [`unique-idea-and-concept`](../unique-idea-and-concept/) | the one big idea, metaphor, chapters, camera grammar |
 | Strategy | [`premium-tiers-normal-advanced-premium`](../premium-tiers-normal-advanced-premium/) | what separates NORMAL / ADVANCED / PREMIUM work |
 | Strategy | [`taste-skill`](../taste-skill/) | headlines, body, CTAs, honest proof - words are strategy |
-| References | [`award-winning-reference-research`](../award-winning-reference-research/) | verified award winners, collected with check dates |
+| References | [`reference-research`](../reference-research/) | verified award winners, collected with check dates |
 | References | [`award-site-teardown-method`](../award-site-teardown-method/) | study award sites, extract techniques not content |
-| Structure | [`landing-page-structure`](../landing-page-structure/) | section order that builds trust fast |
 | Structure | [`build-spec-and-storyboard`](../build-spec-and-storyboard/) | the spec and storyboard before code; structure-only first pass |
 | Colour | [`colour-systems`](../colour-systems/) | 3-colour OKLCH palettes with contrast checks |
 | Typography | [`typography-premium`](../typography-premium/) | pairing, fluid scale, licences, loading |
@@ -174,9 +173,9 @@ Write every word before motion is designed. Specific nouns and numbers, no fille
 no AI wording, no fake testimonials or logos, one language per site, calm and specific CTAs
 (H12). `copy-lint.mjs` passes.
 
-### Step 5. Reference teardown  ->  `award-winning-reference-research`, `award-site-teardown-method`
+### Step 5. Reference teardown  ->  `reference-research`, `award-site-teardown-method`
 
-Collect the pool first with `award-winning-reference-research`: Awwwards first, then FWA, CSSDA and
+Collect the pool first with `reference-research` section 7 (award-winning references): Awwwards first, then FWA, CSSDA and
 the Webby Awards, plus Pinterest for visual ideas. Every award claim verified on the gallery's own page or feed
 with the check date (`award-refs.mjs collect`, then `verify` per shortlisted site); curated galleries are labelled
 curated, never "award-winning"; a gallery that is down is recorded as down, never substituted. Then pick 3-5 references: at least two outside the client's industry (that is where the unexpected idea comes from), at
@@ -187,15 +186,81 @@ illustrations, copy, photos, models).
 
 Gate: cards saved in the project notes. No reference's content appears anywhere in the build.
 
-### Step 6. Structure: section order, build spec, unstyled wireframe  ->  `landing-page-structure`, `build-spec-and-storyboard`
+### Step 6. Structure: section order, build spec, unstyled wireframe  ->  this step (landing page structure), `build-spec-and-storyboard`
 
-Fix the section order first (hero, proof, problem, solution, features, how it works, FAQ, CTA, footer - the order that builds trust; `landing-page-structure` owns it and its one exception),
+Fix the section order first (hero, proof, problem, solution, features, how it works, FAQ, CTA, footer - the order that builds trust; the subsection below owns it and its one exception),
 then write the build spec and start the storyboard before any code. **This pass is structure only**: section
 order, DOM order, what is fixed or pinned, layering, and an unstyled wireframe or grey mockup. Do not write
 colour, type or spacing token tables yet - they complete after palette (step 7), typography (step 8) and layout
 (step 9), and the styled storyboard stills come once the tokens exist. Gate: section order agreed and the
 structure-only wireframe approved; the spec-lint.mjs pass happens on the full tokenized spec after step 9, before
 any build code.
+
+#### Landing page structure (merged from landing-page-structure, A594)
+
+The claim in one public reel (see CREDITS.md): sites lose people in the first five seconds, usually not
+because the design is bad but because the order of sections does not build trust fast enough. The order says
+what you think matters most. Leading with features before the visitor believes you understand their problem
+loses them.
+
+## The order and the job of each section
+
+| # | Section | Job | Formula (as taught) |
+|---|---|---|---|
+| 1 | Hero | Say what they get | The end result they want plus the thing they fear removed ("X, without Y"). Benefit headline, one CTA. |
+| 2 | Social proof + visuals | Tell them they are on the right page | Logos or numbers plus a visual that supports the claim. Then results other people got from the same thing. Once they are anchored here, they stay. |
+| 3 | Problem | Show you understand | Describe exactly what they deal with and make the real cost of it felt. |
+| 4 | Solution / value | Offer the better way | Introduce the product or service as the better way. |
+| 5 | Features | Prove it works | 5 to 8 as taught (a starting range, no data behind it), depending on the business. Each is feature + benefit + a visual. |
+| 6 | How it works | Remove fear of commitment | 3 to 4 steps at most, as taught. Shows how easy it is. |
+| 7 | FAQ | Answer what stops the decision | Real questions, short answers. |
+| 8 | Final CTA | Catch people on the fence | Benefit-driven headline plus the CTA button. |
+| 9 | Footer | Navigation and trust | All the links. |
+
+The reel calls the first seven "hero, social proof, problem statement, solution or value, how it works,
+FAQs, CTA" and treats the features block as part of the solution step. Our table keeps features separate so each gets its own check.
+
+## What two live sites do (read 8 Dec 2026)
+
+- two26.studio (design studio, agency variant): hero line, a short "about us", selected works, services, testimonials, contact. Proof comes late and through client quotes, and the page works because the work itself is the hero.
+- linear.app (product): one-line product promise, a statement of who it is for, four feature groups, a changelog as live proof, closing CTA. No problem section, because the product is already known. The order above is for visitors who do not know you yet.
+- Both put the proof of work on the page, not a claim about it.
+- Honesty rule: a slots-left pill or a "trusted by N" count must be true today. Update it or remove it.
+
+## Agency or portfolio variant
+
+Keep the same logic, swap the content: hero (result for the client), proof (logos, count of clients), services as the
+features block (each with what is included), process in 3 steps, case studies in place of features visuals, FAQ on
+pricing and timeline, final CTA with a booking link. This variant is our own reading, not something the reel said.
+
+## Section copy checks
+
+- Hero: does it name a result and a removed fear? Could a stranger repeat it in one breath?
+- Proof: is it specific (a number, a name) and real? Never invent logos or counts.
+- Problem: does it say what the problem costs (time, money, risk)?
+- Features: does each one have a benefit sentence and a visual, not just a label?
+- Steps: 4 or fewer.
+- FAQ: written from real objections.
+- Final CTA: not a repeat of the hero text; a new reason to act now.
+
+## Pre-ship check
+
+- [ ] Order matches the table, or the changes are written down with a reason.
+- [ ] First screen has the result, one CTA and a proof signal.
+- [ ] Nothing about features appears before the problem is stated (exception: a product the visitor already knows, written down as the reason, as in the Linear example).
+- [ ] Every claim and number is true and sourced.
+- [ ] Mobile keeps the same order (re-compose, do not hide proof).
+- [ ] The close is designed: the final CTA and footer get a deliberate treatment (a theme flip or a
+      bold brand sign-off), not a shrunken repeat of the nav (two26.studio and floema.com both turn the footer into a brand moment; see `docs/featured-site-coverage/`).
+
+## Variants
+
+- **Real-estate developer:** hero (homes, city, why you, one primary and one secondary CTA), proof as numbers, 5 to 6 featured projects (location, unit type, status, visual), process in 3 to 4 steps, about paragraph, testimonials (name, photo, project, quote), FAQ, final CTA, footer.
+- **Headline test:** a visitor knows what you sell, who it is for and why it matters within 3 seconds.
+- **Hero checklist:** clear headline, a CTA that looks different from everything else, an action phrase on the CTA, visuals worth staying for. Replace "explore 150 recipes" style banners with a curated grid.
+- Section count is 4 to 12 depending on the product; the order of trust (result, proof, problem, solution) does not change.
+
+See also [anti-ui-slop](../anti-ui-slop/) for the consistency checks.
 
 ### Step 7. Palette  ->  `colour-systems`
 
@@ -427,7 +492,7 @@ Don't:
 
 | File | What |
 |---|---|
-| `scripts/route.mjs` | the router: route for a tier + features (text or `--json`), `--steps` / `--step <id>` for one step at a time (context discipline), and `--lint` for the repo (26 skills present, frontmatter names match, all linked from this file, every `node ...` start command exists). Importable as an ES module. |
+| `scripts/route.mjs` | the router: route for a tier + features (text or `--json`), `--steps` / `--step <id>` for one step at a time (context discipline), and `--lint` for the repo (25 skills present, frontmatter names match, all linked from this file, every `node ...` start command exists). Importable as an ES module. |
 | `examples/index.html` | route planner page using the same module, with self-tests (`window.__skillTest`). |
 | `examples/brief.example.json` | a filled brief for a PREMIUM product site, the shape step 1 produces. |
 | `CREDITS.md` | sources |
@@ -471,15 +536,14 @@ Reference: `docs/liquid-2027/reference/README.md` and
 
 ## Companion skills (designer rules, added 2026-12-05)
 
-Optional reading. They sit beside the 26 route skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
+Optional reading. They sit beside the 25 route skills and are not counted in them. `route.mjs --step <id>` prints them as "also read".
 
 | Step | Companion skills |
 |---|---|
 | brief | [client-site-delivery-workflow](../client-site-delivery-workflow/) |
-| research | [award-winning-reference-research](../award-winning-reference-research/) |
+| research | [reference-research](../reference-research/) |
 | palette | [colour-systems](../colour-systems/) |
 | type | [typography-premium](../typography-premium/) |
-| structure | [landing-page-structure](../landing-page-structure/) |
 | layout | [layout-grid-spacing](../layout-grid-spacing/) |
 | assets | [imagery-assets-licensing](../imagery-assets-licensing/) |
 | motion | [motion-and-scroll-storytelling](../motion-and-scroll-storytelling/) |

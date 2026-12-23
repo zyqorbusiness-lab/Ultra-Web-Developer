@@ -8,8 +8,8 @@ Clean, product-focused, animated hero, clear hierarchy, minimal clutter. Not hea
 ## Layout
 - One idea per screen. One big rounded browser or app card, or a full-bleed product stage. Large corner radius everywhere.
 - Structure first: write the pre-build map (what goes where, which button, which animation, when) before any code. [docs/owner-rules.md](docs/owner-rules.md) section 3
-- Section order that visitors expect: hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer. Reorder only with a reason. [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md)
-- The footer is a designed closing moment, not a shrunken nav. [skills/landing-page-structure/SKILL.md](skills/landing-page-structure/SKILL.md)
+- Section order that visitors expect: hero, proof, problem, solution, features, how it works, FAQ, final CTA, footer. Reorder only with a reason. [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6
+- The footer is a designed closing moment, not a shrunken nav. [skills/premium-website-playbook/SKILL.md](skills/premium-website-playbook/SKILL.md) Step 6
 
 ## Colour
 - One saturated colour per screen, set by the product. Everything else neutral. No second loud colour.

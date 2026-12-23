@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // route.mjs: the premium-website-playbook router. Given a brief (tier + features), prints the ordered route through the
-// 27 Zyqor skills: which skill to open at each step, the command to run, and the gate that must pass before moving on.
+// 25 Zyqor skills: which skill to open at each step, the command to run, and the gate that must pass before moving on.
 // Works as a CLI (Node 18+, no install) and as an ES module in the browser (examples/index.html imports it).
 //   node route.mjs --tier premium --3d --video --configurator --type product
 //   node route.mjs --tier normal --type local-business --json
@@ -14,10 +14,9 @@ export const SKILLS = [
   // name, phase, one-line job, the command or file to start with
   ['premium-website-playbook', 'all', 'This file: the order of work and the gates', 'node skills/premium-website-playbook/scripts/route.mjs --tier <t>'],
   ['client-site-delivery-workflow', 'brief', 'Intake, scope, brief, staging, handover', 'node skills/client-site-delivery-workflow/scripts/brief.mjs --new'],
-  ['award-winning-reference-research', 'research', 'Collect verified award-winning references (Awwwards first) + Pinterest, dated and honest', 'node skills/award-winning-reference-research/scripts/award-refs.mjs collect --out work/references'],
+  ['reference-research', 'research', 'Collect verified award-winning references (Awwwards first) + Pinterest, dated and honest', 'node skills/reference-research/scripts/award-refs.mjs collect --out work/references'],
   ['award-site-teardown-method', 'research', 'Study 3-5 reference sites and extract techniques, not content', 'node skills/award-site-teardown-method/scripts/teardown.mjs <url>'],
   ['unique-idea-and-concept', 'idea', 'The one big idea sentence, metaphor, chapters', 'node skills/unique-idea-and-concept/scripts/storyboard.mjs'],
-  ['landing-page-structure', 'structure', 'Section order that builds trust fast (hero, proof, problem, solution, features, FAQ, CTA)', 'skills/landing-page-structure/SKILL.md'],
   ['build-spec-and-storyboard', 'structure', 'The build spec and storyboard before any code; structure-only first pass, tokens after palette/type', 'node skills/build-spec-and-storyboard/scripts/spec-lint.mjs <spec.md>'],
   ['premium-tiers-normal-advanced-premium', 'tier', 'NORMAL $300 / ADVANCED $1k / PREMIUM $10k specs and budgets', 'node skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs <site>'],
   ['colour-systems', 'design', '3-colour OKLCH palette, contrast checked', 'node skills/colour-systems/scripts/palette.mjs --check "canvas,ink,accent"'],
@@ -47,8 +46,8 @@ const STEPS = [
   { id: 'idea', title: 'The one idea', skills: ['unique-idea-and-concept'], gate: 'One idea sentence "[product] as [thing/place]" passes storyboard.mjs; 3-7 chapters named; 3 hand-made signature details listed.' },
   { id: 'tier', title: 'Tier and budgets', skills: ['premium-tiers-normal-advanced-premium'], gate: 'Tier written down with its weight budget, frame-rate target and feature list. Nothing outside the tier is promised.' },
   { id: 'copy', title: 'Copy (words are strategy)', skills: ['taste-skill'], gate: 'copy-lint.mjs passes: no filler phrases, no AI wording, no fake proof, one language, specific CTAs. Hero sentence written - it drives the structure next.' },
-  { id: 'research', title: 'Reference teardown', skills: ['award-winning-reference-research', 'award-site-teardown-method'], gate: 'References collected from verified award pages/feeds (Awwwards first) with check dates; 3-5 teardown cards saved, each saying what to take (structure, rhythm, choreography) and what never to take (logo, copy, photos).' },
-  { id: 'structure', title: 'Structure: section order, spec, wireframe', skills: ['landing-page-structure', 'build-spec-and-storyboard'], gate: 'Section order written; the spec and a structure-only, UNSTYLED wireframe pass spec-lint.mjs. No colour, type or token tables yet - they complete after the palette and typography steps.' },
+  { id: 'research', title: 'Reference teardown', skills: ['reference-research', 'award-site-teardown-method'], gate: 'References collected from verified award pages/feeds (Awwwards first) with check dates; 3-5 teardown cards saved, each saying what to take (structure, rhythm, choreography) and what never to take (logo, copy, photos).' },
+  { id: 'structure', title: 'Structure: section order, spec, wireframe', skills: ['build-spec-and-storyboard'], gate: 'Section order written; the spec and a structure-only, UNSTYLED wireframe pass spec-lint.mjs. No colour, type or token tables yet - they complete after the palette and typography steps.' },
   { id: 'palette', title: 'Palette', skills: ['colour-systems'], gate: 'palette.mjs --check prints VERDICT PASS; palette sentence in notes; colour tokens now fill the spec.' },
   { id: 'type', title: 'Typography', skills: ['typography-premium'], gate: 'One display + one body (+ optional mono), 2-3 weights, licences read and recorded, fluid scale tokens written into the spec.' },
   { id: 'layout', title: 'Layout and grid', skills: ['layout-grid-spacing'], gate: 'Named structure per section, one spacing scale, one focal point per section, phone recomposition sketched; spec is now fully tokenized.' },
@@ -72,10 +71,9 @@ const STEPS = [
 // core, so the core count and the lint stay unchanged. Each one is a folder under skills/ with its own SKILL.md.
 export const ALSO = {
   brief: ['client-site-delivery-workflow'],
-  research: ['award-winning-reference-research'],
+  research: ['reference-research'],
   palette: ['colour-systems'],
   type: ['typography-premium'],
-  structure: ['landing-page-structure'],
   layout: ['layout-grid-spacing'],
   assets: ['imagery-assets-licensing'],
   motion: ['motion-and-scroll-storytelling'],
@@ -211,3 +209,4 @@ if (isCli) {
     console.log(`    gate:  ${s.gate}\n`);
   }
 }
+

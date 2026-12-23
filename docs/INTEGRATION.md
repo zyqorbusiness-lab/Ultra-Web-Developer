@@ -100,7 +100,7 @@ the skill wins - the guides deliberately don't prescribe visual style.
 
 Method: grep over all guide files for patterns our skills forbid or restrict, then read each hit in context. This is a pattern scan, not a read of every guide in full. The guides stay vendored unmodified, so these are overrides to apply when copying a sample, not edits.
 
-- `forms/brand-consistent-forms.md` sample uses `transition: all 0.2s ease`. House rule (vercel-web-design-guidelines, emil-design-engineering): never `transition: all`, list the properties (here `border-color`, `background-color`).
+- `forms/brand-consistent-forms.md` sample uses `transition: all 0.2s ease`. House rule (accessibility-and-reduced-motion appendix, emil-design-engineering): never `transition: all`, list the properties (here `border-color`, `background-color`).
 - Samples in `ui-behaviors/cross-document-transitions.md`, `ui-behaviors/group-element-transitions.md` and `ui-atoms/single-line-overflow.md` use `ease-in`. House rule (anti-ui-slop S12): custom easing, named per animation. Replace the keyword in your copy.
 - `ui-atoms/pull-to-reveal.md` and `ui-behaviors/parallax-scroll-effects.md` use `100vh` for a full-screen layer. On phones use `100svh` (or `100dvh`) so the browser bar does not clip it.
 - `ui-components/card.md` sets `outline: none` on the stretched link and draws the ring on the card with `:has()`. That is allowed only because the card ring exists. Check at 3:1 contrast that it does.

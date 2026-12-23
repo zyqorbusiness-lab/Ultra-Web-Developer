@@ -77,7 +77,7 @@ try {
   else if (/polyhaven\.com$/.test(host)) info = await polyhaven(url);
   else if (/ambientcg\.com$/.test(host)) info = await ambientcg(url);
   else {
-    console.log(`No API for ${host}. Do it by hand (skills/asset-sources-and-licence-check, section 3):
+    console.log(`No API for ${host}. Do it by hand (skills/imagery-assets-licensing, section 2):
   1. open ${url} and find the licence on the asset's own page (not the site's footer);
   2. Sketchfab: the licence sits under the model's description; "Standard"/"Editorial" are NOT free;
   3. Unsplash/Pexels: read the photographer's page, check for people, logos, artworks; set "verified": true only after that;

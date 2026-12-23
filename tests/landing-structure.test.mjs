@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(ROOT, 'skills/landing-page-structure/SKILL.md'), 'utf8');
+const skill = readFileSync(join(ROOT, 'skills/premium-website-playbook/SKILL.md'), 'utf8');
 
 test('the order table keeps the pinned nine rows in order', () => {
   const sec = skill.split('## The order and the job of each section')[1].split('\n## ')[0];
