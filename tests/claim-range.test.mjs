@@ -199,3 +199,14 @@ test('the upstream step records the remote it was handed, not a literal origin',
   assert.equal(upstreamOf(dir), 'fork/feature', 'the remote the caller composed into the ref is the one @{u} answers');
   assert.match(r.stdout, /now tracks fork\/feature/, r.stdout);
 });
+
+// C374: the producer side. The driven tests above call tools/upstream.sh directly, so they hold the consumer and nothing
+// holds the handoff: edit this line back to a literal `origin/$DEST_BRANCH` and all twelve still pass, which is the exact
+// C372 shape. Producer pinned as text, consumer driven as behaviour; neither alone covers the handoff.
+test('push.sh hands the upstream step the ref composed from the remote it pushed to', () => {
+  const push = readFileSync(path.join(ROOT, 'tools', 'push.sh'), 'utf8');
+  assert.match(push, /bash tools\/upstream\.sh "\$REMOTE\/\$DEST_BRANCH" "\$DEST_BRANCH" "\$CURRENT_BRANCH"/, 'the ref comes from $REMOTE, the same variable the push uses');
+  assert.match(push, /^  REMOTE="origin"$/m, 'the remote name lives in one variable, not in every command line');
+  assert.ok(!/push -q origin|ls-remote origin|fetch -q origin/.test(push), 'no command line names a literal origin beside $REMOTE');
+  assert.ok(!/set-upstream-to/.test(push), 'and push.sh does not set the upstream inline: that decision is tools/upstream.sh, where it can be run');
+});
