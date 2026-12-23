@@ -77,9 +77,67 @@ export const floorFor = (dir, rule, marker = rule) => {
 export const labelFloor = (dir) => floorFor(dir, 'tiny-text', 'tiny-text');
 // The gradient floor: text filled by a gradient on a shipped page, unless SPEC.md accepts that selector.
 export const gradientFloor = (dir) => floorFor(dir, 'gradient-text', 'gradient-text');
-// The contrast floor: a pair between 3:1 and 4.5:1, which slop-check warns about and the gate used to pass. A pair under
-// 3:1 is a FAIL at slop-check itself, so an acceptance here can only ever waive the band, never a genuinely failing pair.
-export const contrastFloor = (dir) => floorFor(dir, 'low-contrast', 'contrast');
+// The contrast floor: slop-check asks one threshold of every pair (4.5:1, or 3:1 for the FAIL under it), and the gate used
+// to pass the warning above 3:1. Promoting it as-is made the floor size-blind, so a 40px heading at 3.44:1 failed while
+// a11y-check passed it and WCAG calls it compliant - which punishes exactly the light display type this repo is built
+// around and pushes people to write acceptance lines for work that is already correct (A682). The floor reads the
+// selector's own font-size and asks what WCAG asks of it: 3:1 for large text (24px and up, or 18.66px and up when bold),
+// 4.5:1 otherwise. A pair under 3:1 still fails at slop-check itself before this floor is reached, so no acceptance can
+// waive a genuinely failing pair.
+const cssFiles = (dir) => {
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...cssFiles(p));
+    else if (/\.(css|html?)$/i.test(e.name)) out.push(p);
+  }
+  return out;
+};
+const cssText = (dir) => cssFiles(dir).map((f) => {
+  const s = fs.readFileSync(f, 'utf8');
+  if (!/\.html?$/i.test(f)) return s;
+  return [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+}).join('\n');
+
+/** The size and weight a selector declares, read the way the stylesheet applies it: the last declaration wins. */
+export const sizeOf = (dir, selector) => {
+  const css = cssText(dir);
+  let px = null, bold = /^(h[1-6])(\s|$|[.:#>[])/i.test(selector);
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sels = m[1].split(',').map((x) => x.replace(/\s+/g, ' ').trim());
+    if (!sels.includes(selector)) continue;
+    const body = m[2];
+    const size = [...body.matchAll(/(?:^|[;{\s])font-size\s*:\s*([^;}]+)/gi)].pop();
+    if (size) {
+      const v = size[1].trim();
+      const pxv = /^([\d.]+)px$/i.exec(v) || (/([\d.]+)pt$/i.exec(v) && [null, String(parseFloat(/([\d.]+)pt/i.exec(v)[1]) * 4 / 3)]) || (/([\d.]+)rem$/i.exec(v) && [null, String(parseFloat(/([\d.]+)rem/i.exec(v)[1]) * 16)]);
+      px = pxv ? parseFloat(pxv[1]) : null;
+    }
+    const weight = [...body.matchAll(/(?:^|[;{\s])font-weight\s*:\s*([^;}]+)/gi)].pop();
+    if (weight) bold = Number(weight[1].trim()) >= 700 || /bold/i.test(weight[1]);
+  }
+  return { px, bold };
+};
+
+/** True when a pair at this ratio meets the threshold WCAG sets for text of this size. */
+export const meetsSizeThreshold = (ratio, size) => {
+  const large = size && (size.px >= 24 || (size.bold && size.px >= 18.66));
+  return ratio + 0.005 >= (large ? 3 : 4.5);
+};
+
+export const contrastFloor = (dir) => {
+  const base = floorFor(dir, 'low-contrast', 'contrast');
+  if (base.error) return base;
+  const open = base.open.filter((x) => {
+    const ratio = parseFloat((/([\d.]+):1/.exec(x.detail || '') || [])[1]);
+    if (!Number.isFinite(ratio)) return true;   // a ratio this reading cannot parse is open, the conservative direction
+    const sel = (/"([^"]+)"/.exec(x.detail || '') || [])[1];
+    const size = sel ? sizeOf(dir, sel.replace(/\s+/g, ' ').trim()) : null;
+    return !meetsSizeThreshold(ratio, size);
+  });
+  return { ...base, open, sizeAware: base.findings.length - open.length };
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);

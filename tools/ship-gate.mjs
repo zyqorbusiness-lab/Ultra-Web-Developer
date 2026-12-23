@@ -104,8 +104,11 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
   const { contrastFloor } = await import('./label-floor.mjs');
   const out = contrastFloor(dir);
   if (out.error) push('contrast-floor', 'ERROR', out.error.slice(0, 200));
-  else if (out.open.length) push('contrast-floor', 'FAIL', `${out.open.length} pair(s) between 3:1 and 4.5:1: ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise the pair to 4.5:1 or record "contrast accepted: <selector> - <reason>" in SPEC.md`);
-  else push('contrast-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+  else if (out.open.length) push('contrast-floor', 'FAIL', `${out.open.length} pair(s) under the threshold WCAG sets for their size (4.5:1, or 3:1 for large text): ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise the pair or record "contrast accepted: <selector> - <reason>" in SPEC.md`);
+  else {
+    const sizeAware = /** @type {any} */ (out).sizeAware || 0;
+    push('contrast-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted${sizeAware ? `, ${sizeAware} large-text pair(s) meeting the 3:1 threshold` : ''}`);
+  }
 }
 
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;

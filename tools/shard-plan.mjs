@@ -150,6 +150,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/label-floor.test.mjs': 'spawns through labelFloor in tools/label-floor.mjs; covered by the 2026-12-20 marker run, no launch',
   'tests/gradient-floor.test.mjs': 'spawns through gradientFloor in the same tools/label-floor.mjs helper as label-floor.test.mjs, which the 2026-12-20 marker run covered, no launch',
   'tests/contrast-floor.test.mjs': 'spawns through contrastFloor in the same tools/label-floor.mjs helper as label-floor.test.mjs, which the 2026-12-20 marker run covered, no launch',
+  'tests/contrast-floor-size-aware.test.mjs': 'spawns through contrastFloor in the same tools/label-floor.mjs helper as label-floor.test.mjs, which the 2026-12-20 marker run covered, no launch',
 };
 export const COST_HEAVY = {
   'tests/typecheck-ratchet.test.mjs': 'runs npx tsc twice (tsconfig.skills.json, then a temp config): 12,790ms, no browser',
