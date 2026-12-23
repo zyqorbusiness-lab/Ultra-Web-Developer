@@ -339,6 +339,44 @@ const isControlClass = (cls) => cls.split(/\s+/).filter(Boolean)
 // The one path dead-control does not read: vendored third-party demo pages this repo does not edit (R-56). It is a
 // path, not a shape, so the same dead link on a page this repo ships still fails.
 const DEAD_CONTROL_EXCLUDED = /(?:^|\/)skills\/taste-skill\/assets\//;
+
+// The subject of a selector is its last compound: the element the declaration lands on. Everything before it is a
+// condition on the ancestors, and a condition on the ancestors does not change where the declaration applies - `body
+// canvas` and `body>canvas` both land on the canvas, which is a surface, while `body` lands on the page itself. Judging
+// the first compound instead made `body>canvas` pass and `body canvas` fail, which is the same declaration twice.
+// The compound is read with its decorations stripped - pseudo-classes with their argument lists, classes, attributes and
+// ids - which leaves the base element, or nothing when the compound is scoped by a class, id or attribute alone.
+const topSplit = (s, isSep) => {
+  const out = [];
+  let depth = 0, quote = null, cur = '';
+  for (const ch of String(s)) {
+    if (quote) { cur += ch; if (ch === quote) quote = null; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    if (depth === 0 && isSep(ch)) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean);
+};
+const subjectLocks = (sel) => topSplit(sel, (ch) => ch === ',').some((member) => {
+  const compound = topSplit(member, (ch) => /[\s>+~]/.test(ch)).pop() || '';
+  // A pseudo-element is a generated box, not a panning surface: `*::before` and `body::after` say nothing about where a
+  // finger goes, so they are left alone rather than read as the page.
+  if (/::/.test(compound) || /:(?:before|after|first-line|first-letter)\b/i.test(compound)) return false;
+  const m = compound.match(/^([a-z][\w-]*|\*)/i);
+  const base = m ? m[1].toLowerCase() : '';
+  const rest = m ? compound.slice(m[0].length) : compound;
+  if (base === 'html' || base === 'body' || base === '*') return true;
+  // `:root` is the html element, and the modern spelling of it.
+  if (!base && /:root\b/i.test(rest)) return true;
+  // `:where(html, body)` has the same subjects as the list it wraps, so its argument is read as one.
+  if (!base && !/[.#\[]/.test(rest)) {
+    for (const fn of rest.matchAll(/:(?:is|where|matches)\(([^()]*)\)/gi)) if (subjectLocks(fn[1])) return true;
+  }
+  return false;
+});
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
     check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -485,15 +523,18 @@ export const RULES = [
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
   { id: 'autoplay-media', sev: 'FAIL', threshold: '<audio autoplay>, or <video autoplay> without muted',
     check: ({ html }) => { const o = []; if (/<audio\b[^>]*\bautoplay\b/i.test(html)) o.push({ detail: 'audio that autoplays' }); for (const m of html.matchAll(/<video\b[^>]*>/gi)) if (/\bautoplay\b/i.test(m[0]) && !/\bmuted\b/i.test(m[0])) o.push({ detail: 'video that autoplays with sound' }); return o; } },
-  { id: 'touch-action-none', sev: 'FAIL', threshold: 'touch-action:none that locks the whole page: html, body, `*` or `:root` (which is the html element), any of those in a selector list or as the ancestor of a descendant selector (`html body`, `body *`), or the same declaration inline on the <html> or <body> tag. A scoped surface, such as a drag stage or a canvas that handles the gesture, passes. A page that IS the surface - a full-viewport canvas game that does its own panning - records `touch-action-none accepted: html, body - <reason>` in its SPEC.md and is believed, because a FAIL rule with no escape fails compliant work',
+  { id: 'touch-action-none', sev: 'FAIL', threshold: 'touch-action:none that locks the whole page: the declaration lands on html, body, `*` or `:root` (which is the html element), read from the subject of the selector - its last compound with classes, attributes and pseudo-classes stripped, so `body.dark`, `html[data-app]`, `body:where(.game)`, `body>*` and `html *` lock with the plain spellings, a selector list locks when any member does, and the same declaration inline on the <html> or <body> tag locks too. A scoped surface passes, because its subject is a real element other than html or body: `canvas`, `.stage`, `#map`, `body canvas` and `body>canvas` are all silent, and a pseudo-element such as `*::before` is a generated box, not a panning surface, so it is left alone. A page that IS the surface - a full-viewport canvas game that does its own panning - records `touch-action-none accepted: html, body - <reason>` in its SPEC.md and is believed, because a FAIL rule with no escape fails compliant work',
     // The kit's rule, and the same shape as cursor-none below: the declaration is the evidence, and the selector says
     // whether the surface is scoped. A whole-page lock traps a phone visitor - it takes scrolling and pinch-zoom from the
     // browser and gives nothing back unless the page implements both itself.
     //
-    // The selector is judged member by member: `html,body,.stage` locks the page, because two of its members do, and a
-    // descendant form locks it when its ancestor is the page (`html body`, `body *`). `:root` is the html element and the
-    // modern spelling, and the match is case-insensitive because a stylesheet may write BODY. The declaration can also be
-    // inline on the html or body tag, which no CSS block sees, so the markup is read too.
+    // The selector is judged by its subject, not member by member: the last compound is the element the declaration lands
+    // on, so `html,body,.stage` locks the page because two of its members land on the page, and a descendant form locks
+    // only when its own subject does (`html body` locks, `body canvas` does not). The compound is read with its
+    // decorations stripped, which closes the compound and attribute bypasses in one step - `body.dark`,
+    // `html[data-app]` and `body:where(.game)` are the body whatever is attached to it - and the match is
+    // case-insensitive because a stylesheet may write BODY. The declaration can also be inline on the html or body tag,
+    // which no CSS block sees, so the markup is read too.
     //
     // The escape is stated and keyed on the selector, the shape the floors use: a full-viewport canvas game writes
     // `touch-action-none accepted: html, body - the app does its own panning` in its SPEC.md. Guessing "there is a canvas"
@@ -501,12 +542,11 @@ export const RULES = [
     check: ({ blocks, css, html, accepted }) => {
       const norm = (s) => s.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ',').trim().toLowerCase();
       const acceptedSel = new Set((accepted || []).flatMap((s) => norm(s).split(',')).filter(Boolean));
-      const locks = (sel) => norm(sel).split(',').some((member) => /^(?:html|body|\*|:root)$/.test(member.split(' ')[0]));
       const isAccepted = (sel) => norm(sel).split(',').every((member) => acceptedSel.has(member));
       const o = [];
       for (const b of effective(blocks, css, 'touch-action')) {
         if (!/touch-action\s*:\s*none/i.test(b.body)) continue;
-        if (!locks(b.sel)) continue;
+        if (!subjectLocks(b.sel)) continue;
         if (isAccepted(b.sel)) continue;
         o.push({ detail: `"${b.sel}": touch-action:none on the whole page takes scrolling and pinch-zoom away from the browser; scope it to the surface that handles the gesture itself, or record "touch-action-none accepted: ${b.sel} - <reason>" in SPEC.md if the page is the surface` });
       }
