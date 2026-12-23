@@ -21,7 +21,7 @@ const MIME = {
 // Containment by path.relative, never by string prefix: '/srv/site-evil' starts
 // with '/srv/site' as a string, so a prefix check serves the sibling folder.
 // realpath is checked too, so a symlink inside the root cannot point out of it.
-const inside = (base, file) => {
+export const inside = (base, file) => {
   const rel = path.relative(base, file);
   return rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel));
 };

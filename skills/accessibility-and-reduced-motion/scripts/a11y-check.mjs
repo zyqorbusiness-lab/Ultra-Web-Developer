@@ -8,11 +8,17 @@
 // registers: a native control, a key handler on the element, a focusable element with a role that carries the keyboard
 // contract, and a document-level key dispatcher reaching a focusable element all count as a keyboard path).
 // Usage: node a11y-check.mjs <url | folder> [--pages index.html,about/index.html] [--json out.json] [--max 12]
+// A missing file is answered with a 404 and the walk ends there, so a page with one genuinely absent asset is measured rather
+// than left with a request open: on a fixture whose only stylesheet does not exist, the run finishes in 8.3s where it hung
+// until a 30-second timeout killed it before A700. That is measured, not pinned by a test - pinning it would spawn this
+// checker, which launches a browser, and that is a shard-plan decision of its own. What is pinned is the containment
+// predicate, in tests/a11y-serve-inside.test.mjs.
 // Needs Playwright: `npm i -D playwright` (or PLAYWRIGHT=/path/to/playwright-core/index.mjs and CHROME=/path/to/chrome).
 // Exit 1 when any FAIL is found. Automated checks catch part of WCAG only: do the keyboard and screen-reader passes too.
 // MIT, Zyqor Studio 2026.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { inside } from '../../qa-harness/lib/server.mjs';
 const args = process.argv.slice(2);
 const target = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
@@ -28,8 +34,41 @@ let server = null; let urls = [];
 if (/^https?:\/\//.test(target)) urls = (opt('pages') ? opt('pages').split(',').map((p) => new URL(p, target).href) : [target]);
 else {
   const root = path.resolve(target);
+  // A page can depend on a stylesheet one level up - every component demo loads `../_shared/base.css` - and a server rooted at
+  // the page's own folder answers that with a 404, so the page is measured with no shared stylesheet and the unstyled chrome is
+  // reported as findings: three touch warnings per demo that the styled page does not have (A699). A request that leaves the
+  // target but stays inside the repository is served from the repository root, the same fallback the QA harness serves with;
+  // a request that leaves both is refused. Measured before the change: the marquee demo alone gave 109x17 and 374x35 touch
+  // warnings, and after it 0 touch warnings with the shared sheet applied.
+  // A page served at the root of its own folder that asks for `../x` is asking for a sibling of that folder, so the fallback
+  // chain starts at the target's parent and ends at the repository root. Both are checked, in that order, and a request that
+  // leaves both is refused.
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  // Every fallback root is clamped to the repository: with the target set to the repository root, the target's parent is
+  // outside it, and serving from there answered `/../outside/secret.txt` with the file's contents (A701, C371). The intended
+  // cases survive the clamp - `components/<demo>` falls back to `components`, then to the repository root - and the one root
+  // that can point outside is dropped.
+  const fallbackRoots = [path.dirname(root), repoRoot]
+    .map((d) => path.resolve(d))
+    .filter((d) => d !== root && inside(repoRoot, d))
+    .filter((d, i, a) => a.indexOf(d) === i);
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
-  server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p); if (!f.startsWith(root)) { r.writeHead(403); r.end(); return; } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+  // Containment is the harness's own predicate, imported rather than copied: a path boundary, not a string prefix, so
+  // `components/target-evil` is not inside `components/target` (A700, C370). One implementation, pinned by a unit test.
+  server = http.createServer((q, r) => {
+    const send = (f, next) => fs.readFile(f, (e, b) => { if (e) return next(); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
+    const notFound = () => { r.writeHead(404); r.end('not found'); };
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const candidates = [];
+    const f = path.join(root, p);
+    if (inside(root, f)) candidates.push(f);
+    for (const d of fallbackRoots) { const c = path.join(d, p); if (inside(d, c) && !candidates.includes(c)) candidates.push(c); }
+    // A request that resolves inside no root at all is refused; one that resolves inside a root but is on disk nowhere ends as a
+    // 404 rather than an open response the browser waits on (A700, C369).
+    if (!candidates.length) { r.writeHead(403); r.end('forbidden'); return; }
+    const walk = (list) => (list.length ? send(list[0], () => walk(list.slice(1))) : notFound());
+    walk(candidates);
+  });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
   urls = (opt('pages', 'index.html')).split(',').map((p) => base + p);

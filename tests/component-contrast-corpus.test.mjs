@@ -22,6 +22,11 @@ const skip = hasChromium && hasHarnessPlaywright ? false : 'needs playwright in 
 const BATCH = 4;
 
 test('every component page passes the contrast check', { skip, timeout: 280000 }, () => {
+  // `_shared` is skipped on purpose and the reason is written here rather than left to be guessed from the filter: it is the
+  // partial the 20 demos share - base.css, base.js, the review floor - and it carries no <html> of its own, so there is no page
+  // to measure and a sweep that globbed the tree would fail it on `lang`, `main` and `h1` for being what it is. A demo folder
+  // is also not a self-contained page: every demo loads `../_shared/base.css`, so a checker that serves the demo folder as its
+  // root measures the page with no shared stylesheet and reports the unstyled chrome as findings (A699).
   const pages = fs.readdirSync(path.join(ROOT, 'components'), { withFileTypes: true })
     .filter((e) => e.isDirectory() && e.name !== '_shared')
     .map((e) => `${e.name}/index.html`)
