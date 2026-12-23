@@ -52,3 +52,30 @@ test('the two floors do not read each other\'s acceptances, and a clean page pas
     assert.equal(out.findings.length, 0, `${name}: a clean page has no finding: ` + JSON.stringify(out.findings));
   }
 });
+
+// A695, C366: one curve has one key. The finding prints the canonical spelling, and any way an author writes the same curve
+// closes it - `.68` and `0.68`, spaces or none, capitals or not - while a different curve does not.
+test('every spelling of one curve closes it, and a different curve does not', () => {
+  const css = '.cta{transition:transform .4s cubic-bezier(0.68, -0.55, 0.27, 1.55)}';
+  const open = bounceEasingFloor(site(css));
+  assert.equal(open.findings.length, 1, JSON.stringify(open.findings.map((f) => f.detail)));
+  assert.match(open.open[0].detail, /^cubic-bezier\(0\.68,-0\.55,0\.27,1\.55\): /, 'the finding prints the canonical curve: ' + open.open[0].detail);
+  for (const spelling of ['cubic-bezier(.68,-.55,.27,1.55)', 'cubic-bezier(0.68, -0.55, 0.27, 1.55)', 'CUBIC-BEZIER(0.680,-0.550,0.270,1.550)']) {
+    const closed = bounceEasingFloor(site(css, `bounce-easing accepted: ${spelling} - the card lands with a deliberate overshoot\n`));
+    assert.equal(closed.open.length, 0, `${spelling} closes the same curve: ` + JSON.stringify(closed.open));
+  }
+  const other = bounceEasingFloor(site(css, 'bounce-easing accepted: cubic-bezier(0.68,-0.55,0.27,1.45) - a different curve\n'));
+  assert.equal(other.open.length, 1, 'a curve one number away does not close it: ' + JSON.stringify(other.open));
+});
+
+// A695, C367: a bounce-family name is read from the declaration and the finding names the selector, so a page that means to
+// wobble can accept it. The detail used to be one sentence with no selector and no colon, which nothing could close.
+test('a named wobble is a finding that names its selector and closes by it', () => {
+  const css = '.card{animation:wobble .6s ease-in-out}\n@keyframes wobble{0%{transform:rotate(0)}50%{transform:rotate(2deg)}100%{transform:rotate(0)}}';
+  const open = bounceEasingFloor(site(css));
+  assert.equal(open.findings.length, 1, 'one finding for the declaration: ' + JSON.stringify(open.findings.map((f) => f.detail)));
+  assert.match(open.findings[0].detail, /^"\.card": animation names "wobble"/, 'it names the selector and the name: ' + open.findings[0].detail);
+  assert.equal(open.open.length, 1, 'and it is open');
+  const closed = bounceEasingFloor(site(css, 'bounce-easing accepted: .card - the card really does wobble\n'));
+  assert.equal(closed.open.length, 0, 'the selector closes it: ' + JSON.stringify(closed.open));
+});

@@ -20,6 +20,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+// The checker prints a bounce curve in one canonical spelling and this floor keys the acceptance on the same spelling, so the
+// canonicaliser is imported rather than copied: two copies that agree today are two copies that can disagree later (A695).
+import { canonicalCurve } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SLOP = path.join(ROOT, 'skills', 'anti-ui-slop', 'scripts', 'slop-check.mjs');
@@ -43,6 +46,10 @@ export const acceptedSelectors = (dir, marker = 'tiny-text') => {
       // `.hero` for `.hero .eyebrow` and `.a` for `.a, .b` - an acceptance that was written down and still failed the
       // gate (A601). The whole selector before the reason is read now, split on the commas a block shares, and the old
       // first-word reading is kept beside it so every acceptance written before this change closes what it closed.
+      // A curve is one key, not a list: its commas are its arguments, and the same curve written any other way is the same
+      // key (A695, C366).
+      const head = m[1].split(' - ')[0].trim();
+      if (/cubic-bezier/i.test(head)) { set.add(canonicalCurve(head)); continue; }
       const first = m[1].match(/^[^\s,;]+/);
       if (first) set.add(first[0].replace(/[.`'"]+$/, ''));
       for (const one of m[1].split(' - ')[0].split(',')) {
@@ -61,7 +68,7 @@ export const floorFor = (dir, rule, marker = rule) => {
   try { j = JSON.parse(r.stdout || 'null'); } catch { /* a checker that cannot answer is the caller's problem */ }
   if (!j) return { error: (r.stderr || r.stdout || 'slop-check gave no JSON').trim().split('\n').pop() };
   const findings = (j.results || []).filter((x) => x.rule === rule);
-  const accepted = acceptedSelectors(dir, marker);
+  const accepted = new Set([...acceptedSelectors(dir, marker)].map((a) => (/cubic-bezier/i.test(a) ? canonicalCurve(a) : a)));
   // A finding names the selector as the stylesheet writes it, so the same space and comma reach this side. The reading
   // is normalised, and every selector in a shared block has to be named: accepting one of two selectors must not
   // silence the other (A601).
@@ -71,12 +78,19 @@ export const floorFor = (dir, rule, marker = rule) => {
   // deliberate exception is writable for those rules too instead of the finding being impossible to accept (A694).
   const keyOf = (detail) => {
     const quoted = (/"([^"]+)"/.exec(detail || '') || [])[1];
-    if (quoted) return quoted;
-    const literal = (/^([^:]+):/.exec(detail || '') || [])[1];
-    return literal ? literal.trim() : '';
+    const literal = quoted || ((/^([^:]+):/.exec(detail || '') || [])[1] || '').trim();
+    // A curve is keyed by its canonical spelling, the same one the finding prints, so any way an author writes the same
+    // curve closes it: `.68` and `0.68`, spaces or none, capitals or not (A695, C366). One implementation, imported from
+    // the checker that prints it, so the two sides cannot drift.
+    return /cubic-bezier/i.test(literal) ? canonicalCurve(literal) : literal;
+  };
+  // A selector list is split on its commas; a curve is not, because its commas are its arguments (A695).
+  const keysOf = (detail) => {
+    const key = keyOf(detail);
+    return /cubic-bezier/i.test(key) ? [canonicalCurve(key)] : names(key);
   };
   const open = findings.filter((x) => {
-    const parts = names(keyOf(x.detail));
+    const parts = keysOf(x.detail);
     return !parts.length || !parts.every((p) => accepted.has(p));
   });
   return { findings, accepted: [...accepted], open };

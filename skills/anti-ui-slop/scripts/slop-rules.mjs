@@ -309,14 +309,31 @@ const GENERIC = new Set(['inter', 'roboto', 'open sans', 'arial', 'helvetica', '
 // The label floor: one number, owned by skills/responsive-phone-pc-parity/SKILL.md and pinned to it by
 // tests/parity-check.test.mjs. The rule text and both comparisons read this constant, so the message cannot drift
 // from the number the check uses.
+// One way to write a cubic-bezier, so a curve has one name. The same curve can be written `cubic-bezier(.68,-.55,.27,1.55)`,
+// `cubic-bezier(0.68, -0.55, 0.27, 1.55)` or in capitals, and a finding that printed the spelling it happened to read gave an
+// acceptance nothing stable to name - the A601 defect one layer down (A695, C366). The four numbers are parsed and re-emitted
+// with no spaces, no leading zeros, no trailing zeros and lowercase, and the finding prints this form so what an author
+// copies out of the gate output is already the string that closes it. tools/label-floor.mjs imports this, so the finding and
+// the acceptance canonicalise with one implementation rather than two that agree today.
+export const canonicalCurve = (v) => {
+  const m = /cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/i.exec(String(v ?? ""));
+  if (!m) return String(v ?? "").trim();
+  return `cubic-bezier(${m.slice(1, 5).map((n) => String(Number(n))).join(",")})`;
+};
+
 export const LABEL_FLOOR = 12;
 
 export const RULES = [
-  { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or an animation named bounce/elastic/wobble/jello/rubber',
-    check: ({ css }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
+  { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
+    check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
       // a curve declared in a custom property nothing references is a token in a drawer, not motion on the page
       const owner = (i) => { const seg = css.slice(Math.max(css.lastIndexOf('{', i), css.lastIndexOf(';', i)), i); const m = seg.match(/(--[\w-]+)\s*:/); return m ? m[1] : null; };
-      for (const m of css.matchAll(/cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/g)) { const name = owner(m.index); if (name && !used.has(name)) continue; const a = +m[2], b = +m[4]; if (a > 1.2 || a < -0.2 || b > 1.2 || b < -0.2) o.push({ detail: `${m[0]}: the curve overshoots; bouncy motion on ordinary UI reads as a template` }); } if (/(animation(-name)?|transition)\s*:[^;]*\b(bounce|elastic|wobble|jello|rubber)/i.test(css)) o.push({ detail: 'an animation or transition is named bounce, elastic, wobble, jello or rubber' }); return o; } },
+      for (const m of css.matchAll(/cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/g)) { const name = owner(m.index); if (name && !used.has(name)) continue; const a = +m[2], b = +m[4]; if (a > 1.2 || a < -0.2 || b > 1.2 || b < -0.2) o.push({ detail: `${canonicalCurve(m[0])}: the curve overshoots; bouncy motion on ordinary UI reads as a template` }); }
+      // A bounce-family name is read from the declaration that sets it, and the finding names the selector and the name. The
+      // detail used to be one sentence about the whole stylesheet with no selector and no colon in it, so keyOf() found no key
+      // and no acceptance could close it: a page that means to wobble could not ship (A695, C367).
+      for (const b of blocks || []) for (const d of String(b.body || '').matchAll(/(?:^|;)\s*(animation(?:-name)?|transition)\s*:\s*([^;}]+)/gi)) { const word = /\b(bounce|elastic|wobble|jello|rubber)\b/i.exec(d[2]); if (word) o.push({ detail: `"${b.sel}": ${d[1].toLowerCase()} names "${word[1].toLowerCase()}"; bouncy motion on ordinary UI reads as a template` }); }
+      return o; } },
   { id: 'all-caps-body', sev: 'FAIL', threshold: 'uppercase on p, li, article, blockquote, .lead, .copy, .text, .body unless font-size <= 14px or letter-spacing >= .04em',
     check: ({ blocks, css }) => effective(blocks, css, 'text-transform').filter((b) => /text-transform\s*:\s*uppercase/i.test(b.body) && !isLabel(b.body) && /(^|[\s,>+~])(p|li|article|blockquote|body|\.lead|\.body|\.copy|\.text)(?![\w-])/i.test(b.sel)).map((b) => ({ detail: `"${b.sel}": uppercase on reading text (capitals only for short labels)` })) },
   { id: 'blinking', sev: 'FAIL', threshold: '<blink>, or a *blink* keyframes that really flashes (steps or an opacity drop to 0) at 1s or faster; a slow pulse named blink is not blinking; caret/cursor animations are exempt; WARN for an infinite step animation that is not a caret',

@@ -111,9 +111,13 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       frames; move the image inside, not the frame). The ship gate fails a
       `linear-easing` or `bounce-easing` finding unless SPEC.md records
       `linear-easing accepted: <key> - <reason>` (the same form for
-      `bounce-easing`, where the key is the selector or the curve itself); the
-      purple-gradient ban is not gated yet, because that finding names the
-      gradient rather than the selector and no acceptance could close it.
+      `bounce-easing`, where the key is the selector or the curve itself, in one
+      canonical spelling, so `cubic-bezier(.68,-.55,.27,1.55)` and
+      `cubic-bezier(0.68, -0.55, 0.27, 1.55)` are the same key; a spring declared
+      in `:root` and used as `var(--spring)` is reported by its curve literal, so
+      the acceptance names the curve, not the property); the purple-gradient ban
+      is not gated yet, because that finding names the gradient rather than the
+      selector and no acceptance could close it.
 - [ ] Reduced motion: everything stills, content fully visible, no
       information lost.
 - [ ] No-JS / failed-JS state still shows all content (no
