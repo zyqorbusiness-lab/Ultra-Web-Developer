@@ -115,10 +115,16 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       canonical spelling, so `cubic-bezier(.68,-.55,.27,1.55)` and
       `cubic-bezier(0.68, -0.55, 0.27, 1.55)` are the same key; a spring declared
       in `:root` and used as `var(--spring)` is reported by its curve literal, so
-      the acceptance names the curve, not the property). The purple-gradient ban
+      the acceptance names the curve, not the property). The linear exemption
+      reads the declaration, not the class name: linear on an animation that runs
+      forever is exempt, because linear is the right curve for continuous motion,
+      and linear on a one-shot transition or a finite animation is a finding
+      whatever the selector is called. The purple-gradient ban
       is gated the same way - `purple-blue-gradient accepted: <selector> - <reason>`
       - and its finding names the block that declares the gradient, so a
-      deliberate violet-to-blue gradient is accepted by selector. For the
+      deliberate violet-to-blue gradient is accepted by selector. A gradient
+      declared inside `@keyframes` names the stop it sits in (`from` or `to`)
+      rather than the animated element, so its acceptance names the stop. For the
       named-animation finding the key is the selector, not the animation name:
       `bounce-easing accepted: .tag` closes a wobble, `bounce-easing accepted:
       wobble` does not.
