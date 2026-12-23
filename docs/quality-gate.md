@@ -57,9 +57,13 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
 - [ ] Colour is decided by the art direction: the hard part is that every
       ink and background pair passes WCAG contrast and the text stays ink, not
       accent. Which colours, and how many, is section 6 (house taste). The ship
-      gate fails a pair between 3:1 and 4.5:1 unless SPEC.md records
-      `contrast accepted: <selector> - <reason>`; a pair under 3:1 fails on its
-      own and no acceptance can waive it.
+      gate asks what WCAG asks of the text's own size - 4.5:1 normally, 3:1 for
+      large text (24px and up, or 18.66px and up when bold) - and fails a pair
+      under it unless SPEC.md records `contrast accepted: <selector> - <reason>`;
+      a pair under 3:1 fails on its own and no acceptance can waive it. The size
+      is read from the page's own stylesheet, the `font` shorthand and `clamp()`
+      included, so a display heading written the way these pages write it is
+      judged as large text rather than as body copy.
 - [ ] Palette passes WCAG contrast checks (`palette.mjs` verdict pasted).
 - [ ] No banned defaults: no purple gradients, no neon-on-black, no pure
       black/white canvas, no banned hexes (tier-check red flags = 0).
@@ -104,7 +108,16 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       travelling product, colourway morph, giant-type entrance, floating
       cards stagger-in, count-ups, marquee, carousel moves.
 - [ ] Motion is smooth and eased (no linear defaults, no bounce on card
-      frames; move the image inside, not the frame).
+      frames; move the image inside, not the frame). The ship gate fails a
+      `linear-easing` or `bounce-easing` finding unless SPEC.md records
+      `linear-easing accepted: <key> - <reason>` (the same form for
+      `bounce-easing`, where the key is the selector or the curve itself, in one
+      canonical spelling, so `cubic-bezier(.68,-.55,.27,1.55)` and
+      `cubic-bezier(0.68, -0.55, 0.27, 1.55)` are the same key; a spring declared
+      in `:root` and used as `var(--spring)` is reported by its curve literal, so
+      the acceptance names the curve, not the property); the purple-gradient ban
+      is not gated yet, because that finding names the gradient rather than the
+      selector and no acceptance could close it.
 - [ ] Reduced motion: everything stills, content fully visible, no
       information lost.
 - [ ] No-JS / failed-JS state still shows all content (no

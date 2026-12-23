@@ -104,8 +104,30 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
   const { contrastFloor } = await import('./label-floor.mjs');
   const out = contrastFloor(dir);
   if (out.error) push('contrast-floor', 'ERROR', out.error.slice(0, 200));
-  else if (out.open.length) push('contrast-floor', 'FAIL', `${out.open.length} pair(s) between 3:1 and 4.5:1: ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise the pair to 4.5:1 or record "contrast accepted: <selector> - <reason>" in SPEC.md`);
-  else push('contrast-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+  else if (out.open.length) push('contrast-floor', 'FAIL', `${out.open.length} pair(s) under the threshold WCAG sets for their size (4.5:1, or 3:1 for large text): ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise the pair or record "contrast accepted: <selector> - <reason>" in SPEC.md`);
+  else {
+    const sizeAware = /** @type {any} */ (out).sizeAware || 0;
+    push('contrast-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted${sizeAware ? `, ${sizeAware} large-text pair(s) meeting the 3:1 threshold` : ''}`);
+  }
+}
+
+// Two of the three taste floors: docs/quality-gate.md bans a linear default on a state change and a bounce curve on a
+// shipped page, and slop-check only warns about each, so the gate passed them (A694). Same mechanism as the label and
+// gradient floors above, so an exception is written down rather than silently allowed. purple-blue-gradient is not here
+// yet: its finding names the gradient rather than the selector, so its acceptance would have nothing to name.
+{
+  const { linearEasingFloor, bounceEasingFloor } = await import('./label-floor.mjs');
+  /** @type {[string, (d: string) => any, string, string][]} */
+  const floors = [
+    ['linear-easing-floor', linearEasingFloor, 'linear-easing', 'use an ease-out curve on the state change'],
+    ['bounce-easing-floor', bounceEasingFloor, 'bounce-easing', 'use a curve that does not overshoot'],
+  ];
+  for (const [name, fn, rule, fix] of floors) {
+    const out = fn(dir);
+    if (out.error) push(name, 'ERROR', out.error.slice(0, 200));
+    else if (out.open.length) push(name, 'FAIL', `${out.open.length} ${rule} finding(s): ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; ${fix} or record "${rule} accepted: <key> - <reason>" in SPEC.md`);
+    else push(name, 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+  }
 }
 
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
