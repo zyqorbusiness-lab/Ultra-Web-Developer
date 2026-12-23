@@ -28,8 +28,29 @@ let server = null; let urls = [];
 if (/^https?:\/\//.test(target)) urls = (opt('pages') ? opt('pages').split(',').map((p) => new URL(p, target).href) : [target]);
 else {
   const root = path.resolve(target);
+  // A page can depend on a stylesheet one level up - every component demo loads `../_shared/base.css` - and a server rooted at
+  // the page's own folder answers that with a 404, so the page is measured with no shared stylesheet and the unstyled chrome is
+  // reported as findings: three touch warnings per demo that the styled page does not have (A699). A request that leaves the
+  // target but stays inside the repository is served from the repository root, the same fallback the QA harness serves with;
+  // a request that leaves both is refused. Measured before the change: the marquee demo alone gave 109x17 and 374x35 touch
+  // warnings, and after it 0 touch warnings with the shared sheet applied.
+  // A page served at the root of its own folder that asks for `../x` is asking for a sibling of that folder, so the fallback
+  // chain starts at the target's parent and ends at the repository root. Both are checked, in that order, and a request that
+  // leaves both is refused.
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const fallbackRoots = [path.dirname(root), repoRoot].filter((d, i, a) => d && d !== root && a.indexOf(d) === i);
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
-  server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p); if (!f.startsWith(root)) { r.writeHead(403); r.end(); return; } fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+  server = http.createServer((q, r) => {
+    const send = (f, next) => fs.readFile(f, (e, b) => { if (e) { if (next) return next(); r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, p);
+    const chain = fallbackRoots.map((d) => path.join(d, p)).filter((x) => x !== f && fallbackRoots.some((d) => x.startsWith(d)));
+    // Inside the target: serve it, and walk the fallbacks only when the file is not there. Outside it: the fallbacks, or nothing.
+    const walk = (list) => (list.length ? send(list[0], () => walk(list.slice(1))) : null);
+    if (f.startsWith(root)) return send(f, () => walk(chain));
+    if (!chain.length) { r.writeHead(403); r.end(); return; }
+    walk(chain);
+  });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
   urls = (opt('pages', 'index.html')).split(',').map((p) => base + p);
