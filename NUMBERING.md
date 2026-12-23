@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 671,
-  "nextR": 340,
+  "nextA": 681,
+  "nextR": 350,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -190,6 +190,13 @@ used, or if two reservations overlap.
       "R": "R-330-R-339",
       "since": "2026-12-23",
       "note": "a11y-check reports a transparent text fill over a resolved background as unresolved instead of nothing to measure; takes A661 only"
+    },
+    {
+      "by": "repair/gradient-shared-block",
+      "A": "A671-A680",
+      "R": "R-340-R-349",
+      "since": "2026-12-23",
+      "note": "pins the shared-block case of the gradient floor in its own test; takes A671 only"
     }
   ]
 }
