@@ -62,7 +62,9 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       black/white canvas, no banned hexes (tier-check red flags = 0).
 - [ ] Text is ink, not accent: headings, body copy and links in the ink
       colour (near-black on light, the light tint of the canvas on dark),
-      no coloured or gradient text (`slop-check` gradient-text = 0).
+      no coloured or gradient text (`slop-check` gradient-text = 0; the ship gate fails every gradient-text
+      finding on a showcase unless SPEC.md records `gradient-text accepted: <selector> - <reason>`, the same
+      escape the label floor uses).
 - [ ] Colourway/variant switches flood background, headline and buttons
       together (colourway morph) where variants exist.
 - [ ] Photo/render colour and UI colour agree (UI takes its accent from

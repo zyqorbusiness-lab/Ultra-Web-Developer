@@ -85,6 +85,17 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
   else if (out.open.length) push('label-floor', 'FAIL', `${out.open.length} label(s) under the floor: ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise it to 12px or record "tiny-text accepted: <selector> - <reason>" in SPEC.md`);
   else push('label-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
 }
+// The gradient floor: docs/quality-gate.md asks for gradient-text = 0 and slop-check reports it as a WARN, so the gate
+// was the weaker of the two - a showcase could fill its text with a gradient and still pass (A642). Every gradient-text
+// finding on a showcase is a FAIL here unless a recorded acceptance in the folder's own SPEC.md (or its critique card)
+// names that selector, the same shape as the label floor's escape.
+{
+  const { gradientFloor } = await import('./label-floor.mjs');
+  const out = gradientFloor(dir);
+  if (out.error) push('gradient-floor', 'ERROR', out.error.slice(0, 200));
+  else if (out.open.length) push('gradient-floor', 'FAIL', `${out.open.length} gradient-filled text block(s): ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; set the text in ink or record "gradient-text accepted: <selector> - <reason>" in SPEC.md`);
+  else push('gradient-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+}
 
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
 const verdict = fail ? `GATE: FAIL ${fail}` : notrun ? `GATE: INCOMPLETE ${notrun} (checks not run: a site is not done until they run and pass)` : 'GATE: PASS';
