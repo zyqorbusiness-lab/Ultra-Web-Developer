@@ -84,6 +84,19 @@ export const gradientFloor = (dir) => floorFor(dir, 'gradient-text', 'gradient-t
 // selector's own font-size and asks what WCAG asks of it: 3:1 for large text (24px and up, or 18.66px and up when bold),
 // 4.5:1 otherwise. A pair under 3:1 still fails at slop-check itself before this floor is reached, so no acceptance can
 // waive a genuinely failing pair.
+// The size reading has to read type the way this repo's own pages write it (A692), because a reading that misses the
+// usual way of writing a size gives back the false positive it was built to remove: the `font` shorthand states the size
+// and the weight in one declaration (`font:700 clamp(56px,6vw,96px)/.95 var(--f-d)`), a fluid size is stated as clamp(),
+// min() or max(), and the weight the text actually gets is the one a declaration states. So the shorthand is read for
+// both, a clamp() resolves to its middle value, which is what the design intends, and min()/max() resolve only when every
+// argument resolves. When a clamp()'s middle value is a viewport length - which is how every clamp() in this repo is
+// written - the stylesheet alone cannot resolve it, so the reading takes the lower end: the smallest size the design
+// permits, and therefore the strictest threshold. A heading tag is read as bold only when no declaration states a weight,
+// which is what a browser does too. What is still not read, stated rather than left to be found: a size set inside a media
+// query is read as the declaration it is, with the last one in the file winning rather than the one the viewport picks, the
+// sheets are read in the folder's own order rather than the order the document links them, so where two sheets set the same
+// selector the reading can take the earlier one, a class the element gets from script is not followed, and a size stated
+// only in viewport units is unreadable - all of those fall back to body text, the conservative direction.
 const cssFiles = (dir) => {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -100,23 +113,101 @@ const cssText = (dir) => cssFiles(dir).map((f) => {
   return [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
 }).join('\n');
 
+// The units a stylesheet read can pin down on its own. em, %, ch and the viewport units are relative to something the
+// text does not carry, so a size stated in one of them is unreadable rather than guessed.
+const PX_PER = { px: 1, pt: 4 / 3, pc: 16, rem: 16 };
+const lengthPx = (v) => {
+  const m = /^([+-]?[\d.]+)(px|pt|pc|rem)$/i.exec(String(v).trim());
+  if (!m) return null;
+  const unit = /** @type {'px'|'pt'|'pc'|'rem'} */ (m[2].toLowerCase());
+  return parseFloat(m[1]) * PX_PER[unit];
+};
+// Split on a separator that is not inside brackets or a quoted string, so the comma in clamp() and the slash in a `font`
+// shorthand are read where they belong and not as declaration or argument breaks.
+const splitTop = (s, sep) => {
+  const out = [];
+  let depth = 0, quote = '', cur = '';
+  for (const ch of String(s)) {
+    if (quote) { cur += ch; if (ch === quote) quote = ''; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (depth === 0 && (sep === ' ' ? /\s/.test(ch) : ch === sep)) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out;
+};
+const declValue = (v) => String(v).replace(/!important\s*$/i, '').trim();
+
+/** The size a declaration states in px, or null when the stylesheet text alone cannot pin it down. */
+export const sizePx = (value) => {
+  const v = declValue(value);
+  const direct = lengthPx(v);
+  if (direct !== null) return direct;
+  const f = /^(clamp|min|max)\(([\s\S]*)\)$/i.exec(v);
+  if (!f) return null;
+  const args = splitTop(f[2], ',').map((x) => x.trim()).filter(Boolean).map(lengthPx);
+  const fn = f[1].toLowerCase();
+  if (fn === 'clamp') {
+    if (args.length === 3 && args[1] !== null) return args[1];   // the middle is what the design intends
+    return args[0] ?? null;                                      // a viewport middle: the lower end, the strictest reading
+  }
+  if (args.some((x) => x === null)) return null;                 // min/max over a viewport argument cannot be pinned
+  return fn === 'min' ? Math.min(...args) : Math.max(...args);
+};
+
+/** True when a weight value is bold, false when it is not, null when the value states no weight this reading knows. */
+export const weightBold = (value) => {
+  const v = declValue(value).toLowerCase();
+  if (/^(bold|bolder)$/.test(v)) return true;
+  if (/^(normal|lighter)$/.test(v)) return false;
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n >= 700 : null;
+};
+
+// `font: 700 clamp(56px,6vw,96px)/.95 var(--f-d)` sets the size and the weight in one declaration, so both are read out
+// of it: the first token that resolves as a length is the size, because the grammar puts the size after style, variant,
+// weight and stretch, and a weight token before it is the weight. A shorthand that states no size (`font:inherit`) states
+// nothing here; one that states a size this reading cannot resolve makes the size unreadable, which is the safe direction.
+const fontShorthand = (value) => {
+  const tokens = splitTop(splitTop(declValue(value), '/')[0], ' ').map((x) => x.trim()).filter(Boolean);
+  for (let i = 0; i < tokens.length; i++) {
+    const px = sizePx(tokens[i]);
+    if (px === null) continue;
+    let bold = null;
+    for (const w of tokens.slice(0, i)) { const b = weightBold(w); if (b !== null) bold = b; }
+    return { stated: true, px, bold };
+  }
+  return { stated: false, px: null, bold: null };
+};
+
 /** The size and weight a selector declares, read the way the stylesheet applies it: the last declaration wins. */
 export const sizeOf = (dir, selector) => {
-  const css = cssText(dir);
-  let px = null, bold = /^(h[1-6])(\s|$|[.:#>[])/i.test(selector);
+  const css = cssText(dir).replace(/\/\*[\s\S]*?\*\//g, ' ');
+  let px = null, weight = null;
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sels = m[1].split(',').map((x) => x.replace(/\s+/g, ' ').trim());
     if (!sels.includes(selector)) continue;
-    const body = m[2];
-    const size = [...body.matchAll(/(?:^|[;{\s])font-size\s*:\s*([^;}]+)/gi)].pop();
-    if (size) {
-      const v = size[1].trim();
-      const pxv = /^([\d.]+)px$/i.exec(v) || (/([\d.]+)pt$/i.exec(v) && [null, String(parseFloat(/([\d.]+)pt/i.exec(v)[1]) * 4 / 3)]) || (/([\d.]+)rem$/i.exec(v) && [null, String(parseFloat(/([\d.]+)rem/i.exec(v)[1]) * 16)]);
-      px = pxv ? parseFloat(pxv[1]) : null;
+    for (const decl of splitTop(m[2], ';')) {
+      const i = decl.indexOf(':');
+      if (i < 0) continue;
+      const prop = decl.slice(0, i).trim().toLowerCase();
+      const value = decl.slice(i + 1);
+      if (prop === 'font-size') px = sizePx(value);
+      else if (prop === 'font') {
+        const s = fontShorthand(value);
+        if (s.stated) px = s.px;
+        if (s.bold !== null) weight = s.bold;
+      } else if (prop === 'font-weight') {
+        const b = weightBold(value);
+        if (b !== null) weight = b;
+      }
     }
-    const weight = [...body.matchAll(/(?:^|[;{\s])font-weight\s*:\s*([^;}]+)/gi)].pop();
-    if (weight) bold = Number(weight[1].trim()) >= 700 || /bold/i.test(weight[1]);
   }
+  // A weight no declaration states falls back to what the element itself gets: a heading is bold by default, body text is
+  // not. That is the only place a tag is read as bold now - a heading that states its weight is read from the declaration.
+  const bold = weight === null ? /^(h[1-6])(\s|$|[.:#>[])/i.test(selector) : weight;
   return { px, bold };
 };
 
