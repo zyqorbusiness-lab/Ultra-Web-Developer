@@ -8,6 +8,11 @@
 // registers: a native control, a key handler on the element, a focusable element with a role that carries the keyboard
 // contract, and a document-level key dispatcher reaching a focusable element all count as a keyboard path).
 // Usage: node a11y-check.mjs <url | folder> [--pages index.html,about/index.html] [--json out.json] [--max 12]
+// In the JSON, a warning that knows what it is about carries a `detail` entry with its kind, selector, numbers and text. The
+// selector is a locator for a report, not an acceptance key: it is an id when the element has one and a positional path
+// otherwise, and a positional path renumbers itself silently when a sibling is added, so a key without an id must be refused
+// the day anything keys on one. Two targets reporting the same selector means the page has duplicate ids - invalid markup, and
+// worth knowing rather than trusting the locator blindly (A704).
 // A missing file is answered with a 404 and the walk ends there, so a page with one genuinely absent asset is measured rather
 // than left with a request open: on a fixture whose only stylesheet does not exist, the run finishes in 8.3s where it hung
 // until a 30-second timeout killed it before A700. That is measured, not pinned by a test - pinning it would spawn this
