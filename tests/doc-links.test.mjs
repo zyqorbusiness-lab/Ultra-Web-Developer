@@ -1,10 +1,12 @@
 // Relative markdown links in the top-level docs, docs/, .github/, skill entry files
-// and component READMEs must point at files that exist.
+// and component READMEs must point at files that exist. The reading is tools/markdown-links.mjs, the same one validate.mjs
+// uses, so a link shown as syntax inside a fence or an inline code span is not counted here either (A631).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { relativeLinks } from '../tools/markdown-links.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (d) => readdirSync(d).flatMap((n) => {
@@ -22,10 +24,8 @@ test('relative markdown links resolve', () => {
   assert.ok(files.length > 100);
   const bad = [];
   for (const f of files) {
-    const s = readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, '');
-    for (const m of s.matchAll(/\]\(([^)\s]+)\)/g)) {
-      const t = m[1];
-      if (/^(https?:|mailto:|#)/.test(t)) continue;
+    const s = readFileSync(f, 'utf8');
+    for (const t of relativeLinks(s)) {
       const p = t.split('#')[0].split('?')[0];
       if (p && !existsSync(resolve(dirname(f), p))) bad.push(`${f.replace(ROOT + '/', '')} -> ${t}`);
     }
