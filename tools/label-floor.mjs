@@ -124,8 +124,13 @@ export const bounceEasingFloor = (dir) => floorFor(dir, 'bounce-easing', 'bounce
 // argument resolves. When a clamp()'s middle value is a viewport length - which is how every clamp() in this repo is
 // written - the stylesheet alone cannot resolve it, so the reading takes the lower end: the smallest size the design
 // permits, and therefore the strictest threshold. A heading tag is read as bold only when no declaration states a weight,
-// which is what a browser does too. What is still not read, stated rather than left to be found: a size set inside a media
-// query is read as the declaration it is, with the last one in the file winning rather than the one the viewport picks, the
+// which is what a browser does too. A viewport size is a length once a viewport is given, so the reading takes the viewports the
+// page declares - its own media-query widths, plus 320 and 1440 - and keeps the smallest, which is the strictest threshold; vmin
+// and vmax need a height a stylesheet read does not have and stay unreadable (A693). What is still not read, stated rather than
+// left to be found: a size set inside a media query is read as the declaration it is, with the last one in the file winning
+// rather than the one the viewport picks - the gate closes that gap rather than the floor, because a11y-check measures the page
+// at 390x844 and fails a pair the floor would pass on a desktop size, and making the floor read media queries would be a second,
+// worse implementation of what the browser already does. The
 // sheets are read in the folder's own order rather than the order the document links them, so where two sheets set the same
 // selector the reading can take the earlier one, a class the element gets from script is not followed, and a size stated
 // only in viewport units is unreadable - all of those fall back to body text, the conservative direction.
@@ -148,10 +153,14 @@ const cssText = (dir) => cssFiles(dir).map((f) => {
 // The units a stylesheet read can pin down on its own. em, %, ch and the viewport units are relative to something the
 // text does not carry, so a size stated in one of them is unreadable rather than guessed.
 const PX_PER = { px: 1, pt: 4 / 3, pc: 16, rem: 16 };
-const lengthPx = (v) => {
-  const m = /^([+-]?[\d.]+)(px|pt|pc|rem)$/i.exec(String(v).trim());
+// A viewport unit is a length once a viewport is given, and the floor asks about the text's size at the narrowest and the widest
+// viewport the page declares, so the width is a parameter rather than an assumption. vmin and vmax depend on the height as well,
+// which a stylesheet read does not have, so they stay unreadable and the text falls back to body text (A693).
+const lengthPx = (v, vw) => {
+  const m = /^([+-]?[\d.]+)(px|pt|pc|rem|vw)$/i.exec(String(v).trim());
   if (!m) return null;
-  const unit = /** @type {'px'|'pt'|'pc'|'rem'} */ (m[2].toLowerCase());
+  const unit = /** @type {'px'|'pt'|'pc'|'rem'|'vw'} */ (m[2].toLowerCase());
+  if (unit === 'vw') return vw == null ? null : parseFloat(m[1]) * vw / 100;
   return parseFloat(m[1]) * PX_PER[unit];
 };
 // Split on a separator that is not inside brackets or a quoted string, so the comma in clamp() and the slash in a `font`
@@ -173,17 +182,23 @@ const splitTop = (s, sep) => {
 const declValue = (v) => String(v).replace(/!important\s*$/i, '').trim();
 
 /** The size a declaration states in px, or null when the stylesheet text alone cannot pin it down. */
-export const sizePx = (value) => {
+export const sizePx = (value, vw = null) => {
   const v = declValue(value);
-  const direct = lengthPx(v);
+  const direct = lengthPx(v, vw);
   if (direct !== null) return direct;
   const f = /^(clamp|min|max)\(([\s\S]*)\)$/i.exec(v);
   if (!f) return null;
-  const args = splitTop(f[2], ',').map((x) => x.trim()).filter(Boolean).map(lengthPx);
+  const args = splitTop(f[2], ',').map((x) => x.trim()).filter(Boolean).map((a) => lengthPx(a, vw));
   const fn = f[1].toLowerCase();
   if (fn === 'clamp') {
-    if (args.length === 3 && args[1] !== null) return args[1];   // the middle is what the design intends
-    return args[0] ?? null;                                      // a viewport middle: the lower end, the strictest reading
+    // clamp(a, b, c) is max(a, min(b, c)): the middle is what the design intends, held inside the bounds the page gives. Once a
+    // viewport is supplied the middle can resolve, and it is clamped rather than taken raw - `clamp(2rem,4vw,3rem)` is 32px at a
+    // 320px viewport, not 12.8px (A693). With no viewport the middle stays unreadable and the lower end is the strictest reading.
+    if (args.length === 3 && args[1] !== null) {
+      const lo = args[0], hi = args[2];
+      return Math.max(lo ?? args[1], Math.min(args[1], hi ?? args[1]));
+    }
+    return args[0] ?? null;
   }
   if (args.some((x) => x === null)) return null;                 // min/max over a viewport argument cannot be pinned
   return fn === 'min' ? Math.min(...args) : Math.max(...args);
@@ -202,10 +217,10 @@ export const weightBold = (value) => {
 // of it: the first token that resolves as a length is the size, because the grammar puts the size after style, variant,
 // weight and stretch, and a weight token before it is the weight. A shorthand that states no size (`font:inherit`) states
 // nothing here; one that states a size this reading cannot resolve makes the size unreadable, which is the safe direction.
-const fontShorthand = (value) => {
+const fontShorthand = (value, vw = null) => {
   const tokens = splitTop(splitTop(declValue(value), '/')[0], ' ').map((x) => x.trim()).filter(Boolean);
   for (let i = 0; i < tokens.length; i++) {
-    const px = sizePx(tokens[i]);
+    const px = sizePx(tokens[i], vw);
     if (px === null) continue;
     let bold = null;
     for (const w of tokens.slice(0, i)) { const b = weightBold(w); if (b !== null) bold = b; }
@@ -214,9 +229,24 @@ const fontShorthand = (value) => {
   return { stated: false, px: null, bold: null };
 };
 
+/** The viewports a page declares: its own media-query widths, plus the narrowest common phone and a desktop. */
+export const viewportsOf = (css) => {
+  const out = new Set([320, 1440]);
+  for (const m of String(css).matchAll(/@media[^{]*?(?:min|max)-width\s*:\s*(\d+(?:\.\d+)?)px/gi)) out.add(parseFloat(m[1]));
+  return [...out].sort((a, b) => a - b);
+};
+
+/** The size a declaration states at the viewports this page can render at: the smallest of them, which is the strictest threshold. */
+const sizeAcrossViewports = (value, vps, shorthand) => {
+  const sizes = vps.map((vw) => (shorthand ? fontShorthand(value, vw).px : sizePx(value, vw)));
+  if (sizes.some((x) => x === null)) return null;   // unreadable at one viewport is unreadable, the conservative direction
+  return Math.min(...sizes);
+};
+
 /** The size and weight a selector declares, read the way the stylesheet applies it: the last declaration wins. */
 export const sizeOf = (dir, selector) => {
   const css = cssText(dir).replace(/\/\*[\s\S]*?\*\//g, ' ');
+  const vps = viewportsOf(css);
   let px = null, weight = null;
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sels = m[1].split(',').map((x) => x.replace(/\s+/g, ' ').trim());
@@ -226,10 +256,11 @@ export const sizeOf = (dir, selector) => {
       if (i < 0) continue;
       const prop = decl.slice(0, i).trim().toLowerCase();
       const value = decl.slice(i + 1);
-      if (prop === 'font-size') px = sizePx(value);
+      if (prop === 'font-size') px = sizeAcrossViewports(value, vps, false);
       else if (prop === 'font') {
         const s = fontShorthand(value);
-        if (s.stated) px = s.px;
+        const acrossPx = sizeAcrossViewports(value, vps, true);
+        if (s.stated) px = acrossPx;
         if (s.bold !== null) weight = s.bold;
       } else if (prop === 'font-weight') {
         const b = weightBold(value);
