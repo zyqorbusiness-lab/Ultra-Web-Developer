@@ -361,7 +361,7 @@ test('components, skill examples/ pages and the Humdinger showcase have no slop-
 });
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { FIX, files as genFiles } from '../skills/anti-ui-slop/scripts/gen-fixtures.mjs';
-import { RULES as RULE_TABLE } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
+import { RULES as RULE_TABLE, ALLOW_COMMENT } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 test('a stylesheet linked by two pages is counted once, not twice', () => {
@@ -451,7 +451,7 @@ test('no allow comment in a first-party tree names a FAIL rule', () => {
       if (e.isDirectory()) walk(p);
       else if (/\.(html?|css)$/i.test(e.name)) {
         const text = readFileSync(p, 'utf8');
-        for (const m of text.matchAll(/\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g)) if (fails.has(m[1])) offenders.push(`${p}: ${m[1]}`);
+        for (const m of text.matchAll(ALLOW_COMMENT)) if (fails.has(m[1])) offenders.push(`${p}: ${m[1]}`);
       }
     }
   };
@@ -526,6 +526,30 @@ test('an allow comment silences its own page, not the run', () => {
   const r = run(d);
   assert.equal(r.status, 1, 'the second page still fails: ' + r.stdout);
   assert.match(r.stdout, /FAIL dead-control:/, r.stdout);
+});
+
+// The escape hatch is for a WARN. The tool refuses an allow that names a FAIL rule itself, by the severity the rule table
+// carries, so the guard is in the tool and the tree test is the backstop rather than the only check (C376).
+test('an allow comment cannot silence a FAIL rule, wherever it is written', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-allow-fail-'));
+  writeFileSync(join(d, 'index.html'), '<!doctype html><html><head><style>/* slop-check: allow dead-control - we do not want this rule */a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Still dead</a></body></html>');
+  const r = run(d);
+  assert.equal(r.status, 1, 'a FAIL rule cannot be allowed: ' + r.stdout);
+  assert.match(r.stdout, /FAIL dead-control:/, r.stdout);
+});
+
+// A shared stylesheet reports a finding on each page that loads it, so the finding has to say which page it is on.
+test('every finding names the page it is on, in the text and in the JSON', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-page-'));
+  writeFileSync(join(d, 'shared.css'), 'a{transition:all .3s}');
+  for (const n of ['one', 'two']) writeFileSync(join(d, `${n}.html`), `<!doctype html><html><head><link rel="stylesheet" href="shared.css"></head><body><p>Plain readable copy.</p><a href="/x">Go</a></body></html>`);
+  const text = run(d).stdout;
+  assert.match(text, /transition-all: .*one\.html\]/, 'the first page is named: ' + text);
+  assert.match(text, /transition-all: .*two\.html\]/, 'and the second: ' + text);
+  const j = JSON.parse(spawnSync(process.execPath, [SC, d, '--json'], { encoding: 'utf8' }).stdout);
+  const pages = new Set(j.results.filter((r) => r.rule === 'transition-all').map((r) => r.page));
+  assert.equal(pages.size, 2, 'the JSON carries the page per finding: ' + JSON.stringify([...pages]));
+  for (const r of j.results) assert.ok(r.page && /(one|two)\.html$/.test(r.page), 'every finding has its page: ' + r.rule);
 });
 
 test('an allow comment with a reason silences a rule; one without a reason does not', () => {

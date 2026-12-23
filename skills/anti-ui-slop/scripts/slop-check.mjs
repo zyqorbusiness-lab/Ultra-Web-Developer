@@ -5,7 +5,7 @@
    It reads declared CSS and markup only (hex and rgb colours, plain px/rem/em/ch values). Computed or script-set styles are invisible to it, and the
    copy rules (filler phrases, lorem) and accessibility rules (zoom, focus rings) stay in taste-skill copy-lint and a11y-check to avoid two sources of truth. */
 import fs from 'node:fs'; import path from 'node:path';
-import { RULES } from './slop-rules.mjs';
+import { RULES, ALLOW_COMMENT } from './slop-rules.mjs';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json');
 if (args.includes('--rules')) { if (JSON_OUT) console.log(JSON.stringify(RULES.map((r) => ({ id: r.id, sev: r.sev, ...(r.failAt ? { failAt: r.failAt } : {}), threshold: r.threshold })), null, 1)); else for (const r of RULES) console.log(`${r.sev.padEnd(4)} ${r.id.padEnd(22)} ${r.threshold}`); process.exit(0); }
 const target = args.find((a) => !a.startsWith('--'));
@@ -43,7 +43,7 @@ const html = stripHtmlComments(htmlFiles.map(read).join('\n'));
 // and a rule that counts surfaces, radii or shadows was counting them across unrelated pages. Each page is one group: its
 // own <style> blocks plus every stylesheet it links. A stylesheet no page links is a group of its own, so a bare CSS
 // target still reads exactly as it did.
-const ALLOW = /\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g;
+const ALLOW = ALLOW_COMMENT;
 const stripCssComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 const groups = [];
 const usedSheets = new Set();
@@ -60,13 +60,16 @@ for (const f of htmlFiles) {
   groups.push({ path: f, html: raw, css: own + sheetCss });
 }
 for (const f of files) if (/\.css$/i.test(f) && !usedSheets.has(path.resolve(f))) groups.push({ path: f, html: '', css: read(f) });
+const FAIL_IDS = new Set(RULES.filter((r) => r.sev === 'FAIL').map((r) => r.id));
 const res = [];
 if (!files.length) res.push({ sev: 'FAIL', rule: 'no-input', detail: 'no .html or .css files found' });
 for (const g of groups) {
   // Documented exception: `/* slop-check: allow <rule-id> - <reason> */` silences that rule for THIS page. The reason is
   // required (a bare allow is ignored), and an allow that names a FAIL rule is not an escape hatch: tests/slop-check.test.mjs
   // fails on one, so the gate's own rules cannot be switched off by a comment.
-  const allowed = new Set([...g.css.matchAll(ALLOW)].map((m) => m[1]));
+  // An allow is for a WARN. One that names a FAIL rule is refused here, by the severity the rule table already carries, so
+  // the escape cannot switch off a gate rule wherever it is written; tests/slop-check.test.mjs holds the same line.
+  const allowed = new Set([...g.css.matchAll(ALLOW)].map((m) => m[1]).filter((id) => !FAIL_IDS.has(id)));
   let css = stripCssComments(g.css);
   // A `content:"..."` string can hold text that reads like a declaration: `.body::after{content:"font-size:8px"}` made the
   // contrast rule measure a colour written inside a string. No rule measures words inside generated content, so the string
@@ -76,7 +79,10 @@ for (const g of groups) {
   const html = g.html;
   const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
   const ctx = { css, blocks, html, visible, files, pages: [{ path: g.path, html }], page: g.path };
-  for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: hit.detail });
+  // A finding says which page it is on. A stylesheet several pages share used to report the same finding N times with nothing
+  // to tell the pages apart, so a reader could not act on it (C376).
+  const pageLabel = path.relative(process.cwd(), g.path) || g.path;
+  for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: `${hit.detail} [${pageLabel}]`, page: g.path });
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
