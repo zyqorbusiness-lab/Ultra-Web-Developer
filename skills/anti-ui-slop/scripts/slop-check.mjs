@@ -60,6 +60,20 @@ for (const f of htmlFiles) {
   groups.push({ path: f, html: raw, css: own + sheetCss });
 }
 for (const f of files) if (/\.css$/i.test(f) && !usedSheets.has(path.resolve(f))) groups.push({ path: f, html: '', css: read(f) });
+// A stated acceptance, the same shape the floors use: `<rule-id> accepted: <selector> - <reason>` in a SPEC.md at the
+// target root or beside the page. Read per page, so an acceptance in one folder cannot excuse another folder's page.
+const ACCEPTANCE = /^\s*-?\s*([\w-]+) accepted:\s*(.+?)\s+-\s+(\S.*)$/;
+const acceptancesIn = (dir) => {
+  const out = [];
+  const f = path.join(dir, 'SPEC.md');
+  if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return out;
+  for (const line of read(f).split('\n')) {
+    const m = line.match(ACCEPTANCE);
+    if (m) out.push({ rule: m[1], selectors: m[2].split(',').map((x) => x.trim()).filter(Boolean), reason: m[3].trim() });
+  }
+  return out;
+};
+const rootAcceptances = fs.statSync(target).isDirectory() ? acceptancesIn(target) : [];
 const FAIL_IDS = new Set(RULES.filter((r) => r.sev === 'FAIL').map((r) => r.id));
 const notices = [];
 const res = [];
@@ -85,7 +99,9 @@ for (const g of groups) {
   const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], index: m.index, end: m.index + m[0].length }));
   const html = g.html;
   const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
-  const ctx = { css, blocks, html, visible, files, pages: [{ path: g.path, html }], page: g.path };
+  const pageAcceptances = [...rootAcceptances, ...acceptancesIn(path.dirname(g.path))];
+  const acceptedFor = (id) => [...new Set(pageAcceptances.filter((a) => a.rule === id).flatMap((a) => a.selectors))];
+  const ctx = { css, blocks, html, visible, files, pages: [{ path: g.path, html }], page: g.path, accepted: acceptedFor('touch-action-none') };
   // A finding says which page it is on. A stylesheet several pages share used to report the same finding N times with nothing
   // to tell the pages apart, so a reader could not act on it (C376).
   const pageLabel = path.relative(process.cwd(), g.path) || g.path;

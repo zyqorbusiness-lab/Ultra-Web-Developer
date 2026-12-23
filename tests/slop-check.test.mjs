@@ -359,7 +359,7 @@ test('components, skill examples/ pages and the Humdinger showcase have no slop-
   const bad = dirs.filter((d) => run(join(ROOT, d)).status !== 0);
   assert.deepEqual(bad, []);
 });
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, unlinkSync, writeFileSync } from 'node:fs';
 import { FIX, files as genFiles } from '../skills/anti-ui-slop/scripts/gen-fixtures.mjs';
 import { RULES as RULE_TABLE, ALLOW_COMMENT } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
 import { readFileSync } from 'node:fs';
@@ -461,17 +461,30 @@ test('no allow comment in a first-party tree names a FAIL rule', () => {
 
 // touch-action-none reads the selector, not the class name: html, body and * are the whole page; a scoped surface is
 // the thing the kit asks for, so it passes.
-test('touch-action-none fails on the whole page and passes on a scoped surface', () => {
+// touch-action-none reads the declaration and the selector, member by member: html, body, *, :root and their descendant
+// forms lock the page, a selector list locks it when any member does, the match is case-insensitive, an inline style on
+// <html> or <body> locks it too, and a scoped surface passes. A page that IS the surface records a stated acceptance.
+test('touch-action-none reads every whole-page shape, and a stated acceptance is believed', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-touch-'));
-  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><p>Plain readable copy.</p><div class="stage">x</div>`); return run(d); };
-  for (const css of ['html{touch-action:none}', 'body{touch-action:none}', '*{touch-action:none}', 'body,html{touch-action:none}']) {
+  const page = (css, body = '<p>Plain readable copy.</p><div class="stage">x</div>') => { writeFileSync(join(d, 'index.html'), `<style>${css}</style>${body}`); return run(d); };
+  const fails = ['html{touch-action:none}', 'body{touch-action:none}', '*{touch-action:none}', ':root{touch-action:none}', 'BODY{touch-action:none}', 'html,body,.stage{touch-action:none}', 'html body{touch-action:none}', 'body *{touch-action:none}'];
+  for (const css of fails) {
     const r = page(css);
     assert.equal(r.status, 1, css + ': ' + r.stdout);
     assert.match(r.stdout, /FAIL touch-action-none:/, r.stdout);
   }
+  const inline = page('a{color:#1b1a17}', '<body style="touch-action:none"><p>Plain readable copy.</p></body>');
+  assert.match(inline.stdout, /FAIL touch-action-none: an inline style on <body>/, 'an inline style is a declaration too: ' + inline.stdout);
   for (const css of ['.stage{touch-action:none}', 'body{touch-action:pan-y}', '.stage{touch-action:none}body{touch-action:manipulation}']) {
     assert.doesNotMatch(page(css).stdout, /touch-action-none:/, `not a whole-page lock: ${css}`);
   }
+  writeFileSync(join(d, 'SPEC.md'), '- touch-action-none accepted: html, body - full-viewport canvas game, the app does its own panning\n');
+  const accepted = page('html,body{touch-action:none}');
+  assert.equal(accepted.status, 0, 'the stated acceptance is believed: ' + accepted.stdout);
+  assert.doesNotMatch(accepted.stdout, /touch-action-none:/, accepted.stdout);
+  assert.match(page('html,body,.app{touch-action:none}').stdout, /touch-action-none:/, 'an acceptance names the selectors it covers, not a prefix of them');
+  unlinkSync(join(d, 'SPEC.md'));
+  assert.equal(page('html,body{touch-action:none}').status, 1, 'and without the line it fails again');
 });
 
 test('the rule table has 43 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {

@@ -485,11 +485,40 @@ export const RULES = [
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
   { id: 'autoplay-media', sev: 'FAIL', threshold: '<audio autoplay>, or <video autoplay> without muted',
     check: ({ html }) => { const o = []; if (/<audio\b[^>]*\bautoplay\b/i.test(html)) o.push({ detail: 'audio that autoplays' }); for (const m of html.matchAll(/<video\b[^>]*>/gi)) if (/\bautoplay\b/i.test(m[0]) && !/\bmuted\b/i.test(m[0])) o.push({ detail: 'video that autoplays with sound' }); return o; } },
-  { id: 'touch-action-none', sev: 'FAIL', threshold: 'touch-action:none on html, body or *, which turns off the browser\'s own panning and zooming for the whole page; scoped to a manipulation surface, such as a drag stage or a canvas, it passes (the kit asks for it only inside the draggable object bounds, with the margins left scrollable)',
-    // The kit's rule, and the same shape as cursor-none above: the declaration is the evidence, and the selector says
-    // whether the surface is scoped. A whole-page `touch-action:none` is the one that traps a phone visitor: it takes
-    // scrolling and pinch-zoom away from the browser and gives nothing back unless the page implements both itself.
-    check: ({ blocks, css }) => effective(blocks, css, 'touch-action').filter((b) => /^(html|body|\*)(\s*,\s*(html|body|\*))*$/.test(b.sel) && /touch-action\s*:\s*none/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": touch-action:none on the whole page takes scrolling and pinch-zoom away from the browser; scope it to the surface that handles the gesture itself` })) },
+  { id: 'touch-action-none', sev: 'FAIL', threshold: 'touch-action:none that locks the whole page: html, body, `*` or `:root` (which is the html element), any of those in a selector list or as the ancestor of a descendant selector (`html body`, `body *`), or the same declaration inline on the <html> or <body> tag. A scoped surface, such as a drag stage or a canvas that handles the gesture, passes. A page that IS the surface - a full-viewport canvas game that does its own panning - records `touch-action-none accepted: html, body - <reason>` in its SPEC.md and is believed, because a FAIL rule with no escape fails compliant work',
+    // The kit's rule, and the same shape as cursor-none below: the declaration is the evidence, and the selector says
+    // whether the surface is scoped. A whole-page lock traps a phone visitor - it takes scrolling and pinch-zoom from the
+    // browser and gives nothing back unless the page implements both itself.
+    //
+    // The selector is judged member by member: `html,body,.stage` locks the page, because two of its members do, and a
+    // descendant form locks it when its ancestor is the page (`html body`, `body *`). `:root` is the html element and the
+    // modern spelling, and the match is case-insensitive because a stylesheet may write BODY. The declaration can also be
+    // inline on the html or body tag, which no CSS block sees, so the markup is read too.
+    //
+    // The escape is stated and keyed on the selector, the shape the floors use: a full-viewport canvas game writes
+    // `touch-action-none accepted: html, body - the app does its own panning` in its SPEC.md. Guessing "there is a canvas"
+    // would be a rule that reads intent, and a FAIL rule with no acceptance fails compliant work.
+    check: ({ blocks, css, html, accepted }) => {
+      const norm = (s) => s.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ',').trim().toLowerCase();
+      const acceptedSel = new Set((accepted || []).flatMap((s) => norm(s).split(',')).filter(Boolean));
+      const locks = (sel) => norm(sel).split(',').some((member) => /^(?:html|body|\*|:root)$/.test(member.split(' ')[0]));
+      const isAccepted = (sel) => norm(sel).split(',').every((member) => acceptedSel.has(member));
+      const o = [];
+      for (const b of effective(blocks, css, 'touch-action')) {
+        if (!/touch-action\s*:\s*none/i.test(b.body)) continue;
+        if (!locks(b.sel)) continue;
+        if (isAccepted(b.sel)) continue;
+        o.push({ detail: `"${b.sel}": touch-action:none on the whole page takes scrolling and pinch-zoom away from the browser; scope it to the surface that handles the gesture itself, or record "touch-action-none accepted: ${b.sel} - <reason>" in SPEC.md if the page is the surface` });
+      }
+      for (const m of String(html || '').matchAll(/<(html|body)\b([^>]*)>/gi)) {
+        const style = (m[2].match(/\bstyle\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+        if (!/touch-action\s*:\s*none/i.test(style)) continue;
+        const tag = m[1].toLowerCase();
+        if (isAccepted(tag)) continue;
+        o.push({ detail: `an inline style on <${tag}>: touch-action:none on the whole page takes scrolling and pinch-zoom away from the browser; scope it to the surface that handles the gesture itself, or record "touch-action-none accepted: ${tag} - <reason>" in SPEC.md if the page is the surface` });
+      }
+      return o;
+    } },
   { id: 'cursor-none', sev: 'WARN', threshold: 'cursor:none on html, body or *',
     check: ({ blocks, css }) => effective(blocks, css, 'cursor').filter((b) => /^(html|body|\*)(\s*,\s*(html|body|\*))*$/.test(b.sel) && /cursor\s*:\s*none/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": hides the system cursor for everyone; scope a custom cursor to fine pointers and keep the real one as the fallback` })) },
   { id: 'glass-without-fallback', sev: 'FAIL', threshold: 'a backdrop-filter anywhere in the stylesheet with no @supports not (backdrop-filter ...) rule giving a solid or tinted surface, on shipped pages and vendored assets. This rule still reports on skills/qa-harness/example/site-buggy if you run it there by hand, and that is intended: the ship gate never runs on that folder, a fixture whose job is to contain defects (R-21 in docs/ISSUE-REGISTER.md)',
