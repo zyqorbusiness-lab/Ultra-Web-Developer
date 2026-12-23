@@ -121,7 +121,7 @@ without movement, the dial still works.
 | Posters | rendered from `lamp.js`, Zyqor Studio | LCP image, no-WebGL fallback | MIT (own work) | - |
 
 No photos of people, no stock lifestyle shots, no AI images. Every file gets a `.credit.json`
-(`asset-sources-and-licence-check`).
+(`imagery-assets-licensing` section 2).
 
 ## 5. Layout, section by section
 

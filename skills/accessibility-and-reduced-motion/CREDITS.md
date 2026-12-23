@@ -1,6 +1,6 @@
 # Credits: accessibility-and-reduced-motion
 
-No third-party code, images or fonts are included. The example uses system fonts; the canvas drawing is code.
+The example uses system fonts and the canvas drawing is code. One vendored third-party text is included: `references/command.md` (Vercel, below).
 
 | Idea / data | Source | Used in |
 |---|---|---|
@@ -9,3 +9,4 @@ No third-party code, images or fonts are included. The example uses system fonts
 | `prefers-reduced-motion`, `forced-colors`, `prefers-contrast`, `<dialog>` | MDN Web Docs | sections 8, 9, example |
 | Relative luminance formula | W3C WCAG 2.2 definition | `a11y-check.mjs` |
 | Reduced motion = no video at all in the scroll engine | scroll-world by cyw, MIT, https://github.com/oso95/scroll-world | section 8 |
+| Web Interface Guidelines skill + `references/command.md`, https://github.com/vercel-labs/agent-skills (skills/web-design-guidelines, v1.1.0) | Vercel | MIT (per the upstream README's License section; upstream ships no LICENSE file) - appendix; no endorsement implied; see ATTRIBUTION.md |

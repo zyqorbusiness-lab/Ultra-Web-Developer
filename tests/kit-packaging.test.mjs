@@ -5,11 +5,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(ROOT, 'skills/kit-packaging-and-handoff/SKILL.md'), 'utf8');
-const tpl = readFileSync(join(ROOT, 'skills/kit-packaging-and-handoff/templates/handoff-checklist.md'), 'utf8');
+const skill = readFileSync(join(ROOT, 'skills/client-delivery-kit/SKILL.md'), 'utf8');
+const tpl = readFileSync(join(ROOT, 'skills/client-delivery-kit/templates/handoff-checklist.md'), 'utf8');
 
 test('the skill keeps exactly the four rules it announces, in order', () => {
-  const m = skill.match(/## Four rules\n([\s\S]*?)\n## /);
+  const m = skill.match(/### Four rules\n([\s\S]*?)\n### /);
   assert.ok(m, 'Four rules section');
   assert.deepEqual([...m[1].matchAll(/^(\d+)\. \*\*/gm)].map((x) => x[1]), ['1', '2', '3', '4']);
 });

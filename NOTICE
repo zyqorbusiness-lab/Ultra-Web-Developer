@@ -42,7 +42,7 @@ Zyqor Studio, or any site built with it.
 Design-skill additions (4 Dec 2026), all MIT:
    skills/taste-skill/ from github.com/Leonxlnx/taste-skill (Leonxlnx; bundled photo/icon/object assets omitted, see UPSTREAM-ASSETS.md)
    skills/emil-design-engineering/ from github.com/emilkowalski/skills (Emil Kowalski)
-   skills/vercel-web-design-guidelines/ from github.com/vercel-labs/agent-skills (Vercel; MIT per upstream README)
+   skills/accessibility-and-reduced-motion/ appendix + references/command.md from github.com/vercel-labs/agent-skills (Vercel; MIT per upstream README; merged from skills/vercel-web-design-guidelines/ in A597)
    skills/anti-ui-slop/ credits two free Uizze pages (uizze.com) by link; nothing vendored.
 
 Licence scope: the MIT licence in LICENSE covers the original work in this

@@ -553,3 +553,12 @@ test('a renumber that also changes the declared paths is a new claim and must na
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
   assert.match(r.stderr, /names b\.txt but the change set does not touch it/);
 });
+
+test('a bullet naming the bare NOTICE file covers touching it', () => {
+  const { d, g } = repo();
+  writeFileSync(join(d, 'NOTICE'), 'credits\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 CHANGELOG.md, NOTICE: credit line moved\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'notice']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});

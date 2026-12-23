@@ -10,17 +10,17 @@ const skill = readFileSync(join(ROOT, 'skills/premium-website-playbook/SKILL.md'
 
 test('the skill and guide counts in the text are true', () => {
   const dirs = readdirSync(join(ROOT, 'skills')).filter(d => statSync(join(ROOT, 'skills', d)).isDirectory() && existsSync(join(ROOT, 'skills', d, 'SKILL.md')));
-  assert.equal(dirs.length, 44, 'skill count changed (redirect stubs have no SKILL.md and do not count)');
+  assert.equal(dirs.length, 39, 'skill count changed (redirect stubs have no SKILL.md and do not count)');
   const guides = Number(execSync('find skills docs -name "*.md" | wc -l', { cwd: ROOT, encoding: 'utf8' }).trim());
-  const m = skill.match(/44 skills and (\d+)\+ guides/);
+  const m = skill.match(/39 skills and (\d+)\+ guides/);
   assert.ok(m, 'context-discipline count line lost');
   assert.ok(guides >= Number(m[1]), `text claims ${m[1]}+ guides but only ${guides} exist`);
 });
 
-test('the route table still names 26 skills and every linked skill exists', () => {
-  const section = skill.split('## 2. The 26 skills')[1].split('## 3.')[0];
+test('the route table still names 25 skills and every linked skill exists', () => {
+  const section = skill.split('## 2. The 25 skills')[1].split('## 3.')[0];
   const links = [...new Set([...section.matchAll(/\]\(\.\.\/([a-z0-9-]+)\/\)/g)].map(m => m[1]))];
-  assert.equal(links.length, 26, `section 2 links ${links.length} skills, not 26`);
+  assert.equal(links.length, 25, `section 2 links ${links.length} skills, not 25`);
   for (const d of links) {
     assert.ok(existsSync(join(ROOT, 'skills', d, 'SKILL.md')), `route skill missing: ${d}`);
   }

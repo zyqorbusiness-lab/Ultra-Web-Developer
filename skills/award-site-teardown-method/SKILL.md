@@ -8,7 +8,7 @@ version: 2.0.0
 
 # Award-site teardown method
 
-> Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one route for a new project. Choosing and logging references lives in `reference-research` and `award-winning-reference-research`; this skill is the study of one chosen site.
+> Route map: [docs/research-playbook.md](https://github.com/zyqorbusiness-lab/Ultra-Web-Developer/blob/main/docs/research-playbook.md) ties this skill, the reference-research skill and the taste profile into one route for a new project. Choosing and logging references lives in `reference-research` (section 7 for award references); this skill is the study of one chosen site.
 
 Measure what is there, judge why it works, take the technique, leave everything that belongs to them. A teardown that
 ends in "it has nice 3D" is wasted; one that ends in "calm product-first grid, one lime accent, 3D viewer only on

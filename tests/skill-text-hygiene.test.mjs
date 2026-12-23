@@ -250,11 +250,11 @@ test('playbook SEO ranges and scroll-video keyframe rule match the owning skills
   assert.doesNotMatch(pb, /every frame a keyframe/);
   assert.match(pb, /backend-security-gate[^\n]*\n?[^\n]*/);
 });
-test('playbook route count is 26 everywhere (no stale 27)', async () => {
+test('playbook route count is 25 everywhere (no stale 26 or 27)', async () => {
   const { readFileSync } = await import('node:fs');
   const t = readFileSync('skills/premium-website-playbook/SKILL.md', 'utf8');
-  assert.doesNotMatch(t, /\b27 (core|Zyqor)? ?skills/);
-  assert.equal((t.match(/\b2[0-9] (route |core )?skills\b/g) || []).filter((x) => !x.startsWith('26')).length, 0);
+  assert.doesNotMatch(t, /\b2[67] (core|Zyqor)? ?skills/);
+  assert.equal((t.match(/\b2[0-9] (route |core )?skills\b/g) || []).filter((x) => !x.startsWith('25')).length, 0);
 });
 test('skill bodies point at docs/owner-rules.md or say "house rule", never "the owner\'s checklist/avoid list/credit rule/NN Mon choice" or "after the owner"', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');

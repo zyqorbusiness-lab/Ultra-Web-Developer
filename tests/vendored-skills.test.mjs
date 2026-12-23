@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('vercel guidelines: bundled snapshot matches its pinned SHA-256', () => {
-  const skill = readFileSync(join(ROOT, 'skills/vercel-web-design-guidelines/SKILL.md'), 'utf8');
+  const skill = readFileSync(join(ROOT, 'skills/accessibility-and-reduced-motion/SKILL.md'), 'utf8');
   const m = skill.match(/SHA-256: `([0-9a-f]{64})`/);
   assert.ok(m, 'pinned SHA-256 line lost');
-  const actual = createHash('sha256').update(readFileSync(join(ROOT, 'skills/vercel-web-design-guidelines/references/command.md'))).digest('hex');
+  const actual = createHash('sha256').update(readFileSync(join(ROOT, 'skills/accessibility-and-reduced-motion/references/command.md'))).digest('hex');
   assert.equal(actual, m[1], 'bundled command.md no longer matches its pinned SHA-256');
   assert.match(skill, /the repo rules win and\s+the conflict is reported[\s\S]*?not silently resolved/, 'conflict-precedence note lost');
   assert.ok(!/web-design-guidelines\.zip/.test(skill), 'the zip step is back (the zip is not tracked in this repo)');
