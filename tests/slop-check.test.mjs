@@ -244,6 +244,17 @@ test('tiny-text judges the last font-size a selector declares, not every block t
 // A697: the linear exemption reads the declaration, not the class name. Linear is the correct curve for continuous motion,
 // and the declaration says which motion is continuous - an animation that runs forever. A one-shot transition is a finding
 // whatever the selector is called, and an acceptance closes a page whose linear transition is genuinely right.
+// A698, C368: the count is read at the last declaration that applies, not the first that mentions it. A shorthand resets the
+// iteration count it does not state, so a longhand before it is not what the page does - the same reading sizeOf had to learn.
+test('the animation iteration count is read at its last declaration, not anywhere in the block', () => {
+  const d = mkdtempSync(join(tmpdir(), 'slop-linear-last-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style>${SHELL}`); return run(d).stdout; };
+  assert.match(page('.rot{animation-iteration-count:infinite;animation:a 2s linear}'), /linear-easing/, 'the shorthand after the longhand resets the count to one, so the animation is finite');
+  assert.doesNotMatch(page('.rot{animation:a 2s linear;animation-iteration-count:infinite}'), /linear-easing/, 'a longhand after the shorthand is what runs');
+  assert.doesNotMatch(page('.rot{animation:a 2s linear infinite}'), /linear-easing/, 'and the shorthand can say it itself');
+  assert.doesNotMatch(page('.rot{animation:a 2s linear;animation-timing-function:ease}'), /linear-easing/, 'a timing function overridden by a later longhand is not linear any more');
+});
+
 test('linear easing is exempt by declaration, not by what the class happens to be called', () => {
   const d = mkdtempSync(join(tmpdir(), 'slop-linear-'));
   const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style>${SHELL}`); return run(d).stdout; };

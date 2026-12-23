@@ -442,18 +442,25 @@ export const RULES = [
     check: ({ blocks }) => blocks.filter((b) => /card|alert|callout|note|quote|tip|box/i.test(b.sel)).filter((b) => ['border-left', 'border-right', 'border-top', 'border-bottom', 'border-inline-start', 'border-inline-end'].some((p) => { const m = (decl(b.body, p) || '').match(/^([\d.]+)px/); return m && +m[1] >= 3; })).map((b) => ({ detail: `"${b.sel}": a thick one-sided border, the stock callout or tab look` })) },
   { id: 'transition-all', sev: 'WARN', threshold: 'transition: all',
     check: ({ blocks, css }) => effective(blocks, css, 'transition').filter((b) => /transition\s*:\s*all\b/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": transition all animates properties nobody chose (and costs layout); list the properties` })) },
-  { id: 'linear-easing', sev: 'WARN', threshold: 'linear easing where the motion is not continuous: a one-shot transition or a finite animation is a finding, an animation that runs forever is exempt (linear is the correct curve for a marquee, a spinner, an indeterminate bar), and so are visibility switches and zero-duration transitions; a progress, scrub, marquee, ticker, loader, spinner or meter selector is exempt as a net, but the declaration is what decides (A697)',
-    // The declaration decides, not the class name: a list of words a class must happen to contain is the same guess as assuming
-    // h1 is bold, and it taxes the page for naming things well. Linear is correct when the motion is continuous, and a
-    // declaration says so - `animation: ... linear infinite`. A one-shot transition is still a finding whatever it is called,
-    // and an acceptance closes a page whose linear transition is genuinely right (A697).
-    check: ({ blocks }) => blocks.filter((b) => !/bar|progress|scrub|marquee|ticker|loader|spin|meter/i.test(b.sel)).flatMap((b) => { const top = (v) => { const o = []; let d = 0, c = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; }; const still = (part) => /\blinear\b/i.test(part) && !/\bvisibility\b/i.test(part) && !/(^|\s)0m?s(\s|$)/i.test(part.trim()); const out = [];
-      const badTransition = [...b.body.matchAll(/transition\s*:\s*([^;}]+)/gi)].flatMap((m) => top(m[1])).filter(still);
+  { id: 'linear-easing', sev: 'WARN', threshold: 'linear easing where the motion is not continuous: a one-shot transition is a finding, and so is a finite animation; an animation that runs forever is exempt, because linear is the correct curve for a marquee, a spinner, an indeterminate bar - and a continuous linear pulse or glow is exempt with them, because this rule cannot tell "continuous, so linear is right" from "continuous, so linear is cheap", which is the trade taken here rather than left to be found. Visibility switches and zero-duration motion are exempt; a progress, scrub, marquee, ticker, loader, spinner or meter selector is exempt as a net, but the declaration is what decides (A697, A698)',
+    // The declaration decides, not the class name, and the LAST declaration that applies decides what the declaration says -
+    // the same reading sizeOf had to learn: `.rot{animation-iteration-count:infinite;animation:a 2s linear}` runs `a` once,
+    // because the shorthand resets the count it does not state, so the longhand before it is not what the page does (A698,
+    // C368). Count and timing are tracked per animation, a shorthand replaces the list it sets, and a longhand after it
+    // applies to the animations it names, one value meaning all of them - which is what a browser does.
+    check: ({ blocks }) => blocks.filter((b) => !/bar|progress|scrub|marquee|ticker|loader|spin|meter/i.test(b.sel)).flatMap((b) => { const top = (v) => { const o = []; let d = 0, c = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; }; const still = (part) => !/\bvisibility\b/i.test(part) && !/(^|\s)0m?s(\s|$)/i.test(part.trim()); const out = [];
+      // transitions: one shot, so linear on one reads mechanical
+      const badTransition = [...b.body.matchAll(/transition\s*:\s*([^;}]+)/gi)].flatMap((m) => top(m[1])).filter((part) => /\blinear\b/i.test(part) && still(part));
       if (badTransition.length > 0 || /transition-timing-function\s*:\s*linear/i.test(b.body)) out.push({ detail: `"${b.sel}": a one-shot transition with linear easing feels mechanical; use an ease-out curve` });
-      // An animation that runs forever is continuous motion, and linear is right there. A finite one stops, so it is judged like a transition.
-      const forever = /animation-iteration-count\s*:\s*infinite/i.test(b.body);
-      const badAnimation = [...b.body.matchAll(/animation\s*:\s*([^;}]+)/gi)].flatMap((m) => top(m[1])).filter((part) => still(part) && !/\binfinite\b/i.test(part));
-      if (!forever && (badAnimation.length > 0 || /animation-timing-function\s*:\s*linear/i.test(b.body))) out.push({ detail: `"${b.sel}": a finite animation with linear easing stops mechanically; use an ease-out curve or make it continuous` });
+      // animations: a running animation that never ends is continuous motion, and linear is right there
+      const anims = [];
+      for (const m of b.body.matchAll(/(?:^|;)\s*(animation(?:-name|-iteration-count|-timing-function)?)\s*:\s*([^;}]+)/gi)) {
+        const prop = m[1].toLowerCase(), value = m[2];
+        if (prop === 'animation') { anims.length = 0; for (const part of top(value)) { if (!still(part)) continue; anims.push({ timing: /\blinear\b/i.test(part) ? 'linear' : 'other', count: /\binfinite\b/i.test(part) ? 'infinite' : '1' }); } }
+        else if (prop === 'animation-iteration-count') { const vals = top(value).map((v) => v.trim()); if (vals.length === 1) anims.forEach((a) => { a.count = /infinite/i.test(vals[0]) ? 'infinite' : '1'; }); else vals.forEach((v, i) => { if (anims[i]) anims[i].count = /infinite/i.test(v) ? 'infinite' : '1'; }); }
+        else if (prop === 'animation-timing-function') { const vals = top(value).map((v) => v.trim()); if (vals.length === 1) anims.forEach((a) => { a.timing = /linear/i.test(vals[0]) ? 'linear' : 'other'; }); else vals.forEach((v, i) => { if (anims[i]) anims[i].timing = /linear/i.test(v) ? 'linear' : 'other'; }); }
+      }
+      if (anims.some((a) => a.timing === 'linear' && a.count !== 'infinite')) out.push({ detail: `"${b.sel}": a finite animation with linear easing stops mechanically; use an ease-out curve or make it continuous` });
       return out; }) },
   { id: 'justified-text', sev: 'WARN', threshold: 'text-align: justify without hyphens: auto',
     check: ({ blocks, css }) => effective(blocks, css, 'text-align').filter((b) => /text-align\s*:\s*justify/i.test(b.body) && !/hyphens\s*:\s*auto/i.test(b.body)).map((b) => ({ detail: `"${b.sel}": justified text without hyphenation makes rivers of white space` })) },
