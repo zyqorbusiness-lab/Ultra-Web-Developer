@@ -143,12 +143,14 @@ that must never autoplay, `tap-size` in `skills/taste-skill/scripts/consistency.
   href used as a button, which are genuinely nothing.
 - `unmeasured-perf-claim` is now HUMAN. A checker can find the number but cannot know whether it was measured,
   and there is no measurement-record convention in this repo to point at. See guardrail 12.
-- `dead-control` shipped on 24 Dec 2026 with `href="#"` at WARN, not FAIL, and the corpus run is why: across the
-  showcase pages, the kit's four blueprints, the components and the vendored taste-skill assets, 352 of its 352
-  findings are `href="#"` placeholders - 349 in the vendored taste-skill demo pages and 3 in
-  `components/cursor-follower` - and a vendored file is not a file this repo fixes (the bar R-56 set for
-  `muddy-glass`). The two shapes that are genuinely nothing and appear nowhere in that corpus stay FAIL:
-  `href="javascript:void(0)"` and an `<a>` with no href that declares itself a control. The showcase pages and the
+- `dead-control` shipped on 24 Dec 2026 at FAIL on all three shapes, with one exclusion **by path**: the vendored
+  third-party demo pages under `skills/taste-skill/assets/`, which this repo does not edit (the bar R-56 set for
+  `muddy-glass`). The first draft took the weaker route and made `href="#"` a WARN, because the corpus run finds 352
+  of them and 349 are in those demos. That was wrong for the reason this document exists: a rule that goes quiet on
+  the shape that actually occurs is a rule that never fires, and the shape occurs on pages he ships. The exclusion is
+  a path, so the first-party hits the rule found were fixed instead of excused - three `href="#"` tiles in
+  `components/cursor-follower`, and four dead links in the `layout-grid-spacing` example (the footer's Privacy and
+  Terms became plain text, since there is no page for them to point at).
   kit reference come back clean on all three shapes, which is what the FAIL half had to prove.
 
 **Severity, and what earns FAIL.** A false positive in a FAIL gate blocks the owner's work, so FAIL is earned

@@ -76,6 +76,7 @@ section.s{padding-block:var(--section-y)}
 .word{font:400 clamp(4rem,15vw,16rem)/.8 var(--font-display);letter-spacing:-.04em;white-space:nowrap;overflow:hidden;padding-top:var(--s-6)}
 .legal{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);padding-block:var(--s-5) var(--s-7);border-top:1px solid var(--c-hairline);font-size:.9rem;color:var(--c-muted)}
 .legal a{color:inherit;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding-inline:4px}
+.legal span{color:inherit;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding-inline:4px}
 /* grid overlay */
 .overlay{position:fixed;inset:0;z-index:50;pointer-events:none;display:none}
 .overlay.on{display:block}
@@ -143,9 +144,9 @@ section.s{padding-block:var(--section-y)}
     <article style="--i:2"><p class="eyebrow">Case 03</p><h3>The long barn</h3></article>
   </div>
 </section>
-<section class="wrap pre" id="contact" aria-labelledby="ct"><p class="eyebrow">Concept, not a real studio</p><h2 id="ct" style="max-width:14ch;margin-top:var(--s-4)">Come and see the rooms.</h2><a href="#">Book a visit</a></section>
+<section class="wrap pre" id="contact" aria-labelledby="ct"><p class="eyebrow">Concept, not a real studio</p><h2 id="ct" style="max-width:14ch;margin-top:var(--s-4)">Come and see the rooms.</h2><a href="#contact">Book a visit</a></section>
 </main>
-<footer class="wrap"><div class="word" aria-hidden="true">Atelier Norde</div><div class="legal"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a><span>MIT demo. Fonts: Instrument Serif (Rodrigo Fuenzalida, Jordan Egstad), Archivo (Omnibus-Type), JetBrains Mono (JetBrains), SIL OFL 1.1.</span></div></footer>
+<footer class="wrap"><div class="word" aria-hidden="true">Atelier Norde</div><div class="legal"><span>Privacy</span><span>Terms</span><a href="#contact">Contact</a><span>MIT demo. Fonts: Instrument Serif (Rodrigo Fuenzalida, Jordan Egstad), Archivo (Omnibus-Type), JetBrains Mono (JetBrains), SIL OFL 1.1.</span></div></footer>
 <script src="../scripts/layout-audit.js"></script>
 <script>
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

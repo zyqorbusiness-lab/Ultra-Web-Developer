@@ -323,6 +323,9 @@ export const canonicalCurve = (v) => {
 
 export const LABEL_FLOOR = 12;
 
+// The one path dead-control does not read: vendored third-party demo pages this repo does not edit (R-56). It is a
+// path, not a shape, so the same dead link on a page this repo ships still fails.
+const DEAD_CONTROL_EXCLUDED = /(?:^|\/)skills\/taste-skill\/assets\//;
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
     check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -500,25 +503,38 @@ export const RULES = [
       }
       return o;
     } },
-  { id: 'dead-control', sev: 'FAIL', threshold: 'a link that pretends to be a control and goes nowhere: href="javascript:void(0)", or an <a> with no href that declares itself a control (role="button"/"tab"/"switch"/"option"/"menuitem"/"checkbox", a btn/button/cta/toggle/tab/switch class, or an onclick) - both FAIL; href="#" is WARN, because the corpus run found 349 of its 352 hits in the vendored taste-skill demo pages and 3 in components/cursor-follower, and a vendored file is not a file this repo fixes (R-56 sets the same bar for muddy-glass); the showcase pages and the kit reference are clean on all three shapes. A <button> with no type is NOT this rule: it is the correct HTML default and a working submit button (docs/liquid-2027/RULE-INVENTORY.md)',
+  { id: 'dead-control', sev: 'FAIL', threshold: 'a link that pretends to be a control and goes nowhere: href="#", href="", href="javascript:void(0)", href="javascript:;" or a bare href="javascript:", or an <a> with no href that declares itself a control (role="button"/"tab"/"switch"/"option"/"menuitem"/"checkbox", an onclick, or a class containing btn/button/cta/toggle/tab/switch, which is what catches ctaButton and tabs and what a class like table costs). FAIL on every page this repo ships, with one stated exclusion by path: the vendored third-party demo pages under skills/taste-skill/assets/, which this repo does not edit (R-56). A <button> with no type is NOT this rule: it is the correct HTML default and a working submit button (docs/liquid-2027/RULE-INVENTORY.md)',
     // Guardrail 9 of the kit: no fake controls. consistency.mjs already reads href="#" and empty hrefs, but it is
     // report-only and not in the ship gate, which is why this rule exists for the gate half. It reads the markup
     // declaration - href, role, class, onclick - and never infers a control from where a link sits on the page.
-    check: ({ html }) => {
+    //
+    // The exclusion is by path, not by shape, and that distinction is the point: going quiet on href="#" because the
+    // vendored demos are full of it would be a rule that never fires on the shape that actually occurs. The three
+    // href="#" tiles this rule found in components/cursor-follower are first-party, and they were fixed rather than
+    // excused. skills/taste-skill/assets/ is vendored third-party demo markup this repo does not edit (R-56).
+    check: ({ pages, html }) => {
+      const dead = (src) => {
+        const hits = [];
+        for (const m of src.matchAll(/<a\b([^>]*)>/gi)) {
+          const a = m[1];
+          const href = (a.match(/\bhref\s*=\s*["']([^"']*)["']/i) || [])[1];
+          if (href !== undefined) {
+            const h = href.trim();
+            if (h === '') hits.push({ detail: 'an <a href="">: an empty href reloads the page it is on and goes nowhere; a real destination, or a <button> if it is an action' });
+            else if (h === '#') hits.push({ detail: 'an <a href="#">: the stock placeholder link, dead on every page it ships on; point it at a real destination or make the action a <button>' });
+            else if (/^javascript:\s*(?:;|void\s*\(?\s*0\s*\)?)?$/i.test(h)) hits.push({ detail: 'an <a href="javascript:..."> with no code in it: a link that runs nothing and goes nowhere; a <button> carries an action and a real href carries a destination' });
+            continue;
+          }
+          const cls = (a.match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+          if (/\brole\s*=\s*["'](?:button|tab|switch|option|menuitem|checkbox)["']/i.test(a) || /\bonclick\s*=/i.test(a) || /(?:btn|button|cta|toggle|tab|switch)/i.test(cls)) {
+            hits.push({ detail: 'an <a> with no href used as a control: nothing happens on click or Enter; a <button> carries the keyboard and the semantics, and a link needs a destination' });
+          }
+        }
+        return hits;
+      };
+      if (!Array.isArray(pages)) return dead(html);
       const o = [];
-      for (const m of html.matchAll(/<a\b([^>]*)>/gi)) {
-        const a = m[1];
-        if (/\bhref\s*=\s*["']\s*javascript:\s*void\b/i.test(a)) { o.push({ detail: 'an <a href="javascript:void(0)">: a link that runs nothing and goes nowhere; a <button> carries an action and a real href carries a destination' }); continue; }
-        const href = (a.match(/\bhref\s*=\s*["']([^"']*)["']/i) || [])[1];
-        if (href !== undefined) {
-          if (href.trim() === '#') o.push({ sev: 'WARN', detail: 'an <a href="#">: the stock placeholder link, dead on every page it ships on; point it at a real destination or make the action a <button>' });
-          continue;
-        }
-        const cls = (a.match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
-        if (/\brole\s*=\s*["'](?:button|tab|switch|option|menuitem|checkbox)["']/i.test(a) || /\bonclick\s*=/i.test(a) || /(?:^|[\s_-])(?:btn|button|cta|toggle|tab|switch)(?:[\s_-]|$)/i.test(cls)) {
-          o.push({ detail: 'an <a> with no href used as a control: nothing happens on click or Enter; a <button> carries the keyboard and the semantics, and a link needs a destination' });
-        }
-      }
+      for (const p of pages) { if (DEAD_CONTROL_EXCLUDED.test(p.path)) continue; o.push(...dead(p.html)); }
       return o;
     } },
 ];

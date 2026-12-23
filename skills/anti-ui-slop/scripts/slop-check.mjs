@@ -44,7 +44,10 @@ css = css.replace(/\/\*[\s\S]*?\*\//g, '');
 css = css.replace(/(^|[;{\s])content\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gi, '$1content:""');
 const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], index: m.index, end: m.index + m[0].length }));
 const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
-const ctx = { css, blocks, html, visible, files };
+// A rule that has to attribute markup to a page needs the pages, not one concatenated string: dead-control skips the
+// vendored third-party demo pages by path and must not skip a first-party page that happens to sit in the same run.
+const pages = htmlFiles.map((f) => ({ path: f, html: stripHtmlComments(read(f)) }));
+const ctx = { css, blocks, html, visible, files, pages };
 const res = [];
 if (!files.length) res.push({ sev: 'FAIL', rule: 'no-input', detail: 'no .html or .css files found' });
 for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: hit.detail });

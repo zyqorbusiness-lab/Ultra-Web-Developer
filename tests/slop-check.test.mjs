@@ -359,7 +359,7 @@ test('components, skill examples/ pages and the Humdinger showcase have no slop-
   const bad = dirs.filter((d) => run(join(ROOT, d)).status !== 0);
   assert.deepEqual(bad, []);
 });
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { FIX, files as genFiles } from '../skills/anti-ui-slop/scripts/gen-fixtures.mjs';
 import { RULES as RULE_TABLE } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
 import { readFileSync } from 'node:fs';
@@ -390,12 +390,34 @@ test('dead-control reads each dead shape, and leaves a real link, a real button 
   assert.match(byClass.stdout, /FAIL dead-control:/, byClass.stdout);
   assert.match(page('<a role="button" tabindex="0">Save</a>').stdout, /FAIL dead-control:/, 'role="button" with no href is a control');
   assert.match(page('<a onclick="save()">Save</a>').stdout, /FAIL dead-control:/, 'an onclick with no href is a control');
+  assert.match(page('<a href="">Empty</a>').stdout, /FAIL dead-control:/, 'an empty href reloads the page and goes nowhere');
+  assert.match(page('<a href="javascript:;">Noop</a>').stdout, /FAIL dead-control:/, 'javascript:; carries no code');
+  assert.match(page('<a href="javascript:">Bare</a>').stdout, /FAIL dead-control:/, 'a bare javascript: carries no code');
+  assert.match(page('<a class="ctaButton">Go</a>').stdout, /FAIL dead-control:/, 'a class with no separator still names a control');
+  assert.match(page('<a class="tabs">Go</a>').stdout, /FAIL dead-control:/, 'and a plural class does too');
+  assert.doesNotMatch(page('<a href="javascript:go(1)">Go</a>').stdout, /dead-control:/, 'javascript: with code in it is not a dead href');
   const hash = page('<a href="#">Start</a>');
-  assert.equal(hash.status, 0, 'href="#" warns and does not fail: ' + hash.stdout);
-  assert.match(hash.stdout, /WARN dead-control:/, hash.stdout);
+  assert.equal(hash.status, 1, 'href="#" fails: ' + hash.stdout);
+  assert.match(hash.stdout, /FAIL dead-control:/, hash.stdout);
   for (const ok of ['<a href="/pricing">Pricing</a>', '<a href="#section">Jump to the section</a>', '<a name="anchor">An old named anchor</a>', '<button type="button" class="btn">Save</button>', '<button class="btn">Submit</button>']) {
     assert.doesNotMatch(page(ok).stdout, /dead-control:/, `not a dead control: ${ok}`);
   }
+});
+
+// The one exclusion dead-control has is by path, so it is driven: the same dead link is silent under the vendored
+// taste-skill demo path and a FAIL anywhere this repo ships.
+test('dead-control skips the vendored taste-skill demo pages by path, and only those', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sl-vendor-'));
+  const vendored = join(root, 'skills', 'taste-skill', 'assets', 'demo');
+  const own = join(root, 'components', 'demo');
+  mkdirSync(vendored, { recursive: true });
+  mkdirSync(own, { recursive: true });
+  const dead = '<!doctype html><html><head><style>a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Start</a></body></html>';
+  writeFileSync(join(vendored, 'index.html'), dead);
+  writeFileSync(join(own, 'index.html'), dead);
+  assert.equal(run(vendored).stdout.includes('dead-control:'), false, 'the vendored demo path is excluded: ' + run(vendored).stdout);
+  assert.match(run(own).stdout, /FAIL dead-control:/, 'the same page outside that path fails: ' + run(own).stdout);
+  assert.equal(run(own).status, 1);
 });
 
 test('the rule table has 42 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
