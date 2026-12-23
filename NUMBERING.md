@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 651,
-  "nextR": 320,
+  "nextA": 661,
+  "nextR": 330,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -176,6 +176,13 @@ used, or if two reservations overlap.
       "R": "R-310-R-319",
       "since": "2026-12-23",
       "note": "documentation corrections to A631; takes A641 only"
+    },
+    {
+      "by": "repair/gradient-text-floor",
+      "A": "A651-A660",
+      "R": "R-320-R-329",
+      "since": "2026-12-23",
+      "note": "the ship gate promotes gradient-text to a FAIL on a showcase, with a SPEC.md acceptance escape; takes A651 only"
     }
   ]
 }

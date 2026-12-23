@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// label-floor.mjs: the label floor as the ship gate enforces it.
-// slop-check reports tiny-text as a WARN, because it is one rule among many and other callers read its verdict as a
-// whole. A page we ship does not get to carry a label under the floor quietly, so the gate promotes every tiny-text
-// finding on a showcase folder to a FAIL - unless a recorded acceptance names that selector. An acceptance lives with
-// the page's own decisions: SPEC.md in the folder, or docs/critique-examples/<site>.json for a scored page. The form is
+// label-floor.mjs: the two floors the ship gate enforces over slop-check's WARNs.
+// slop-check reports tiny-text and gradient-text as WARN, because it is one rule among many and its other callers read
+// its verdict as a whole. A page we ship does not get to carry a label under the floor, or to fill its text with a
+// gradient, quietly - docs/quality-gate.md asks for gradient-text = 0 and the gate has to be the thing that holds that,
+// not a doc line the gate ignores (A642). So the gate promotes every tiny-text and every gradient-text finding on a
+// showcase folder to a FAIL - unless a recorded acceptance names that selector. An acceptance lives with the page's own
+// decisions: SPEC.md in the folder, or docs/critique-examples/<site>.json for a scored page. The form is
 //   tiny-text accepted: <selector> - <reason>
+//   gradient-text accepted: <selector> - <reason>
 // and the reason is for the reader who audits it later, not for this script. The selector is read as written, so a
 // descendant selector keeps its space and a shared block keeps its commas, and every selector in a block has to be
 // named before the block is closed.
@@ -29,11 +32,12 @@ export const acceptanceSources = (dir) => {
   return out;
 };
 
-export const acceptedSelectors = (dir) => {
+export const acceptedSelectors = (dir, marker = 'tiny-text') => {
   const set = new Set();
+  const line = new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' accepted:\\s*([^\\n]+)', 'g');
   for (const f of acceptanceSources(dir)) {
     const text = fs.readFileSync(f, 'utf8');
-    for (const m of text.matchAll(/tiny-text accepted:\s*([^\n]+)/g)) {
+    for (const m of text.matchAll(line)) {
       // The form is `tiny-text accepted: <selector> - <reason>`, and a selector is not always one word: a descendant
       // selector carries a space and one block can carry a comma list, so reading to the first whitespace recorded
       // `.hero` for `.hero .eyebrow` and `.a` for `.a, .b` - an acceptance that was written down and still failed the
@@ -51,13 +55,13 @@ export const acceptedSelectors = (dir) => {
 };
 
 // returns { findings, accepted, open } where open is what the gate must fail on
-export const labelFloor = (dir) => {
+export const floorFor = (dir, rule, marker = rule) => {
   const r = spawnSync(process.execPath, [SLOP, dir, '--json'], { encoding: 'utf8', maxBuffer: 64e6, timeout: 180000 });
   let j = null;
   try { j = JSON.parse(r.stdout || 'null'); } catch { /* a checker that cannot answer is the caller's problem */ }
   if (!j) return { error: (r.stderr || r.stdout || 'slop-check gave no JSON').trim().split('\n').pop() };
-  const findings = (j.results || []).filter((x) => x.rule === 'tiny-text');
-  const accepted = acceptedSelectors(dir);
+  const findings = (j.results || []).filter((x) => x.rule === rule);
+  const accepted = acceptedSelectors(dir, marker);
   // A finding names the selector as the stylesheet writes it, so the same space and comma reach this side. The reading
   // is normalised, and every selector in a shared block has to be named: accepting one of two selectors must not
   // silence the other (A601).
@@ -69,13 +73,20 @@ export const labelFloor = (dir) => {
   return { findings, accepted: [...accepted], open };
 };
 
+/** The label floor: a label under 12px on a shipped page, unless SPEC.md accepts that selector. */
+export const labelFloor = (dir) => floorFor(dir, 'tiny-text', 'tiny-text');
+/** The gradient floor: text filled by a gradient on a shipped page, unless SPEC.md accepts that selector. */
+export const gradientFloor = (dir) => floorFor(dir, 'gradient-text', 'gradient-text');
+
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  const dir = process.argv[2];
-  if (!dir || !fs.existsSync(dir)) { console.error('usage: node tools/label-floor.mjs <site-folder>'); process.exit(2); }
-  const out = labelFloor(dir);
-  if (out.error) { console.error('label-floor: ERROR ' + out.error); process.exit(2); }
-  for (const o of out.open) console.error('under the floor, not accepted: ' + o.detail);
+  const args = process.argv.slice(2);
+  const ruleArg = args.includes('--rule') ? args[args.indexOf('--rule') + 1] : 'tiny-text';
+  const dir = args.find((x) => !x.startsWith('--') && x !== ruleArg);
+  if (!dir || !fs.existsSync(dir)) { console.error('usage: node tools/label-floor.mjs <site-folder> [--rule tiny-text|gradient-text]'); process.exit(2); }
+  const out = floorFor(dir, ruleArg, ruleArg);
+  if (out.error) { console.error(`${ruleArg}-floor: ERROR ` + out.error); process.exit(2); }
+  for (const o of out.open) console.error(`over the floor, not accepted: ${o.detail}`);
   for (const a of out.accepted) console.log('accepted: ' + a);
-  console.log(out.open.length ? `label-floor: FAIL (${out.open.length} open)` : `label-floor: PASS (${out.findings.length} finding(s), all accepted)`);
+  console.log(out.open.length ? `${ruleArg}-floor: FAIL (${out.open.length} open)` : `${ruleArg}-floor: PASS (${out.findings.length} finding(s), all accepted)`);
   process.exit(out.open.length ? 1 : 0);
 }
