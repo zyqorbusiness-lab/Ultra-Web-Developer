@@ -8,11 +8,17 @@
 // registers: a native control, a key handler on the element, a focusable element with a role that carries the keyboard
 // contract, and a document-level key dispatcher reaching a focusable element all count as a keyboard path).
 // Usage: node a11y-check.mjs <url | folder> [--pages index.html,about/index.html] [--json out.json] [--max 12]
+// A missing file is answered with a 404 and the walk ends there, so a page with one genuinely absent asset is measured rather
+// than left with a request open: on a fixture whose only stylesheet does not exist, the run finishes in 8.3s where it hung
+// until a 30-second timeout killed it before A700. That is measured, not pinned by a test - pinning it would spawn this
+// checker, which launches a browser, and that is a shard-plan decision of its own. What is pinned is the containment
+// predicate, in tests/a11y-serve-inside.test.mjs.
 // Needs Playwright: `npm i -D playwright` (or PLAYWRIGHT=/path/to/playwright-core/index.mjs and CHROME=/path/to/chrome).
 // Exit 1 when any FAIL is found. Automated checks catch part of WCAG only: do the keyboard and screen-reader passes too.
 // MIT, Zyqor Studio 2026.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { inside } from '../../qa-harness/lib/server.mjs';
 const args = process.argv.slice(2);
 const target = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
@@ -38,11 +44,17 @@ else {
   // chain starts at the target's parent and ends at the repository root. Both are checked, in that order, and a request that
   // leaves both is refused.
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-  const fallbackRoots = [path.dirname(root), repoRoot].filter((d, i, a) => d && d !== root && a.indexOf(d) === i);
+  // Every fallback root is clamped to the repository: with the target set to the repository root, the target's parent is
+  // outside it, and serving from there answered `/../outside/secret.txt` with the file's contents (A701, C371). The intended
+  // cases survive the clamp - `components/<demo>` falls back to `components`, then to the repository root - and the one root
+  // that can point outside is dropped.
+  const fallbackRoots = [path.dirname(root), repoRoot]
+    .map((d) => path.resolve(d))
+    .filter((d) => d !== root && inside(repoRoot, d))
+    .filter((d, i, a) => a.indexOf(d) === i);
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
-  // Containment is a path boundary, not a string prefix: `components/target-evil` starts with `components/target` as text and is
-  // not inside it as a path (A700, C370). Every candidate is resolved and checked against its own root this way.
-  const inside = (dir, f) => f === dir || f.startsWith(dir + path.sep);
+  // Containment is the harness's own predicate, imported rather than copied: a path boundary, not a string prefix, so
+  // `components/target-evil` is not inside `components/target` (A700, C370). One implementation, pinned by a unit test.
   server = http.createServer((q, r) => {
     const send = (f, next) => fs.readFile(f, (e, b) => { if (e) return next(); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
     const notFound = () => { r.writeHead(404); r.end('not found'); };
