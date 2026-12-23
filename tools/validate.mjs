@@ -139,7 +139,7 @@ for (const p of walk(ROOT)) {
   if (!p.endsWith('.md')) continue;
   const t = readFileSync(p, 'utf8');
   // A link shown as syntax is not a link: tools/markdown-links.mjs drops fenced blocks and inline code spans before
-  // the scan, so a document that demonstrates `[text](path)` is no longer reported as broken (A622). Every real link
+  // the scan, so a document that demonstrates `[text](path)` is no longer reported as broken (A631). Every real link
   // outside a fence is still checked, which is what this step is for.
   for (const target of relativeLinks(t)) {
     let r = target;

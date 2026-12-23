@@ -1,6 +1,6 @@
 // A link shown as syntax is not a link a document makes. validate.mjs used to scan every `](...)` in every .md file,
 // including the ones inside fenced code blocks, so a page that demonstrated the brief format - which is most of the
-// skill docs - was reported as having a broken link it never made (A622). Both directions are proved here: the code is
+// skill docs - was reported as having a broken link it never made (A631). Both directions are proved here: the code is
 // dropped, and a real link beside it is still read.
 import test from 'node:test';
 import assert from 'node:assert/strict';
