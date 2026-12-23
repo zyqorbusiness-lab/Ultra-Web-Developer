@@ -359,9 +359,9 @@ test('components, skill examples/ pages and the Humdinger showcase have no slop-
   const bad = dirs.filter((d) => run(join(ROOT, d)).status !== 0);
   assert.deepEqual(bad, []);
 });
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { FIX, files as genFiles } from '../skills/anti-ui-slop/scripts/gen-fixtures.mjs';
-import { RULES as RULE_TABLE } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
+import { RULES as RULE_TABLE, ALLOW_COMMENT } from '../skills/anti-ui-slop/scripts/slop-rules.mjs';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 test('a stylesheet linked by two pages is counted once, not twice', () => {
@@ -377,8 +377,90 @@ test('a small or tracked-out uppercase paragraph is a label, not a failure', () 
   assert.equal(run(d).status, 0, run(d).stdout);
 });
 
-test('the rule table has 41 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 41);
+// The generic bad/clean pair proves the rule fires, not that each of its shapes does. dead-control reads three
+// declarations and the kit's inventory keeps a fourth out on purpose, so each shape and each exemption is pinned here.
+test('dead-control reads each dead shape, and leaves a real link, a real button and a named anchor alone', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-dead-'));
+  const page = (body) => { writeFileSync(join(d, 'index.html'), `<style>a{color:#1b1a17;background:#fff}</style><p>Plain readable copy.</p>${body}`); return run(d); };
+  const jsvoid = page('<a href="javascript:void(0)">Buy</a>');
+  assert.equal(jsvoid.status, 1, jsvoid.stdout);
+  assert.match(jsvoid.stdout, /FAIL dead-control:/, jsvoid.stdout);
+  const byClass = page('<a class="btn">Save</a>');
+  assert.equal(byClass.status, 1, byClass.stdout);
+  assert.match(byClass.stdout, /FAIL dead-control:/, byClass.stdout);
+  assert.match(page('<a role="button" tabindex="0">Save</a>').stdout, /FAIL dead-control:/, 'role="button" with no href is a control');
+  assert.match(page('<a onclick="save()">Save</a>').stdout, /FAIL dead-control:/, 'an onclick with no href is a control');
+  assert.match(page('<a href="">Empty</a>').stdout, /FAIL dead-control:/, 'an empty href reloads the page and goes nowhere');
+  assert.match(page('<a href="javascript:;">Noop</a>').stdout, /FAIL dead-control:/, 'javascript:; carries no code');
+  assert.match(page('<a href="javascript:">Bare</a>').stdout, /FAIL dead-control:/, 'a bare javascript: carries no code');
+  assert.match(page('<a class="ctaButton">Go</a>').stdout, /FAIL dead-control:/, 'a class with no separator still names a control');
+  assert.match(page('<a class="tabs">Go</a>').stdout, /FAIL dead-control:/, 'and a plural class does too');
+  assert.match(page('<a href="javascript:void(0);">Semi</a>').stdout, /FAIL dead-control:/, 'a trailing semicolon does not make void(0) a live link');
+  assert.doesNotMatch(page('<a href="javascript:go(1)">Go</a>').stdout, /dead-control:/, 'javascript: with code in it is not a dead href');
+  for (const cls of ['table', 'portable', 'stable', 'notable', 'spectacular', 'switchboard', 'tabpanel']) {
+    assert.doesNotMatch(page(`<a class="${cls}">Not a control</a>`).stdout, /dead-control:/, `class="${cls}" is not a control name`);
+  }
+  assert.match(page('<a class="tabs">Tabs</a>').stdout, /FAIL dead-control:/, 'a plural token still names a control');
+  for (const cls of ['myBtn', 'navButton', 'menuButton', 'heroCta', 'toggleSwitch']) {
+    assert.match(page(`<a class="${cls}">Go</a>`).stdout, /FAIL dead-control:/, `class="${cls}" names a control after a lowercase letter`);
+  }
+  assert.match(page('<a class="btn-primary">Go</a>').stdout, /FAIL dead-control:/, 'a hyphenated token still names a control');
+  const hash = page('<a href="#">Start</a>');
+  assert.equal(hash.status, 1, 'href="#" fails: ' + hash.stdout);
+  assert.match(hash.stdout, /FAIL dead-control:/, hash.stdout);
+  for (const ok of ['<a href="/pricing">Pricing</a>', '<a href="#section">Jump to the section</a>', '<a name="anchor">An old named anchor</a>', '<button type="button" class="btn">Save</button>', '<button class="btn">Submit</button>']) {
+    assert.doesNotMatch(page(ok).stdout, /dead-control:/, `not a dead control: ${ok}`);
+  }
+});
+
+// The one exclusion dead-control has is by path, so it is driven: the same dead link is silent under the vendored
+// taste-skill demo path and a FAIL anywhere this repo ships.
+test('dead-control skips the vendored taste-skill demo pages by path, and only those', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sl-vendor-'));
+  const vendored = join(root, 'skills', 'taste-skill', 'assets', 'demo');
+  const own = join(root, 'components', 'demo');
+  mkdirSync(vendored, { recursive: true });
+  mkdirSync(own, { recursive: true });
+  const dead = '<!doctype html><html><head><style>a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Start</a></body></html>';
+  writeFileSync(join(vendored, 'index.html'), dead);
+  writeFileSync(join(own, 'index.html'), dead);
+  assert.equal(run(vendored).stdout.includes('dead-control:'), false, 'the vendored demo path is excluded: ' + run(vendored).stdout);
+  assert.match(run(own).stdout, /FAIL dead-control:/, 'the same page outside that path fails: ' + run(own).stdout);
+  assert.equal(run(own).status, 1);
+});
+
+// The gap this closes is the one that made every rule tonight optional: the components and examples test covered a
+// sample, so CI stayed green while a first-party page violated a FAIL rule. Every tree this repo ships is scanned whole.
+test('no first-party tree carries a slop-check FAIL: showcase, components, skills, examples', () => {
+  for (const tree of ['showcase', 'components', 'skills', 'examples']) {
+    const r = run(join(ROOT, tree));
+    const fails = r.stdout.split('\n').filter((l) => l.startsWith('FAIL'));
+    assert.equal(r.status, 0, `${tree} carries a FAIL: ${fails.slice(0, 5).join(' | ')}`);
+  }
+});
+
+// An allow comment is an escape hatch for a WARN, never for a rule the gate blocks on: if one names a FAIL rule, the
+// comment is the defect, whatever page it sits on.
+test('no allow comment in a first-party tree names a FAIL rule', () => {
+  const fails = new Set(RULE_TABLE.filter((r) => r.sev === 'FAIL').map((r) => r.id));
+  const offenders = [];
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === '.git' || e.name === 'vendor') continue;
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(html?|css)$/i.test(e.name)) {
+        const text = readFileSync(p, 'utf8');
+        for (const m of text.matchAll(ALLOW_COMMENT)) if (fails.has(m[1])) offenders.push(`${p}: ${m[1]}`);
+      }
+    }
+  };
+  for (const tree of ['showcase', 'components', 'skills', 'examples']) walk(join(ROOT, tree));
+  assert.deepEqual(offenders, [], `an allow comment names a FAIL rule: ${offenders.join(', ')}`);
+});
+
+test('the rule table has 42 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 42);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -393,7 +475,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 41);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 42);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {
@@ -433,6 +515,41 @@ test('tiny-text measures SVG text against the viewBox when the svg has a declare
   assert.doesNotMatch(page(fig, '.lbl{font-size:9.5px}').stdout, /tiny-text:/, 'no width means no scale to measure');
   // another svg's width is not this svg's width: the 26px logo mark must not scale the 340-wide figure (it did before this guard)
   assert.doesNotMatch(page(fig, '.mark svg{width:26px}.lbl{font-size:9.5px}').stdout, /tiny-text:/, 'a rule for a different svg is not this svg width');
+});
+
+// C376: the allow set was collected from the whole run, so a comment in one page silenced the rule on every page in the
+// tree - a page with a dead link passed because a different page allowed the rule. Driven: two pages, one comment.
+test('an allow comment silences its own page, not the run', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-allow-'));
+  writeFileSync(join(d, 'quiet.html'), '<!doctype html><html><head><style>/* slop-check: allow dead-control - this page explains the rule */a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Allowed here</a></body></html>');
+  writeFileSync(join(d, 'loud.html'), '<!doctype html><html><head><style>a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Not allowed here</a></body></html>');
+  const r = run(d);
+  assert.equal(r.status, 1, 'the second page still fails: ' + r.stdout);
+  assert.match(r.stdout, /FAIL dead-control:/, r.stdout);
+});
+
+// The escape hatch is for a WARN. The tool refuses an allow that names a FAIL rule itself, by the severity the rule table
+// carries, so the guard is in the tool and the tree test is the backstop rather than the only check (C376).
+test('an allow comment cannot silence a FAIL rule, wherever it is written', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-allow-fail-'));
+  writeFileSync(join(d, 'index.html'), '<!doctype html><html><head><style>/* slop-check: allow dead-control - we do not want this rule */a{color:#1b1a17;background:#fff}</style></head><body><p>Plain readable copy.</p><a href="#">Still dead</a></body></html>');
+  const r = run(d);
+  assert.equal(r.status, 1, 'a FAIL rule cannot be allowed: ' + r.stdout);
+  assert.match(r.stdout, /FAIL dead-control:/, r.stdout);
+});
+
+// A shared stylesheet reports a finding on each page that loads it, so the finding has to say which page it is on.
+test('every finding names the page it is on, in the text and in the JSON', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-page-'));
+  writeFileSync(join(d, 'shared.css'), 'a{transition:all .3s}');
+  for (const n of ['one', 'two']) writeFileSync(join(d, `${n}.html`), `<!doctype html><html><head><link rel="stylesheet" href="shared.css"></head><body><p>Plain readable copy.</p><a href="/x">Go</a></body></html>`);
+  const text = run(d).stdout;
+  assert.match(text, /transition-all: .*one\.html\]/, 'the first page is named: ' + text);
+  assert.match(text, /transition-all: .*two\.html\]/, 'and the second: ' + text);
+  const j = JSON.parse(spawnSync(process.execPath, [SC, d, '--json'], { encoding: 'utf8' }).stdout);
+  const pages = new Set(j.results.filter((r) => r.rule === 'transition-all').map((r) => r.page));
+  assert.equal(pages.size, 2, 'the JSON carries the page per finding: ' + JSON.stringify([...pages]));
+  for (const r of j.results) assert.ok(r.page && /(one|two)\.html$/.test(r.page), 'every finding has its page: ' + r.rule);
 });
 
 test('an allow comment with a reason silences a rule; one without a reason does not', () => {

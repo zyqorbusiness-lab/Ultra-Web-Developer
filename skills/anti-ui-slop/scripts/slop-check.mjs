@@ -5,16 +5,24 @@
    It reads declared CSS and markup only (hex and rgb colours, plain px/rem/em/ch values). Computed or script-set styles are invisible to it, and the
    copy rules (filler phrases, lorem) and accessibility rules (zoom, focus rings) stay in taste-skill copy-lint and a11y-check to avoid two sources of truth. */
 import fs from 'node:fs'; import path from 'node:path';
-import { RULES } from './slop-rules.mjs';
+import { RULES, ALLOW_COMMENT } from './slop-rules.mjs';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json');
 if (args.includes('--rules')) { if (JSON_OUT) console.log(JSON.stringify(RULES.map((r) => ({ id: r.id, sev: r.sev, ...(r.failAt ? { failAt: r.failAt } : {}), threshold: r.threshold })), null, 1)); else for (const r of RULES) console.log(`${r.sev.padEnd(4)} ${r.id.padEnd(22)} ${r.threshold}`); process.exit(0); }
 const target = args.find((a) => !a.startsWith('--'));
 if (!target || !fs.existsSync(target)) { console.error('usage: node slop-check.mjs <folder-or-file> [--json] [--rules]'); process.exit(2); }
 // .build holds what the ship gate generates for a folder it is checking, including a report page nobody ships;
 // reading it makes the checker judge its own output, which is how the favicon sweep failed in A120 (C283).
+// Trees that are fixtures by design, skipped BY PATH rather than by directory name: a real page at components/fixtures/x.html
+// is still read, which a name-based skip got wrong (C376). skills/anti-ui-slop/fixtures holds the bad/clean pair per rule,
+// and skills/qa-harness/example/site-buggy is the repo's declared defect container (R-21). A file named directly as the
+// target is always read, which is how the fixture tests still work.
+const FIXTURE_TREES = [/(^|\/)skills\/anti-ui-slop\/fixtures\//, /(^|\/)skills\/qa-harness\/example\/site-buggy\//];
 const SKIP = new Set(['node_modules', '.git', 'vendor', '.build']);
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) walk(p, o); else if (/\.(html?|css)$/i.test(e.name)) o.push(p); } return o; };
-const files = fs.statSync(target).isDirectory() ? walk(target) : [target];
+// The fixture trees are skipped only when a DIRECTORY is scanned; a file named directly as the target is always read,
+// which is how every bad/clean fixture pair is still judged.
+const isDir = fs.statSync(target).isDirectory();
+const files = isDir ? walk(target).filter((f) => !FIXTURE_TREES.some((re) => re.test(f))) : [target];
 const read = (f) => fs.readFileSync(f, 'utf8');
 const htmlFiles = files.filter((f) => /\.html?$/i.test(f));
 // A comment is not markup: a whole <style> element wrapped in an HTML comment was read as live, so a page that retired an
@@ -29,25 +37,53 @@ const html = stripHtmlComments(htmlFiles.map(read).join('\n'));
 // same class of hole as a bound that cannot render above its first argument. A template that is never instantiated would
 // be a false positive, and the source cannot tell us that, so the default is to measure it and let the
 // `slop-check: allow <rule-id> - <reason>` line cover the rare template that genuinely never ships.
-let css = files.map((f) => (/\.css$/i.test(f) ? read(f) : [...stripHtmlComments(read(f)).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n'))).join('\n');
-const seenCss = new Set(files.map((f) => path.resolve(f)));
-for (const f of htmlFiles) for (const m of read(f).matchAll(/<link\b[^>]*>/gi)) {   // stylesheets linked from the pages count, even outside the folder; each resolved file counts once, at the first page that links it
-  if (!/rel=["']?stylesheet/i.test(m[0])) continue; const h = (m[0].match(/href=["']?([^"'\s>]+)/i) || [])[1]; if (!h || /^([a-z]+:)?\/\//i.test(h)) continue;
-  const p = path.resolve(path.dirname(f), h.split(/[?#]/)[0]); if (fs.existsSync(p) && fs.statSync(p).isFile() && !seenCss.has(p)) { seenCss.add(p); css += '\n' + read(p); }
+// The run is judged per page, not as one blob. Two reasons, both found by driving it (C376): an
+// `/* slop-check: allow <rule-id> - <reason> */` comment used to be collected from the whole run, so a comment in one page
+// silenced that rule on every page in the tree - a page with a dead link passed because a different page allowed the rule;
+// and a rule that counts surfaces, radii or shadows was counting them across unrelated pages. Each page is one group: its
+// own <style> blocks plus every stylesheet it links. A stylesheet no page links is a group of its own, so a bare CSS
+// target still reads exactly as it did.
+const ALLOW = ALLOW_COMMENT;
+const stripCssComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+const groups = [];
+const usedSheets = new Set();
+for (const f of htmlFiles) {
+  const raw = stripHtmlComments(read(f));
+  const own = [...raw.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+  let sheetCss = '';
+  for (const m of raw.matchAll(/<link\b[^>]*>/gi)) {
+    if (!/rel=["']?stylesheet/i.test(m[0])) continue;
+    const h = (m[0].match(/href=["']?([^"'\s>]+)/i) || [])[1]; if (!h || /^([a-z]+:)?\/\//i.test(h)) continue;
+    const p2 = path.resolve(path.dirname(f), h.split(/[?#]/)[0]);
+    if (fs.existsSync(p2) && fs.statSync(p2).isFile()) { usedSheets.add(p2); sheetCss += '\n' + read(p2); }
+  }
+  groups.push({ path: f, html: raw, css: own + sheetCss });
 }
-// Documented exception: a CSS comment `/* slop-check: allow <rule-id> - <reason> */` silences that rule for the run. The reason is required (a bare allow is ignored).
-const allowed = new Set([...css.matchAll(/\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g)].map((m) => m[1]));
-css = css.replace(/\/\*[\s\S]*?\*\//g, '');
-// A `content:"..."` string can hold any text, including text that reads like a declaration: `.body::after{content:
-// "font-size:8px;color:#ccc;background:#fff"}` made the contrast rule measure a colour written inside a string. No rule
-// measures the words inside a generated-content string, so the string is emptied before any rule reads the sheet.
-css = css.replace(/(^|[;{\s])content\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gi, '$1content:""');
-const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], index: m.index, end: m.index + m[0].length }));
-const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
-const ctx = { css, blocks, html, visible, files };
+for (const f of files) if (/\.css$/i.test(f) && !usedSheets.has(path.resolve(f))) groups.push({ path: f, html: '', css: read(f) });
+const FAIL_IDS = new Set(RULES.filter((r) => r.sev === 'FAIL').map((r) => r.id));
 const res = [];
 if (!files.length) res.push({ sev: 'FAIL', rule: 'no-input', detail: 'no .html or .css files found' });
-for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: hit.detail });
+for (const g of groups) {
+  // Documented exception: `/* slop-check: allow <rule-id> - <reason> */` silences that rule for THIS page. The reason is
+  // required (a bare allow is ignored), and an allow that names a FAIL rule is not an escape hatch: tests/slop-check.test.mjs
+  // fails on one, so the gate's own rules cannot be switched off by a comment.
+  // An allow is for a WARN. One that names a FAIL rule is refused here, by the severity the rule table already carries, so
+  // the escape cannot switch off a gate rule wherever it is written; tests/slop-check.test.mjs holds the same line.
+  const allowed = new Set([...g.css.matchAll(ALLOW)].map((m) => m[1]).filter((id) => !FAIL_IDS.has(id)));
+  let css = stripCssComments(g.css);
+  // A `content:"..."` string can hold text that reads like a declaration: `.body::after{content:"font-size:8px"}` made the
+  // contrast rule measure a colour written inside a string. No rule measures words inside generated content, so the string
+  // is emptied before any rule reads the sheet.
+  css = css.replace(/(^|[;{\s])content\s*:\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gi, '$1content:""');
+  const blocks = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], index: m.index, end: m.index + m[0].length }));
+  const html = g.html;
+  const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+  const ctx = { css, blocks, html, visible, files, pages: [{ path: g.path, html }], page: g.path };
+  // A finding says which page it is on. A stylesheet several pages share used to report the same finding N times with nothing
+  // to tell the pages apart, so a reader could not act on it (C376).
+  const pageLabel = path.relative(process.cwd(), g.path) || g.path;
+  for (const r of RULES) if (!allowed.has(r.id)) for (const hit of r.check(ctx)) res.push({ sev: hit.sev || r.sev, rule: r.id, detail: `${hit.detail} [${pageLabel}]`, page: g.path });
+}
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
 else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`slop-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files, ${RULES.length} rules)`); }

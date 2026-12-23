@@ -323,6 +323,22 @@ export const canonicalCurve = (v) => {
 
 export const LABEL_FLOOR = 12;
 
+// The documented exception, in one place: `/* slop-check: allow <rule-id> - <reason> */` silences a rule for the page it is
+// written on. The reason is required (a bare allow is ignored). slop-check refuses an allow that names a FAIL rule, because
+// the escape hatch is for a WARN a brand has decided to live with, never for a rule the gate blocks on (C376).
+export const ALLOW_COMMENT = /\/\*\s*slop-check:\s*allow\s+([\w-]+)\s+-\s+(\S[^*]*)\*\//g;
+
+// A class names a control only at a token boundary: `btn`, `btn-primary`, `ctaButton` and `tabs` are controls;
+// `table`, `portable`, `stable`, `notable`, `spectacular`, `switchboard` and `tabpanel` are not, and a bare substring
+// test failed every one of them (C375).
+const CONTROL_WORD = /^(?:btn|button|cta|toggle|tab|switch)(?:s|es)?$/i;
+const CONTROL_CAMEL = /^(?:btn|button|cta|toggle|tab|switch)[A-Z]|[a-z](?:Btn|Button|Cta|Toggle|Tab|Switch)/;
+const isControlClass = (cls) => cls.split(/\s+/).filter(Boolean)
+  .some((tok) => tok.split(/[-_]+/).some((seg) => CONTROL_WORD.test(seg) || CONTROL_CAMEL.test(seg)));
+
+// The one path dead-control does not read: vendored third-party demo pages this repo does not edit (R-56). It is a
+// path, not a shape, so the same dead link on a page this repo ships still fails.
+const DEAD_CONTROL_EXCLUDED = /(?:^|\/)skills\/taste-skill\/assets\//;
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
     check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -498,6 +514,40 @@ export const RULES = [
         if (/\baria-label\s*=\s*["'][^"']+["']/i.test(attrs) || /\brole\s*=\s*["']img["']/i.test(attrs)) continue;
         o.push({ detail: 'a <canvas> with no fallback content and no accessible name: put a sentence of fallback text inside the element or give it aria-label, so the surface is not simply blank without WebGL or to a screen reader' });
       }
+      return o;
+    } },
+  { id: 'dead-control', sev: 'FAIL', threshold: 'a link that pretends to be a control and goes nowhere: href="#", href="", href="javascript:void(0)", href="javascript:;" or a bare href="javascript:", or an <a> with no href that declares itself a control (role="button"/"tab"/"switch"/"option"/"menuitem"/"checkbox", an onclick, or a class whose whitespace token, split on hyphens and underscores, is one of btn/button/cta/toggle/tab/switch (plural allowed) or starts with one of them followed by a capital, or carries one of them as a capitalised word after a lowercase letter, which is what catches btn-primary, ctaButton, tabs, myBtn, navButton and menuButton and leaves table, portable, stable, notable, spectacular, switchboard and tabpanel alone; the accepted cost is that a wrapper named dataTable, tabPanel, ctaPanel or btnGroup also counts, because tabPanel is not distinguishable from ctaButton by any rule a reader can check, and a rule that catches myBtn is worth more than one that guesses which camelCase word is a wrapper). FAIL on every page this repo ships, with one stated exclusion by path: the vendored third-party demo pages under skills/taste-skill/assets/, which this repo does not edit (R-56). A <button> with no type is NOT this rule: it is the correct HTML default and a working submit button (docs/liquid-2027/RULE-INVENTORY.md)',
+    // Guardrail 9 of the kit: no fake controls. consistency.mjs already reads href="#" and empty hrefs, but it is
+    // report-only and not in the ship gate, which is why this rule exists for the gate half. It reads the markup
+    // declaration - href, role, class, onclick - and never infers a control from where a link sits on the page.
+    //
+    // The exclusion is by path, not by shape, and that distinction is the point: going quiet on href="#" because the
+    // vendored demos are full of it would be a rule that never fires on the shape that actually occurs. The three
+    // href="#" tiles this rule found in components/cursor-follower are first-party, and they were fixed rather than
+    // excused. skills/taste-skill/assets/ is vendored third-party demo markup this repo does not edit (R-56).
+    check: ({ pages, html }) => {
+      const dead = (src) => {
+        const hits = [];
+        for (const m of src.matchAll(/<a\b([^>]*)>/gi)) {
+          const a = m[1];
+          const href = (a.match(/\bhref\s*=\s*["']([^"']*)["']/i) || [])[1];
+          if (href !== undefined) {
+            const h = href.trim();
+            if (h === '') hits.push({ detail: 'an <a href="">: an empty href reloads the page it is on and goes nowhere; a real destination, or a <button> if it is an action' });
+            else if (h === '#') hits.push({ detail: 'an <a href="#">: the stock placeholder link, dead on every page it ships on; point it at a real destination or make the action a <button>' });
+            else if (/^javascript:\s*(?:;|void\s*\(?\s*0\s*\)?\s*;?)?$/i.test(h)) hits.push({ detail: 'an <a href="javascript:..."> with no code in it: a link that runs nothing and goes nowhere; a <button> carries an action and a real href carries a destination' });
+            continue;
+          }
+          const cls = (a.match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+          if (/\brole\s*=\s*["'](?:button|tab|switch|option|menuitem|checkbox)["']/i.test(a) || /\bonclick\s*=/i.test(a) || isControlClass(cls)) {
+            hits.push({ detail: 'an <a> with no href used as a control: nothing happens on click or Enter; a <button> carries the keyboard and the semantics, and a link needs a destination' });
+          }
+        }
+        return hits;
+      };
+      if (!Array.isArray(pages)) return dead(html);
+      const o = [];
+      for (const p of pages) { if (DEAD_CONTROL_EXCLUDED.test(p.path)) continue; o.push(...dead(p.html)); }
       return o;
     } },
 ];
