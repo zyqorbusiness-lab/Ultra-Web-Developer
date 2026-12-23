@@ -40,16 +40,22 @@ else {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
   const fallbackRoots = [path.dirname(root), repoRoot].filter((d, i, a) => d && d !== root && a.indexOf(d) === i);
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
+  // Containment is a path boundary, not a string prefix: `components/target-evil` starts with `components/target` as text and is
+  // not inside it as a path (A700, C370). Every candidate is resolved and checked against its own root this way.
+  const inside = (dir, f) => f === dir || f.startsWith(dir + path.sep);
   server = http.createServer((q, r) => {
-    const send = (f, next) => fs.readFile(f, (e, b) => { if (e) { if (next) return next(); r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
+    const send = (f, next) => fs.readFile(f, (e, b) => { if (e) return next(); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
+    const notFound = () => { r.writeHead(404); r.end('not found'); };
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const candidates = [];
     const f = path.join(root, p);
-    const chain = fallbackRoots.map((d) => path.join(d, p)).filter((x) => x !== f && fallbackRoots.some((d) => x.startsWith(d)));
-    // Inside the target: serve it, and walk the fallbacks only when the file is not there. Outside it: the fallbacks, or nothing.
-    const walk = (list) => (list.length ? send(list[0], () => walk(list.slice(1))) : null);
-    if (f.startsWith(root)) return send(f, () => walk(chain));
-    if (!chain.length) { r.writeHead(403); r.end(); return; }
-    walk(chain);
+    if (inside(root, f)) candidates.push(f);
+    for (const d of fallbackRoots) { const c = path.join(d, p); if (inside(d, c) && !candidates.includes(c)) candidates.push(c); }
+    // A request that resolves inside no root at all is refused; one that resolves inside a root but is on disk nowhere ends as a
+    // 404 rather than an open response the browser waits on (A700, C369).
+    if (!candidates.length) { r.writeHead(403); r.end('forbidden'); return; }
+    const walk = (list) => (list.length ? send(list[0], () => walk(list.slice(1))) : notFound());
+    walk(candidates);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
