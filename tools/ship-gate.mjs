@@ -96,6 +96,17 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
   else if (out.open.length) push('gradient-floor', 'FAIL', `${out.open.length} gradient-filled text block(s): ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; set the text in ink or record "gradient-text accepted: <selector> - <reason>" in SPEC.md`);
   else push('gradient-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
 }
+// The contrast floor: docs/quality-gate.md asks every ink and background pair to pass WCAG, and slop-check only fails a
+// pair under 3:1 - so a 3.45:1 body pair warned and shipped (A681). The gate fails the band unless SPEC.md records an
+// acceptance. An acceptance cannot waive a pair under 3:1: that is a FAIL at slop-check itself, so the run fails before
+// this block is reached.
+{
+  const { contrastFloor } = await import('./label-floor.mjs');
+  const out = contrastFloor(dir);
+  if (out.error) push('contrast-floor', 'ERROR', out.error.slice(0, 200));
+  else if (out.open.length) push('contrast-floor', 'FAIL', `${out.open.length} pair(s) between 3:1 and 4.5:1: ${out.open.slice(0, 3).map((o) => o.detail).join(' | ').slice(0, 200)}; raise the pair to 4.5:1 or record "contrast accepted: <selector> - <reason>" in SPEC.md`);
+  else push('contrast-floor', 'PASS', `${out.findings.length} finding(s), ${out.accepted.length} accepted`);
+}
 
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
 const verdict = fail ? `GATE: FAIL ${fail}` : notrun ? `GATE: INCOMPLETE ${notrun} (checks not run: a site is not done until they run and pass)` : 'GATE: PASS';
