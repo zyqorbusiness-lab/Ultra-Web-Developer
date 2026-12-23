@@ -115,7 +115,7 @@ function inPage({ max, touch, pointerAudit }) {
   const vp = (/** @type {any} */ (document.querySelector('meta[name=viewport]')) || {}).content || '';
   if (/user-scalable\s*=\s*(no|0)/i.test(vp) || Number((/maximum-scale\s*=\s*([\d.]+)/i.exec(vp) || [0, 9])[1]) < 2) F('zoom', 'viewport blocks zoom: ' + vp);
   // contrast
-  const seen = new Set(); let cfail = 0, cunknown = 0;
+  const seen = new Set(); let cfail = 0, cunknown = 0, ctransparent = 0;
   // Text the check could not measure is not a pass, and a bare count is not something a person can check by eye (C313).
   // Every one is recorded with what it says, where it is and why it could not be measured, so a PASS on a media-heavy
   // page names the parts of it that were not measured instead of leaving a number nobody can open.
@@ -137,7 +137,16 @@ function inPage({ max, touch, pointerAudit }) {
     const t = walker.currentNode; if (!t.nodeValue.trim()) continue; const el = t.parentElement; if (!el || seen.has(el)) continue; seen.add(el);
     if (!vis(el) || srOnly(el) || el.closest('[aria-hidden=true]')) continue;
     const s = getComputedStyle(el); const fg = parse(s.color); if (!fg || parseFloat(s.fontSize) < 1) continue;
-    if (fg.a === 0 || (s.webkitTextFillColor && /rgba\(0, 0, 0, 0\)|transparent/.test(s.webkitTextFillColor))) { noteUnmeasured(el, t, 'transparent text fill: nothing to measure'); continue; }
+    // A transparent fill is not "nothing to measure". When the background resolves, the fill is what colours the text -
+    // a gradient, a clip, an image behind a mask - so the ratio cannot be computed here, but that is unresolved, not
+    // clean, and saying "nothing to measure" let a gradient-filled heading pass a check that could see it (A661). The
+    // photo case keeps the old wording: there is no honest number for a background the checker cannot resolve.
+    if (fg.a === 0 || (s.webkitTextFillColor && /rgba\(0, 0, 0, 0\)|transparent/.test(s.webkitTextFillColor))) {
+      const behind = el.parentElement ? bgOf(el.parentElement) : null;
+      if (behind) { ctransparent++; if (unmeasured.length < 40) unmeasured.push({ text: t.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 60), selector: selOf(el), why: 'transparent text fill over a background that resolves: the fill (gradient, clip or masked image) colours the text, so the ratio cannot be computed here - unresolved, not clean' }); }
+      else noteUnmeasured(el, t, 'transparent text fill over an image, glass or media: unresolved, no background colour to measure against');
+      continue;
+    }
     const bg = bgOf(el); if (!bg) { noteUnmeasured(el, t, 'sits on an image, glass or media: no background colour to measure against'); continue; }
     const size = parseFloat(s.fontSize), bold = +s.fontWeight >= 700; const large = size >= 24 || (bold && size >= 18.66);
     // Cumulative opacity, the element's own times every ancestor's, belongs in the blend: rgba(35,58,53,.7) and
@@ -149,6 +158,7 @@ function inPage({ max, touch, pointerAudit }) {
     if (r + 0.005 < need) { cfail++; if (cfail <= max) F('contrast', `${r.toFixed(2)}:1 < ${need} "${t.nodeValue.trim().slice(0, 40)}" (${s.color}${op < 1 ? ` at opacity ${op.toFixed(2)}` : ''} on rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)}), ${size}px)`); }
   }
   if (cfail > max) F('contrast', `${cfail - max} more`);
+  if (ctransparent) Wn('contrast', `${ctransparent} text blocks have a transparent fill (gradient or clipped text) over a background that resolves: unresolved, check those by eye or with the screenshot`);
   if (cunknown) Wn('contrast', `${cunknown} text blocks sit on images, glass or media: check those by eye or with the screenshot`);
   // images
   for (const img of document.querySelectorAll('img')) if (!img.hasAttribute('alt')) F('alt', 'img without alt: ' + (img.getAttribute('src') || '').slice(0, 60));
@@ -215,7 +225,8 @@ function inPage({ max, touch, pointerAudit }) {
       if (ptrWarn <= max) Wn('pointer-only', `${type} on <${el.tagName.toLowerCase()}${cls}> with nothing to reach it by keyboard: ${why}: ${(name(el) || el.outerHTML).slice(0, 50)}`);
     }
   }
-  out.unknown = cunknown;   // text whose background could not be resolved: the caller counts it, so a PASS cannot hide it
+  out.unknown = cunknown + ctransparent;   // text whose background could not be resolved: the caller counts it, so a PASS cannot hide it
+  out.unresolved = ctransparent;   // of those, the ones with a transparent fill over a resolvable background (A661)
   out.unknownDetail = unmeasured;   // and names each one, so the count is checkable
   return out;
 }
