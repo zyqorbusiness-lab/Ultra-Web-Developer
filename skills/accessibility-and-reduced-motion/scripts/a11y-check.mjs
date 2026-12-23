@@ -106,8 +106,13 @@ const SIZES = [['desktop', 1440, 900, false], ['phone', 390, 844, true]];
 const report = []; let fails = 0;
 
 function inPage({ max, touch, pointerAudit }) {
-  const out = { fail: [], warn: [] };
-  const F = (k, m) => out.fail.push(k + ': ' + m), Wn = (k, m) => out.warn.push(k + ': ' + m);
+  // Warnings stay plain strings for the text output, and a warning that knows what it is about also records a structured
+  // entry beside it - kind, the selector, the numbers - so a caller can key on a stable selector instead of parsing prose
+  // (A703). The selector is built from the element: its id when it has one, otherwise the tag with its position among its
+  // siblings, which is stable for a given page.
+  const out = { fail: [], warn: [], detail: [] };
+  const sel = (el) => { const parts = []; for (let e = el; e && e.nodeType === 1 && e !== document.documentElement; e = e.parentElement) { if (e.id) { parts.unshift('#' + e.id); break; } let n = 1, sib = e; while ((sib = sib.previousElementSibling)) if (sib.tagName === e.tagName) n++; parts.unshift(e.tagName.toLowerCase() + (n > 1 ? ':nth-of-type(' + n + ')' : '')); } return parts.join(' > '); };
+  const F = (k, m) => out.fail.push(k + ': ' + m), Wn = (k, m, d) => { out.warn.push(k + ': ' + m); if (d) out.detail.push({ kind: k, message: m, ...d }); };
   const vis = (el) => { const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const srOnly = (el) => { const r = el.getBoundingClientRect(); return r.width <= 1 && r.height <= 1; };
   const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
@@ -231,8 +236,8 @@ function inPage({ max, touch, pointerAudit }) {
       const c = { x: t.r.left + w / 2, y: t.r.top + h / 2 };
       const clash = T.some((o) => o !== t && (circleHits(c, o.r) || (small(o) && Math.hypot(c.x - (o.r.left + o.r.width / 2), c.y - (o.r.top + o.r.height / 2)) < 24)));
       if (clash) { tfail++; if (tfail <= max) F('target', `${Math.round(w)}x${Math.round(h)} < 24x24 and too close to another target: ${nm}`); }
-      else if (touch) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} passes WCAG by spacing only; < 44x44 on touch: ${nm}`); }
-    } else if (touch && (w < 44 || h < 44)) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} < 44x44 on touch: ${nm}`); }
+      else if (touch) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} passes WCAG by spacing only; < 44x44 on touch: ${nm}`, { selector: sel(t.el), w: Math.round(w), h: Math.round(h), text: (name(t.el) || '').slice(0, 80), passesBySpacing: true }); }
+    } else if (touch && (w < 44 || h < 44)) { twarn++; if (twarn <= max) Wn('target', `${Math.round(w)}x${Math.round(h)} < 44x44 on touch: ${nm}`, { selector: sel(t.el), w: Math.round(w), h: Math.round(h), text: (name(t.el) || '').slice(0, 80), passesBySpacing: false }); }
   }
 
   // Pointer-only interaction: a pointer gesture on an element with nothing to reach it by keyboard. Read from the
@@ -280,7 +285,7 @@ for (const url of urls) for (const [label, w, h, touch] of SIZES) {
       const inf = await page.evaluate(() => (document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => { const eff = /** @type {any} */ (a.effect); const t = eff.target; return (t && (t.id || t.className || t.tagName)) + ' ' + (/** @type {any} */ (a).animationName || ''); }).slice(0, 8));
       for (const x of inf) res.warn.push('reduced-motion: infinite animation still running: ' + String(x).slice(0, 80));
     } else {
-      const r = await page.evaluate(inPage, { max: MAX, touch, pointerAudit: label === 'desktop' }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.unknown = (res.unknown || 0) + (r.unknown || 0); res.unknownDetail = (res.unknownDetail || []).concat(r.unknownDetail || []);
+      const r = await page.evaluate(inPage, { max: MAX, touch, pointerAudit: label === 'desktop' }); res.fail.push(...r.fail); res.warn.push(...r.warn); res.detail = (res.detail || []).concat(r.detail || []); res.unknown = (res.unknown || 0) + (r.unknown || 0); res.unknownDetail = (res.unknownDetail || []).concat(r.unknownDetail || []);
       // focus ring: real Tab presses on the first focusables
       let noRing = 0; const seenF = new Set();
       for (let i = 0; i < 14; i++) {
