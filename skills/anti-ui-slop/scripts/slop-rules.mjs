@@ -500,4 +500,25 @@ export const RULES = [
       }
       return o;
     } },
+  { id: 'dead-control', sev: 'FAIL', threshold: 'a link that pretends to be a control and goes nowhere: href="javascript:void(0)", or an <a> with no href that declares itself a control (role="button"/"tab"/"switch"/"option"/"menuitem"/"checkbox", a btn/button/cta/toggle/tab/switch class, or an onclick) - both FAIL; href="#" is WARN, because the corpus run found 349 of its 352 hits in the vendored taste-skill demo pages and 3 in components/cursor-follower, and a vendored file is not a file this repo fixes (R-56 sets the same bar for muddy-glass); the showcase pages and the kit reference are clean on all three shapes. A <button> with no type is NOT this rule: it is the correct HTML default and a working submit button (docs/liquid-2027/RULE-INVENTORY.md)',
+    // Guardrail 9 of the kit: no fake controls. consistency.mjs already reads href="#" and empty hrefs, but it is
+    // report-only and not in the ship gate, which is why this rule exists for the gate half. It reads the markup
+    // declaration - href, role, class, onclick - and never infers a control from where a link sits on the page.
+    check: ({ html }) => {
+      const o = [];
+      for (const m of html.matchAll(/<a\b([^>]*)>/gi)) {
+        const a = m[1];
+        if (/\bhref\s*=\s*["']\s*javascript:\s*void\b/i.test(a)) { o.push({ detail: 'an <a href="javascript:void(0)">: a link that runs nothing and goes nowhere; a <button> carries an action and a real href carries a destination' }); continue; }
+        const href = (a.match(/\bhref\s*=\s*["']([^"']*)["']/i) || [])[1];
+        if (href !== undefined) {
+          if (href.trim() === '#') o.push({ sev: 'WARN', detail: 'an <a href="#">: the stock placeholder link, dead on every page it ships on; point it at a real destination or make the action a <button>' });
+          continue;
+        }
+        const cls = (a.match(/\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '';
+        if (/\brole\s*=\s*["'](?:button|tab|switch|option|menuitem|checkbox)["']/i.test(a) || /\bonclick\s*=/i.test(a) || /(?:^|[\s_-])(?:btn|button|cta|toggle|tab|switch)(?:[\s_-]|$)/i.test(cls)) {
+          o.push({ detail: 'an <a> with no href used as a control: nothing happens on click or Enter; a <button> carries the keyboard and the semantics, and a link needs a destination' });
+        }
+      }
+      return o;
+    } },
 ];

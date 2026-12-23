@@ -377,8 +377,29 @@ test('a small or tracked-out uppercase paragraph is a label, not a failure', () 
   assert.equal(run(d).status, 0, run(d).stdout);
 });
 
-test('the rule table has 41 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 41);
+// The generic bad/clean pair proves the rule fires, not that each of its shapes does. dead-control reads three
+// declarations and the kit's inventory keeps a fourth out on purpose, so each shape and each exemption is pinned here.
+test('dead-control reads each dead shape, and leaves a real link, a real button and a named anchor alone', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-dead-'));
+  const page = (body) => { writeFileSync(join(d, 'index.html'), `<style>a{color:#1b1a17;background:#fff}</style><p>Plain readable copy.</p>${body}`); return run(d); };
+  const jsvoid = page('<a href="javascript:void(0)">Buy</a>');
+  assert.equal(jsvoid.status, 1, jsvoid.stdout);
+  assert.match(jsvoid.stdout, /FAIL dead-control:/, jsvoid.stdout);
+  const byClass = page('<a class="btn">Save</a>');
+  assert.equal(byClass.status, 1, byClass.stdout);
+  assert.match(byClass.stdout, /FAIL dead-control:/, byClass.stdout);
+  assert.match(page('<a role="button" tabindex="0">Save</a>').stdout, /FAIL dead-control:/, 'role="button" with no href is a control');
+  assert.match(page('<a onclick="save()">Save</a>').stdout, /FAIL dead-control:/, 'an onclick with no href is a control');
+  const hash = page('<a href="#">Start</a>');
+  assert.equal(hash.status, 0, 'href="#" warns and does not fail: ' + hash.stdout);
+  assert.match(hash.stdout, /WARN dead-control:/, hash.stdout);
+  for (const ok of ['<a href="/pricing">Pricing</a>', '<a href="#section">Jump to the section</a>', '<a name="anchor">An old named anchor</a>', '<button type="button" class="btn">Save</button>', '<button class="btn">Submit</button>']) {
+    assert.doesNotMatch(page(ok).stdout, /dead-control:/, `not a dead control: ${ok}`);
+  }
+});
+
+test('the rule table has 42 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 42);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -393,7 +414,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 41);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 42);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {
