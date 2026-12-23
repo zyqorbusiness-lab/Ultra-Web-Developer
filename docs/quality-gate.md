@@ -66,7 +66,10 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       declares and the smallest one decides - so a display heading written the way
       these pages write it is judged as large text rather than as body copy. A size
       set inside a media query is read as the declaration it is; the phone profile
-      in `a11y-check` is what closes that gap, not the floor.
+      in `a11y-check` is what closes that gap, not the floor. A `vmin` or `vmax`
+      size is unreadable to the floor and is judged as body text, so a large vmin
+      wordmark is closable with an acceptance line rather than a rewrite: `26vw`
+      passes on its own, `26vmin` needs the acceptance.
 - [ ] Palette passes WCAG contrast checks (`palette.mjs` verdict pasted).
 - [ ] No banned defaults: no purple gradients, no neon-on-black, no pure
       black/white canvas, no banned hexes (tier-check red flags = 0).
