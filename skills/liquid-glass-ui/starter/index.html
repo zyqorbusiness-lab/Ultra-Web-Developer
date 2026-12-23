@@ -16,14 +16,14 @@
   background:var(--c2) url(../example/assets/img/coast-1280.webp) center/cover fixed}
  main{max-width:520px;margin:0 auto;padding:110px 18px 120px;display:grid;gap:16px}
  header{position:fixed;top:14px;left:0;right:0;display:flex;justify-content:center;z-index:10}
- .lg-nav a{font-weight:600}
+ .lg-nav a,.lg-nav span{font-weight:600}
  .lg-card{--lg-alpha:.6;--lg-blur:22px}
  .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
  h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em} p{margin:0}
  svg{width:20px;height:20px}
 </style></head>
 <body>
-<header><nav class="lg lg-nav" data-lg-adapt aria-label="Primary"><a href="#">Home</a><a href="#">Work</a><a href="#">About</a>
+<header><nav class="lg lg-nav" data-lg-adapt aria-label="Primary"><span>Home</span><span>Work</span><span>About</span>
  <button class="lg lg-btn lg--accent" data-lg-open="sheet">Contact</button></nav></header>
 <main>
  <article class="lg lg-card"><h1>A glass card</h1><p>Text on glass gets a thicker tint (about 0.6) so it keeps 4.5:1 over any photo.</p></article>

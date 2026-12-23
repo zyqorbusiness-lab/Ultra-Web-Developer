@@ -395,7 +395,13 @@ test('dead-control reads each dead shape, and leaves a real link, a real button 
   assert.match(page('<a href="javascript:">Bare</a>').stdout, /FAIL dead-control:/, 'a bare javascript: carries no code');
   assert.match(page('<a class="ctaButton">Go</a>').stdout, /FAIL dead-control:/, 'a class with no separator still names a control');
   assert.match(page('<a class="tabs">Go</a>').stdout, /FAIL dead-control:/, 'and a plural class does too');
+  assert.match(page('<a href="javascript:void(0);">Semi</a>').stdout, /FAIL dead-control:/, 'a trailing semicolon does not make void(0) a live link');
   assert.doesNotMatch(page('<a href="javascript:go(1)">Go</a>').stdout, /dead-control:/, 'javascript: with code in it is not a dead href');
+  for (const cls of ['table', 'portable', 'stable', 'notable', 'spectacular', 'switchboard', 'tabpanel']) {
+    assert.doesNotMatch(page(`<a class="${cls}">Not a control</a>`).stdout, /dead-control:/, `class="${cls}" is not a control name`);
+  }
+  assert.match(page('<a class="tabs">Tabs</a>').stdout, /FAIL dead-control:/, 'a plural token still names a control');
+  assert.match(page('<a class="btn-primary">Go</a>').stdout, /FAIL dead-control:/, 'a hyphenated token still names a control');
   const hash = page('<a href="#">Start</a>');
   assert.equal(hash.status, 1, 'href="#" fails: ' + hash.stdout);
   assert.match(hash.stdout, /FAIL dead-control:/, hash.stdout);
@@ -418,6 +424,16 @@ test('dead-control skips the vendored taste-skill demo pages by path, and only t
   assert.equal(run(vendored).stdout.includes('dead-control:'), false, 'the vendored demo path is excluded: ' + run(vendored).stdout);
   assert.match(run(own).stdout, /FAIL dead-control:/, 'the same page outside that path fails: ' + run(own).stdout);
   assert.equal(run(own).status, 1);
+});
+
+// The gap this closes is the one that made every rule tonight optional: the components and examples test covered a
+// sample, so CI stayed green while a first-party page violated a FAIL rule. Every tree this repo ships is scanned whole.
+test('no first-party tree carries a slop-check FAIL: showcase, components, skills', () => {
+  for (const tree of ['showcase', 'components', 'skills']) {
+    const r = run(join(ROOT, tree));
+    const fails = r.stdout.split('\n').filter((l) => l.startsWith('FAIL'));
+    assert.equal(r.status, 0, `${tree} carries a FAIL: ${fails.slice(0, 5).join(' | ')}`);
+  }
 });
 
 test('the rule table has 42 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {

@@ -12,7 +12,9 @@ const target = args.find((a) => !a.startsWith('--'));
 if (!target || !fs.existsSync(target)) { console.error('usage: node slop-check.mjs <folder-or-file> [--json] [--rules]'); process.exit(2); }
 // .build holds what the ship gate generates for a folder it is checking, including a report page nobody ships;
 // reading it makes the checker judge its own output, which is how the favicon sweep failed in A120 (C283).
-const SKIP = new Set(['node_modules', '.git', 'vendor', '.build']);
+// `fixtures` is skipped for the same reason .build is: a fixture's job is to contain the defect it proves, so a scan
+// of a whole tree must not judge them. A fixture is still read when it is named directly as the target.
+const SKIP = new Set(['node_modules', '.git', 'vendor', '.build', 'fixtures']);
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const p = path.join(d, e.name); if (e.isDirectory()) walk(p, o); else if (/\.(html?|css)$/i.test(e.name)) o.push(p); } return o; };
 const files = fs.statSync(target).isDirectory() ? walk(target) : [target];
 const read = (f) => fs.readFileSync(f, 'utf8');
