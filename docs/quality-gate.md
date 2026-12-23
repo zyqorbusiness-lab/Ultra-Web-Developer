@@ -61,9 +61,12 @@ approved comps, so their match/contradicted vocabulary does not apply as-is.
       large text (24px and up, or 18.66px and up when bold) - and fails a pair
       under it unless SPEC.md records `contrast accepted: <selector> - <reason>`;
       a pair under 3:1 fails on its own and no acceptance can waive it. The size
-      is read from the page's own stylesheet, the `font` shorthand and `clamp()`
-      included, so a display heading written the way these pages write it is
-      judged as large text rather than as body copy.
+      is read from the page's own stylesheet, the `font` shorthand, `clamp()` and
+      viewport units included - a viewport size is read at the viewports the page
+      declares and the smallest one decides - so a display heading written the way
+      these pages write it is judged as large text rather than as body copy. A size
+      set inside a media query is read as the declaration it is; the phone profile
+      in `a11y-check` is what closes that gap, not the floor.
 - [ ] Palette passes WCAG contrast checks (`palette.mjs` verdict pasted).
 - [ ] No banned defaults: no purple gradients, no neon-on-black, no pure
       black/white canvas, no banned hexes (tier-check red flags = 0).

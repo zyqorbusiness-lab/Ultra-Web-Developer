@@ -100,8 +100,28 @@ test('the size reading takes the shorthand, the clamp and the weight a declarati
   assert.deepEqual(sizeOf(d, '.clv'), { px: 32, bold: false }, 'a viewport middle value falls back to the lower end');
   assert.deepEqual(sizeOf(d, '.mn'), { px: 24, bold: false }, 'min() resolves when every argument does');
   assert.deepEqual(sizeOf(d, '.mx'), { px: 32, bold: false }, 'max() resolves when every argument does');
-  assert.deepEqual(sizeOf(d, '.mxv'), { px: null, bold: false }, 'a viewport argument leaves the size unreadable');
+  assert.deepEqual(sizeOf(d, '.mxv'), { px: 18, bold: false }, 'a viewport argument resolves now: max(18px,2vw) is 18px at the narrowest viewport (A693)');
   assert.deepEqual(sizeOf(d, 'h2.w400'), { px: 26, bold: false }, 'a heading that states its weight is read from the declaration');
   assert.deepEqual(sizeOf(d, '.order'), { px: 18, bold: false }, 'a later shorthand resets the weight it sets');
   assert.deepEqual(sizeOf(d, '.cm'), { px: 21, bold: false }, 'a comment is not read as declarations');
+});
+
+// A693: a viewport unit is a length once a viewport is given. The reading takes the viewports the page declares - its own
+// media-query widths plus 320 and 1440 - and keeps the smallest size, which is the strictest threshold. vmin and vmax depend on
+// the height as well, which a stylesheet read does not have, so they stay unreadable.
+test('a viewport size is read at the viewports the page declares, and the smallest one decides', () => {
+  const d = site([
+    '.vw-big{font-size:26vw}',
+    '.vw-small{font-size:1.2vw}',
+    '.vw-clamp{font-size:clamp(2rem,4vw,3rem)}',
+    '.vw-min{font-size:min(2rem,4vw)}',
+    '.vw-vmin{font-size:3vmin}',
+    '@media (max-width:600px){.vw-decl{font-size:10vw}}',
+  ].join('\n'));
+  assert.equal(Math.round(sizeOf(d, '.vw-big').px * 10) / 10, 83.2, '26vw at the narrowest viewport is 83.2px, still large text');
+  assert.equal(Math.round(sizeOf(d, '.vw-small').px * 100) / 100, 3.84, '1.2vw at 320px is 3.84px');
+  assert.equal(sizeOf(d, '.vw-clamp').px, 32, 'clamp(2rem,4vw,3rem) is held at its lower bound, 32px, at 320px');
+  assert.equal(sizeOf(d, '.vw-min').px, 12.8, 'min(2rem,4vw) is 12.8px at the narrowest viewport');
+  assert.deepEqual(sizeOf(d, '.vw-vmin'), { px: null, bold: false }, 'vmin needs a height, so it stays unreadable');
+  assert.equal(Math.round(sizeOf(d, '.vw-decl').px * 10) / 10, 32, 'the page declares 600px and 10vw there is 60px; 320px is narrower, so 32px decides');
 });
