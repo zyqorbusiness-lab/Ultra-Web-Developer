@@ -406,6 +406,17 @@ const trackingEm = (v, size) => {
   if (m[2] === 'em') return n;
   return m[2] === 'rem' ? (n * 16) / size : n / size;
 };
+// The kit's colour rule - never pure white body text on yellow, lime or pastel pink - is a second reading of the pair the
+// contrast rule already reads, and it belongs in that finding rather than in a rule of its own: at every threshold it can
+// hit, the pair is already under 3:1 here, so a separate rule only added a second name to a page that was already red
+// (A725). A pastel surface is a light colour with real chroma and a warm hue - 40 to 100 degrees, which covers yellow and
+// lime, or 320 to 360 for pink - and the chroma floor is low because a pastel pink is pale by definition.
+const pastelSurface = (ink, bg) => {
+  if (Math.min(...ink) <= 220) return false;
+  const b = /** @type {[number, number, number]} */ (bg);
+  const h = hue(b);
+  return lum(b) > 0.55 && sat(b) > 0.12 && ((h >= 40 && h <= 100) || (h >= 320 && h <= 360));
+};
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
     check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -484,8 +495,17 @@ export const RULES = [
     check: ({ css }) => { const c = all(css, /text-align\s*:\s*center/gi).length; return c >= 6 && !/text-align\s*:\s*(left|start|right|end)/i.test(css) ? [{ detail: `${c} centred blocks and no left-aligned text: a whole page centred has no edge to read along` }] : []; } },
   { id: 'pure-black-on-white', sev: 'WARN', threshold: 'the last color and last background declared for one selector, written the same way, resolving to #000 and #fff (or the reverse); a more specific selector that overrides either value is not followed',
     check: ({ blocks }) => [...lastPairBySel(blocks)].filter(([, e]) => { const c = solid(e.color), g = solid(e.bg); return c && g && ((!c[0] && !c[1] && !c[2] && g.every((v) => v === 255)) || (c.every((v) => v === 255) && !g[0] && !g[1] && !g[2])); }).map(([sel]) => ({ detail: `"${sel}": pure black on pure white; tint both a little` })) },
-  { id: 'low-contrast', sev: 'WARN', failAt: '<3:1', threshold: 'the last color and the last background declared for one selector, written the same way (hex, or a fully opaque rgb): ratio under 4.5 WARN, under 3 FAIL; a more specific selector that overrides either value is not followed, so a pair split across two selectors is not judged; var(), color-mix(), gradients and translucent rgba are skipped, not failed',
-    check: ({ blocks }) => [...lastPairBySel(blocks)].flatMap(([sel, e]) => { const c = solid(e.color), g = solid(e.bg); if (!c || !g) return []; const r = ratio(c, g); return r < 4.5 ? [{ sev: r < 3 ? 'FAIL' : 'WARN', detail: `"${sel}": contrast ${r.toFixed(2)}:1 (needs 4.5:1)` }] : []; }) },
+  { id: 'low-contrast', sev: 'WARN', failAt: '<3:1', threshold: 'the last color and the last background declared for one selector, written the same way (hex, or a fully opaque rgb): ratio under 4.5 WARN, under 3 FAIL; a more specific selector that overrides either value is not followed, so a pair split across two selectors is not judged; var(), color-mix(), gradients and translucent rgba are skipped, not failed; a FAIL on near-white ink over a pastel surface - a light colour with real chroma at a warm hue, which is the white-on-yellow, white-on-lime and white-on-pastel-pink case the kit names - says so in the finding, because that is where the pair is caught and a rule of its own could only ever fire beside this one',
+    check: ({ blocks }) => [...lastPairBySel(blocks)].flatMap(([sel, e]) => {
+      const c = solid(e.color), g = solid(e.bg);
+      if (!c || !g) return [];
+      const r = ratio(c, g);
+      if (r >= 4.5) return [];
+      // A FAIL on near-white ink over a pastel surface is the kit's own case, and naming it here is worth more than a rule
+      // that could only ever fire beside this one.
+      const warm = r < 3 && pastelSurface(c, g) ? ' - near-white text on a pastel background, the stock warm-look page; use a deep tint of the background or a dark neutral' : '';
+      return [{ sev: r < 3 ? 'FAIL' : 'WARN', detail: `"${sel}": contrast ${r.toFixed(2)}:1 (needs 4.5:1)${warm}` }];
+    }) },
   { id: 'uniform-radius', sev: 'WARN', threshold: '6 or more border-radius declarations all with the same value, read as four corners and, for an elliptical radius, as the horizontal and vertical lists too, so 12px and 12px 12px 12px 12px and 12px / 8px and 12px 12px 12px 12px / 8px 8px 8px 8px are one radius each (pills and circles excluded)',
     check: ({ css }) => { const v = all(css, /border-radius\s*:\s*([^;}]+)/gi).map((m) => m[1].trim()).filter((x) => !/inherit|var\(/i.test(x) && !zeroOrPill(x)); const keys = v.map(corners); return v.length >= 6 && new Set(keys).size === 1 ? [{ detail: `${v.length} uses of border-radius ${v[0]} and no other: one radius for everything hides hierarchy` }] : []; } },
   { id: 'uniform-shadow', sev: 'WARN', threshold: '5 or more identical box-shadow declarations, compared by value so spacing, number format and colour notation do not split them; inset hairline rings and 1px inset top highlights (blur 0, spread 1px or less, inset written before or after the lengths) are depth marks, exempt',
