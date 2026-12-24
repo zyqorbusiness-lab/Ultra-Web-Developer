@@ -203,6 +203,23 @@ test('tiny-text reads min() and max() as bounds: vw resolved at 320px, an unreso
 // C295: the colour reader accepted only a 3- or 6-digit #hex or an rgb()/rgba() triple, so a low-contrast pair written
 // in hsl() was skipped entirely and passed the gate. A colour is the same RGB triple however it is spelled; a
 // translucent one still returns null, because contrast against it depends on what shows through.
+// A white-on-pastel pair is caught by low-contrast and nothing else: at every threshold the separate rule could have had,
+// the pair was already under 3:1 on the same selector, so the useful half is this message (A725).
+test('a low-contrast FAIL on near-white ink over a pastel surface names the stock warm-look page', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-warm-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><div class="hero">x</div>`); return run(d); };
+  const warm = page('.hero{color:#fff;background:#F5E663}');
+  assert.match(warm.stdout, /FAIL low-contrast:/, warm.stdout);
+  assert.match(warm.stdout, /near-white text on a pastel background, the stock warm-look page/, warm.stdout);
+  assert.match(page('.hero{color:#fff;background:#b6e26a}').stdout, /stock warm-look page/, 'lime is the same case');
+  assert.match(page('.hero{color:#fff;background:#f7c6d9}').stdout, /stock warm-look page/, 'and pastel pink');
+  for (const css of ['.hero{color:#777;background:#999}', '.hero{color:#888;background:#F5E663}', '.hero{color:#fff;background:#c9e9ff}', '.hero{color:#fff;background:#f5f2e8}']) {
+    const r = page(css);
+    assert.match(r.stdout, /FAIL low-contrast:/, `still a FAIL: ${css}`);
+    assert.doesNotMatch(r.stdout, /stock warm-look page/, `not the pastel case: ${css}`);
+  }
+});
+
 test('low-contrast reads hsl() in both syntaxes and still skips a translucent colour', () => {
   const d = mkdtempSync(join(tmpdir(), 'slop-hsl-'));
   const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>p{${css}}</style><p>Readable body copy here that is long enough to count as a paragraph.</p>`); return run(d).stdout; };
