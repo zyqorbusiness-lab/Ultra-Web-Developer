@@ -16,8 +16,17 @@
 // and a FAIL would red work that shipped before the rule existed. The same reasoning kept the rendered-eye sweep out of
 // the verdict (R-12) and the security headers at WARN (R-07).
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, dirname as dirOf, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isMainModule } from './cross-platform.mjs';
+
+const ROOT = resolve(dirOf(fileURLToPath(import.meta.url)), '..');
+// The gate prints a 120-character slice of the last line, so the identifier has to come before the explanation: an
+// absolute path pushed the ".md" past the cut and a reader went looking for a file that was not there (R-04).
+const display = (file) => {
+  const rel = relative(ROOT, resolve(file));
+  return rel && !rel.startsWith('..') ? rel : file;
+};
 
 export const CALLS = ['taken', 'adapted', 'dropped'];
 export const FILENAME = 'REFERENCE-CLASSIFICATION.md';
@@ -73,7 +82,7 @@ export function check(doc, { file = FILENAME } = {}) {
   const warns = [];
   const section = sectionOf(doc);
   if (section === null) {
-    warns.push(`no classification found: looked for a "## Reference classification" section in ${file}`);
+    warns.push(`no classification in ${display(file)}: looked for a "## Reference classification" section`);
     return { fails, warns, rows: [], references: [] };
   }
   const rows = rowsOf(section);
@@ -108,7 +117,7 @@ export function declaredReferences(md) {
 export function checkPath(target) {
   const file = statSync(target).isDirectory() ? join(target, FILENAME) : target;
   if (!existsSync(file)) {
-    return { fails: [], warns: [`no classification found: looked for ${file}`], rows: [], references: [], file };
+    return { fails: [], warns: [`no classification in ${display(file)}: file not found`], rows: [], references: [], file };
   }
   return { ...check(readFileSync(file, 'utf8'), { file }), file };
 }
