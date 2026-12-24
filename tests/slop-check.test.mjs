@@ -488,8 +488,24 @@ test('touch-action-none judges the subject of the selector, and a stated accepta
   assert.equal(page('html,body{touch-action:none}').status, 1, 'and without the line it fails again');
 });
 
-test('the rule table has 43 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 43);
+// display-tracking reads the one number the kit's type rule leaves in the stylesheet: a monumental display line set with
+// zero or positive tracking. Positive tracking at that size reads as a title typed into a form; the kit asks for about
+// -0.03em to -0.045em. It warns rather than fails, and it reads a declared value only.
+test('display-tracking warns on a monumental display line with zero or positive tracking', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-track-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><h1>Big type</h1><h2>Sub</h2>`); return run(d); };
+  const warns = ['h1{font-size:64px;letter-spacing:0.02em}', 'h1{font-size:64px;letter-spacing:0}', 'h1{font-size:64px;letter-spacing:normal}', 'h1{font-size:64px;letter-spacing:2px}', '.hero h1{font-size:72px;letter-spacing:.04em}', '.display{font-size:56px;letter-spacing:.1em}', '.headline{font-size:48px;letter-spacing:1px}', 'h2{font-size:40px;letter-spacing:.02em}', 'h1{font-size:64px}h1{letter-spacing:.02em}'];
+  for (const css of warns) {
+    const r = page(css);
+    assert.match(r.stdout, /WARN display-tracking:/, css + ': ' + r.stdout);
+    assert.equal(r.status, 0, 'a WARN does not block: ' + css);
+  }
+  const silent = ['h1{font-size:64px;letter-spacing:-0.035em}', 'h1{font-size:64px;letter-spacing:-2px}', 'h1{font-size:64px}', 'h1{font-size:38px;letter-spacing:.02em}', 'p{font-size:64px;letter-spacing:.02em}', 'h1{font-size:clamp(40px,8vw,120px);letter-spacing:.02em}', 'h1{font-size:64px;letter-spacing:var(--ls)}', 'h1{font-size:2em;letter-spacing:.02em}'];
+  for (const css of silent) assert.doesNotMatch(page(css).stdout, /display-tracking:/, `not a monumental line at zero or positive tracking: ${css}`);
+});
+
+test('the rule table has 44 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 44);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -504,7 +520,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 43);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 44);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {

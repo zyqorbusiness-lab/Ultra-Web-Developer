@@ -277,9 +277,10 @@ would wrongly call them missing:
 
 ### C. Genuinely pending
 
-**Mechanical, not implemented, no fixture:** `muddy-glass`, `dead-control`, `touch-action-none`,
-`display-tracking`, `white-on-pastel`. Verified absent from both the rule table and the fixtures
-(`ls skills/anti-ui-slop/fixtures | grep -c '^muddy-glass-'` prints 0, and the same for the other four).
+**Mechanical, not implemented, no fixture:** `white-on-pastel`. The other four in this list are
+implemented with their fixture pairs - `muddy-glass`, `dead-control` and `touch-action-none` as gate rules, and
+`display-tracking` as a WARN (A718), which is the severity this inventory asks for until the corpus run over the
+owner's own built sites says otherwise.
 
 **Mechanical, half done:** the `three-equal-cards` extension (consecutive sibling sections), and one word in
 the copy-lint list - `synergistic` is not matched; `synergy` is.

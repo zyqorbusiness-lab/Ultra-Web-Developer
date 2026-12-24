@@ -360,8 +360,11 @@ const topSplit = (s, isSep) => {
   out.push(cur);
   return out.map((x) => x.trim()).filter(Boolean);
 };
+// The last compound of one selector member: the element a declaration lands on. A rule that reads a declaration the
+// same way touch-action-none reads its lock, and the type rule below reads its display line, shares this one split.
+const lastCompound = (member) => topSplit(member, (ch) => /[\s>+~]/.test(ch)).pop() || '';
 const subjectLocks = (sel) => topSplit(sel, (ch) => ch === ',').some((member) => {
-  const compound = topSplit(member, (ch) => /[\s>+~]/.test(ch)).pop() || '';
+  const compound = lastCompound(member);
   // A pseudo-element is a generated box, not a panning surface: `*::before` and `body::after` say nothing about where a
   // finger goes, so they are left alone rather than read as the page.
   if (/::/.test(compound) || /:(?:before|after|first-line|first-letter)\b/i.test(compound)) return false;
@@ -377,6 +380,18 @@ const subjectLocks = (sel) => topSplit(sel, (ch) => ch === ',').some((member) =>
   }
   return false;
 });
+// letter-spacing in em, the unit the kit states its display rule in: px divides by the size the block declares and rem
+// by the root size, a bare 0 or `normal` is zero tracking, and anything the rule cannot resolve (var(), calc(), a
+// percentage) returns null so the rule skips it rather than guessing at the rendered value.
+const trackingEm = (v, size) => {
+  const s = String(v ?? '').trim().replace(/\s*!\s*important$/i, '').trim().toLowerCase();
+  if (s === 'normal' || s === '0') return 0;
+  const m = s.match(/^(-?[\d.]+)(em|rem|px)$/);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  if (m[2] === 'em') return n;
+  return m[2] === 'rem' ? (n * 16) / size : n / size;
+};
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
     check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -521,6 +536,28 @@ export const RULES = [
   { id: 'tight-line-height', sev: 'WARN', threshold: 'unitless line-height under 1.2 on reading text; h1-h4 and display/headline/hero/title classes are headlines and exempt',
     // .mo-wh-* is the word-highlight display moment (display face at h2 size), not reading text
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
+  { id: 'display-tracking', sev: 'WARN', threshold: 'letter-spacing of zero or positive on a monumental display line: an h1 or h2, or a display, hero, headline or title class, at 40px or more. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. Only a declared letter-spacing is read: an undeclared one is not, because the computed value can come from a parent rule or a reset the block does not show, and a value the rule cannot resolve (var(), calc(), a percentage) is skipped rather than guessed. The size must resolve too, so a clamp() or vw display size is not judged',
+    // The kit's type rule (docs/liquid-2027/reference/02-ai-skills/typography-premium) leaves one number in the
+    // stylesheet, and this reads it. It is a WARN because a brand can set tracking on purpose - a wide-tracked all-caps
+    // display line is a real style - and because the rule cannot see the rendered size: a fluid size is unresolved and
+    // skipped, which is stated in the threshold rather than papered over.
+    check: ({ blocks, css }) => {
+      const sizeOf = new Map();
+      for (const b of blocks) { const v = px(decl(b.body, 'font-size')); if (v !== null) sizeOf.set(b.sel, v); }
+      return effective(blocks, css, 'letter-spacing').flatMap((b) => {
+        const display = topSplit(b.sel, (ch) => ch === ',').some((member) => {
+          const c = lastCompound(member);
+          const base = (c.match(/^([a-z][\w-]*|\*)/i) || [])[1] || '';
+          return /^h[12]$/i.test(base) || /\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(c);
+        });
+        if (!display) return [];
+        const size = px(decl(b.body, 'font-size')) ?? sizeOf.get(b.sel);
+        if (size === null || size === undefined || size < 40) return [];
+        const em = trackingEm(decl(b.body, 'letter-spacing'), size);
+        if (em === null || em < 0) return [];
+        return [{ detail: `"${b.sel}": letter-spacing ${String(decl(b.body, 'letter-spacing')).trim()} on a ${size}px display line; monumental type wants negative tracking, about -0.03em to -0.045em, or the headline reads as a title typed into a form` }];
+      });
+    } },
   { id: 'autoplay-media', sev: 'FAIL', threshold: '<audio autoplay>, or <video autoplay> without muted',
     check: ({ html }) => { const o = []; if (/<audio\b[^>]*\bautoplay\b/i.test(html)) o.push({ detail: 'audio that autoplays' }); for (const m of html.matchAll(/<video\b[^>]*>/gi)) if (/\bautoplay\b/i.test(m[0]) && !/\bmuted\b/i.test(m[0])) o.push({ detail: 'video that autoplays with sound' }); return o; } },
   { id: 'touch-action-none', sev: 'FAIL', threshold: 'touch-action:none that locks the whole page: the declaration lands on html, body, `*` or `:root` (which is the html element), read from the subject of the selector - its last compound with classes, attributes and pseudo-classes stripped, so `body.dark`, `html[data-app]`, `body:where(.game)`, `body>*` and `html *` lock with the plain spellings, a selector list locks when any member does, and the same declaration inline on the <html> or <body> tag locks too. A scoped surface passes, because its subject is a real element other than html or body: `canvas`, `.stage`, `#map`, `body canvas` and `body>canvas` are all silent, and a pseudo-element such as `*::before` is a generated box, not a panning surface, so it is left alone. A page that IS the surface - a full-viewport canvas game that does its own panning - records `touch-action-none accepted: html, body - <reason>` in its SPEC.md and is believed, because a FAIL rule with no escape fails compliant work',
