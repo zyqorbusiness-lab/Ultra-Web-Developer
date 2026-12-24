@@ -27,6 +27,18 @@ Tested in `tests/ship-gate.test.mjs`: no receipts fails, a stale receipt fails, 
 
 For one ranked findings list instead of five checker outputs, run `npm run audit -- <site-folder> [--tier <t>]` (`tools/audit.mjs`): it merges copy-lint, slop-check, seo-check, tier-check, web-security and finish-check into a single report, every FAIL before any WARN, exits 1 on any FAIL, and a checker that cannot run is itself a FAIL finding. Tested in `tests/audit.test.mjs`.
 
+### The rendered-eye sweep is a required step, not a gate rule (R-12)
+
+`skills/taste-skill/scripts/consistency.mjs` is the largest checker in the repo (11,560 lines) and the only one that finds the faults a reviewer marks by eye in a real browser, including a link that goes to `#`. It is **required on every showcase-tier page before a build is called done**, and it is **not a step in the verdict**. Run it per page:
+
+```
+node skills/taste-skill/scripts/consistency.mjs <served url> --quick --json --out <site>/.build/deep-consistency --profile <site>/.build/chrome-consistency
+```
+
+`node tools/ship-gate.mjs <site-folder> --tier normal --deep` runs exactly that against the folder the gate serves, and records the exit code, the FAIL/WARN lines and the report path in `.build/gate-report.json` under `deep`. It prints one `INFO` line. The verdict is the same with and without `--deep`. The sweep runs under a timeout (`--deep-timeout`, 180 seconds by default, through `tools/run-with-timeout.mjs`): a sweep that wedges is killed and recorded as `RECORDED-TIMEOUT` with the command to run by hand, because a gate that waits forever is a gate with no output at all.
+
+Why it is documented rather than wired: its findings are a reviewer's judgement calls ("this reads wrong at 390px", "this button is not obvious"), and every rule the gate fails on has an acceptance route as principled as the rule itself - a recorded acceptance in SPEC.md, a path exclusion, a declared exemption. A rendered-eye call has no such route, so a default FAIL step would fail work nobody can appeal. Two smaller reasons: the sweep costs about a minute per page on top of a gate that already takes four and a half minutes on a 3D showcase, and a slow gate is a gate people route around; and the honest evidence for promoting it would be a corpus run over the sites this repo ships, which is the owner's call and not a repair. `tests/ship-gate.test.mjs` pins the behaviour: `--deep` records the sweep in the report, marks it `NOTRUN` with the reason when it cannot run, and never changes the verdict.
+
 Limit: nothing forces an agent to run the gate. It binds only when someone runs it, or when a hook or CI calls it.
 
 Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (house rule: simple site = fast route, premium = full route); the gate still runs every checker.
