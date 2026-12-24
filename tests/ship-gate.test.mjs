@@ -10,6 +10,9 @@ import zlib from 'node:zlib';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = join(ROOT, 'tools', 'ship-gate.mjs'), RECEIPT = join(ROOT, 'tools', 'read-receipt.mjs');
 const node = (args) => spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+// budget-check needs a real browser: it measures a served page. Same guard the budget-check test uses.
+const pwPkg = join(ROOT, 'skills', 'qa-harness', 'node_modules', 'playwright-core', 'index.mjs');
+const budgetSkip = existsSync(pwPkg) ? false : 'needs Playwright in skills/qa-harness';
 
 function crc32(buf) { let c, crc = ~0; for (const b of buf) { c = (crc ^ b) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; } return ~crc >>> 0; }
 function png(w, h) {
@@ -55,7 +58,7 @@ test('with receipts and a clean site, static-only can never PASS: it is INCOMPLE
   assert.equal(status(rep, 'parity-check'), 'NOTRUN');
   // R-13: the hardening check runs for every mode and is a gate step now.
   assert.equal(status(rep, 'harden-check'), 'PASS', r.stdout);
-  assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 3/);
+  assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 4/);
 });
 
 // R-13: the pre-launch skill says a harden-check FAIL blocks a launch, and the gate never ran it - so a site with no
@@ -70,6 +73,30 @@ test('a site with no long-text protection fails the gate at harden-check', () =>
   assert.equal(status(rep, 'harden-check'), 'FAIL', r.stdout);
   assert.match(rep.results.find((x) => x.name === 'harden-check').detail, /long-text/);
   assert.equal(r.status, 1, r.stdout);
+});
+
+test('R-13: with --static-only the gate says budget-check was not measured and names the command that would run it', () => {
+  const d = goodSite(); readAndAck(d);
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']);
+  assert.equal(r.status, 3, r.stdout);
+  const rep = read(d), row = rep.results.find((x) => x.name === 'budget-check');
+  assert.equal(row.status, 'NOTRUN', 'an unmeasured budget must never read as pass');
+  assert.match(row.detail, /node tools\/ship-gate\.mjs .*--tier normal/, 'the NOTRUN line names the exact command');
+  assert.match(row.detail, /budget-check\.mjs/, 'and the standalone command that measures the page');
+});
+
+test('R-13: a page that regresses past its tier budget fails the gate at budget-check', { skip: budgetSkip }, async () => {
+  const d = goodSite(); readAndAck(d);
+  // 200 KB of script against a NORMAL javascript budget of 80 KB: a real regression, measured on a served page.
+  // Incompressible on purpose: budget-check counts text at its gzip size, so repeated lines would measure small.
+  const { randomBytes } = await import('node:crypto');
+  writeFileSync(join(d, 'heavy.js'), `window.__pad="${randomBytes(150000).toString('base64')}";`);
+  writeFileSync(join(d, 'index.html'), readFileSync(join(d, 'index.html'), 'utf8').replace('</body>', '<script src="heavy.js"></script></body>'));
+  const r = node([GATE, d, '--tier', 'normal']);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  const rep = read(d), row = rep.results.find((x) => x.name === 'budget-check');
+  assert.equal(row.status, 'FAIL', r.stdout);
+  assert.match(row.detail, /OVER javascript|over the normal budget/, row.detail);
 });
 
 test('a receipt whose skill changed since it was read is rejected', () => {

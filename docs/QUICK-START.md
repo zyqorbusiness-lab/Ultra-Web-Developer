@@ -60,7 +60,7 @@ does not touch any file outside `<target>/skills/`.
 ## 2. Installing the complete repository
 
 The repository is the source of everything, and the npm package is **not** the repository. Measured with
-`npm pack --dry-run --json` on this tree: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,143 files.
+`npm pack --dry-run --json` on this tree: the tarball carries `LICENSE`, `README.md`, `bin`, `package.json` and `skills` — 1,144 files.
 It does not carry `components/`, `docs/`, `tools/`, `showcase/`, `tests/`, `examples/` or the vendored `guidance/`,
 and it does not carry the `reference-frame-breakdown`, `kit-packaging-and-handoff`, `landing-page-structure`, `asset-sources-and-licence-check` `award-winning-reference-research` or `vercel-web-design-guidelines` redirect stubs either: the skill folders in the pack are
 exactly the 39 skills. Two versions must not be confused: `npx ultra-web-developer` today installs the published

@@ -42,6 +42,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/qa-skill-example.test.mjs',
   'tests/qa-walk.test.mjs',
   'tests/regression.test.mjs',
+  'tests/ship-gate.test.mjs',
   'tests/slop-check.test.mjs',
   'tests/taste-smoke.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
@@ -84,6 +85,7 @@ export const BROWSER_MEASURED = {
   'tests/qa-walk.test.mjs': 1,
   'tests/regression.test.mjs': 1,
   'tests/taste-smoke.test.mjs': 1,
+  'tests/ship-gate.test.mjs': 1,
   'tests/visual-signature.test.mjs': 1,
 };
 // Spawning tests the same run covered and saw no launch marker for - including the two that spawn through a local
@@ -132,7 +134,6 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/route-experience-class.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/route-must-read.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/seo-sites.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
-  'tests/ship-gate.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/skill-frontmatter.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/skill-text-hygiene.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/skills-add.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',

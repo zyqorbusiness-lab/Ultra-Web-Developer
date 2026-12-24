@@ -28,3 +28,11 @@ declare module 'esbuild' {
 declare module 'playwright' {
   export const chromium: { launch(options?: Record<string, unknown>): Promise<any> };
 }
+
+// The page-side globals budget-check.mjs injects with addInitScript, declared so the ratchet does not count the same
+// property access on every line that reads it (A733). These are the page's own objects, not the repo's: the checker
+// writes them into the page before its scripts run and reads them back with page.evaluate.
+interface Window {
+  __perf?: { lcp: number; cls: number; long: number; longN: number; contentMs: number | null; webgl?: boolean; probing?: boolean };
+  __contentReady?: Promise<void>;
+}

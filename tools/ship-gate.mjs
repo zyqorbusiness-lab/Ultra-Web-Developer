@@ -5,13 +5,13 @@
 //                           [--static-only] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
 // copy-lint, tier-check, slop-check, gpu-check, web-security check, a11y-check, qa-harness, parity-check (browser),
-// harden-check, label-floor.
+// harden-check, budget-check (browser, served page), label-floor.
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
 // Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the browser checks and can therefore never PASS.
 // A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
 // git ignores it (.build/ in .gitignore), so running the gate never dirties the working tree. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 { // the pre-push hook is a local convenience only; CI (.github/workflows/ci.yml) is the real gate
   const inside = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', cwd: ROOT });
@@ -80,6 +80,47 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
 // delivery route requires it on sites with text or forms; the gate never ran it, so GATE: PASS could be printed on a site
 // with no long-text protection at all (R-13). It reads HTML and CSS text, so it runs for every tier and every mode.
 run('harden-check', 'skills/pre-launch-checks/scripts/harden-check.mjs', [dir]);
+
+// budget-check: the route's step 14 requires a measured budget run (LCP <= 2.5 s, CLS <= 0.1 inside the tier budget)
+// and the gate used to print GATE: PASS without one (R-13). It measures a served page, so the gate serves the folder
+// and spawns the checker as a child it does NOT wait on synchronously: a blocking wait starves the server the child is
+// loading from, which reads as a 30 s navigation timeout and would be reported as a budget failure that never happened.
+// Exit 0 within budget (PASS), 1 over budget or the page failed to load (FAIL), 2 Playwright missing (NOTRUN, never PASS).
+{
+  const rel = 'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs';
+  const script = path.join(ROOT, rel);
+  const pwLocal = sk('qa-harness/node_modules/playwright-core/index.mjs');
+  const pw = process.env.PLAYWRIGHT || (fs.existsSync(pwLocal) ? pathToFileURL(pwLocal).href : '');
+  const cmd = `node tools/ship-gate.mjs ${site} --tier ${tier}` + (pw ? '' : ' with Playwright installed (npm i -D playwright)') +
+    ` - or standalone: PLAYWRIGHT=${pw || '<playwright-core/index.mjs>'} node ${rel} <served url> --tier ${tier}`;
+  if (a.includes('--static-only')) push('budget-check', 'NOTRUN', `--static-only, so no page was measured; run: ${cmd}`);
+  else if (!fs.existsSync(script)) push('budget-check', 'ERROR', 'checker missing: ' + rel);
+  else {
+    let srv = null;
+    try { const { serveDir } = await import(path.join(ROOT, 'skills/qa-harness/lib/server.mjs')); srv = await serveDir(dir, { fallbackRoot: ROOT }); }
+    catch (e) { push('budget-check', 'NOTRUN', `could not serve ${site} (${String(e.message).split('\n')[0].slice(0, 90)}); run: ${cmd}`); }
+    if (srv) {
+      const { spawn } = await import('node:child_process');
+      const out = await new Promise((done) => {
+        const env = { ...process.env }; if (pw) env.PLAYWRIGHT = pw;
+        const c = spawn(process.execPath, [script, srv.url, '--tier', tier], { env });
+        let so = '', se = '';
+        c.stdout.on('data', (d) => (so += d)); c.stderr.on('data', (d) => (se += d));
+        c.on('close', (code) => done({ code, so, se }));
+        c.on('error', (e) => done({ code: -1, so: '', se: String(e.message) }));
+      });
+      await srv.close();
+      const lines = (out.so || '').split('\n').map((l) => l.trim()).filter(Boolean);
+      const overs = lines.filter((l) => /^OVER /.test(l));
+      const kept = lines.filter((l) => /own files|LCP ms|content ms/.test(l)).map((l) => l.replace(/^ok\s+/, ''));
+      const errLine = (out.se || '').split('\n').map((l) => l.trim()).filter(Boolean).pop() || lines.slice(-1)[0] || '';
+      if (out.code === 0) push('budget-check', 'PASS', (kept.join(' | ') || 'within the tier budget').slice(0, 200));
+      else if (out.code === 2) push('budget-check', 'NOTRUN', `nothing was measured: Playwright is not available (${errLine.slice(0, 70)}); run: ${cmd}`);
+      else if (out.code === 1 && overs.length) push('budget-check', 'FAIL', `${overs.length} over the ${tier} budget: ${overs.slice(0, 3).join(' | ')}`.slice(0, 260));
+      else push('budget-check', 'FAIL', `the measurement did not complete (exit ${out.code}): ${errLine.slice(0, 150)}; run: ${cmd}`);
+    }
+  }
+}
 
 // The label floor: slop-check reports tiny-text as a WARN for its other callers, and a page we ship does not carry a
 // label under the floor quietly. Every tiny-text finding on a showcase is a FAIL here unless a recorded acceptance in
