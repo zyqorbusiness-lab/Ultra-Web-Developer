@@ -2,10 +2,10 @@
 // ship-gate.mjs: the one command that decides whether a site folder may be called done. It runs the repo's own checkers
 // and fails on anything that did not pass, including a checker that crashed, was missing or was not run.
 //   node tools/ship-gate.mjs <site-folder> --tier normal|advanced|premium [--type local-business] [--3d --video --configurator]
-//                           [--static-only] [--json out.json]
+//                           [--static-only] [--deep] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
 // copy-lint, tier-check, slop-check, gpu-check, web-security check, a11y-check, qa-harness, parity-check (browser),
-// harden-check, budget-check (browser, served page), label-floor.
+// harden-check, budget-check (browser, served page), label-floor; --deep records the rendered-eye sweep without judging it.
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
 // Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the browser checks and can therefore never PASS.
 // A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
@@ -177,10 +177,48 @@ run('harden-check', 'skills/pre-launch-checks/scripts/harden-check.mjs', [dir]);
   }
 }
 
+// --deep: the rendered-eye sweep (skills/taste-skill/scripts/consistency.mjs, 11,560 lines) is the repo's largest checker
+// and it stays out of the verdict on purpose (R-12, docs/ENFORCEMENT.md). Its findings are a reviewer's judgement calls -
+// "this reads wrong at 390px", "this link goes nowhere" - and every rule this gate fails on has an acceptance route as
+// principled as the rule: a recorded acceptance in SPEC.md, a path exclusion, a declared exemption. A rendered-eye call has
+// none, and a gate that fails work nobody can appeal is worse than a documented step a builder is expected to take. So the
+// tool is a required per-page step in docs/ENFORCEMENT.md, and `--deep` runs it here, records what it found in the gate
+// report under `deep`, and prints one INFO line. The verdict does not change in either direction.
+let deep = null;
+{
+  const rel = 'skills/taste-skill/scripts/consistency.mjs';
+  const script = path.join(ROOT, rel);
+  const outDir = path.join(dir, '.build', 'deep-consistency');
+  const cmd = `node ${rel} <served url> --quick --json --out .build/deep-consistency --profile .build/chrome-consistency`;
+  if (!a.includes('--deep')) deep = { status: 'NOTRUN', reason: 'not asked for; pass --deep to record the sweep', command: cmd };
+  else if (a.includes('--static-only')) deep = { status: 'NOTRUN', reason: '--static-only, and this checker needs a browser', command: cmd };
+  else if (!fs.existsSync(script)) deep = { status: 'ERROR', reason: 'checker missing: ' + rel, command: cmd };
+  else {
+    let srv = null;
+    try { const { serveDir } = await import(path.join(ROOT, 'skills/qa-harness/lib/server.mjs')); srv = await serveDir(dir, { fallbackRoot: ROOT }); }
+    catch (e) { deep = { status: 'NOTRUN', reason: `could not serve ${site}: ${String(e.message).split('\n')[0].slice(0, 90)}`, command: cmd }; }
+    if (srv) {
+      const { spawn } = await import('node:child_process');
+      const out = await new Promise((done) => {
+        const c = spawn(process.execPath, [script, srv.url, '--quick', '--json', '--out', outDir, '--profile', path.join(dir, '.build', 'chrome-consistency')], { env: process.env });
+        let so = '', se = '';
+        c.stdout.on('data', (d) => (so += d)); c.stderr.on('data', (d) => (se += d));
+        c.on('close', (code) => done({ code, so, se }));
+        c.on('error', (e) => done({ code: -1, so: '', se: String(e.message) }));
+      });
+      await srv.close();
+      const lines = ((out.so || '') + '\n' + (out.se || '')).split('\n').map((l) => l.trim()).filter(Boolean);
+      const findings = lines.filter((l) => /^(FAIL|WARN)\b/.test(l)).slice(0, 50);
+      deep = { status: out.code === 0 ? 'RECORDED' : 'RECORDED-WITH-FINDINGS', exit: out.code, findings, tail: lines.slice(-5), out: path.relative(ROOT, outDir), command: cmd, note: 'recorded, never part of the verdict' };
+      console.log(`INFO    deep-consistency  ${findings.length} FAIL/WARN line(s) recorded in .build/gate-report.json (exit ${out.code}; never part of the verdict)`);
+    }
+  }
+}
+
 const fail = results.filter((r) => r.status === 'FAIL' || r.status === 'ERROR').length, notrun = results.filter((r) => r.status === 'NOTRUN').length;
 const verdict = fail ? `GATE: FAIL ${fail}` : notrun ? `GATE: INCOMPLETE ${notrun} (checks not run: a site is not done until they run and pass)` : 'GATE: PASS';
 fs.mkdirSync(path.join(dir, '.build'), { recursive: true });
-const rep = { site: dir, tier, at: new Date().toISOString(), results, verdict };
+const rep = { site: dir, tier, at: new Date().toISOString(), results, verdict, deep };
 fs.writeFileSync(path.join(dir, '.build', 'gate-report.json'), JSON.stringify(rep, null, 1)); if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(rep, null, 1));
 if (fail) console.log(`ranked findings: node tools/audit.mjs ${site} --tier ${tier}`);
 console.log(verdict); process.exit(fail ? 1 : notrun ? 3 : 0);

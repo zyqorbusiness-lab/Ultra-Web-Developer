@@ -114,6 +114,22 @@ test('R-13: a 2D page whose content never appears fails the gate on content ms, 
   assert.match(row.detail, /not reached|2500/, row.detail);
 });
 
+test('R-12: --deep records the rendered-eye sweep in the report and changes no verdict', () => {
+  const d = goodSite(); readAndAck(d);
+  const plain = node([GATE, d, '--tier', 'normal', '--static-only']);
+  assert.equal(plain.status, 3, plain.stdout);
+  const plainRep = read(d);
+  assert.equal(plainRep.deep.status, 'NOTRUN', 'without --deep the report says it was not asked for');
+  assert.match(plainRep.deep.reason, /not asked for/);
+  const deep = node([GATE, d, '--tier', 'normal', '--static-only', '--deep']);
+  assert.equal(deep.status, 3, 'the sweep never changes the verdict, in either direction');
+  const rep = read(d);
+  assert.equal(rep.verdict, plainRep.verdict, 'same verdict with and without --deep');
+  assert.equal(rep.deep.status, 'NOTRUN');
+  assert.match(rep.deep.reason, /needs a browser/);
+  assert.match(rep.deep.command, /consistency\.mjs/);
+});
+
 test('a receipt whose skill changed since it was read is rejected', () => {
   const d = goodSite(); readAndAck(d);
   const f = join(d, '.build', 'receipts.json'); const rec = JSON.parse(readFileSync(f, 'utf8'));
