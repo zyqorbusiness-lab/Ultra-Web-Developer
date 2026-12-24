@@ -21,7 +21,7 @@ function png(w, h) {
 // a small site that passes the four static checkers at the NORMAL tier
 function goodSite() {
   const d = mkdtempSync(join(tmpdir(), 'gate-'));
-  writeFileSync(join(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harbour Bakery - fresh bread in Leith, Edinburgh</title><meta name="description" content="Harbour Bakery bakes sourdough and rye every morning in Leith. Order ahead or walk in before nine for the first loaves."><link rel="canonical" href="https://example.com/"><link rel="icon" href="favicon.svg"><meta property="og:title" content="Harbour Bakery"><meta property="og:description" content="Sourdough and rye, baked every morning in Leith."><meta property="og:image" content="https://example.com/og.png"><meta property="og:url" content="https://example.com/"><meta name="twitter:card" content="summary_large_image"><style>a:focus-visible{outline:3px solid #123}@media (prefers-reduced-motion:reduce){*{animation:none}}</style></head><body><main><h1>Bread from the harbour</h1><p>We bake in small batches and open at seven.</p></main></body></html>`);
+  writeFileSync(join(d, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harbour Bakery - fresh bread in Leith, Edinburgh</title><meta name="description" content="Harbour Bakery bakes sourdough and rye every morning in Leith. Order ahead or walk in before nine for the first loaves."><link rel="canonical" href="https://example.com/"><link rel="icon" href="favicon.svg"><meta property="og:title" content="Harbour Bakery"><meta property="og:description" content="Sourdough and rye, baked every morning in Leith."><meta property="og:image" content="https://example.com/og.png"><meta property="og:url" content="https://example.com/"><meta name="twitter:card" content="summary_large_image"><style>body{overflow-wrap:anywhere}a:focus-visible{outline:3px solid #123}@media (prefers-reduced-motion:reduce){*{animation:none}}</style></head><body><main><h1>Bread from the harbour</h1><p>We bake in small batches and open at seven.</p></main></body></html>`);
   writeFileSync(join(d, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml\n');
   writeFileSync(join(d, 'sitemap.xml'), '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com/</loc></url></urlset>\n');
   writeFileSync(join(d, 'og.png'), png(1200, 630));
@@ -53,7 +53,23 @@ test('with receipts and a clean site, static-only can never PASS: it is INCOMPLE
   for (const n of ['read-receipts', 'seo-check', 'copy-lint', 'tier-check', 'web-security']) assert.equal(status(rep, n), 'PASS', n + '\n' + r.stdout);
   assert.equal(status(rep, 'a11y-check'), 'NOTRUN'); assert.equal(status(rep, 'qa-harness'), 'NOTRUN');
   assert.equal(status(rep, 'parity-check'), 'NOTRUN');
+  // R-13: the hardening check runs for every mode and is a gate step now.
+  assert.equal(status(rep, 'harden-check'), 'PASS', r.stdout);
   assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 3/);
+});
+
+// R-13: the pre-launch skill says a harden-check FAIL blocks a launch, and the gate never ran it - so a site with no
+// long-text protection at all could be called done. It is a gate step now, and a FAIL there is a FAIL here.
+test('a site with no long-text protection fails the gate at harden-check', () => {
+  const d = goodSite();
+  const page = join(d, 'index.html');
+  writeFileSync(page, readFileSync(page, 'utf8').replace('body{overflow-wrap:anywhere}', ''));
+  readAndAck(d);
+  const r = node([GATE, d, '--tier', 'normal', '--static-only']);
+  const rep = read(d);
+  assert.equal(status(rep, 'harden-check'), 'FAIL', r.stdout);
+  assert.match(rep.results.find((x) => x.name === 'harden-check').detail, /long-text/);
+  assert.equal(r.status, 1, r.stdout);
 });
 
 test('a receipt whose skill changed since it was read is rejected', () => {
