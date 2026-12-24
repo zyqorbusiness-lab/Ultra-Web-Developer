@@ -48,15 +48,12 @@ test('R-231: the smoke job runs on Windows and macOS, and stays small on purpose
   assert.ok(!/npm test/.test(cp), 'the cross-platform job answers "does the tooling run here", not "is the suite green"');
 });
 
-test('R-231: a macOS infrastructure hang cannot redden the run, and Windows still can', () => {
+test('R-231: both cross-platform legs fail their own workflow, with no exemption', () => {
   const cp = job('cross-platform');
-  assert.match(cp, /continue-on-error: \$\{\{ matrix\.os == 'macos-latest' \}\}/,
-    'macOS is evidence, not a gate: the same commit hung there on one run and passed in 23s on another');
-  assert.ok(!/continue-on-error: (true|\$\{\{ *true *\}\})/.test(cp),
-    'continue-on-error must be pinned to the macOS leg, so a Windows failure still fails the job');
-  assert.match(cp, /timeout-minutes: 15/, 'a non-blocking leg still needs its bound, or a hang holds a runner');
+  assert.ok(!/continue-on-error/.test(cp),
+    'an excused macOS leg hides a real breakage inside a green run; in its own workflow a hang can only red this run');
+  assert.match(cp, /timeout-minutes: 15/, 'a leg that hangs still needs its bound, or it holds a runner');
 });
-
 test('R-231: the cross-platform job is its own workflow, so its verdict cannot reach ci.yml', () => {
   assert.ok(!/^  cross-platform:$/m.test(WF), 'ci.yml carries no cross-platform job: a cancelled macOS leg used to conclude the whole ci run as failure');
   assert.match(WFCP, /^name: cross-platform$/m);

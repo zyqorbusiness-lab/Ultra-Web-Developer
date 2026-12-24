@@ -22,11 +22,10 @@ jobs:
   cross-platform:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    # The macOS runner hung for the full 15-minute bound on a push run while the same commit's macOS leg finished in
-    # 23 seconds on the PR run: that is infrastructure, not code. Windows stays blocking because it is the OS that
-    # actually breaks shell tooling; macOS stays visible but cannot fail the run. The timeout is kept so a hang still
-    # gives up its runner instead of holding it.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    # Both legs fail this workflow. There is no exemption on macOS: while the job lived inside ci.yml a hang there
+    # could redden the whole run, so the macOS leg was excused - but that also hid a real macOS breakage inside a green
+    # run. In its own workflow a macOS hang can only red this run, which is the signal wanted. The timeout is kept so a
+    # hang gives up its runner instead of holding it.
     strategy:
       fail-fast: false
       matrix:
