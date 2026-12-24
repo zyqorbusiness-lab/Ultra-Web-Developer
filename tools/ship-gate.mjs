@@ -5,7 +5,7 @@
 //                           [--static-only] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
 // copy-lint, tier-check, slop-check, gpu-check, web-security check, a11y-check, qa-harness, parity-check (browser),
-// label-floor.
+// harden-check, label-floor.
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
 // Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the browser checks and can therefore never PASS.
 // A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
@@ -75,6 +75,12 @@ run('web-security', 'skills/web-security/check.mjs', [dir]);
 run('a11y-check', 'skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs', [dir], true);
 run('qa-harness', 'skills/qa-harness/qa.mjs', [dir, '--out', path.join(dir, '.build', 'qa-report')], true);
 run('parity-check', 'tools/parity-site.mjs', [dir], true);
+
+// harden-check: the pre-launch skill says a FAIL here blocks a launch (skills/pre-launch-checks/SKILL.md:29) and the
+// delivery route requires it on sites with text or forms; the gate never ran it, so GATE: PASS could be printed on a site
+// with no long-text protection at all (R-13). It reads HTML and CSS text, so it runs for every tier and every mode.
+run('harden-check', 'skills/pre-launch-checks/scripts/harden-check.mjs', [dir]);
+
 // The label floor: slop-check reports tiny-text as a WARN for its other callers, and a page we ship does not carry a
 // label under the floor quietly. Every tiny-text finding on a showcase is a FAIL here unless a recorded acceptance in
 // the folder's own SPEC.md (or its critique card) names that selector.
