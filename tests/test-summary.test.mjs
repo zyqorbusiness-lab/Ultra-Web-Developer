@@ -38,3 +38,15 @@ test("R-25: NOTRUN lines are pulled out of a shard's output, deduped, and nothin
   assert.deepEqual(parseNotRun(''), []);
   assert.deepEqual(parseNotRun('# pass 5\n# fail 0'), [], 'a clean shard adds nothing');
 });
+
+test('R-25: the escaped shape is the same line, and is counted', () => {
+  // Node escapes the leading hash, so the same diagnostic arrives as `# \# NOTRUN: ...`. A parser that matches only the
+  // first shape counts nothing, the gate goes green, and a test that said it checked nothing is invisible - the exact
+  // hiding route this rule exists to close.
+  assert.deepEqual(parseNotRun('# \\# NOTRUN: remote previews not checked - https://example.invalid/a.webp: ENOTFOUND'), [
+    'remote previews not checked - https://example.invalid/a.webp: ENOTFOUND',
+  ]);
+  assert.deepEqual(parseNotRun('# NOTRUN: plain'), ['plain'], 'the unescaped shape still matches');
+  assert.equal(parseNotRun(['# NOTRUN: one', '# \\# NOTRUN: two'].join('\n')).length, 2, 'both shapes count');
+  assert.deepEqual(parseNotRun('# \\# NOT RUN: not this'), [], 'only the NOTRUN key counts');
+});
