@@ -264,7 +264,9 @@ const fontShorthandSize = (v) => {
   if (!v) return null;
   const head = String(v).split('/')[0].trim();
   for (const t of head.split(/\s+/)) if (SIZE_TOKEN.test(t) || SIZE_WORD.test(t)) return t;
-  return null;
+  // A size written as a function is a size: `font:700 clamp(56px,6vw,96px)/.95 Inter` sets a monumental headline, and
+  // reading only literal lengths left the rule blind to exactly the shape the showcases use.
+  return head.split(/\s+/).find((t) => /^(?:clamp|min|max|calc|var)\(/i.test(t)) || null;
 };
 const all = (css, re) => [...css.matchAll(re)];
 const gradients = (css) => all(css, /(?:linear|radial|conic)-gradient\(([^;]*)/gi).map((m) => m[1]);
@@ -360,8 +362,23 @@ const topSplit = (s, isSep) => {
   out.push(cur);
   return out.map((x) => x.trim()).filter(Boolean);
 };
+// The last compound of one selector member: the element a declaration lands on. A rule that reads a declaration the
+// same way touch-action-none reads its lock, and the type rule below reads its display line, shares this one split.
+const lastCompound = (member) => topSplit(member, (ch) => /[\s>+~]/.test(ch)).pop() || '';
+// A class names a display line when one of its words is display, hero, headline or title: hero-title, heroTitle,
+// hero-heading, display-lg, headline-xl and title-2 all count, and the word boundary is the one the control test uses -
+// hyphens, underscores and a capital after a lowercase letter - so a class like .titleship does not (C377).
+const DISPLAY_WORD = /^(?:display|hero|headline|title|h[1-6])$/i;
+const isDisplayLine = (sel) => topSplit(sel, (ch) => ch === ',').some((member) => {
+  const c = lastCompound(member);
+  const base = (c.match(/^([a-z][\w-]*|\*)/i) || [])[1] || '';
+  // A display class is a display line on any element, h3 included; h1 and h2 are display lines on their own.
+  if (/^h[12]$/i.test(base)) return true;
+  return (c.match(/\.[\w-]+/g) || []).some((tok) => tok.slice(1).split(/[-_]+/)
+    .some((seg) => DISPLAY_WORD.test(seg) || seg.split(/(?=[A-Z])/).some((w) => DISPLAY_WORD.test(w))));
+});
 const subjectLocks = (sel) => topSplit(sel, (ch) => ch === ',').some((member) => {
-  const compound = topSplit(member, (ch) => /[\s>+~]/.test(ch)).pop() || '';
+  const compound = lastCompound(member);
   // A pseudo-element is a generated box, not a panning surface: `*::before` and `body::after` say nothing about where a
   // finger goes, so they are left alone rather than read as the page.
   if (/::/.test(compound) || /:(?:before|after|first-line|first-letter)\b/i.test(compound)) return false;
@@ -377,6 +394,18 @@ const subjectLocks = (sel) => topSplit(sel, (ch) => ch === ',').some((member) =>
   }
   return false;
 });
+// letter-spacing in em, the unit the kit states its display rule in: px divides by the size the block declares and rem
+// by the root size, a bare 0 or `normal` is zero tracking, and anything the rule cannot resolve (var(), calc(), a
+// percentage) returns null so the rule skips it rather than guessing at the rendered value.
+const trackingEm = (v, size) => {
+  const s = String(v ?? '').trim().replace(/\s*!\s*important$/i, '').trim().toLowerCase();
+  if (s === 'normal' || s === '0') return 0;
+  const m = s.match(/^(-?[\d.]+)(em|rem|px)$/);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  if (m[2] === 'em') return n;
+  return m[2] === 'rem' ? (n * 16) / size : n / size;
+};
 export const RULES = [
   { id: 'bounce-easing', sev: 'WARN', threshold: 'cubic-bezier y outside -0.2..1.2, or a declaration whose animation or transition is named bounce, elastic, wobble, jello or rubber; the finding prints the curve in one canonical spelling so an acceptance can name it (A695)',
     check: ({ css, blocks }) => { const o = []; const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
@@ -521,6 +550,78 @@ export const RULES = [
   { id: 'tight-line-height', sev: 'WARN', threshold: 'unitless line-height under 1.2 on reading text; h1-h4 and display/headline/hero/title classes are headlines and exempt',
     // .mo-wh-* is the word-highlight display moment (display face at h2 size), not reading text
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
+  { id: 'display-tracking', sev: 'WARN', threshold: 'zero or positive letter-spacing on a monumental display line: an h1 or h2, or any element carrying a display class - display, hero, headline or title as one of its words, so hero-title, heroTitle, hero-heading, display-lg, headline-xl and title-2 all count - at 40px or more. No declaration means normal, which is zero tracking, and a monumental headline left at default tracking is the case this rule exists for; the size is read from font-size or the font shorthand, whichever is written last. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. Tracking is read by selector member, so a list such as `h1,h2{letter-spacing:-.012em}` and a separate `h1{font-size:...}` are the same line. Negative tracking declared anywhere on the page is treated as possibly inherited by a display line with no declaration of its own, and the rule stays quiet: it reads declarations, not the document tree, and a false positive on a page that already renders tight costs more than a miss. An inherited zero or positive value on html, body, :root or `*` is reported, and the finding says where it came from. This rule reads declarations, not the computed style, so it fires only when a page declares no negative tracking anywhere; a display line that inherits tracking from an ancestor it cannot see is exempt. A true inheritance check needs the rendered computed letter-spacing, which is a browser check rather than a stylesheet read, and that is where it belongs if it is ever worth doing properly. Where a clamp() has an absolute length as its preferred value - clamp(32px,48px,64px) - the rendered size is that value, which is what the tiny-text floor reads; this rule keeps the smallest bound, a reading that errs toward silence on a shape this repo does not write. The size is read the way the tiny-text floor reads one - a clamp() held at its smallest bound, a min() at its smallest argument, a max() at its largest resolvable one, a var() at its fallback, a bare vw at the 320px narrowest viewport - so a display line is judged by the smallest size it can render at, and only a size with no resolution at all (em, a percentage, var() with no fallback) is skipped',
+    // The kit's type rule (docs/liquid-2027/reference/02-ai-skills/typography-premium) leaves one number in the
+    // stylesheet, and this reads it - including the number it leaves out: CSS's default letter-spacing is normal, which is
+    // zero, so a monumental headline that declares no tracking at all is the failure, not a page to skip. It is a WARN
+    // because a brand can set tracking on purpose - a wide-tracked all-caps display line is a real style - and because the
+    // rule cannot see the rendered size: a fluid size is unresolved and skipped, which is stated rather than papered over.
+    //
+    // The declaration is read the way a browser resolves it: the last block for a selector wins, and the size comes from
+    // font-size or the font shorthand (fontSizeOf), because `font:700 64px/1.05 Inter` is a normal way to set a headline.
+    // A bounded size is not a reason to skip the rule: the repo's own showcases set their monumental type in clamp(), and
+    // skipping it made the rule silent on exactly the lines it is for. lowerBoundPx is the reading the tiny-text floor
+    // already uses (A693), so a clamp() is held at its smallest bound and the question becomes whether the line can ever
+    // render under the floor.
+    check: ({ blocks }) => {
+      // Keyed by selector member, not by the block's selector string: `h1,h2{letter-spacing:-.012em}` and a separate
+      // `h1{font-size:clamp(...)}` are the same element, and keying on the whole string kept them from ever meeting, which
+      // is how eight of nine findings in the first real run were false positives (A721).
+      const bySel = new Map();
+      for (const b of blocks) for (const member of topSplit(b.sel, (ch) => ch === ',')) {
+        const rec = bySel.get(member) || { ls: null, size: null, raw: null };
+        const ls = decl(b.body, 'letter-spacing');
+        if (ls !== null) rec.ls = ls;
+        // The size is read the way the tiny-text floor reads one: a clamp() held at its smallest bound, a min() at its
+        // smallest argument, a max() at its largest resolvable one, a var() at its fallback, and a bare vw at the 320px
+        // narrowest viewport - the smallest rendering, so a line is only called monumental when it cannot render smaller.
+        const raw = fontSizeOf(b.body);
+        const size = raw === null ? null : (lowerBoundPx(raw) ?? vwPx(raw));
+        if (raw !== null) rec.raw = raw;
+        if (size !== null) rec.size = size;
+        bySel.set(member, rec);
+      }
+      // Tracking is inherited, and the inherited value is a computed length: `body{letter-spacing:-0.03em}` at 16px hands
+      // the h1 -0.48px, which at 64px is still negative. A page that sets its tracking once on html, body, :root or `*`
+      // and lets headings inherit is ordinary CSS, so a display line with no declaration of its own is judged by what it
+      // inherits before it is judged by the default (A720).
+      let inherited = null;
+      // Any negative tracking on a selector that is not this line is treated as possibly inherited: a wrapper such as
+      // `main{letter-spacing:-.03em}` hands it to the h1 inside, and this rule reads declarations, not the document tree.
+      // A WARN that costs a false positive is worse than one that misses, so the rule stays quiet rather than sending
+      // anyone to edit a page that already renders tight (A721).
+      let negativeSomewhere = false;
+      for (const [sel, rec] of bySel) {
+        if (rec.ls === null) continue;
+        const base = rec.size ?? 16;
+        const em = trackingEm(rec.ls, base);
+        if (em === null) continue;
+        if (em < 0) negativeSomewhere = true;
+        if (subjectLocks(sel)) inherited = { value: String(rec.ls).trim(), sel, px: em * base };
+      }
+      const o = [];
+      for (const [sel, rec] of bySel) {
+        if (rec.size === null || rec.size < 40) continue;
+        if (!isDisplayLine(sel)) continue;
+        // The value judged is the one the line renders at: its own declaration, or the inherited length read at this
+        // line's size, or zero. An inherited negative value is the page's tracking and the line renders tight, so there is
+        // nothing to report; an inherited zero or positive value is reported and the finding names where it came from.
+        if (rec.ls === null && negativeSomewhere) continue;
+        const own = rec.ls === null ? null : trackingEm(rec.ls, rec.size);
+        // A declared value the rule cannot resolve (var(), calc(), a percentage) is skipped, not read as zero: it is a
+        // declaration, so the default does not apply, and guessing its value would invent a finding.
+        if (rec.ls !== null && own === null) continue;
+        const em = own !== null ? own : inherited ? inherited.px / rec.size : 0;
+        if (em === null || em < 0) continue;
+        const bounded = /^(?:clamp|min|max)\(/i.test(String(rec.raw ?? '').trim());
+        const sizeText = `${Math.round(rec.size * 10) / 10}px${bounded ? ' (its smallest bound)' : ''}`;
+        const source = rec.ls !== null ? `letter-spacing ${String(rec.ls).trim()}`
+          : inherited ? `tracking inherited from ${inherited.sel} (${inherited.value}), which is not negative`
+          : 'no letter-spacing, and none inherited';
+        o.push({ detail: `"${sel}": ${source}; a display line at ${sizeText} wants negative tracking, about -0.03em to -0.045em, or the headline reads as a title typed into a form` });
+      }
+      return o;
+    } },
   { id: 'autoplay-media', sev: 'FAIL', threshold: '<audio autoplay>, or <video autoplay> without muted',
     check: ({ html }) => { const o = []; if (/<audio\b[^>]*\bautoplay\b/i.test(html)) o.push({ detail: 'audio that autoplays' }); for (const m of html.matchAll(/<video\b[^>]*>/gi)) if (/\bautoplay\b/i.test(m[0]) && !/\bmuted\b/i.test(m[0])) o.push({ detail: 'video that autoplays with sound' }); return o; } },
   { id: 'touch-action-none', sev: 'FAIL', threshold: 'touch-action:none that locks the whole page: the declaration lands on html, body, `*` or `:root` (which is the html element), read from the subject of the selector - its last compound with classes, attributes and pseudo-classes stripped, so `body.dark`, `html[data-app]`, `body:where(.game)`, `body>*` and `html *` lock with the plain spellings, a selector list locks when any member does, and the same declaration inline on the <html> or <body> tag locks too. A scoped surface passes, because its subject is a real element other than html or body: `canvas`, `.stage`, `#map`, `body canvas` and `body>canvas` are all silent, and a pseudo-element such as `*::before` is a generated box, not a panning surface, so it is left alone. A page that IS the surface - a full-viewport canvas game that does its own panning - records `touch-action-none accepted: html, body - <reason>` in its SPEC.md and is believed, because a FAIL rule with no escape fails compliant work',

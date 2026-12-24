@@ -488,8 +488,52 @@ test('touch-action-none judges the subject of the selector, and a stated accepta
   assert.equal(page('html,body{touch-action:none}').status, 1, 'and without the line it fails again');
 });
 
-test('the rule table has 43 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 43);
+// display-tracking reads the one number the kit's type rule leaves in the stylesheet - including the number it leaves
+// out, because CSS's default letter-spacing is normal, which is zero tracking, and a monumental headline at default
+// tracking is the case the rule exists for. The size comes from font-size or the font shorthand, and a display class
+// counts at any heading level and in the shapes people write it: hero-title, heroTitle, display-lg, headline-xl, title-2.
+test('display-tracking warns on a monumental display line with zero or positive tracking', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-track-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><h1>Big type</h1><h2>Sub</h2><h3 class="display">Third</h3>`); return run(d); };
+  const warns = ['h1{font-size:64px;letter-spacing:0.02em}', 'h1{font-size:64px;letter-spacing:0}', 'h1{font-size:64px;letter-spacing:normal}', 'h1{font-size:64px;letter-spacing:2px}',
+    // no declaration at all is zero tracking, which is the failure the rule is for
+    'h1{font-size:64px}', 'h1{font-size:64px;color:#1b1a17}',
+    // the font shorthand carries the size (C365 in a new place)
+    'h1{font:700 64px/1.05 Inter;letter-spacing:0}', 'h1{font:700 64px/1.05 Inter}', 'h1{font:italic 64pt serif}',
+    '.hero h1{font-size:72px;letter-spacing:.04em}', '.display{font-size:56px;letter-spacing:.1em}', '.headline{font-size:48px;letter-spacing:1px}', 'h2{font-size:40px;letter-spacing:.02em}',
+    'h1{font-size:64px}h1{letter-spacing:.02em}',
+    // a bounded size is judged at its smallest bound, the way the tiny-text floor reads one
+    // tracking inherited from the page counts: a negative value is the page tracking and is believed, anything else is reported as inherited
+    'body{letter-spacing:.02em}h1{font-size:64px}',
+    'h1,h2{letter-spacing:.02em}h1{font-size:64px}',
+    'h1,h2{font-size:64px}h1{letter-spacing:.02em}',
+    'body{letter-spacing:-0.03em}h1{font-size:64px;letter-spacing:.02em}',
+    'h1{font:700 clamp(56px,6vw,96px)/.95 Inter}', 'h1{font-size:clamp(56px,6vw,96px)}', 'h1{font-size:clamp(40px,8vw,120px);letter-spacing:.02em}', 'h1{font-size:max(48px,5vw)}',
+    // the display-class shapes: a suffix, a camelCase word, a number suffix, and a heading below h2
+    '.hero-title{font-size:64px}', '.heroTitle{font-size:64px}', '.hero-heading{font-size:56px}', '.display-lg{font-size:56px}', '.headline-xl{font-size:52px}', '.title-2{font-size:44px}', 'h3.display{font-size:64px}', 'h4.hero{font-size:64px}'];
+  for (const css of warns) {
+    const r = page(css);
+    assert.match(r.stdout, /WARN display-tracking:/, css + ': ' + r.stdout);
+    assert.equal(r.status, 0, 'a WARN does not block: ' + css);
+  }
+  const silent = ['h1{font-size:64px;letter-spacing:-0.035em}', 'h1{font-size:64px;letter-spacing:-2px}', 'h1{font:700 64px/1.05 Inter;letter-spacing:-.04em}',
+    'h1{font-size:38px;letter-spacing:.02em}', 'p{font-size:64px;letter-spacing:.02em}', 'h3{font-size:64px}',
+    'h1,h2{letter-spacing:-.012em}h1{font-size:64px}', 'h1, h2{letter-spacing:-.012em}h2{font-size:52px}', 'main{letter-spacing:-.03em}h1{font-size:64px}', 'body{letter-spacing:-0.03em}h1{font-size:64px}', 'html{letter-spacing:-.02em}h1{font-size:64px}', '*{letter-spacing:-.01em}h1{font-size:64px}', 'h1{font-size:clamp(24px,3vw,40px)}', 'h1{font-size:clamp(56px,6vw,96px);letter-spacing:-.04em}', 'h1{font-size:6vw}', 'h1{font-size:64px;letter-spacing:var(--ls)}', 'h1{font-size:2em;letter-spacing:.02em}', '.titleship{font-size:64px}'];
+  for (const css of silent) assert.doesNotMatch(page(css).stdout, /display-tracking:/, `not a monumental line at zero or positive tracking: ${css}`);
+  // The member-keying proof (A721): a size carried by a list and a positive tracking on one member. With member keying
+  // both lines are judged - h1 for its positive tracking, h2 for having none - so there are two findings; keyed by the
+  // raw string "h1,h2", h2's size is never found and there is one. Counting, not just matching, is what separates them.
+  const findings = (css) => {
+    writeFileSync(join(d, 'index.html'), `<style>${css}</style><h1>Big type</h1><h2>Sub</h2>`);
+    const r = spawnSync(process.execPath, [SC, d, '--json'], { encoding: 'utf8' });
+    return JSON.parse(r.stdout).results.filter((x) => x.rule === 'display-tracking').map((x) => (x.detail.match(/^"([^"]+)"/) || [])[1]);
+  };
+  assert.deepEqual(findings('h1,h2{font-size:64px}h1{letter-spacing:.02em}').sort(), ['h1', 'h2'], 'a list carries the size for every member');
+  assert.deepEqual(findings('h1{font-size:64px}h1,h2{letter-spacing:.02em}').sort(), ['h1'], 'and a positive declaration in a list reaches every member: h2 has no size, so it is not judged');
+});
+
+test('the rule table has 44 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 44);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -504,7 +548,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 43);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 44);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {
