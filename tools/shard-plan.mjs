@@ -141,6 +141,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/smoke.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/taste-assets.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/temp-clean.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/test-strict.test.mjs': 'spawns node --test on temp fixtures to prove the skip rule bites (added 2026-12-24); it launches no browser',
   'tests/tier-colour.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/typecheck-ratchet.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/typography-consistency.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',

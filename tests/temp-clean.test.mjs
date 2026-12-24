@@ -156,6 +156,10 @@ test('the preload is wired into both ways the suite is run', () => {
   assert.match(pkg.scripts.test, /--import \.\/tests\/_tmp-clean\.mjs/, 'npm test must load the preload');
   const gate = readFileSync(join(ROOT, 'tools/repo-gate.mjs'), 'utf8');
   assert.match(gate, /_tmp-clean\.mjs/, 'the gate runs shards itself, so it needs the preload too');
+  // CI runs the suite through tools/test-strict.mjs so a skip fails the job (R-06); the preload still reaches CI because
+  // that wrapper runs `npm test` itself, which is asserted here rather than assumed.
   const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-  assert.match(ci, /npm test/, 'CI runs npm test, which is where the preload reaches CI');
+  assert.match(ci, /node tools\/test-strict\.mjs/, 'CI runs the strict wrapper');
+  const strict = readFileSync(join(ROOT, 'tools', 'test-strict.mjs'), 'utf8');
+  assert.match(strict, /\['npm', 'test'\]/, 'the wrapper runs npm test, which is where the preload reaches CI');
 });
