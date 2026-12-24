@@ -520,6 +520,16 @@ test('display-tracking warns on a monumental display line with zero or positive 
     'h1{font-size:38px;letter-spacing:.02em}', 'p{font-size:64px;letter-spacing:.02em}', 'h3{font-size:64px}',
     'h1,h2{letter-spacing:-.012em}h1{font-size:64px}', 'h1, h2{letter-spacing:-.012em}h2{font-size:52px}', 'main{letter-spacing:-.03em}h1{font-size:64px}', 'body{letter-spacing:-0.03em}h1{font-size:64px}', 'html{letter-spacing:-.02em}h1{font-size:64px}', '*{letter-spacing:-.01em}h1{font-size:64px}', 'h1{font-size:clamp(24px,3vw,40px)}', 'h1{font-size:clamp(56px,6vw,96px);letter-spacing:-.04em}', 'h1{font-size:6vw}', 'h1{font-size:64px;letter-spacing:var(--ls)}', 'h1{font-size:2em;letter-spacing:.02em}', '.titleship{font-size:64px}'];
   for (const css of silent) assert.doesNotMatch(page(css).stdout, /display-tracking:/, `not a monumental line at zero or positive tracking: ${css}`);
+  // The member-keying proof (A721): a size carried by a list and a positive tracking on one member. With member keying
+  // both lines are judged - h1 for its positive tracking, h2 for having none - so there are two findings; keyed by the
+  // raw string "h1,h2", h2's size is never found and there is one. Counting, not just matching, is what separates them.
+  const findings = (css) => {
+    writeFileSync(join(d, 'index.html'), `<style>${css}</style><h1>Big type</h1><h2>Sub</h2>`);
+    const r = spawnSync(process.execPath, [SC, d, '--json'], { encoding: 'utf8' });
+    return JSON.parse(r.stdout).results.filter((x) => x.rule === 'display-tracking').map((x) => (x.detail.match(/^"([^"]+)"/) || [])[1]);
+  };
+  assert.deepEqual(findings('h1,h2{font-size:64px}h1{letter-spacing:.02em}').sort(), ['h1', 'h2'], 'a list carries the size for every member');
+  assert.deepEqual(findings('h1{font-size:64px}h1,h2{letter-spacing:.02em}').sort(), ['h1'], 'and a positive declaration in a list reaches every member: h2 has no size, so it is not judged');
 });
 
 test('the rule table has 44 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
