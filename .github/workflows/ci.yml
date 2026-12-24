@@ -58,7 +58,10 @@ jobs:
       - name: Install Pillow (contact-sheet tests)
         run: pip install pillow
       - name: Smoke + regression tests (structure, guidance CLI, components, router modes, collision checks)
-        run: npm test
+        # A skipped test is an unmeasured check: `node --test` exits 0 with skips, so the suite runs through
+        # tools/test-strict.mjs, which fails on a skip and prints what did not run (R-06). The repo gate has always
+        # failed a shard on `skipped !== 0`; this is the same rule where CI actually runs the suite.
+        run: node tools/test-strict.mjs
         env:
           DISABLE_TELEMETRY: "1"
       - name: Legacy-scan the component library
