@@ -2,7 +2,7 @@
 // ship-gate.mjs: the one command that decides whether a site folder may be called done. It runs the repo's own checkers
 // and fails on anything that did not pass, including a checker that crashed, was missing or was not run.
 //   node tools/ship-gate.mjs <site-folder> --tier normal|advanced|premium [--type local-business] [--3d --video --configurator]
-//                           [--static-only] [--deep] [--json out.json]
+//                           [--static-only] [--deep] [--deep-timeout seconds] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
 // copy-lint, tier-check, slop-check, gpu-check, web-security check, a11y-check, qa-harness, parity-check (browser),
 // harden-check, budget-check (browser, served page), label-floor; --deep records the rendered-eye sweep without judging it.
@@ -187,9 +187,12 @@ run('harden-check', 'skills/pre-launch-checks/scripts/harden-check.mjs', [dir]);
 let deep = null;
 {
   const rel = 'skills/taste-skill/scripts/consistency.mjs';
-  const script = path.join(ROOT, rel);
+  // SHIP_GATE_DEEP_SCRIPT points the sweep at another script: it is how the test proves a wedged sweep is killed and
+  // recorded, without waiting on a real browser sweep.
+  const script = process.env.SHIP_GATE_DEEP_SCRIPT || path.join(ROOT, rel);
   const outDir = path.join(dir, '.build', 'deep-consistency');
   const cmd = `node ${rel} <served url> --quick --json --out .build/deep-consistency --profile .build/chrome-consistency`;
+  const deepTimeout = Number(opt('--deep-timeout') || 180) * 1000;
   if (!a.includes('--deep')) deep = { status: 'NOTRUN', reason: 'not asked for; pass --deep to record the sweep', command: cmd };
   else if (a.includes('--static-only')) deep = { status: 'NOTRUN', reason: '--static-only, and this checker needs a browser', command: cmd };
   else if (!fs.existsSync(script)) deep = { status: 'ERROR', reason: 'checker missing: ' + rel, command: cmd };
@@ -198,19 +201,20 @@ let deep = null;
     try { const { serveDir } = await import(path.join(ROOT, 'skills/qa-harness/lib/server.mjs')); srv = await serveDir(dir, { fallbackRoot: ROOT }); }
     catch (e) { deep = { status: 'NOTRUN', reason: `could not serve ${site}: ${String(e.message).split('\n')[0].slice(0, 90)}`, command: cmd }; }
     if (srv) {
-      const { spawn } = await import('node:child_process');
-      const out = await new Promise((done) => {
-        const c = spawn(process.execPath, [script, srv.url, '--quick', '--json', '--out', outDir, '--profile', path.join(dir, '.build', 'chrome-consistency')], { env: process.env });
-        let so = '', se = '';
-        c.stdout.on('data', (d) => (so += d)); c.stderr.on('data', (d) => (se += d));
-        c.on('close', (code) => done({ code, so, se }));
-        c.on('error', (e) => done({ code: -1, so: '', se: String(e.message) }));
-      });
+      const { runWithTimeout } = await import('./run-with-timeout.mjs');
+      const out = await runWithTimeout(process.execPath, [script, srv.url, '--quick', '--json', '--out', outDir, '--profile', path.join(dir, '.build', 'chrome-consistency')], { timeoutMs: deepTimeout });
       await srv.close();
-      const lines = ((out.so || '') + '\n' + (out.se || '')).split('\n').map((l) => l.trim()).filter(Boolean);
+      const lines = ((out.stdout || '') + '\n' + (out.stderr || '')).split('\n').map((l) => l.trim()).filter(Boolean);
       const findings = lines.filter((l) => /^(FAIL|WARN)\b/.test(l)).slice(0, 50);
-      deep = { status: out.code === 0 ? 'RECORDED' : 'RECORDED-WITH-FINDINGS', exit: out.code, findings, tail: lines.slice(-5), out: path.relative(ROOT, outDir), command: cmd, note: 'recorded, never part of the verdict' };
-      console.log(`INFO    deep-consistency  ${findings.length} FAIL/WARN line(s) recorded in .build/gate-report.json (exit ${out.code}; never part of the verdict)`);
+      if (out.timedOut) {
+        // A wedged sweep is recorded, not waited on: the gate would otherwise hang with no output at all, which is the
+        // state a reviewer cannot read (A738).
+        deep = { status: 'RECORDED-TIMEOUT', timeoutSeconds: deepTimeout / 1000, findings, tail: lines.slice(-5), out: path.relative(ROOT, outDir), command: cmd, note: 'killed at the timeout, recorded, never part of the verdict' };
+        console.log(`INFO    deep-consistency  killed after ${deepTimeout / 1000}s with no verdict; recorded as RECORDED-TIMEOUT in .build/gate-report.json (never part of the verdict)`);
+      } else {
+        deep = { status: out.code === 0 ? 'RECORDED' : 'RECORDED-WITH-FINDINGS', exit: out.code, findings, tail: lines.slice(-5), out: path.relative(ROOT, outDir), command: cmd, note: 'recorded, never part of the verdict' };
+        console.log(`INFO    deep-consistency  ${findings.length} FAIL/WARN line(s) recorded in .build/gate-report.json (exit ${out.code}; never part of the verdict)`);
+      }
     }
   }
 }
