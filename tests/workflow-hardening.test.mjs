@@ -21,8 +21,9 @@ test('R-231: the token is read-only at the top of the workflow', () => {
   assert.match(WF, /^permissions:\n {2}contents: read$/m, 'permissions: contents: read, so no job carries a write token it never uses');
 });
 
-test('R-231: one run per ref, and a new push cancels the superseded one', () => {
-  assert.match(WF, /^concurrency:\n {2}group: .*\n {2}cancel-in-progress: true$/m);
+test('R-231: one run per ref cancels a superseded branch, and never cancels a run on main', () => {
+  assert.match(WF, /^concurrency:\n {2}group: .*\n {2}cancel-in-progress: \$\{\{ github\.ref != 'refs\/heads\/main' \}\}$/m,
+    'a cancelled run leaves a commit with no verdict, and every commit on main is meant to have one');
 });
 
 test('R-231: every job is bounded, and the full suite gets the longer bound', () => {

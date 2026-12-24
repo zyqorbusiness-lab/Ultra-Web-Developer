@@ -7,9 +7,11 @@ on:
 permissions:
   contents: read
 # One run per ref: a second push cancels the first, so a branch cannot queue three superseded gates behind each other.
+# Never on main: a cancelled run leaves a commit with no verdict, and every commit on main is meant to have one - the
+# superseded-branch case is what this is for, not the landing history.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   test:
     runs-on: ubuntu-latest
