@@ -26,11 +26,23 @@ jobs:
         # ratchet (tsconfig.skills.json): a file joins the checked list only once it is clean, and tests/typecheck-ratchet
         # holds both ends of the list.
         run: npm run typecheck
-      - name: CHANGELOG claim check
+      - name: CHANGELOG claim check (push range)
         # The pushed range, not the last commit: a change split across two commits is claimed by one bullet, and the
         # check has to see both. github.event.before is all zeros on a new branch and on a force push; there the tool
         # widens to the merge base with the default branch rather than examining one commit (C327, R-57).
+        if: github.event_name == 'push'
         run: node tools/changelog-claim.mjs --range "${{ github.event.before }}..${{ github.event.after || github.sha }}"
+      - name: CHANGELOG claim check (merge range)
+        # The range that lands, not the range that was pushed: a pull request whose first commit adds a file and whose
+        # last commit reverts it is honest at every push and red at the merge, because the merged range nets the file out
+        # and the bullets that named it no longer have a change to point at (A723, the A720/A721 pair on the counts line
+        # in skills/taste-skill/UPSTREAM-ASSETS.md). On a pull request the range that lands is the merge base with the
+        # base branch to HEAD, so that is what gets checked here.
+        if: github.event_name == 'pull_request'
+        run: |
+          set -e
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          node tools/changelog-claim.mjs --range "origin/${{ github.base_ref }}..HEAD"
       - name: Install qa-harness browser (for the collision regression tests)
         working-directory: skills/qa-harness
         run: |
