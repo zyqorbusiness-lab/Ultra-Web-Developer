@@ -161,15 +161,17 @@ test('qa-harness engine truth: package, lockfile, root, CI and README agree on N
   assert.ok(!/Node 18/.test(read('skills/qa-harness/README.md')), 'README still promises Node 18');
 });
 
-test('cross-platform CI smoke is recorded as owner action until workflows are writable', () => {
-  // The connected integration cannot write .github/workflows (403, R-231),
-  // so this pins the honest record instead of claiming a CI job that is
-  // not in the workflow. When the owner applies the patch, replace this
-  // with assertions on the workflow itself.
+test('the cross-platform CI smoke is in the workflow, not in a register entry', () => {
+  // R-231 used to be recorded as owner action because the connected integration could not write .github/workflows (403).
+  // The owner approved the hardening and it landed, so the record is the workflow itself now: this asserts the job is
+  // there and that the entry no longer claims it is waiting on someone.
+  const wf = read('.github/workflows/ci.yml');
+  assert.match(wf, /cross-platform:/);
+  assert.match(wf, /os: \[windows-latest, macos-latest\]/);
   const register = read('docs/ISSUE-REGISTER.md');
   assert.match(register, /R-231/);
-  assert.match(register, /windows-latest/);
-  assert.match(register, /REQUIRES OWNER ACTION/);
+  assert.match(register, /Status: FIXED \(24 Dec 2026\)/);
+  assert.ok(!/R-231[\s\S]{0,2000}Status: REQUIRES OWNER ACTION/.test(register), 'the entry no longer says the hardening is waiting on the owner');
 });
 
 test('isMainModule: spaces, encoded names and Windows drive letters match', () => {
