@@ -2,9 +2,18 @@ name: ci
 on:
   push:
   pull_request:
+# Least privilege: every job here reads the repository and nothing else. A default token can write to the repo, and a
+# workflow that never needs that should not carry it (R-231).
+permissions:
+  contents: read
+# One run per ref: a second push cancels the first, so a branch cannot queue three superseded gates behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,8 +58,10 @@ jobs:
           node tools/changelog-claim.mjs --range "origin/${{ github.base_ref }}..HEAD"
       - name: Install qa-harness browser (for the collision regression tests)
         working-directory: skills/qa-harness
+        # `npm ci`, not `npm install`: the lockfile is committed, and an install that silently rewrites it is the one
+        # place CI could disagree with what is in the repository (R-231).
         run: |
-          npm install
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Dependency audit (high and above)
         # Blocking because both trees are clean today: qa-harness and the React example each report 0 vulnerabilities at
@@ -81,3 +92,27 @@ jobs:
           node tools/ship-gate.mjs showcase/humdinger --tier advanced || failed=1
           node tools/ship-gate.mjs showcase/neel --tier normal || failed=1
           exit "$failed"
+  # The repository is developed on Linux and the site is read on phones and laptops; nothing here ran on the two other
+  # desktop systems, so a path or a shell assumption could ship untested (R-231). This job is deliberately small - the
+  # structure check, the type check and the smoke test - because its question is "does the tooling run on this OS at
+  # all", not "is the whole suite green here".
+  cross-platform:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dev tooling
+        run: npm ci --no-audit --no-fund
+      - name: Validate repo structure
+        run: node tools/validate.mjs
+      - name: Type check
+        run: npm run typecheck
+      - name: Smoke test
+        run: node --test tests/smoke.test.mjs
