@@ -30,7 +30,11 @@ jobs:
         # The pushed range, not the last commit: a change split across two commits is claimed by one bullet, and the
         # check has to see both. github.event.before is all zeros on a new branch and on a force push; there the tool
         # widens to the merge base with the default branch rather than examining one commit (C327, R-57).
-        if: github.event_name == 'push'
+        # Gated to main as well as to push: on a feature branch the push range of a merge commit is previous-tip..merge,
+        # and every file a bullet names was already in the parent, so the check called a true bullet a lie - the A734
+        # merge on repair/r06-strict-suite failed on exactly that. What lands is decided by the merge-range step below on
+        # a pull request, and a push to main still runs this one, so nothing loses coverage (A736).
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node tools/changelog-claim.mjs --range "${{ github.event.before }}..${{ github.event.after || github.sha }}"
       - name: CHANGELOG claim check (merge range)
         # The range that lands, not the range that was pushed: a pull request whose first commit adds a file and whose

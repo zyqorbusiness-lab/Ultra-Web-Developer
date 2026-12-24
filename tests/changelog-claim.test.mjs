@@ -572,6 +572,10 @@ test('ci.yml runs the claim check over the push range and over the merge range',
   const push = wf.split('- name: CHANGELOG claim check (push range)')[1]?.split('- name: ')[0] || '';
   const pr = wf.split('- name: CHANGELOG claim check (merge range)')[1]?.split('- name: ')[0] || '';
   assert.match(push, /if: github\.event_name == 'push'/, 'the push step is gated on push');
+  // A merge commit on a feature branch makes the push range previous-tip..merge, where every file a bullet names was
+  // already in the parent, so the check called a true bullet a lie (A736). It runs on main, where a push range is the
+  // commits that actually landed; a pull request is judged by the merge-range step below.
+  assert.match(push, /github\.ref == 'refs\/heads\/main'/, 'and gated to main, because a feature-branch merge commit is not a claim');
   assert.match(push, /--range "\$\{\{ github\.event\.before \}\}\.\./, 'and judges the pushed range');
   assert.match(pr, /if: github\.event_name == 'pull_request'/, 'the merge step is gated on pull_request');
   assert.match(pr, /origin\/\$\{\{ github\.base_ref \}\}\.\.HEAD/, 'and judges the merge base to HEAD');
