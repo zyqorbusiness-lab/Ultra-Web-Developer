@@ -81,6 +81,6 @@ test('R-04: a build with no classification gets a named WARN, never a FAIL', () 
   const out = check('# Build\n\nNo classification here.\n', { file: 'showcase/humdinger/REFERENCE-CLASSIFICATION.md' });
   assert.deepEqual(out.fails, [], 'the two showcases that shipped before the rule are not reddened');
   assert.equal(out.warns.length, 1);
-  assert.match(out.warns[0], /no reference classification found/);
+  assert.match(out.warns[0], /no classification found/);
   assert.match(out.warns[0], /humdinger/);
 });

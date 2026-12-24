@@ -73,7 +73,7 @@ export function check(doc, { file = FILENAME } = {}) {
   const warns = [];
   const section = sectionOf(doc);
   if (section === null) {
-    warns.push(`no reference classification found: looked for a "## Reference classification" section in ${file}`);
+    warns.push(`no classification found: looked for a "## Reference classification" section in ${file}`);
     return { fails, warns, rows: [], references: [] };
   }
   const rows = rowsOf(section);
@@ -108,7 +108,7 @@ export function declaredReferences(md) {
 export function checkPath(target) {
   const file = statSync(target).isDirectory() ? join(target, FILENAME) : target;
   if (!existsSync(file)) {
-    return { fails: [], warns: [`no reference classification found: looked for ${file}`], rows: [], references: [], file };
+    return { fails: [], warns: [`no classification found: looked for ${file}`], rows: [], references: [], file };
   }
   return { ...check(readFileSync(file, 'utf8'), { file }), file };
 }
@@ -118,8 +118,11 @@ if (isMainModule(import.meta.url)) {
   if (!target) { console.error('usage: node tools/reference-classification.mjs <site-folder | file.md>'); process.exit(1); }
   const out = checkPath(target);
   if (process.argv.includes('--json')) { console.log(JSON.stringify(out, null, 2)); process.exit(out.fails.length ? 1 : 0); }
-  for (const w of out.warns) console.log(`[WARN] ${w}`);
   for (const f of out.fails) console.log(`[FAIL] ${f}`);
-  if (!out.fails.length) console.log(`reference-classification: PASS (${out.rows.length} row(s), ${out.references.length} reference(s))${out.warns.length ? ', warning named above' : ''}`);
+  // The gate keeps only the last line of a passing checker, so the warning and the path it looked for have to be in
+  // that line: "PASS ... warning named above" printed nothing above it once ship-gate had taken its slice (R-04).
+  if (out.fails.length) console.log(`reference-classification: FAIL ${out.fails.length}`);
+  else if (out.warns.length) console.log(`reference-classification: WARN: ${out.warns.join('; ')}`);
+  else console.log(`reference-classification: PASS ${out.rows.length} row(s), ${out.references.length} reference(s)`);
   process.exit(out.fails.length ? 1 : 0);
 }
