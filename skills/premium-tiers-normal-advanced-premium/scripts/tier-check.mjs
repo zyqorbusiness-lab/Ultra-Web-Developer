@@ -98,7 +98,7 @@ flag(/lucide/i.test(all), 'Lucide icons (avoid list: docs/avoid-list.md)');
 // `font-family: Inter`, and reading only the longhand let it through.
 flag(/(?:font-family|font)\s*:[^;}]*\b(?:Inter|Geist|Space Grotesk)\b(?! Tight)/i.test(all), 'Inter / Geist / Space Grotesk (avoid list: docs/avoid-list.md): this font is named somewhere in the stylesheet, including in rules nothing uses - an occurrence rule, not a statement about what the page renders');
 flag(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(visible), 'emoji in visible text (avoid list: docs/avoid-list.md; use SVG icons)');
-flag(/\u2014/.test(visible), 'em dash in visible copy (avoid list: docs/avoid-list.md)');
+// The em dash rule is not repeated here: taste-skill copy-lint owns it (copy-em-dash, FAIL) and reads headings too (R-09).
 flag(/lorem ipsum/i.test(visible), 'lorem ipsum');
 flag(/trusted by|\b\d(?:\.\d)?\s*\/\s*5\b|★|\+\d{2,}%/i.test(visible), 'proof claim (trusted by / star rating / +NN%): only real, permitted proof');
 flag(/hover:scale-105|:hover[^{]*\{[^}]*scale\(1\.0[5-9]\)/i.test(all), 'card bounce on hover (scale 1.05+): keep the frame still, move the image');

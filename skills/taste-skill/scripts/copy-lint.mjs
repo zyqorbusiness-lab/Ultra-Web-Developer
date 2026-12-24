@@ -379,8 +379,10 @@ function lintRead(R, isHtml) {
   if (proofy.length) add('WARN', 'copy-proof-figure', proofy, `${proofy.length} proof figure${proofy.length > 1 ? 's' : ''} ("3x faster", "10,000+ teams", "98% satisfied")`, 'keep a figure only when the brief gives it, with its unit and in a sentence; never round, never invented');
 
   // ---- punctuation
-  const emd = (prose.match(/—/g) || []).length;
-  if (emd > 0) add('FAIL', 'copy-em-dash', emd, `${emd} em dash${emd > 1 ? 'es' : ''} in the body (house rule: none)`, 'use a comma, a colon, parentheses or a full stop where each is natural');
+  // This is the only implementation of the house rule (R-09). It reads every block, not the >=5-word prose window, because
+  // a two-word heading carries an em dash too and the tier gate that used to flag it as well no longer does: one rule, one owner.
+  const emd = (text.match(/—/g) || []).length;
+  if (emd > 0) add('FAIL', 'copy-em-dash', emd, `${emd} em dash${emd > 1 ? 'es' : ''} in the copy (house rule: none)`, 'use a comma, a colon, parentheses or a full stop where each is natural');
   const bang = [...body.filter((b) => b.includes('!') && /[a-z]/i.test(b))];
   if (bang.length) add(bang.length >= 2 ? 'FAIL' : 'WARN', 'copy-exclaim', bang, `${bang.length} line${bang.length > 1 ? 's' : ''} with an exclamation mark`, 'end on a full stop: copy.md bans exclamation marks');
 
