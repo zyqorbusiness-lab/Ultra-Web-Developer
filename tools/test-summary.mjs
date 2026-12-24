@@ -8,3 +8,11 @@ export function parseTestSummary(out) {
   const n = (k) => Number((out.match(new RegExp('^(?:#|ℹ) ' + k + ' (\\d+)', 'm')) || [])[1] ?? NaN);
   return { tests: n('tests'), pass: n('pass'), fail: n('fail'), skipped: n('skipped') };
 }
+
+// R-25: a shard can pass while saying it did not check something. The gate echoes one summary line per shard and only
+// repeats the child output on failure, skip or leftover, so a `# NOTRUN:` line from a passing test was dropped and a green
+// gate claimed work it had not done. This pulls those lines out so the gate can print them beside the shard line.
+export function parseNotRun(out) {
+  const lines = [...String(out || '').matchAll(/^#\s*NOTRUN:\s*(.+)$/gm)].map((m) => m[1].trim());
+  return [...new Set(lines)];
+}

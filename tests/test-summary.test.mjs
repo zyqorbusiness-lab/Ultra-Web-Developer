@@ -18,3 +18,23 @@ test('no summary is NaN, never zero', () => {
   const s = parseTestSummary('the process died before printing anything');
   assert.ok(Number.isNaN(s.tests) && Number.isNaN(s.fail) && Number.isNaN(s.skipped));
 });
+
+// R-25: a green shard that says it did not check something must reach the gate's own output.
+import { parseNotRun } from '../tools/test-summary.mjs';
+
+test("R-25: NOTRUN lines are pulled out of a shard's output, deduped, and nothing else is", () => {
+  const out = [
+    '# tests 5',
+    '# pass 5',
+    '# fail 0',
+    '# NOTRUN: remote previews not checked - https://example.invalid/a.webp: ENOTFOUND. Re-run: node --test tests/component-previews.test.mjs',
+    'ok 1 - something',
+    '# NOTRUN: remote previews not checked - https://example.invalid/a.webp: ENOTFOUND. Re-run: node --test tests/component-previews.test.mjs',
+  ].join('\n');
+  const lines = parseNotRun(out);
+  assert.equal(lines.length, 1, 'the same NOTRUN twice is one line');
+  assert.match(lines[0], /^remote previews not checked/);
+  assert.match(lines[0], /example\.invalid\/a\.webp/);
+  assert.deepEqual(parseNotRun(''), []);
+  assert.deepEqual(parseNotRun('# pass 5\n# fail 0'), [], 'a clean shard adds nothing');
+});
