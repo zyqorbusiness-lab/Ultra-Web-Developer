@@ -45,3 +45,12 @@ test('R-231: the smoke job runs on Windows and macOS, and stays small on purpose
   assert.match(cp, /node --test tests\/smoke\.test\.mjs/);
   assert.ok(!/npm test/.test(cp), 'the cross-platform job answers "does the tooling run here", not "is the suite green"');
 });
+
+test('R-231: a macOS infrastructure hang cannot redden the run, and Windows still can', () => {
+  const cp = job('cross-platform');
+  assert.match(cp, /continue-on-error: \$\{\{ matrix\.os == 'macos-latest' \}\}/,
+    'macOS is evidence, not a gate: the same commit hung there on one run and passed in 23s on another');
+  assert.ok(!/continue-on-error: (true|\$\{\{ *true *\}\})/.test(cp),
+    'continue-on-error must be pinned to the macOS leg, so a Windows failure still fails the job');
+  assert.match(cp, /timeout-minutes: 15/, 'a non-blocking leg still needs its bound, or a hang holds a runner');
+});
