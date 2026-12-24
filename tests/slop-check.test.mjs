@@ -502,6 +502,11 @@ test('display-tracking warns on a monumental display line with zero or positive 
     'h1{font:700 64px/1.05 Inter;letter-spacing:0}', 'h1{font:700 64px/1.05 Inter}', 'h1{font:italic 64pt serif}',
     '.hero h1{font-size:72px;letter-spacing:.04em}', '.display{font-size:56px;letter-spacing:.1em}', '.headline{font-size:48px;letter-spacing:1px}', 'h2{font-size:40px;letter-spacing:.02em}',
     'h1{font-size:64px}h1{letter-spacing:.02em}',
+    // a bounded size is judged at its smallest bound, the way the tiny-text floor reads one
+    // tracking inherited from the page counts: a negative value is the page tracking and is believed, anything else is reported as inherited
+    'body{letter-spacing:.02em}h1{font-size:64px}',
+    'body{letter-spacing:-0.03em}h1{font-size:64px;letter-spacing:.02em}',
+    'h1{font:700 clamp(56px,6vw,96px)/.95 Inter}', 'h1{font-size:clamp(56px,6vw,96px)}', 'h1{font-size:clamp(40px,8vw,120px);letter-spacing:.02em}', 'h1{font-size:max(48px,5vw)}',
     // the display-class shapes: a suffix, a camelCase word, a number suffix, and a heading below h2
     '.hero-title{font-size:64px}', '.heroTitle{font-size:64px}', '.hero-heading{font-size:56px}', '.display-lg{font-size:56px}', '.headline-xl{font-size:52px}', '.title-2{font-size:44px}', 'h3.display{font-size:64px}', 'h4.hero{font-size:64px}'];
   for (const css of warns) {
@@ -511,7 +516,7 @@ test('display-tracking warns on a monumental display line with zero or positive 
   }
   const silent = ['h1{font-size:64px;letter-spacing:-0.035em}', 'h1{font-size:64px;letter-spacing:-2px}', 'h1{font:700 64px/1.05 Inter;letter-spacing:-.04em}',
     'h1{font-size:38px;letter-spacing:.02em}', 'p{font-size:64px;letter-spacing:.02em}', 'h3{font-size:64px}',
-    'h1{font-size:clamp(40px,8vw,120px);letter-spacing:.02em}', 'h1{font-size:64px;letter-spacing:var(--ls)}', 'h1{font-size:2em;letter-spacing:.02em}', '.titleship{font-size:64px}'];
+    'body{letter-spacing:-0.03em}h1{font-size:64px}', 'html{letter-spacing:-.02em}h1{font-size:64px}', '*{letter-spacing:-.01em}h1{font-size:64px}', 'h1{font-size:clamp(24px,3vw,40px)}', 'h1{font-size:clamp(56px,6vw,96px);letter-spacing:-.04em}', 'h1{font-size:6vw}', 'h1{font-size:64px;letter-spacing:var(--ls)}', 'h1{font-size:2em;letter-spacing:.02em}', '.titleship{font-size:64px}'];
   for (const css of silent) assert.doesNotMatch(page(css).stdout, /display-tracking:/, `not a monumental line at zero or positive tracking: ${css}`);
 });
 

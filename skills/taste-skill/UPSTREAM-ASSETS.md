@@ -14,7 +14,7 @@ Sizes (9 Dec 2026): consistency.mjs 1,015,117 B / 11,485 lines; copy-lint.mjs 43
 
 `node skills/anti-ui-slop/scripts/slop-check.mjs skills/taste-skill/assets`. The counts below are computed from `slop-check --json` and kept honest by `tests/taste-assets.test.mjs`; runs before the 9 Dec dedupe fix were inflated, because a stylesheet linked by several pages was concatenated once per linking page.
 
-Current counts (computed by tests/taste-assets.test.mjs from slop-check --json): FAIL 0, warn 129; gradient-text 2, gray-on-color 1, grid-background 2, icon-tile 51, muddy-glass 7, placeholder-colors 4, pulsing-dot 14, radial-halo 2, three-equal-cards 23, tiny-text 23.
+Current counts (computed by tests/taste-assets.test.mjs from slop-check --json): FAIL 0, warn 131; display-tracking 2, gradient-text 2, gray-on-color 1, grid-background 2, icon-tile 51, muddy-glass 7, placeholder-colors 4, pulsing-dot 14, radial-halo 2, three-equal-cards 23, tiny-text 23.
 
 Why the tiny-text count is 28: these assets are a component reference, not a shipped page. The 10 to 11.5px labels the rule warns about are deliberate micro-typography set in the `font` shorthand, on chart axes and scales (`.cx-chart__axis`, `.cx-bars__axis`, `.cx-map__scale`), keyboard hints (`.cx-kbd`), ids (`.mono-id`), diagram captions (`.dg-cap__s`) and tags (`.demo-tag`, `.cx-bars__tag`). The 12px label floor is the shipped-page rule and the ship gate's label-floor check enforces it on real sites; the assets are not exempt from the rule, they carry the small print a component library needs, and the finding stays a WARN.
 

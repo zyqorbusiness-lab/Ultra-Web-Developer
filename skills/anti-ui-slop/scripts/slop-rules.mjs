@@ -264,7 +264,9 @@ const fontShorthandSize = (v) => {
   if (!v) return null;
   const head = String(v).split('/')[0].trim();
   for (const t of head.split(/\s+/)) if (SIZE_TOKEN.test(t) || SIZE_WORD.test(t)) return t;
-  return null;
+  // A size written as a function is a size: `font:700 clamp(56px,6vw,96px)/.95 Inter` sets a monumental headline, and
+  // reading only literal lengths left the rule blind to exactly the shape the showcases use.
+  return head.split(/\s+/).find((t) => /^(?:clamp|min|max|calc|var)\(/i.test(t)) || null;
 };
 const all = (css, re) => [...css.matchAll(re)];
 const gradients = (css) => all(css, /(?:linear|radial|conic)-gradient\(([^;]*)/gi).map((m) => m[1]);
@@ -548,7 +550,7 @@ export const RULES = [
   { id: 'tight-line-height', sev: 'WARN', threshold: 'unitless line-height under 1.2 on reading text; h1-h4 and display/headline/hero/title classes are headlines and exempt',
     // .mo-wh-* is the word-highlight display moment (display face at h2 size), not reading text
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
-  { id: 'display-tracking', sev: 'WARN', threshold: 'zero or positive letter-spacing on a monumental display line: an h1 or h2, or any element carrying a display class - display, hero, headline or title as one of its words, so hero-title, heroTitle, hero-heading, display-lg, headline-xl and title-2 all count - at 40px or more. No declaration means normal, which is zero tracking, and a monumental headline left at default tracking is the case this rule exists for; the size is read from font-size or the font shorthand, whichever is written last. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. A value or a size the rule cannot resolve (var(), calc(), a percentage, clamp(), vw, em) is skipped rather than guessed',
+  { id: 'display-tracking', sev: 'WARN', threshold: 'zero or positive letter-spacing on a monumental display line: an h1 or h2, or any element carrying a display class - display, hero, headline or title as one of its words, so hero-title, heroTitle, hero-heading, display-lg, headline-xl and title-2 all count - at 40px or more. No declaration means normal, which is zero tracking, and a monumental headline left at default tracking is the case this rule exists for; the size is read from font-size or the font shorthand, whichever is written last. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. A negative tracking inherited from html, body, :root or `*` is the page tracking and is believed - a display line with no declaration of its own inherits it and passes - so only an inherited zero or positive value is reported, and the finding says where it came from. The size is read the way the tiny-text floor reads one - a clamp() held at its smallest bound, a min() at its smallest argument, a max() at its largest resolvable one, a var() at its fallback, a bare vw at the 320px narrowest viewport - so a display line is judged by the smallest size it can render at, and only a size with no resolution at all (em, a percentage, var() with no fallback) is skipped',
     // The kit's type rule (docs/liquid-2027/reference/02-ai-skills/typography-premium) leaves one number in the
     // stylesheet, and this reads it - including the number it leaves out: CSS's default letter-spacing is normal, which is
     // zero, so a monumental headline that declares no tracking at all is the failure, not a page to skip. It is a WARN
@@ -557,25 +559,56 @@ export const RULES = [
     //
     // The declaration is read the way a browser resolves it: the last block for a selector wins, and the size comes from
     // font-size or the font shorthand (fontSizeOf), because `font:700 64px/1.05 Inter` is a normal way to set a headline.
+    // A bounded size is not a reason to skip the rule: the repo's own showcases set their monumental type in clamp(), and
+    // skipping it made the rule silent on exactly the lines it is for. lowerBoundPx is the reading the tiny-text floor
+    // already uses (A693), so a clamp() is held at its smallest bound and the question becomes whether the line can ever
+    // render under the floor.
     check: ({ blocks }) => {
       const bySel = new Map();
       for (const b of blocks) {
-        const rec = bySel.get(b.sel) || { ls: null, size: null };
+        const rec = bySel.get(b.sel) || { ls: null, size: null, raw: null };
         const ls = decl(b.body, 'letter-spacing');
         if (ls !== null) rec.ls = ls;
-        const size = px(fontSizeOf(b.body));
+        // The size is read the way the tiny-text floor reads one: a clamp() held at its smallest bound, a min() at its
+        // smallest argument, a max() at its largest resolvable one, a var() at its fallback, and a bare vw at the 320px
+        // narrowest viewport - the smallest rendering, so a line is only called monumental when it cannot render smaller.
+        const raw = fontSizeOf(b.body);
+        const size = raw === null ? null : (lowerBoundPx(raw) ?? vwPx(raw));
+        if (raw !== null) rec.raw = raw;
         if (size !== null) rec.size = size;
         bySel.set(b.sel, rec);
+      }
+      // Tracking is inherited, and the inherited value is a computed length: `body{letter-spacing:-0.03em}` at 16px hands
+      // the h1 -0.48px, which at 64px is still negative. A page that sets its tracking once on html, body, :root or `*`
+      // and lets headings inherit is ordinary CSS, so a display line with no declaration of its own is judged by what it
+      // inherits before it is judged by the default (A720).
+      let inherited = null;
+      for (const [sel, rec] of bySel) {
+        if (rec.ls === null || !subjectLocks(sel)) continue;
+        const base = rec.size ?? 16;
+        const em = trackingEm(rec.ls, base);
+        if (em === null) continue;
+        inherited = { value: String(rec.ls).trim(), sel, px: em * base };
       }
       const o = [];
       for (const [sel, rec] of bySel) {
         if (rec.size === null || rec.size < 40) continue;
         if (!isDisplayLine(sel)) continue;
-        const em = trackingEm(rec.ls ?? '0', rec.size);
+        // The value judged is the one the line renders at: its own declaration, or the inherited length read at this
+        // line's size, or zero. An inherited negative value is the page's tracking and the line renders tight, so there is
+        // nothing to report; an inherited zero or positive value is reported and the finding names where it came from.
+        const own = rec.ls === null ? null : trackingEm(rec.ls, rec.size);
+        // A declared value the rule cannot resolve (var(), calc(), a percentage) is skipped, not read as zero: it is a
+        // declaration, so the default does not apply, and guessing its value would invent a finding.
+        if (rec.ls !== null && own === null) continue;
+        const em = own !== null ? own : inherited ? inherited.px / rec.size : 0;
         if (em === null || em < 0) continue;
-        o.push({ detail: rec.ls === null
-          ? `"${sel}": no letter-spacing on a ${rec.size}px display line; the default is zero tracking and monumental type wants negative tracking, about -0.03em to -0.045em`
-          : `"${sel}": letter-spacing ${String(rec.ls).trim()} on a ${rec.size}px display line; monumental type wants negative tracking, about -0.03em to -0.045em, or the headline reads as a title typed into a form` });
+        const bounded = /^(?:clamp|min|max)\(/i.test(String(rec.raw ?? '').trim());
+        const sizeText = `${Math.round(rec.size * 10) / 10}px${bounded ? ' (its smallest bound)' : ''}`;
+        const source = rec.ls !== null ? `letter-spacing ${String(rec.ls).trim()}`
+          : inherited ? `tracking inherited from ${inherited.sel} (${inherited.value}), which is not negative`
+          : 'no letter-spacing, and none inherited';
+        o.push({ detail: `"${sel}": ${source}; a display line at ${sizeText} wants negative tracking, about -0.03em to -0.045em, or the headline reads as a title typed into a form` });
       }
       return o;
     } },
