@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -561,4 +561,18 @@ test('a bullet naming the bare NOTICE file covers touching it', () => {
   g(['add', '-A']); assert.equal(g(['commit', '-qm', 'notice']).status, 0);
   const r = runTool(d);
   assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+// CI judged only the push range, so a pull request whose first commit adds a file and whose last commit reverts it was
+// green at every push and red at the merge: each push range is honest and the range that lands nets the file out, which
+// is what happened to the A720/A721 pair on the counts line in UPSTREAM-ASSETS.md (A723). Both ranges are pinned here,
+// because a step that only exists in the workflow text is a step that can be deleted in the same commit it protects.
+test('ci.yml runs the claim check over the push range and over the merge range', () => {
+  const wf = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const push = wf.split('- name: CHANGELOG claim check (push range)')[1]?.split('- name: ')[0] || '';
+  const pr = wf.split('- name: CHANGELOG claim check (merge range)')[1]?.split('- name: ')[0] || '';
+  assert.match(push, /if: github\.event_name == 'push'/, 'the push step is gated on push');
+  assert.match(push, /--range "\$\{\{ github\.event\.before \}\}\.\./, 'and judges the pushed range');
+  assert.match(pr, /if: github\.event_name == 'pull_request'/, 'the merge step is gated on pull_request');
+  assert.match(pr, /origin\/\$\{\{ github\.base_ref \}\}\.\.HEAD/, 'and judges the merge base to HEAD');
 });
