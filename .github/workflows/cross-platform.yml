@@ -1,0 +1,64 @@
+name: cross-platform
+# The repository is developed on Linux and the site is read on phones and laptops, so a path or a shell assumption can
+# ship untested on the two other desktop systems (R-231). This workflow is deliberately small - the structure check, the
+# type check and the smoke test - because its question is "does the tooling run on this OS at all", not "is the whole
+# suite green here".
+#
+# It is its own workflow, not a job in ci.yml, because a job cancelled by its own timeout never gets to be excused by
+# continue-on-error: on one commit two of three macOS legs hung to the 15-minute bound, were cancelled, and the ci run
+# still concluded failure. In its own file a runner problem cannot reach ci.yml's verdict.
+#
+# Windows runs on every push and pull request and blocks: it is the OS that actually breaks shell tooling. macOS got a
+# runner twice and passed in 16s and 23s; on five other attempts it never started a step and was killed at the bound. A
+# gate that gets a runner two times in seven is a coin flip that reds the commit, so macOS runs on a weekly timer and on
+# demand instead: coverage is kept, and a missing runner costs a red run nobody is waiting on.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+# Same rule as ci.yml: a superseded branch run cancels, a run on main never does, so every commit on main keeps a
+# completed verdict.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  windows:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dev tooling
+        run: npm ci --no-audit --no-fund
+      - name: Validate repo structure
+        run: node tools/validate.mjs
+      - name: Type check
+        run: npm run typecheck
+      - name: Smoke test
+        run: node --test tests/smoke.test.mjs
+  macos:
+    # Not on a commit: a macOS runner is not reliably available here, and a leg that never starts cannot report on the
+    # commit anyway. A weekly timer and a manual dispatch keep the coverage without reddening every push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dev tooling
+        run: npm ci --no-audit --no-fund
+      - name: Validate repo structure
+        run: node tools/validate.mjs
+      - name: Type check
+        run: npm run typecheck
+      - name: Smoke test
+        run: node --test tests/smoke.test.mjs
