@@ -550,7 +550,7 @@ export const RULES = [
   { id: 'tight-line-height', sev: 'WARN', threshold: 'unitless line-height under 1.2 on reading text; h1-h4 and display/headline/hero/title classes are headlines and exempt',
     // .mo-wh-* is the word-highlight display moment (display face at h2 size), not reading text
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
-  { id: 'display-tracking', sev: 'WARN', threshold: 'zero or positive letter-spacing on a monumental display line: an h1 or h2, or any element carrying a display class - display, hero, headline or title as one of its words, so hero-title, heroTitle, hero-heading, display-lg, headline-xl and title-2 all count - at 40px or more. No declaration means normal, which is zero tracking, and a monumental headline left at default tracking is the case this rule exists for; the size is read from font-size or the font shorthand, whichever is written last. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. A negative tracking inherited from html, body, :root or `*` is the page tracking and is believed - a display line with no declaration of its own inherits it and passes - so only an inherited zero or positive value is reported, and the finding says where it came from. The size is read the way the tiny-text floor reads one - a clamp() held at its smallest bound, a min() at its smallest argument, a max() at its largest resolvable one, a var() at its fallback, a bare vw at the 320px narrowest viewport - so a display line is judged by the smallest size it can render at, and only a size with no resolution at all (em, a percentage, var() with no fallback) is skipped',
+  { id: 'display-tracking', sev: 'WARN', threshold: 'zero or positive letter-spacing on a monumental display line: an h1 or h2, or any element carrying a display class - display, hero, headline or title as one of its words, so hero-title, heroTitle, hero-heading, display-lg, headline-xl and title-2 all count - at 40px or more. No declaration means normal, which is zero tracking, and a monumental headline left at default tracking is the case this rule exists for; the size is read from font-size or the font shorthand, whichever is written last. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. Tracking is read by selector member, so a list such as `h1,h2{letter-spacing:-.012em}` and a separate `h1{font-size:...}` are the same line. Negative tracking declared anywhere on the page is treated as possibly inherited by a display line with no declaration of its own, and the rule stays quiet: it reads declarations, not the document tree, and a false positive on a page that already renders tight costs more than a miss. An inherited zero or positive value on html, body, :root or `*` is reported, and the finding says where it came from. Where a clamp() has an absolute length as its preferred value - clamp(32px,48px,64px) - the rendered size is that value, which is what the tiny-text floor reads; this rule keeps the smallest bound, a reading that errs toward silence on a shape this repo does not write. The size is read the way the tiny-text floor reads one - a clamp() held at its smallest bound, a min() at its smallest argument, a max() at its largest resolvable one, a var() at its fallback, a bare vw at the 320px narrowest viewport - so a display line is judged by the smallest size it can render at, and only a size with no resolution at all (em, a percentage, var() with no fallback) is skipped',
     // The kit's type rule (docs/liquid-2027/reference/02-ai-skills/typography-premium) leaves one number in the
     // stylesheet, and this reads it - including the number it leaves out: CSS's default letter-spacing is normal, which is
     // zero, so a monumental headline that declares no tracking at all is the failure, not a page to skip. It is a WARN
@@ -564,9 +564,12 @@ export const RULES = [
     // already uses (A693), so a clamp() is held at its smallest bound and the question becomes whether the line can ever
     // render under the floor.
     check: ({ blocks }) => {
+      // Keyed by selector member, not by the block's selector string: `h1,h2{letter-spacing:-.012em}` and a separate
+      // `h1{font-size:clamp(...)}` are the same element, and keying on the whole string kept them from ever meeting, which
+      // is how eight of nine findings in the first real run were false positives (A721).
       const bySel = new Map();
-      for (const b of blocks) {
-        const rec = bySel.get(b.sel) || { ls: null, size: null, raw: null };
+      for (const b of blocks) for (const member of topSplit(b.sel, (ch) => ch === ',')) {
+        const rec = bySel.get(member) || { ls: null, size: null, raw: null };
         const ls = decl(b.body, 'letter-spacing');
         if (ls !== null) rec.ls = ls;
         // The size is read the way the tiny-text floor reads one: a clamp() held at its smallest bound, a min() at its
@@ -576,19 +579,25 @@ export const RULES = [
         const size = raw === null ? null : (lowerBoundPx(raw) ?? vwPx(raw));
         if (raw !== null) rec.raw = raw;
         if (size !== null) rec.size = size;
-        bySel.set(b.sel, rec);
+        bySel.set(member, rec);
       }
       // Tracking is inherited, and the inherited value is a computed length: `body{letter-spacing:-0.03em}` at 16px hands
       // the h1 -0.48px, which at 64px is still negative. A page that sets its tracking once on html, body, :root or `*`
       // and lets headings inherit is ordinary CSS, so a display line with no declaration of its own is judged by what it
       // inherits before it is judged by the default (A720).
       let inherited = null;
+      // Any negative tracking on a selector that is not this line is treated as possibly inherited: a wrapper such as
+      // `main{letter-spacing:-.03em}` hands it to the h1 inside, and this rule reads declarations, not the document tree.
+      // A WARN that costs a false positive is worse than one that misses, so the rule stays quiet rather than sending
+      // anyone to edit a page that already renders tight (A721).
+      let negativeSomewhere = false;
       for (const [sel, rec] of bySel) {
-        if (rec.ls === null || !subjectLocks(sel)) continue;
+        if (rec.ls === null) continue;
         const base = rec.size ?? 16;
         const em = trackingEm(rec.ls, base);
         if (em === null) continue;
-        inherited = { value: String(rec.ls).trim(), sel, px: em * base };
+        if (em < 0) negativeSomewhere = true;
+        if (subjectLocks(sel)) inherited = { value: String(rec.ls).trim(), sel, px: em * base };
       }
       const o = [];
       for (const [sel, rec] of bySel) {
@@ -597,6 +606,7 @@ export const RULES = [
         // The value judged is the one the line renders at: its own declaration, or the inherited length read at this
         // line's size, or zero. An inherited negative value is the page's tracking and the line renders tight, so there is
         // nothing to report; an inherited zero or positive value is reported and the finding names where it came from.
+        if (rec.ls === null && negativeSomewhere) continue;
         const own = rec.ls === null ? null : trackingEm(rec.ls, rec.size);
         // A declared value the rule cannot resolve (var(), calc(), a percentage) is skipped, not read as zero: it is a
         // declaration, so the default does not apply, and guessing its value would invent a finding.
