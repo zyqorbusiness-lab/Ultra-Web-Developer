@@ -63,6 +63,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** the directive's section 3C is the rule that stops a build from copying a reference wholesale or drifting from it silently. As written it is prose that a builder can skip without any command noticing, which is the exact category `docs/ENFORCEMENT.md` calls "written only" — but it is not listed there.
 - **Proposed correction:** add the classification table to the spec template and to `spec-lint.mjs` (three columns, a reason required for adapted and dropped), and make the gate report it as a WARN when `SPEC.md` has none. Add the rule to `docs/ENFORCEMENT.md`'s enforced list with the command that fails on it.
 - **Verification:** `node skills/build-spec-and-storyboard/scripts/spec-lint.mjs` on a spec with an adapted element and no reason exits 1; on `showcase/neel/SPEC.md` it exits 0; a showcase without the table produces a named WARN in the gate report.
+- **Status: OPEN (checked 24 Dec 2026).** The rule still has no artifact and no check of its own: `docs/templates/` holds only `PRODUCT.md`, `spec-lint` does not read the reference-fidelity table, and the showcase the entry names as the only build that follows it does not pass the checker that does exist - `node skills/build-spec-and-storyboard/scripts/spec-lint.mjs showcase/neel/SPEC.md` exits 1 with 21 gaps. So the entry's own verification is not met in either direction. What is missing is unchanged: a spec template carrying the table, and a named WARN in the gate report for a showcase without it.
 
 ## R-05 — `tools/ci.yml` is an old workflow presented as a copy of the live one
 
@@ -103,6 +104,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** the guidance CLI is the repo's "check the platform pattern before writing UI" step. A guide that cannot be found by its own id is a silent hole in that step, and the count in three documents is one number off from what is on disk.
 - **Proposed correction:** regenerate the index (`npm run update-guidance` with network, or add the entry by hand from the file's frontmatter), and make `validate.mjs` fail when the file count and the index count differ, naming the missing ids.
 - **Verification:** `node -e` comparing `guides/**/*.md` basenames to `gen/guides.json` ids returns an empty difference; `node tools/guidance.mjs search "prompt api"` returns `prompt-api`; `npm run validate` still passes.
+- **Status: OPEN (checked 24 Dec 2026).** The gap is exactly one file. Counting `guidance/**/*.md` basenames against `gen/guides.json` ids: 215 guide files, 214 ids, missing `prompt-api`. `node tools/guidance.mjs search "prompt api"` returns `language-model`, `webmcp`, `agentic-javascript-tools` and never `prompt-api`. `npm run validate` passes.
 
 ## R-09 — Two checkers own the same literal rules
 
@@ -112,6 +114,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** two owners of one rule drift. A fix to one allow list (say, an em dash inside a code block) leaves the other flagging it, and the gate then depends on which checker a route happens to run.
 - **Proposed correction:** give each literal one owner. Copy-lint owns the words; tier-check keeps only the colour and asset red flags and cites copy-lint for the copy ones, or vice versa, with the decision recorded in both headers.
 - **Verification:** a fixture with an em dash fails in exactly one checker; `grep -rn "em dash" skills/*/scripts/*.mjs` shows one implementation and one citation.
+- **Status: OPEN (checked 24 Dec 2026).** Both implementations are still there: `skills/taste-skill/scripts/copy-lint.mjs:383` fails `copy-em-dash` on an em dash in the body, and `skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs:101` flags an em dash in visible copy. One literal rule, two owners, and a fixture with an em dash still fails in both.
 
 ## R-10 — The route-cost figures in ENFORCEMENT.md are stale
 
@@ -121,6 +124,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** the numbers are how an agent and its owner decide what a route costs in context, and the token estimates (28k / 89k / 101k) are derived from them. A 2% drift is small, but the table is presented as a measurement, so it invites being quoted.
 - **Proposed correction:** re-measure and stamp the date, or generate the row from `route.mjs` in a script so it cannot drift.
 - **Verification:** a script prints the three line and character totals and they match the table; the table's date matches the last commit that changed a routed SKILL.md.
+- **Status: OPEN (checked 24 Dec 2026).** The figures are still the 9 Dec 2026 measurement (`docs/ENFORCEMENT.md:44`: normal 1,551 lines, 112,149 characters), and 67 commits have touched `skills/*/SKILL.md` since that date, the most recent on 24 Dec. Nothing regenerates the table, so the number a reader sees is a measurement of a tree that no longer exists.
 
 ## R-11 — The enforced/not-enforced map omits the two rules that decide how a build looks
 
@@ -130,6 +134,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** this page is the honest map of what is real. The three highest-stakes judgement rules are missing from it, so a reader concludes the map is complete when it is not.
 - **Proposed correction:** add all three, each with its home (checklist item, prose rule, or gate WARN) and what would make it fail.
 - **Verification:** every rule the quality gate states appears in exactly one of the page's two lists; a test can assert the checklist headings are all named.
+- **Status: OPEN (checked 24 Dec 2026).** The map still omits the checklist rules that decide how a build looks. Counting mentions in `docs/ENFORCEMENT.md`: motion 2, contrast 1, and typography, spacing, radius, hierarchy and reduced motion 0 each, while `docs/quality-gate.md` states all of them under "The checklist". A reader who trusts the map would conclude that type, spacing and radius are unchecked.
 
 ## R-12 — The largest checker in the repo never runs on a shipping site
 
@@ -168,6 +173,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** the receipt exists to stop a build being gated against rules the agent never read. A rules change in a script is exactly that case.
 - **Proposed correction:** hash the skill folder's `SKILL.md` plus every file under `scripts/` and the skill's `references/`, and print which files are covered. Keep the ACK code as is.
 - **Verification:** editing a script under a routed skill invalidates its receipt and the gate names the skill; an unchanged tree still passes with the committed receipts.
+- **Status: OPEN (checked 24 Dec 2026).** The receipt is still the hash of `skills/<name>/SKILL.md` and nothing else (`tools/read-receipt.mjs:39-42`), so editing a script under a routed skill leaves its receipt valid and the gate has no way to notice. The entry's own verification - editing a script invalidates the receipt - is not met.
 
 ## R-15 — START-HERE names the three showcases by metaphor, not by folder
 
@@ -177,6 +183,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** START-HERE is the entry point every agent is told to read first; a build that wants to look at the finished example has to guess which folder is the groovebox.
 - **Proposed correction:** name the folders in the line.
 - **Verification:** `grep -n "humdinger\|tidepool\|neel" START-HERE.md` returns the line.
+- **Status: FIXED (24 Dec 2026).** `START-HERE.md:31` now names all three by folder: `showcase/humdinger`, `showcase/tidepool`, `showcase/neel`, each with what it is. `grep -n "humdinger\|tidepool\|neel" START-HERE.md` returns the line.
 
 ## R-16 — Sixteen of 43 skills are never named by the router
 
@@ -186,6 +193,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** `anti-ui-slop` and `pre-launch-checks` are the two whose checkers the gate half-uses (R-02, R-13), and `gravitas-thinking` is in AGENTS.md's own read order, so the omission is uneven rather than deliberate. A router that names 27 of 43 skills should say what the other 16 are for.
 - **Proposed correction:** add the ones a build should always consult to the route's step list with a one-line trigger, or state in `docs/ENFORCEMENT.md` that a route is a minimum and list the sixteen by trigger ("when the build needs audio, when a client asks for a kit handover, when the page has a video reference").
 - **Verification:** `route.mjs` names each skill it expects, or the enforcement page lists all sixteen with the trigger that calls them; a test can assert every skill folder is either routed or named in that list.
+- **Status: OPEN (checked 24 Dec 2026), with the count corrected.** There are 45 skill folders now, `skills/premium-website-playbook/scripts/route.mjs` names 25 of them, and 20 are named by neither the router nor `docs/ENFORCEMENT.md` (only one of the 20 appears there): anti-ui-slop, app-redesign-system, asset-sources-and-licence-check, award-winning-reference-research, backend-security-gate, client-delivery-kit, effectcraft-compositing, emil-design-engineering, figma-to-code-workflow, kit-packaging-and-handoff, landing-page-structure, motion-graphics-blender, pre-launch-checks, product-hero-system, reference-frame-breakdown, reference-to-video, sound-design, vercel-web-design-guidelines, video-editing-reels.
 
 ## R-17 — There is no type checking anywhere, and the directive asks for it
 
@@ -206,6 +214,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** the directive's section 7 asks for dependency vulnerability checks. The exposure is small (a dev-only browser driver and an example), which is why this is Info rather than Medium.
 - **Proposed correction:** add `npm audit --audit-level=high` for `skills/qa-harness` (and the React example, if it is installed in CI) as a non-blocking report first, then blocking once it is clean.
 - **Verification:** CI prints an audit result for both sub-projects; a seeded vulnerable dependency fails the step.
+- **Status: FIXED (24 Dec 2026).** `.github/workflows/ci.yml` runs `npm audit --audit-level=high` in both sub-projects that carry third-party dependencies: `skills/qa-harness` and `examples/react-framer-motion` (the two lines after the `test` job's install step). The step is blocking, so a vulnerable dependency fails the run. The entry never said so.
 
 ## R-19 — `push.sh` cannot repair a forced `core.hooksPath`
 
@@ -221,6 +230,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 ## What was checked and found sound
 
 Recorded so the repair plan does not spend effort on non-defects: the guide count and package size claims are exact; `npm test` is 0 failures; the ship gate's INCOMPLETE path works; the ADVANCED bundle number reproduces byte for byte; the read receipts are current for all three showcases; every component has a credit file and reduced-motion handling; every skill has a valid frontmatter; no documented command failed silently; the static checkers caught every defect I planted in a fixture page.
+- **Status: FIXED (24 Dec 2026).** `tools/push.sh:15-23` sets `core.hooksPath` to `.githooks` and then prints a WARNING naming the effective value when something overrides it, so it no longer claims the hook is active when it is not. The repo gate printed that exact WARNING on its last run in this environment (`repo-gate: WARN core.hooksPath is '/dev/null' ...`).
 
 ## R-20 - The local gate's claim check runs a wider range than CI, so it passes commits CI fails
 
