@@ -35,6 +35,8 @@ If you touched a page or component, also run `node skills/qa-harness/qa.mjs <fol
 
 Maintainer pushes go through `tools/push.sh` (one script: staged-diff claim check, repo-gate, commit, push, then the `origin/main~1..origin/main` diff stat). Every new CHANGELOG bullet names the paths its change touches, or carries `(record only)`; `node tools/changelog-claim.mjs` enforces it inside repo-gate.
 
+The pre-push hook is a second line of defence, not the first. It runs only when `core.hooksPath` points at `.githooks`, and something in the environment can outrank the repo config - a CI runner, or a sandbox that sets `GIT_CONFIG_PARAMETERS`/`GIT_CONFIG_COUNT` - so the hook never fires and a bare `git push` in that clone is ungated. `tools/push.sh` sets `core.hooksPath` on every run and prints a warning when the effective value is still not `.githooks`; that warning means the local hook is off and CI is the only gate on that push. `npm run hooks` repairs it.
+
 ## Commits and pull requests
 
 - Small, focused commits with a clear message. Do not rewrite shared history or force-push to `main`.
