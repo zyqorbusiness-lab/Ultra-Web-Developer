@@ -363,6 +363,18 @@ const topSplit = (s, isSep) => {
 // The last compound of one selector member: the element a declaration lands on. A rule that reads a declaration the
 // same way touch-action-none reads its lock, and the type rule below reads its display line, shares this one split.
 const lastCompound = (member) => topSplit(member, (ch) => /[\s>+~]/.test(ch)).pop() || '';
+// A class names a display line when one of its words is display, hero, headline or title: hero-title, heroTitle,
+// hero-heading, display-lg, headline-xl and title-2 all count, and the word boundary is the one the control test uses -
+// hyphens, underscores and a capital after a lowercase letter - so a class like .titleship does not (C377).
+const DISPLAY_WORD = /^(?:display|hero|headline|title|h[1-6])$/i;
+const isDisplayLine = (sel) => topSplit(sel, (ch) => ch === ',').some((member) => {
+  const c = lastCompound(member);
+  const base = (c.match(/^([a-z][\w-]*|\*)/i) || [])[1] || '';
+  // A display class is a display line on any element, h3 included; h1 and h2 are display lines on their own.
+  if (/^h[12]$/i.test(base)) return true;
+  return (c.match(/\.[\w-]+/g) || []).some((tok) => tok.slice(1).split(/[-_]+/)
+    .some((seg) => DISPLAY_WORD.test(seg) || seg.split(/(?=[A-Z])/).some((w) => DISPLAY_WORD.test(w))));
+});
 const subjectLocks = (sel) => topSplit(sel, (ch) => ch === ',').some((member) => {
   const compound = lastCompound(member);
   // A pseudo-element is a generated box, not a panning surface: `*::before` and `body::after` say nothing about where a
@@ -536,27 +548,36 @@ export const RULES = [
   { id: 'tight-line-height', sev: 'WARN', threshold: 'unitless line-height under 1.2 on reading text; h1-h4 and display/headline/hero/title classes are headlines and exempt',
     // .mo-wh-* is the word-highlight display moment (display face at h2 size), not reading text
     check: ({ blocks, css }) => effective(blocks, css, 'line-height').filter((b) => READING.test(b.sel)).filter((b) => !/(^|[\s,>+~])h[1-4](?![\w-])/i.test(b.sel) && !/\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(b.sel) && !/\.mo-wh(__|-)/i.test(b.sel)).flatMap((b) => { const v = parseFloat(decl(b.body, 'line-height')); return /^[\d.]+$/.test(decl(b.body, 'line-height') || '') && v < 1.2 ? [{ detail: `"${b.sel}": line-height ${v} on reading text (use 1.4 to 1.7)` }] : []; }) },
-  { id: 'display-tracking', sev: 'WARN', threshold: 'letter-spacing of zero or positive on a monumental display line: an h1 or h2, or a display, hero, headline or title class, at 40px or more. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. Only a declared letter-spacing is read: an undeclared one is not, because the computed value can come from a parent rule or a reset the block does not show, and a value the rule cannot resolve (var(), calc(), a percentage) is skipped rather than guessed. The size must resolve too, so a clamp() or vw display size is not judged',
+  { id: 'display-tracking', sev: 'WARN', threshold: 'zero or positive letter-spacing on a monumental display line: an h1 or h2, or any element carrying a display class - display, hero, headline or title as one of its words, so hero-title, heroTitle, hero-heading, display-lg, headline-xl and title-2 all count - at 40px or more. No declaration means normal, which is zero tracking, and a monumental headline left at default tracking is the case this rule exists for; the size is read from font-size or the font shorthand, whichever is written last. Monumental type wants negative tracking - the kit asks for about -0.03em to -0.045em - and positive tracking at that size reads as a title typed into a form. A value or a size the rule cannot resolve (var(), calc(), a percentage, clamp(), vw, em) is skipped rather than guessed',
     // The kit's type rule (docs/liquid-2027/reference/02-ai-skills/typography-premium) leaves one number in the
-    // stylesheet, and this reads it. It is a WARN because a brand can set tracking on purpose - a wide-tracked all-caps
-    // display line is a real style - and because the rule cannot see the rendered size: a fluid size is unresolved and
-    // skipped, which is stated in the threshold rather than papered over.
-    check: ({ blocks, css }) => {
-      const sizeOf = new Map();
-      for (const b of blocks) { const v = px(decl(b.body, 'font-size')); if (v !== null) sizeOf.set(b.sel, v); }
-      return effective(blocks, css, 'letter-spacing').flatMap((b) => {
-        const display = topSplit(b.sel, (ch) => ch === ',').some((member) => {
-          const c = lastCompound(member);
-          const base = (c.match(/^([a-z][\w-]*|\*)/i) || [])[1] || '';
-          return /^h[12]$/i.test(base) || /\.(display|headline|hero|title|h[1-6])(?![\w-])/i.test(c);
-        });
-        if (!display) return [];
-        const size = px(decl(b.body, 'font-size')) ?? sizeOf.get(b.sel);
-        if (size === null || size === undefined || size < 40) return [];
-        const em = trackingEm(decl(b.body, 'letter-spacing'), size);
-        if (em === null || em < 0) return [];
-        return [{ detail: `"${b.sel}": letter-spacing ${String(decl(b.body, 'letter-spacing')).trim()} on a ${size}px display line; monumental type wants negative tracking, about -0.03em to -0.045em, or the headline reads as a title typed into a form` }];
-      });
+    // stylesheet, and this reads it - including the number it leaves out: CSS's default letter-spacing is normal, which is
+    // zero, so a monumental headline that declares no tracking at all is the failure, not a page to skip. It is a WARN
+    // because a brand can set tracking on purpose - a wide-tracked all-caps display line is a real style - and because the
+    // rule cannot see the rendered size: a fluid size is unresolved and skipped, which is stated rather than papered over.
+    //
+    // The declaration is read the way a browser resolves it: the last block for a selector wins, and the size comes from
+    // font-size or the font shorthand (fontSizeOf), because `font:700 64px/1.05 Inter` is a normal way to set a headline.
+    check: ({ blocks }) => {
+      const bySel = new Map();
+      for (const b of blocks) {
+        const rec = bySel.get(b.sel) || { ls: null, size: null };
+        const ls = decl(b.body, 'letter-spacing');
+        if (ls !== null) rec.ls = ls;
+        const size = px(fontSizeOf(b.body));
+        if (size !== null) rec.size = size;
+        bySel.set(b.sel, rec);
+      }
+      const o = [];
+      for (const [sel, rec] of bySel) {
+        if (rec.size === null || rec.size < 40) continue;
+        if (!isDisplayLine(sel)) continue;
+        const em = trackingEm(rec.ls ?? '0', rec.size);
+        if (em === null || em < 0) continue;
+        o.push({ detail: rec.ls === null
+          ? `"${sel}": no letter-spacing on a ${rec.size}px display line; the default is zero tracking and monumental type wants negative tracking, about -0.03em to -0.045em`
+          : `"${sel}": letter-spacing ${String(rec.ls).trim()} on a ${rec.size}px display line; monumental type wants negative tracking, about -0.03em to -0.045em, or the headline reads as a title typed into a form` });
+      }
+      return o;
     } },
   { id: 'autoplay-media', sev: 'FAIL', threshold: '<audio autoplay>, or <video autoplay> without muted',
     check: ({ html }) => { const o = []; if (/<audio\b[^>]*\bautoplay\b/i.test(html)) o.push({ detail: 'audio that autoplays' }); for (const m of html.matchAll(/<video\b[^>]*>/gi)) if (/\bautoplay\b/i.test(m[0]) && !/\bmuted\b/i.test(m[0])) o.push({ detail: 'video that autoplays with sound' }); return o; } },
