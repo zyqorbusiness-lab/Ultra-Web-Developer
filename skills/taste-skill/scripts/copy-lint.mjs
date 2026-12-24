@@ -5,7 +5,8 @@
 
     node <skill>/scripts/copy-lint.mjs <page.html | folder | .md | .txt> [more files] [--kind <kind>] [--json] [--year 2026] [--allow-ai]
 
-  It reads the copy a visitor reads: headings, text, buttons, the footer, the <title> and the meta description. It
+  It reads the copy a visitor reads: headings, text, buttons, the footer, the <title> and the meta description (the slop-word
+  and punctuation rules read the last two as well as the page text; the rest read the page text). It
   skips scripts, styles, svg, code, <template>, <noscript>, hidden and aria-hidden parts, and the UI mocks (ui-*
   fragments, [data-ui], [data-fx], [data-diagram], role="img", app-frame, device): their words are the product's
   screen, not the page's copy. Names are still counted inside the mocks (a default-cast name is a tell anywhere), and
@@ -381,7 +382,9 @@ function lintRead(R, isHtml) {
   // ---- punctuation
   // This is the only implementation of the house rule (R-09). It reads every block, not the >=5-word prose window, because
   // a two-word heading carries an em dash too and the tier gate that used to flag it as well no longer does: one rule, one owner.
-  const emd = (text.match(/—/g) || []).length;
+  // It reads the tab title and the meta description too (R-370): they are copy a visitor reads, the header has always said so,
+  // and an em dash there used to ship unflagged.
+  const emd = ((text + ' ' + R.title + ' ' + R.meta).match(/—/g) || []).length;
   if (emd > 0) add('FAIL', 'copy-em-dash', emd, `${emd} em dash${emd > 1 ? 'es' : ''} in the copy (house rule: none)`, 'use a comma, a colon, parentheses or a full stop where each is natural');
   const bang = [...body.filter((b) => b.includes('!') && /[a-z]/i.test(b))];
   if (bang.length) add(bang.length >= 2 ? 'FAIL' : 'WARN', 'copy-exclaim', bang, `${bang.length} line${bang.length > 1 ? 's' : ''} with an exclamation mark`, 'end on a full stop: copy.md bans exclamation marks');
