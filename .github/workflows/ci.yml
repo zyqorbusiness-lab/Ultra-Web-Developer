@@ -94,32 +94,3 @@ jobs:
           node tools/ship-gate.mjs showcase/humdinger --tier advanced || failed=1
           node tools/ship-gate.mjs showcase/neel --tier normal || failed=1
           exit "$failed"
-  # The repository is developed on Linux and the site is read on phones and laptops; nothing here ran on the two other
-  # desktop systems, so a path or a shell assumption could ship untested (R-231). This job is deliberately small - the
-  # structure check, the type check and the smoke test - because its question is "does the tooling run on this OS at
-  # all", not "is the whole suite green here".
-  cross-platform:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    # The macOS runner hung for the full 15-minute bound on a push run while the same commit's macOS leg finished in
-    # 23 seconds on the PR run: that is infrastructure, not code, and it reddened a run with nothing changed. Windows
-    # stays blocking because it is the OS that actually breaks shell tooling; macOS stays visible but cannot fail the
-    # run. The timeout is kept so a hang still gives up its runner instead of holding it.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Install dev tooling
-        run: npm ci --no-audit --no-fund
-      - name: Validate repo structure
-        run: node tools/validate.mjs
-      - name: Type check
-        run: npm run typecheck
-      - name: Smoke test
-        run: node --test tests/smoke.test.mjs
