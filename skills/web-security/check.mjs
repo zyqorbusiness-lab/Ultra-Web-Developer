@@ -74,7 +74,10 @@ function scanFolder(root) {
   // security headers config
   const want = ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'Strict-Transport-Security'];
   const frame = ['X-Frame-Options', 'frame-ancestors'];
-  if (!headersFile) add('MEDIUM', 'No security headers config found', root, 'Add headers in vercel.json / _headers / netlify.toml (see examples/ in this skill).');
+  // A folder with no headers config is WARN, not MEDIUM: the check cannot tell a static demo from a site that will be
+  // deployed, and a rule that guesses the deployment target fails work that is fine. It is named in the verdict line so
+  // it never reads as a clean pass (R-07).
+  if (!headersFile) add('WARN', 'No security headers config found', root, 'Add headers in vercel.json / _headers / netlify.toml (see examples/ in this skill). Nothing was found to check, so CSP, HSTS, X-Content-Type-Options, Referrer-Policy and Permissions-Policy are unverified on this folder.');
   else {
     const h = fs.readFileSync(headersFile, 'utf8');
     for (const k of want) if (!h.includes(k)) add(k === 'Content-Security-Policy' ? 'MEDIUM' : 'LOW', `Header not set: ${k}`, rel(headersFile), `Add ${k}; see SKILL.md section 2 for a value that works with three.js / GSAP sites.`);
@@ -104,13 +107,15 @@ async function scanUrl(u) {
 if (urlArg) await scanUrl(urlArg); else if (dir && fs.existsSync(dir)) scanFolder(path.resolve(dir));
 else { console.log('Usage: node check.mjs <folder> | --url https://example.com [--json]'); process.exit(2); }
 
-const order = { HIGH: 0, MEDIUM: 1, LOW: 2 }; findings.sort((a, b) => order[a.sev] - order[b.sev]);
+const order = { HIGH: 0, MEDIUM: 1, LOW: 2, WARN: 3 }; findings.sort((a, b) => order[a.sev] - order[b.sev]);
 const counts = findings.reduce((m, f) => (m[f.sev] = (m[f.sev] || 0) + 1, m), {});
 if (JSON_OUT) console.log(JSON.stringify({ target: urlArg || dir, counts, findings }, null, 2));
 else {
   console.log(`web-security check: ${urlArg || dir}`);
   if (!findings.length) console.log('No findings. (A clean scan is not a guarantee; read SKILL.md section 7.)');
   for (const f of findings) console.log(`\n[${f.sev}] ${f.rule}\n  where: ${f.where}\n  fix:   ${f.fix}`);
-  console.log(`\nHIGH ${counts.HIGH || 0}  MEDIUM ${counts.MEDIUM || 0}  LOW ${counts.LOW || 0}  -> ${counts.HIGH ? 'FAIL' : 'PASS'}`);
+  const warnNames = [...new Set(findings.filter((f) => f.sev === 'WARN').map((f) => f.rule))];
+  console.log(`\nHIGH ${counts.HIGH || 0}  MEDIUM ${counts.MEDIUM || 0}  LOW ${counts.LOW || 0}  WARN ${counts.WARN || 0}  -> ${counts.HIGH ? 'FAIL' : 'PASS'}` +
+    (warnNames.length ? ` (${warnNames.length} warning${warnNames.length === 1 ? '' : 's'} named above, not checked: ${warnNames.join('; ')})` : ''));
 }
 process.exit(counts.HIGH ? 1 : 0);
