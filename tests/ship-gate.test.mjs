@@ -99,6 +99,21 @@ test('R-13: a page that regresses past its tier budget fails the gate at budget-
   assert.match(row.detail, /OVER javascript|over the normal budget/, row.detail);
 });
 
+test('R-13: a 2D page whose content never appears fails the gate on content ms, not on another row', { skip: budgetSkip }, () => {
+  const d = goodSite(); readAndAck(d);
+  // No script, no canvas, no WebGL: nothing here can be excused as GPU-bound. A permanent full-viewport cover sits over
+  // the h1, so the only row that can fail is content ms.
+  writeFileSync(join(d, 'index.html'), readFileSync(join(d, 'index.html'), 'utf8')
+    .replace('</head>', '<style>#cover{position:fixed;inset:0;z-index:99;background:#123}</style></head>')
+    .replace('</main>', '</main><div id="cover"></div>'));
+  const r = node([GATE, d, '--tier', 'normal']);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  const row = read(d).results.find((x) => x.name === 'budget-check');
+  assert.equal(row.status, 'FAIL', r.stdout);
+  assert.match(row.detail, /content ms/, row.detail);
+  assert.match(row.detail, /not reached|2500/, row.detail);
+});
+
 test('a receipt whose skill changed since it was read is rejected', () => {
   const d = goodSite(); readAndAck(d);
   const f = join(d, '.build', 'receipts.json'); const rec = JSON.parse(readFileSync(f, 'utf8'));
