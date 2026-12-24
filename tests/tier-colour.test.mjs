@@ -121,3 +121,9 @@ test('a translucent colour is a scrim, not the page background', () => {
   }
   assert.match(page('color:rgba(99,102,241,.5)'), /banned AI\/neon/, 'a translucent banned colour is still that colour');
 });
+
+test('R-09: tier-check no longer owns the em dash rule', () => {
+  // One rule, one owner: copy-lint reports it as copy-em-dash and this checker says nothing about it.
+  const out = runHtml('<p>We built it — then rebuilt it.</p>');
+  assert.doesNotMatch(out, /em dash/i, out);
+});

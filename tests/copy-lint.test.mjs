@@ -37,3 +37,14 @@ test('copy-numbered: a numbered section wearing list markup is still counted (N2
   const long = 'A project row with a long description that runs well past the short-row limit the rule allows for plain list numbering, so this row is not simple numbering any more.';
   assert.match(run('<ul>' + [1, 2, 3, 4, 5, 6].map((n) => `<li><span>0${n}</span> ${long}</li>`).join('') + '</ul>').stdout, /copy-numbered/);
 });
+
+test('R-09: the em dash rule has one owner, and it reads headings too', () => {
+  // tier-check used to flag an em dash as well, so whichever checker ran first decided what the page got. It defers now, and
+  // this reads every block rather than the >=5-word prose window, so a short heading cannot slip past the only owner.
+  const heading = run('<h2>Fast — quiet</h2>');
+  assert.match(heading.stdout, /copy-em-dash/, heading.stdout);
+  const body = run('<p>We built it — then rebuilt it, because the first version was slow on a phone with a warm battery.</p>');
+  assert.match(body.stdout, /copy-em-dash/, body.stdout);
+  const clean = run('<h2>Fast, quiet</h2>');
+  assert.doesNotMatch(clean.stdout, /copy-em-dash/, clean.stdout);
+});

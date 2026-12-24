@@ -116,6 +116,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Verification:** a fixture with an em dash fails in exactly one checker; `grep -rn "em dash" skills/*/scripts/*.mjs` shows one implementation and one citation.
 - **Status: OPEN (checked 24 Dec 2026).** Both implementations are still there: `skills/taste-skill/scripts/copy-lint.mjs:383` fails `copy-em-dash` on an em dash in the body, and `skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs:101` flags an em dash in visible copy. One literal rule, two owners, and a fixture with an em dash still fails in both.
 
+- **Status: FIXED (24 Dec 2026).** One owner: `skills/taste-skill/scripts/copy-lint.mjs` fails `copy-em-dash` and now reads every block rather than the five-word prose window, so a two-word heading cannot slip past it. `tier-check.mjs` no longer repeats the rule and says so in a comment naming the owner, and `docs/avoid-list.md` carries one row for it instead of two. A fixture with an em dash fails in exactly one checker, and `grep -rn "em dash" skills/*/scripts/*.mjs` shows one implementation and one citation.
 ## R-10 — The route-cost figures in ENFORCEMENT.md are stale
 
 - **Severity:** Low
