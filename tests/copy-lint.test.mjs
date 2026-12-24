@@ -48,3 +48,14 @@ test('R-09: the em dash rule has one owner, and it reads headings too', () => {
   const clean = run('<h2>Fast, quiet</h2>');
   assert.doesNotMatch(clean.stdout, /copy-em-dash/, clean.stdout);
 });
+
+test('R-370: the tab title and the meta description are read, not only described in the header', () => {
+  // The header has always said the <title> and the meta description are copy a visitor reads. The punctuation rule read only
+  // the page blocks, so an em dash in a tab title or a description shipped unflagged.
+  const title = run('<title>Fast — quiet</title>');
+  assert.match(title.stdout, /copy-em-dash/, title.stdout);
+  const meta = run('<meta name="description" content="Fast — quiet, built to last">');
+  assert.match(meta.stdout, /copy-em-dash/, meta.stdout);
+  const clean = run('<title>Fast, quiet</title><meta name="description" content="Built to last.">');
+  assert.doesNotMatch(clean.stdout, /copy-em-dash/, clean.stdout);
+});
