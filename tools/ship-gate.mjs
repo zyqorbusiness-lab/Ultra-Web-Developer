@@ -60,6 +60,10 @@ const run = (name, script, args, browser) => {
 };
 run('seo-check', 'skills/seo-and-meta/scripts/seo-check.mjs', [dir, '--quiet']);
 run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
+// R-04: the reference classification is a rule with no artifact until now. It WARNs by name when a build has none, so
+// the two showcases that shipped before the rule existed are not reddened, and FAILs on a row a reader can fix.
+run('reference-classification', 'tools/reference-classification.mjs', [dir]);
+
 run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
 // slop-check: three rules are FAIL by severity (all-caps-body, blinking, autoplay-media), two more fail at their own
 // hard thresholds (tiny-text under 9px, low-contrast under 3:1), and its no-input error blocks a folder with no HTML or
