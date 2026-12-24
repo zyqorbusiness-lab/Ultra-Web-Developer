@@ -502,6 +502,22 @@ export const RULES = [
     check: ({ blocks, css }) => effective(blocks, css, 'background').filter((b) => /img|image|photo|media|thumb|placeholder|cover|poster|avatar|video/i.test(b.sel)).flatMap((b) => { const g = solid(decl(b.body, 'background(?:-color)?')); if (!g) return []; const mx = Math.max(...g), mn = Math.min(...g); return sat(g) < 0.08 && mn >= 170 && mx <= 245 ? [{ detail: `"${b.sel}": a flat gray box where an image should be; ship the real asset or a real colour, not the placeholder look` }] : []; }) },
   { id: 'gray-on-color', sev: 'WARN', threshold: 'mid-gray text (saturation under 0.15, every channel 60-200) on a saturated background (over 0.25); near-white and near-black text are palette choices, not this tell; unresolvable colours skipped',
     check: ({ blocks, css }) => { const colorOf = new Map(effective(blocks, css, 'color').map((b) => [b.sel, b])); return effective(blocks, css, 'background(?:-color)?').flatMap((b) => { const c = solid(decl((colorOf.get(b.sel) || {}).body || '', 'color')), g = solid(decl(b.body, 'background(?:-color)?')); if (!c || !g) return []; if (sat(c) < 0.15 && Math.max(...c) <= 200 && Math.min(...c) >= 60 && sat(g) > 0.25) return [{ detail: `"${b.sel}": mid-gray text on a saturated background, the default muted-on-brand look; use a tint of the background or near-white` }]; return []; }); } },
+  { id: 'white-on-pastel', sev: 'WARN', threshold: 'near-white ink (every channel above 220) on a pastel background - high lightness, real chroma, and a warm hue: yellow 40-100, which covers yellow and lime, or pink 320-360. The kit names the three worlds this goes wrong in: yellow, lime and pastel pink, where white body text disappears into the colour. The last color and the last background declared for one selector are read, written the same way; a pair split across two selectors is not judged, and var(), color-mix(), gradients and translucent colours are skipped, not failed',
+    // The kit's colour rule (docs/liquid-2027/reference/02-ai-skills/colour-systems): never pure white body text on yellow,
+    // lime or pastel pink. It is a second reading of the pair the contrast rule already reads, because the pair can pass a
+    // ratio and still read as a mistake - a mid-pastel yellow behind white is the stock warm-look page - and because the
+    // worlds it names are worth naming. WARN: a brand can do this on purpose, and the ratio rule is the one that blocks.
+    check: ({ blocks }) => [...lastPairBySel(blocks)].flatMap(([sel, e]) => {
+      const c = solid(e.color), g = solid(e.bg);
+      if (!c || !g) return [];
+      if (Math.min(...c) <= 220) return [];
+      const bg = /** @type {[number, number, number]} */ (g);
+      const h = hue(bg);
+      // A pastel pink is a pale colour by definition, so the chroma floor is low: it separates a tinted pastel from a grey,
+      // which has none at all.
+      const pastel = lum(bg) > 0.55 && sat(bg) > 0.12 && ((h >= 40 && h <= 100) || (h >= 320 && h <= 360));
+      return pastel ? [{ detail: `"${sel}": near-white text on a pastel background (${String(e.bg).trim()}): the ink disappears into the colour; use a deep tint of the background or a dark neutral` }] : [];
+    }) },
   { id: 'icon-tile', sev: 'WARN', threshold: 'a square box 28-72px on a side with a background, a non-pill border-radius and centred content; pill/circle shapes and button, avatar, input, switch, toggle or checkbox selectors are exempt',
     check: ({ blocks }) => blocks.flatMap((b) => { if (/button|btn|avatar|input|switch|toggle|checkbox/i.test(b.sel)) return []; if (/border-radius\s*:\s*(50%|99\d{2,3}px)/i.test(b.body) || !/border-radius\s*:/i.test(b.body)) return []; const w = px(decl(b.body, 'width')), h = px(decl(b.body, 'height')); if (w === null || h === null || Math.abs(w - h) > 1 || w < 28 || w > 72) return []; if (!/(place-items|place-content|align-items)\s*:\s*center/i.test(b.body)) return []; if (!/background(-color)?\s*:/i.test(b.body)) return []; return [{ detail: `"${b.sel}": a small rounded square centring content, the stock feature tile; let the icon sit on the page or give the tile a reason` }]; }) },
   { id: 'pulsing-dot', sev: 'WARN', threshold: 'an infinite pulse/ping/beacon/heartbeat animation on a round element (border-radius 50% or 999px+), or the class pair animate-ping|animate-pulse + rounded-full in the markup',

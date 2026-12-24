@@ -532,8 +532,22 @@ test('display-tracking warns on a monumental display line with zero or positive 
   assert.deepEqual(findings('h1{font-size:64px}h1,h2{letter-spacing:.02em}').sort(), ['h1'], 'and a positive declaration in a list reaches every member: h2 has no size, so it is not judged');
 });
 
-test('the rule table has 44 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
-  assert.equal(RULE_TABLE.length, 44);
+// white-on-pastel is the kit's colour rule: never near-white body text on yellow, lime or pastel pink. It reads the same
+// pair the contrast rule reads, because the pair can pass a ratio and still read as the stock warm-look page.
+test('white-on-pastel warns on near-white ink over a pastel yellow, lime or pink', () => {
+  const d = mkdtempSync(join(tmpdir(), 'sl-pastel-'));
+  const page = (css) => { writeFileSync(join(d, 'index.html'), `<style>${css}</style><div class="hero">x</div>`); return run(d); };
+  const warns = ['.hero{color:#fff;background:#F5E663}', '.hero{color:#fff;background:#e6ee6a}', '.hero{color:#fefefe;background:#f7c6d9}', '.hero{color:rgb(255,255,255);background:#f2e14e}', '.hero{color:#fff;background:#b6e26a}'];
+  for (const css of warns) {
+    const r = page(css);
+    assert.match(r.stdout, /WARN white-on-pastel:/, css + ': ' + r.stdout);
+  }
+  const silent = ['.hero{color:#fff;background:#1b1a17}', '.hero{color:#3A2418;background:#F5A63E}', '.hero{color:#fff;background:#fff}', '.hero{color:#888;background:#F5E663}', '.hero{color:#fff;background:var(--pastel)}', '.hero{color:#fff;background:rgba(245,230,99,.5)}', '.hero{color:#fff;background:#8fb8f2}', '.hero{color:#fff;background:#c9e9ff}', '.hero{color:#fff;background:#f5f2e8}'];
+  for (const css of silent) assert.doesNotMatch(page(css).stdout, /white-on-pastel:/, `not near-white on pastel: ${css}`);
+});
+
+test('the rule table has 45 rules, matches the fixture set, and committed generated fixtures equal the generator output', () => {
+  assert.equal(RULE_TABLE.length, 45);
   assert.deepEqual(RULE_TABLE.map((r) => r.id).sort(), [...RULES].sort());
   for (const [n, c] of genFiles()) assert.equal(readFileSync(join(FX, n), 'utf8'), c, `stale fixture ${n}`);
 });
@@ -548,7 +562,7 @@ test('FAIL rules from the new set exit 1 on their bad page', () => {
 test('a very low contrast pair is a FAIL, --rules lists all rules', () => {
   const d = mkdtempSync(join(tmpdir(), 'sl-')); writeFileSync(join(d, 'a.css'), 'p{color:#ccc;background:#fff}');
   assert.equal(run(d).status, 1);
-  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 44);
+  const l = spawnSync(process.execPath, [SC, '--rules'], { encoding: 'utf8' }); assert.equal(l.stdout.trim().split("\n").length, 45);
 });
 
 test('tiny-text skips type sized inside an SVG, where user units are not CSS px', () => {
