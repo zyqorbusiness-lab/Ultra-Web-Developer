@@ -26,7 +26,7 @@ import { join } from 'node:path';
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
 import { planShards } from './shard-plan.mjs';
-import { parseTestSummary } from './test-summary.mjs';
+import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
 // creates, and a gate run from any directory has to load it or the suite leaks again (A416).
 const TMP_PRELOAD = join(import.meta.dirname, '..', 'tests', '_tmp-clean.mjs');
@@ -71,7 +71,7 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 // their own and the rest stay under a file cap (R-25 in docs/ISSUE-REGISTER.md - a count-balanced split let one shard grow
 // past the window the gate is given, and the gate then could not finish a step). Each shard is recorded separately, so a
 // run that is cut short resumes with the shards it has not done.
-const totals = { tests: 0, pass: 0, fail: 0, skipped: 0 };
+const totals = { tests: 0, pass: 0, fail: 0, skipped: 0, notrun: 0 };
 const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')));
 
 const steps = [
@@ -148,6 +148,11 @@ const steps = [
       const { tests, pass, fail, skipped } = parseTestSummary(out);
       totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
       say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
+      // A passing shard can still say it did not check something. Echo those lines beside the shard, so a green gate
+      // carries the record of what it did not do instead of claiming it (R-25).
+      const notrun = parseNotRun(out);
+      totals.notrun += notrun.length;
+      for (const line of notrun) say(`  NOTRUN ${line}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
       if (leftovers.length) say(`shard ${i + 1}/${shards.length}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}${leftovers.length > 5 ? ', ...' : ''}`);
       if (fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
@@ -208,4 +213,4 @@ for (const [i, step] of chosen.entries()) {
 // The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
 // Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
 // what it covered.
-say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped}). The steps already recorded for this tree were checked in an earlier invocation.`);
+say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);

@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { unreachablePreviews } from '../tools/preview-probe.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const COMPONENTS = join(ROOT, 'components');
@@ -75,36 +76,47 @@ const SKIP = browserError && `browser not available: ${browserError}`;
 // and still fails below. The probe runs before the browser so the skip is decided without depending on how a request
 // failed inside it.
 const remoteUrls = names.filter((n) => manifest[n].source.startsWith('http')).map((n) => manifest[n].source);
-const unreachable = [];
-for (const url of remoteUrls) {
-  try {
-    const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) });
-    // A server that is up but failing is the same problem as a server that cannot be reached: 5xx and 429 are the
-    // network's, and only 4xx is the repository's - a 404 has to stay red, and it does.
-    if (r.status === 429 || r.status >= 500) unreachable.push(`${url}: HTTP ${r.status}`);
-  } catch (e) {
-    unreachable.push(`${url}: ${String(e?.cause?.code || e?.name || e).split('\n')[0]}`);
-  }
-}
+const unreachable = await unreachablePreviews(remoteUrls);
 const NETWORK = unreachable.length ? `remote previews unreachable (${unreachable[0]}${unreachable.length > 1 ? `, and ${unreachable.length - 1} more` : ''})` : false;
 
-test('every preview on the landing page loads at its real size', { skip: SKIP || NETWORK || false, timeout: 60000 }, async () => {
+// Two tests, because they fail for different reasons. The sixteen local previews are in the tree, so a broken one is
+// always the repository's and always fails here. The four remote ones measure the network as well as the repository: when
+// a probe gets no response the remote half reports NOT RUN, naming the command to re-run, instead of reddening the gate on
+// a bad network night and teaching people to ignore a red (R-25).
+async function previewRows() {
   const browser = await chromium.launch({ headless: true, args: ['--allow-file-access-from-files'] });
   try {
     const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const failed = [];
     p.on('requestfailed', (r) => { if (/preview|releases\/download/.test(r.url())) failed.push(r.url()); });
     await p.goto(pathToFileURL(join(COMPONENTS, 'index.html')).href, { waitUntil: 'load', timeout: 45000 });
-    // Every preview below the fold is loading="lazy", so the page is not asked to paint them on load. Switching them to
-    // eager starts each fetch without moving the page, and then the wait below is about the network rather than a guess.
     await p.evaluate(() => { for (const i of document.images) i.loading = 'eager'; });
     await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 30000 }).catch(() => {});
     const rows = await p.evaluate(() => [...document.images]
       .filter((i) => /preview|releases\/download/.test(i.currentSrc || i.src))
       .map((i) => ({ src: i.currentSrc || i.src, complete: i.complete, w: i.naturalWidth })));
-    assert.ok(rows.length >= 20, `expected at least 20 preview images on the page, found ${rows.length}`);
-    const broken = rows.filter((r) => !r.complete || r.w !== 720).map((r) => `${r.src}: complete ${r.complete}, naturalWidth ${r.w}`);
-    assert.deepEqual(broken, [], 'preview images that did not load at 720 wide');
-    assert.deepEqual(failed, [], 'preview requests that failed');
+    return { rows, failed };
   } finally { await browser.close(); }
+}
+
+test('every local preview on the landing page loads at its real size', { skip: SKIP || false, timeout: 60000 }, async () => {
+  const { rows, failed } = await previewRows();
+  const local = rows.filter((r) => !/^https?:/.test(r.src));
+  assert.ok(local.length >= 16, `expected at least 16 local preview images, found ${local.length}`);
+  const broken = local.filter((r) => !r.complete || r.w !== 720).map((r) => `${r.src}: complete ${r.complete}, naturalWidth ${r.w}`);
+  assert.deepEqual(broken, [], 'local preview images that did not load at 720 wide');
+  assert.deepEqual(failed.filter((u) => !/^https?:/.test(u)), [], 'local preview requests that failed');
+});
+
+test('every remote preview on the landing page loads at its real size, or says it could not check', { skip: SKIP || false, timeout: 60000 }, async (t) => {
+  if (NETWORK) {
+    t.diagnostic(`NOTRUN: remote previews not checked - ${NETWORK}. Re-run: node --test tests/component-previews.test.mjs`);
+    return;
+  }
+  const { rows, failed } = await previewRows();
+  const remote = rows.filter((r) => /^https?:/.test(r.src));
+  assert.ok(remote.length >= 4, `expected at least 4 remote preview images, found ${remote.length}`);
+  const broken = remote.filter((r) => !r.complete || r.w !== 720).map((r) => `${r.src}: complete ${r.complete}, naturalWidth ${r.w}`);
+  assert.deepEqual(broken, [], 'remote preview images that did not load at 720 wide');
+  assert.deepEqual(failed.filter((u) => /^https?:/.test(u)), [], 'remote preview requests that failed');
 });
