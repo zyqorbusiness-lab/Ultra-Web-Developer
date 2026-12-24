@@ -8,10 +8,10 @@ name: cross-platform
 # continue-on-error: on one commit two of three macOS legs hung to the 15-minute bound, were cancelled, and the ci run
 # still concluded failure. In its own file a runner problem cannot reach ci.yml's verdict.
 #
-# Windows runs on every push and pull request and blocks: it is the OS that actually breaks shell tooling. macOS does
-# not get a runner at all on this repository - three runs in a row showed zero steps, an empty runner and a kill at the
-# 15-minute bound - so gating every commit on it produced a permanently red run that meant nothing. It runs on a weekly
-# timer and on demand instead: coverage is kept, and a missing runner costs a red run nobody is waiting on.
+# Windows runs on every push and pull request and blocks: it is the OS that actually breaks shell tooling. macOS got a
+# runner twice and passed in 16s and 23s; on five other attempts it never started a step and was killed at the bound. A
+# gate that gets a runner two times in seven is a coin flip that reds the commit, so macOS runs on a weekly timer and on
+# demand instead: coverage is kept, and a missing runner costs a red run nobody is waiting on.
 on:
   push:
   pull_request:
