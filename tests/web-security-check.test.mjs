@@ -46,3 +46,29 @@ test('a real key with "example" only in the surrounding text is still flagged (C
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /Possible secret: AWS access key/);
 });
+
+test('R-07: a folder with no headers config passes but names what it could not check', () => {
+  const d = mkdtempSync(join(tmpdir(), 'ws-noheaders-'));
+  writeFileSync(join(d, 'index.html'), '<!doctype html><title>t</title><h1>hi</h1>');
+  const r = run(d);
+  assert.equal(r.status, 0, 'a static demo with no deploy config is not a failure');
+  assert.match(r.stdout, /\[WARN\] No security headers config found/, r.stdout);
+  assert.match(r.stdout, /WARN 1\s+-> PASS \(1 warning named above, not checked: No security headers config found\)/, 'the verdict line names it, so it cannot read as a clean pass');
+});
+
+test('R-07: a folder that carries a headers config gets no such warning', () => {
+  const d = mkdtempSync(join(tmpdir(), 'ws-headers-'));
+  writeFileSync(join(d, 'index.html'), '<!doctype html><title>t</title><h1>hi</h1>');
+  writeFileSync(join(d, 'vercel.json'), JSON.stringify({ headers: [{ source: '/(.*)', headers: [
+    { key: 'Content-Security-Policy', value: "default-src 'self'" },
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'Permissions-Policy', value: 'camera=()' },
+    { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+    { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  ] }] }));
+  const r = run(d);
+  assert.equal(r.status, 0, r.stdout);
+  assert.ok(!/No security headers config found/.test(r.stdout), r.stdout);
+  assert.match(r.stdout, /WARN 0/);
+});
