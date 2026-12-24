@@ -166,8 +166,8 @@ test('the cross-platform CI smoke is in the workflow, not in a register entry', 
   // The owner approved the hardening and it landed, so the record is the workflow itself now: this asserts the job is
   // there and that the entry no longer claims it is waiting on someone.
   const wf = read('.github/workflows/cross-platform.yml');
-  assert.match(wf, /cross-platform:/);
-  assert.match(wf, /os: \[windows-latest, macos-latest\]/);
+  assert.match(wf, /runs-on: windows-latest/);
+  assert.match(wf, /runs-on: macos-latest/);
   const register = read('docs/ISSUE-REGISTER.md');
   assert.match(register, /R-231/);
   assert.match(register, /Status: FIXED \(24 Dec 2026\)/);
