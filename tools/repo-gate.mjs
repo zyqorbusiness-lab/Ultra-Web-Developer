@@ -92,6 +92,10 @@ const shardSteps = (files, i) => {
       const leftovers = readdirSync(TMP_ROOT).filter((name) => name !== 'node-compile-cache');
       for (const name of leftovers) rmSync(join(TMP_ROOT, name), { recursive: true, force: true });
       const { tests, pass, fail, skipped } = parseTestSummary(out);
+      // A split part must report exactly the tests it was declared to run. A name pattern that stops matching, or a part
+      // letter past the number of parts, does not fail on its own: node reports a pass over nothing, so the part would be
+      // green while checking none of its half. That is the defect R-25 exists to remove, so it is a failure here.
+      const wrongCount = split && part.expectTests !== undefined && tests !== part.expectTests;
       totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
       const label = `shard ${i + 1}/${shards.length}${split ? ` part ${part.label}` : ''}`;
       say(`${label}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
@@ -102,7 +106,8 @@ const shardSteps = (files, i) => {
       for (const line of notrun) say(`  NOTRUN ${line}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
       if (leftovers.length) say(`${label}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}`);
-      if (fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
+      if (wrongCount) say(`${label}: ran ${tests} test(s), expected ${part.expectTests} - the part's filter did not apply`);
+      if (wrongCount || fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
         // Name the failures and skips in either reporter shape (TAP and spec, A303);
         // the spec shape repeats a failure in its summary block, so dedupe by name.
         const skips = [...new Set([

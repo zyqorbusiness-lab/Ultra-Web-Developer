@@ -36,6 +36,10 @@ test('every component page passes the contrast check', { skip, timeout: 280000 }
   // The default stays the whole corpus so running this file by hand still checks everything; the partition test below
   // proves the parts cover every page exactly once, which is what stops a split from quietly dropping a page.
   const mine = partOf(pages);
+  // A part that takes no pages would run zero batches and pass, which is the shape this split has to be safe against:
+  // a part letter past the number of parts, or a renamed env var, must be red here rather than green over nothing.
+  assert.ok(PART >= 1 && PART <= PARTS, `CORPUS_PART ${PART} is outside 1..${PARTS}`);
+  assert.ok(mine.length > 0, `this part took ${mine.length} of ${pages.length} pages, so it would check nothing`);
   const problems = [];
   for (let i = 0; i < mine.length; i += BATCH) {
     const batch = mine.slice(i, i + BATCH);

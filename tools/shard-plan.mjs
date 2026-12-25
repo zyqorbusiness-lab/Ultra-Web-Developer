@@ -55,6 +55,9 @@ export const SHARD_MEASURED_MS = {
   'tests/gravitas-thinking.test.mjs': 100,
   'tests/vendored-skills.test.mjs': 100,
 };
+// A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
+// matches nothing still reports a passing test, and a part letter past the number of parts takes an empty slice and passes
+// over nothing. The gate fails a part whose count is not the declared one, so a broken filter is red instead of green.
 // The two shards that ran past a minute are split into two steps each, so no single step can outgrow the window it is
 // given. The contrast corpus splits its sixteen pages in two halves through the env the test reads; ship-gate-budget
 // carries two tests and splits by name.
@@ -62,15 +65,15 @@ export const SPLIT_SHARDS = {
   'tests/component-contrast-corpus.test.mjs': {
     measured: '67000ms on 25 Dec 2026, sixteen component pages in batches of four',
     parts: [
-      { label: 'a', env: { CORPUS_PARTS: '2', CORPUS_PART: '1' } },
-      { label: 'b', env: { CORPUS_PARTS: '2', CORPUS_PART: '2' } },
+      { label: 'a', env: { CORPUS_PARTS: '2', CORPUS_PART: '1' }, expectTests: 2 },
+      { label: 'b', env: { CORPUS_PARTS: '2', CORPUS_PART: '2' }, expectTests: 2 },
     ],
   },
   'tests/ship-gate-budget.test.mjs': {
     measured: '83500ms on 25 Dec 2026, two gate runs in one file',
     parts: [
-      { label: 'a', args: ['--test-name-pattern', 'regresses past its tier budget'] },
-      { label: 'b', args: ['--test-name-pattern', 'content never appears'] },
+      { label: 'a', args: ['--test-name-pattern', 'regresses past its tier budget'], expectTests: 1 },
+      { label: 'b', args: ['--test-name-pattern', 'content never appears'], expectTests: 1 },
     ],
   },
 };

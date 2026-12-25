@@ -164,7 +164,13 @@ test('a split shard is a browser-heavy file split into two or more named parts',
     assert.ok(split.parts.length >= 2, `${f} is split into ${split.parts.length} part(s)`);
     const labels = split.parts.map((p) => p.label);
     assert.equal(new Set(labels).size, labels.length, `${f} repeats a part label: ${labels.join(', ')}`);
-    for (const part of split.parts) assert.ok(part.env || part.args, `${f} part ${part.label} carries no env or args`);
+    for (const part of split.parts) {
+      assert.ok(part.env || part.args, `${f} part ${part.label} carries no env or args`);
+      // A part that does not say how many tests it must report cannot notice its filter has stopped applying: a name
+      // pattern that matches nothing still reports a passing test, and a part letter past the number of parts takes an
+      // empty slice and passes over nothing. Both are green without this number.
+      assert.ok(Number.isInteger(part.expectTests) && part.expectTests > 0, `${f} part ${part.label} declares expectTests ${part.expectTests}`);
+    }
   }
 });
 
