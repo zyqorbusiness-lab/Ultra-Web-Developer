@@ -106,7 +106,8 @@ export function sourceStatus({ networkError = null, httpOk = true, httpStatus = 
 // on the initial URL and on EVERY redirect target before the request to it is
 // dispatched. A rejected target is never fetched: the result is
 // { dispatchBlocked: true, stage: 'initial' | 'redirect', reason, ... }.
-export async function fetchGuarded(url, { validateHop, fetchImpl = fetch, maxHops = MAX_REDIRECT_HOPS } = {}) {
+/** @param {string} url @param {{validateHop: (u: string) => {ok: boolean, reason?: string}, fetchImpl?: typeof fetch, maxHops?: number}} opts */
+export async function fetchGuarded(url, { validateHop, fetchImpl = fetch, maxHops = MAX_REDIRECT_HOPS }) {
   const first = validateHop(url);
   if (!first.ok) return { dispatchBlocked: true, stage: 'initial', reason: first.reason };
   const chain = [];
@@ -263,6 +264,7 @@ export function parseCssdaListing(html) {
 //   not-verified      page loaded, no award mark in the title evidence (exit 1)
 //   inconclusive      title mark found but no jury evidence to corroborate (exit 1)
 //   verified          valid URL chain + title mark + jury corroboration (exit 0)
+/** @param {{inputUrl?: string, networkError?: any, httpOk?: boolean, httpStatus?: any, finalUrl?: any, body?: string}} [input] */
 export function evaluateVerification({ inputUrl, networkError = null, httpOk = false, httpStatus = null, finalUrl = null, body = '' } = {}) {
   const base = { galleryUrl: inputUrl, checkedAt: new Date().toISOString() };
   const inputCheck = validateAwwwardsSiteUrl(inputUrl);
@@ -284,6 +286,7 @@ export function evaluateVerification({ inputUrl, networkError = null, httpOk = f
 // Full verify flow with guarded dispatch: the input URL is validated before
 // any request, every redirect hop is validated before it is requested, and a
 // rejected redirect target is never fetched (redirect-rejected, exit 1).
+/** @param {string} inputUrl @param {{fetchImpl?: typeof fetch}} [opts] */
 export async function runVerify(inputUrl, { fetchImpl } = {}) {
   const pre = validateAwwwardsSiteUrl(inputUrl);
   if (!pre.ok) return evaluateVerification({ inputUrl }); // exit 2; no request dispatched
@@ -318,6 +321,7 @@ export async function runVerify(inputUrl, { fetchImpl } = {}) {
 
 // --- Collect ---
 
+/** @param {{source: string, pages: number, out: string, delay: number}} opts @param {{fetchImpl?: typeof fetch}} [io] */
 export async function collect(opts, { fetchImpl } = {}) {
   const collectedAt = new Date().toISOString();
   const sources = [];
@@ -435,6 +439,7 @@ function printVerificationCard(v, out = console.log) {
 
 // The CLI entry, exported so integration tests can run the real argument
 // parsing, dispatch, file writing and exit-code path with an injected fetch.
+/** @param {string[]} argv @param {{fetchImpl?: typeof fetch, stdout?: (s: any) => void, stderr?: (s: any) => void}} [io] */
 export async function runCli(argv, { fetchImpl, stdout = (s) => console.log(s), stderr = (s) => console.error(s) } = {}) {
   const a = argv;
   const cmd = a[0];

@@ -26,6 +26,7 @@ test('with receipts and a clean site, static-only can never PASS: it is INCOMPLE
   assert.equal(status(rep, 'parity-check'), 'NOTRUN');
   // R-13: the hardening check runs for every mode and is a gate step now.
   assert.equal(status(rep, 'harden-check'), 'PASS', r.stdout);
+  assert.equal(status(rep, 'spacing-check'), 'WARN', r.stdout); // no declared scale: not judged, never PASS (A771)
   assert.equal(r.status, 3, r.stdout); assert.match(r.stdout, /GATE: INCOMPLETE 4/);
 });
 

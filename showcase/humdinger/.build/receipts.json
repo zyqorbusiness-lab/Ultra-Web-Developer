@@ -1,38 +1,96 @@
 {
  "premium-tiers-normal-advanced-premium": {
-  "sha256": "bba354b4d07f5e9af674b89415ec40ba0be43bd20003f0164afb92166dfb534b",
+  "sha256": "fe4e69ed62a35e83c5b4e3b27c7277fb12a663dcca94a3c05ef06ed6ed445312",
+  "files": [
+   "skills/premium-tiers-normal-advanced-premium/SKILL.md",
+   "skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs"
+  ],
   "bytes": 25023,
-  "at": "2026-12-12T17:09:05.448Z",
+  "at": "2026-12-25T05:21:50.436Z",
   "acked": true
  },
  "taste-skill": {
-  "sha256": "16b97d651ab9774259aba3503208524c50f2bf39da6d39bb82f6cc4c04b1fe33",
+  "sha256": "12deb126139483fc7fa51dd68e733ab2198ee27409bd1db295d9929e0a551b58",
+  "files": [
+   "skills/taste-skill/SKILL.md",
+   "skills/taste-skill/references/backgrounds.md",
+   "skills/taste-skill/references/cards.md",
+   "skills/taste-skill/references/copy-moves.md",
+   "skills/taste-skill/references/copy-registers.md",
+   "skills/taste-skill/references/copy-tells.md",
+   "skills/taste-skill/references/copy-voice.md",
+   "skills/taste-skill/references/copy.md",
+   "skills/taste-skill/references/diagrams.md",
+   "skills/taste-skill/references/effects-creative.md",
+   "skills/taste-skill/references/effects-objects.md",
+   "skills/taste-skill/references/effects-usage.md",
+   "skills/taste-skill/references/gate.md",
+   "skills/taste-skill/references/icons.md",
+   "skills/taste-skill/references/layout-v4.md",
+   "skills/taste-skill/references/moments.md",
+   "skills/taste-skill/references/motion.md",
+   "skills/taste-skill/references/perf.md",
+   "skills/taste-skill/references/photos.md",
+   "skills/taste-skill/references/scenes.md",
+   "skills/taste-skill/references/sections-library.md",
+   "skills/taste-skill/references/sections.md",
+   "skills/taste-skill/references/system.md",
+   "skills/taste-skill/scripts/consistency.mjs",
+   "skills/taste-skill/scripts/copy-lint.mjs",
+   "skills/taste-skill/scripts/effects.mjs",
+   "skills/taste-skill/scripts/fx-gallery.template.html",
+   "skills/taste-skill/scripts/fx-lab.template.html",
+   "skills/taste-skill/scripts/gate.mjs",
+   "skills/taste-skill/scripts/icons.mjs",
+   "skills/taste-skill/scripts/moments.mjs",
+   "skills/taste-skill/scripts/perf.mjs",
+   "skills/taste-skill/scripts/photos.mjs",
+   "skills/taste-skill/scripts/shoot.mjs",
+   "skills/taste-skill/scripts/spacing-check.mjs",
+   "skills/taste-skill/scripts/start.mjs"
+  ],
   "bytes": 31609,
-  "at": "2026-12-18T11:37:22.315Z",
+  "at": "2026-12-25T05:21:50.458Z",
   "acked": true
  },
  "accessibility-and-reduced-motion": {
-  "sha256": "665576c87935e461d19fc5ead737f139bfd3f5763b9695ffd2c262411a4ed061",
+  "sha256": "aa42040b7d3066cc1525495012bb0defe3fd7df496c8dd5d1465a89ac2c87edd",
+  "files": [
+   "skills/accessibility-and-reduced-motion/SKILL.md",
+   "skills/accessibility-and-reduced-motion/references/command.md",
+   "skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs"
+  ],
   "bytes": 22868,
-  "at": "2026-12-20T07:40:50.069Z",
+  "at": "2026-12-25T05:21:50.508Z",
   "acked": true
  },
  "seo-and-meta": {
-  "sha256": "2ea56a717b9b214330421cde7ab497d2bdc502c6cb3e663917fea1dfdafeca17",
+  "sha256": "a18a8cac6af6ebd7ae35f47471d91f188ca15d04ed6b89e27492b0c063040c42",
+  "files": [
+   "skills/seo-and-meta/SKILL.md",
+   "skills/seo-and-meta/scripts/seo-check.mjs",
+   "skills/seo-and-meta/scripts/sitemap.mjs"
+  ],
   "bytes": 30805,
-  "at": "2026-12-21T13:35:28.248Z",
+  "at": "2026-12-25T05:21:50.510Z",
   "acked": true
  },
  "web-security": {
-  "sha256": "ed09275d2fe96b0a298479cef7e93cd5c2446d5de03177383ed7c75cbd68cc0e",
+  "sha256": "c969578ed30d10b7eceff5d842b32156a2c102d9cf741b2b5c4628e1a436c33b",
+  "files": [
+   "skills/web-security/SKILL.md"
+  ],
   "bytes": 11502,
-  "at": "2026-12-19T03:22:41.424Z",
+  "at": "2026-12-25T05:21:50.510Z",
   "acked": true
  },
  "qa-harness": {
-  "sha256": "0bc082b4d087bbe89e3911bf805893b9678849135d501c786450971712f7bd9e",
+  "sha256": "8d54c3cbeec1e6192fcd4fd04bb79156333e5ed3a1c0065f6ad56439b2ccbde9",
+  "files": [
+   "skills/qa-harness/SKILL.md"
+  ],
   "bytes": 11456,
-  "at": "2026-12-12T17:09:05.453Z",
+  "at": "2026-12-25T05:21:50.511Z",
   "acked": true
  },
  "landing-page-structure": {
@@ -48,81 +106,141 @@
   "acked": true
  },
  "build-spec-and-storyboard": {
-  "sha256": "428df72dd46dd25657caa91bb77d9971d91ad228b9d910d72ddeb59c4a2c4bf4",
+  "sha256": "ccb2fc855f250a3241ba1dae6cdc5049710a8cea42110ed72ca33d53890437b0",
+  "files": [
+   "skills/build-spec-and-storyboard/SKILL.md",
+   "skills/build-spec-and-storyboard/scripts/contact-sheet.py",
+   "skills/build-spec-and-storyboard/scripts/spec-lint.mjs"
+  ],
   "bytes": 10556,
-  "at": "2026-12-20T06:49:04.699Z",
+  "at": "2026-12-25T05:21:50.469Z",
   "acked": true
  },
  "award-site-teardown-method": {
-  "sha256": "2b62e96248ecf6ad73494035cf46a58b955ad54109bd672cb070108f796e0817",
+  "sha256": "8f363c69d0519f025eb35df21440feef33233d4da68332e0c9e454b650bf7c44",
+  "files": [
+   "skills/award-site-teardown-method/SKILL.md",
+   "skills/award-site-teardown-method/scripts/teardown.mjs"
+  ],
   "bytes": 10883,
-  "at": "2026-12-20T06:49:04.699Z",
+  "at": "2026-12-25T05:21:50.465Z",
   "acked": true
  },
  "client-site-delivery-workflow": {
-  "sha256": "94d5d439aeefcb177cb916b47f1ed5d57adfe762cc0b26747b536e446dd98817",
+  "sha256": "f3ff31b6f6274f870b95b72ce785921c4877e7346944d44ba3b02adad7003d6c",
+  "files": [
+   "skills/client-site-delivery-workflow/SKILL.md",
+   "skills/client-site-delivery-workflow/scripts/brief.mjs",
+   "skills/client-site-delivery-workflow/scripts/handover.mjs"
+  ],
   "bytes": 22924,
-  "at": "2026-12-20T07:40:50.056Z",
+  "at": "2026-12-25T05:21:50.430Z",
   "acked": true
  },
  "imagery-assets-licensing": {
-  "sha256": "27e11cc4a80037d5eed0eab7cbdb8c712987d6be84cf5b1f020c4055a44e3c62",
+  "sha256": "0b418da184531034391475e49fa92e77b6cbcfc040a8464c4ace4f3fb21a1e80",
+  "files": [
+   "skills/imagery-assets-licensing/SKILL.md",
+   "skills/imagery-assets-licensing/scripts/commons-search.mjs",
+   "skills/imagery-assets-licensing/scripts/credit.mjs",
+   "skills/imagery-assets-licensing/scripts/knockout.py",
+   "skills/imagery-assets-licensing/scripts/licence-probe.mjs"
+  ],
   "bytes": 31778,
-  "at": "2026-12-20T07:40:50.067Z",
+  "at": "2026-12-25T05:21:50.488Z",
   "acked": true
  },
  "unique-idea-and-concept": {
-  "sha256": "63623874bac721da02c77e4899975594a1ce2f805542aef4a401b46de710f02a",
+  "sha256": "f713c500e30de63dafdace9547be8b6001fdf3f3a28dc527aaa40cba9868b7a4",
+  "files": [
+   "skills/unique-idea-and-concept/SKILL.md",
+   "skills/unique-idea-and-concept/scripts/storyboard.mjs"
+  ],
   "bytes": 15994,
-  "at": "2026-12-18T11:37:22.313Z",
+  "at": "2026-12-25T05:21:50.434Z",
   "acked": true
  },
  "colour-systems": {
-  "sha256": "2e3879e4f5509006bc472acfb2cc448d45655f9be960b7af4a3f398a9c5a04b6",
+  "sha256": "239d1d0ba64cb1a1d6b224b8ebb08e8007c329a90deac819d99660c6eb93bc03",
+  "files": [
+   "skills/colour-systems/SKILL.md",
+   "skills/colour-systems/scripts/palette-search.mjs",
+   "skills/colour-systems/scripts/palette.mjs"
+  ],
   "bytes": 24756,
-  "at": "2026-12-13T09:13:23.770Z",
+  "at": "2026-12-25T05:21:50.472Z",
   "acked": true
  },
  "typography-premium": {
-  "sha256": "a7b000cd8bd8aeaaab9d2bd8fc485743723406d9f01c1bb2f202fb421811fb68",
+  "sha256": "a7dbd77bb6efc167ae6cf0090c5978f3af28c058e6fd1534737b2103166ddd1c",
+  "files": [
+   "skills/typography-premium/SKILL.md",
+   "skills/typography-premium/scripts/type-scale.mjs"
+  ],
   "bytes": 24225,
-  "at": "2026-12-12T17:09:05.450Z",
+  "at": "2026-12-25T05:21:50.476Z",
   "acked": true
  },
  "responsive-phone-pc-parity": {
-  "sha256": "e9d23ff5e8cc1efa1d6938dd3a17c5226e36c7e986fe956dc9d1e6f6114a9db8",
+  "sha256": "2bac3000bbf6948700721de708dd75eee687f1cdc96c3af6d68c1e318e76c8ec",
+  "files": [
+   "skills/responsive-phone-pc-parity/SKILL.md",
+   "skills/responsive-phone-pc-parity/scripts/parity-check.mjs"
+  ],
   "bytes": 20895,
-  "at": "2026-12-12T17:30:39.147Z",
+  "at": "2026-12-25T05:21:50.495Z",
   "acked": true
  },
  "layout-grid-spacing": {
-  "sha256": "6f04c238eb4fe57f8ea6ba79c7a29ee9fb6f056e592ab2fc596a13897b795a40",
+  "sha256": "66481c6022e625c2861632e908db319a45ed55c7394e1ee0bc5d18066c1e11b7",
+  "files": [
+   "skills/layout-grid-spacing/SKILL.md",
+   "skills/layout-grid-spacing/scripts/layout-audit.js"
+  ],
   "bytes": 21816,
-  "at": "2026-12-12T17:09:05.451Z",
+  "at": "2026-12-25T05:21:50.480Z",
   "acked": true
  },
  "micro-interactions-and-cursor": {
-  "sha256": "4d1f30c0ef351eeaecd7f94bbad9c73066a163f5475bedfebade370e0eabbeb8",
+  "sha256": "f1c50dad040a2b8ea48cffdd616e91ae2959434660bc43492580f8af8a365a5b",
+  "files": [
+   "skills/micro-interactions-and-cursor/SKILL.md",
+   "skills/micro-interactions-and-cursor/scripts/magnetic-check.mjs"
+  ],
   "bytes": 26503,
-  "at": "2026-12-17T08:28:41.847Z",
+  "at": "2026-12-25T05:21:50.492Z",
   "acked": true
  },
  "motion-and-scroll-storytelling": {
-  "sha256": "04f30f53ac8beb484b3d479b874cc84b822a5c20c8be492c997ff4e714404dcc",
+  "sha256": "43b5e59135d57515ae014d80fc98f651525cd56ec0f4bcd1c2d4e52f11804920",
+  "files": [
+   "skills/motion-and-scroll-storytelling/SKILL.md"
+  ],
   "bytes": 22363,
-  "at": "2026-12-12T17:09:05.452Z",
+  "at": "2026-12-25T05:21:50.481Z",
   "acked": true
  },
  "performance-desktop-max-and-mobile": {
-  "sha256": "05c88e18fa7c4034331cedab1844cda4caad0a7999fdb8b8c563b46df9aba18a",
+  "sha256": "b38a20e1aac551f52fb436cc9cef3c13526c11f888db80d5d1b99a0664330f52",
+  "files": [
+   "skills/performance-desktop-max-and-mobile/SKILL.md",
+   "skills/performance-desktop-max-and-mobile/scripts/budget-3d.mjs",
+   "skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs",
+   "skills/performance-desktop-max-and-mobile/scripts/vendor-size.mjs"
+  ],
   "bytes": 18821,
-  "at": "2026-12-16T04:55:44.237Z",
+  "at": "2026-12-25T05:21:50.507Z",
   "acked": true
  },
  "reference-research": {
-  "sha256": "d661fa7ca88fb55737aca1191002855db5736005271246e276e98327c245e850",
+  "sha256": "d47e5cad84617d11d3b0c99ae003cab5fc5c3ac82ab7951f2503a64caa0fd426",
+  "files": [
+   "skills/reference-research/SKILL.md",
+   "skills/reference-research/scripts/award-refs.mjs",
+   "skills/reference-research/scripts/pin-log.mjs"
+  ],
   "bytes": 20069,
-  "at": "2026-12-20T07:40:50.062Z",
+  "at": "2026-12-25T05:23:57.767Z",
   "acked": true
  }
 }

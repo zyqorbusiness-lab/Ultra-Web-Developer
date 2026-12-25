@@ -1,38 +1,96 @@
 {
  "premium-tiers-normal-advanced-premium": {
-  "sha256": "bba354b4d07f5e9af674b89415ec40ba0be43bd20003f0164afb92166dfb534b",
+  "sha256": "fe4e69ed62a35e83c5b4e3b27c7277fb12a663dcca94a3c05ef06ed6ed445312",
+  "files": [
+   "skills/premium-tiers-normal-advanced-premium/SKILL.md",
+   "skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs"
+  ],
   "bytes": 25023,
-  "at": "2026-12-12T17:08:10.687Z",
+  "at": "2026-12-25T05:21:49.678Z",
   "acked": true
  },
  "taste-skill": {
-  "sha256": "16b97d651ab9774259aba3503208524c50f2bf39da6d39bb82f6cc4c04b1fe33",
+  "sha256": "12deb126139483fc7fa51dd68e733ab2198ee27409bd1db295d9929e0a551b58",
+  "files": [
+   "skills/taste-skill/SKILL.md",
+   "skills/taste-skill/references/backgrounds.md",
+   "skills/taste-skill/references/cards.md",
+   "skills/taste-skill/references/copy-moves.md",
+   "skills/taste-skill/references/copy-registers.md",
+   "skills/taste-skill/references/copy-tells.md",
+   "skills/taste-skill/references/copy-voice.md",
+   "skills/taste-skill/references/copy.md",
+   "skills/taste-skill/references/diagrams.md",
+   "skills/taste-skill/references/effects-creative.md",
+   "skills/taste-skill/references/effects-objects.md",
+   "skills/taste-skill/references/effects-usage.md",
+   "skills/taste-skill/references/gate.md",
+   "skills/taste-skill/references/icons.md",
+   "skills/taste-skill/references/layout-v4.md",
+   "skills/taste-skill/references/moments.md",
+   "skills/taste-skill/references/motion.md",
+   "skills/taste-skill/references/perf.md",
+   "skills/taste-skill/references/photos.md",
+   "skills/taste-skill/references/scenes.md",
+   "skills/taste-skill/references/sections-library.md",
+   "skills/taste-skill/references/sections.md",
+   "skills/taste-skill/references/system.md",
+   "skills/taste-skill/scripts/consistency.mjs",
+   "skills/taste-skill/scripts/copy-lint.mjs",
+   "skills/taste-skill/scripts/effects.mjs",
+   "skills/taste-skill/scripts/fx-gallery.template.html",
+   "skills/taste-skill/scripts/fx-lab.template.html",
+   "skills/taste-skill/scripts/gate.mjs",
+   "skills/taste-skill/scripts/icons.mjs",
+   "skills/taste-skill/scripts/moments.mjs",
+   "skills/taste-skill/scripts/perf.mjs",
+   "skills/taste-skill/scripts/photos.mjs",
+   "skills/taste-skill/scripts/shoot.mjs",
+   "skills/taste-skill/scripts/spacing-check.mjs",
+   "skills/taste-skill/scripts/start.mjs"
+  ],
   "bytes": 31609,
-  "at": "2026-12-18T11:37:22.700Z",
+  "at": "2026-12-25T05:21:49.824Z",
   "acked": true
  },
  "accessibility-and-reduced-motion": {
-  "sha256": "665576c87935e461d19fc5ead737f139bfd3f5763b9695ffd2c262411a4ed061",
+  "sha256": "aa42040b7d3066cc1525495012bb0defe3fd7df496c8dd5d1465a89ac2c87edd",
+  "files": [
+   "skills/accessibility-and-reduced-motion/SKILL.md",
+   "skills/accessibility-and-reduced-motion/references/command.md",
+   "skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs"
+  ],
   "bytes": 22868,
-  "at": "2026-12-20T07:40:54.473Z",
+  "at": "2026-12-25T05:21:49.832Z",
   "acked": true
  },
  "seo-and-meta": {
-  "sha256": "2ea56a717b9b214330421cde7ab497d2bdc502c6cb3e663917fea1dfdafeca17",
+  "sha256": "a18a8cac6af6ebd7ae35f47471d91f188ca15d04ed6b89e27492b0c063040c42",
+  "files": [
+   "skills/seo-and-meta/SKILL.md",
+   "skills/seo-and-meta/scripts/seo-check.mjs",
+   "skills/seo-and-meta/scripts/sitemap.mjs"
+  ],
   "bytes": 30805,
-  "at": "2026-12-21T13:35:28.426Z",
+  "at": "2026-12-25T05:21:49.838Z",
   "acked": true
  },
  "web-security": {
-  "sha256": "ed09275d2fe96b0a298479cef7e93cd5c2446d5de03177383ed7c75cbd68cc0e",
+  "sha256": "c969578ed30d10b7eceff5d842b32156a2c102d9cf741b2b5c4628e1a436c33b",
+  "files": [
+   "skills/web-security/SKILL.md"
+  ],
   "bytes": 11502,
-  "at": "2026-12-19T03:22:43.741Z",
+  "at": "2026-12-25T05:21:49.838Z",
   "acked": true
  },
  "qa-harness": {
-  "sha256": "0bc082b4d087bbe89e3911bf805893b9678849135d501c786450971712f7bd9e",
+  "sha256": "8d54c3cbeec1e6192fcd4fd04bb79156333e5ed3a1c0065f6ad56439b2ccbde9",
+  "files": [
+   "skills/qa-harness/SKILL.md"
+  ],
   "bytes": 11456,
-  "at": "2026-12-12T17:08:10.691Z",
+  "at": "2026-12-25T05:21:49.839Z",
   "acked": true
  }
 }

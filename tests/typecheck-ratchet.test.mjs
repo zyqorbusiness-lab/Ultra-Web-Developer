@@ -1,5 +1,5 @@
 // R-27: the skill scripts were not type checked at all, and the largest of them is over eleven thousand lines. Checking
-// them needs the DOM lib, because most of their code runs inside page.evaluate callbacks, and 406 findings across 7
+// them needs the DOM lib, because most of their code runs inside page.evaluate callbacks, and 396 findings across 6
 // files is a project rather than an afternoon. So it is a ratchet instead of a switch: tsconfig.skills.json lists the
 // files that are clean today, and this test holds both ends.
 //
@@ -33,7 +33,6 @@ const PARKED = {
   'skills/taste-skill/scripts/perf.mjs': 19,
   'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs': 13,
   'skills/taste-skill/scripts/shoot.mjs': 12,
-  'skills/reference-research/scripts/award-refs.mjs': 10,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));
