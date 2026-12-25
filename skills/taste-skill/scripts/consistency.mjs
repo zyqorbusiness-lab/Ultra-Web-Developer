@@ -1987,8 +1987,11 @@ function measure(opt) {
   const merge = (iv) => { const a = iv.filter((x) => x[1] > x[0]).sort((x, y) => x[0] - y[0]); const out = []; for (const x of a) { const l = out[out.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else out.push([x[0], x[1]]); } return out; };
   const lenIn = (m, a, b) => { let s = 0; for (const [p, q2] of m) { const lo = Math.max(p, a), hi = Math.min(q2, b); if (hi > lo) s += hi - lo; } return s; };
   const clusterBy = (items, key, tol) => {
-    const a = [...items].sort((p, q2) => key(p) - key(q2)); const out = [];
-    for (const x of a) { const c = out[out.length - 1]; if (c && key(x) - c.max <= tol) { c.items.push(x); c.max = key(x); } else out.push({ min: key(x), max: key(x), items: [x] }); }
+    const a = [...items].sort((p, q2) => key(p) - key(q2));
+    // the cluster shape is stated here because the two fields below are added after the push, in a second loop: without
+    // the annotation TypeScript types `out` from the push alone and every later read of `center` and `n` fails.
+    /** @type {Array<{ min: number, max: number, items: any[], center: number, n: number }>} */ const out = [];
+    for (const x of a) { const c = out[out.length - 1]; if (c && key(x) - c.max <= tol) { c.items.push(x); c.max = key(x); } else out.push({ min: key(x), max: key(x), items: [x], center: 0, n: 0 }); }
     for (const c of out) { const v = c.items.map(key).sort((p, q2) => p - q2); c.center = v[Math.floor(v.length / 2)]; c.n = v.length; }
     return out;
   };
