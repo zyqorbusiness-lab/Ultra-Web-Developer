@@ -27,7 +27,7 @@ const FIRST_CHECKED = [
 
 // Parked, with the finding count measured on 19 Dec 2026 under this project's options. A parked file may only go down.
 const PARKED = {
-  'skills/taste-skill/scripts/consistency.mjs': 248,
+  'skills/taste-skill/scripts/consistency.mjs': 217,
   'skills/award-site-teardown-method/scripts/teardown.mjs': 39,
   'skills/taste-skill/scripts/photos.mjs': 24,
   'skills/taste-skill/scripts/perf.mjs': 19,
@@ -80,7 +80,7 @@ test('no parked file has gained findings, and none is clean enough to stay parke
     const { include: _include, ...options } = config;
     const cfg = join(dir, 'tsconfig.json');
     // typeRoots is resolved from the config's own folder, so it has to point back at the repo's node_modules by absolute path.
-    writeFileSync(cfg, JSON.stringify({ ...options, compilerOptions: { ...options.compilerOptions, typeRoots: [join(ROOT, 'node_modules/@types')] }, files: [...files, join(ROOT, 'tools/types/optional-tools.d.ts')] }));
+    writeFileSync(cfg, JSON.stringify({ ...options, compilerOptions: { ...options.compilerOptions, typeRoots: [join(ROOT, 'node_modules/@types')] }, files: [...files, ...readdirSync(join(ROOT, 'tools/types')).filter((f) => f.endsWith('.d.ts')).map((f) => join(ROOT, 'tools/types', f))] }));
     const r = spawnSync('npx', ['tsc', '-p', cfg], { cwd: ROOT, encoding: 'utf8' });
     const out = (r.stdout || '') + (r.stderr || '');
     const counts = {};

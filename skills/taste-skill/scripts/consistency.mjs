@@ -8803,7 +8803,7 @@ function lib(paintOrder) {
       prints.set(host, { id: idOf(host), sel: sel(host), text: photo ? (photo.currentSrc || photo.getAttribute('src') || '').split('/').pop().slice(0, 60) : 'a photo object', hero: !!(S0 && S0.contains(host)), w: Math.round(q.width), doc: D(q) });
     }
   }
-  try { let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { notePrints(); } catch (e) {} }, 80); }).observe(document.body, { childList: true, subtree: true }); notePrints(); } catch (e) {}
+  try { let t = /** @type {ReturnType<typeof setTimeout> | 0} */ (0); new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { notePrints(); } catch (e) {} }, 80); }).observe(document.body, { childList: true, subtree: true }); notePrints(); } catch (e) {}
 
   function moreChecks() {
     fresh(); notePrints();
