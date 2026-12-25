@@ -25,7 +25,7 @@ import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
-import { planShards } from './shard-plan.mjs';
+import { planShards, SPLIT_SHARDS } from './shard-plan.mjs';
 import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
 // creates, and a gate run from any directory has to load it or the suite leaks again (A416).
@@ -73,6 +73,59 @@ const record = (id) => { if (!ledger.passed.includes(id)) ledger.passed.push(id)
 // run that is cut short resumes with the shards it has not done.
 const totals = { tests: 0, pass: 0, fail: 0, skipped: 0, notrun: 0 };
 const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'tests']).stdout || '').split('\n').filter((f) => f.endsWith('.test.mjs')));
+
+// One shard is one step, unless it is a recorded split shard: then it is one step per part, each running the same file
+// with its own args or env, so no step can outgrow the window it is given (R-25). The parts carry the shard's id with a
+// letter, so the ledger records them separately and a killed run resumes at the part it stopped on.
+const shardSteps = (files, i) => {
+  const split = files.length === 1 ? SPLIT_SHARDS[files[0]] : null;
+  const parts = split ? split.parts : [{}];
+  return parts.map((part) => ({
+    id: `test-${i + 1}${split ? part.label : ''}`,
+    run: () => {
+      const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...(part.args || []), ...files], {
+        env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
+      });
+      const out = t.stdout + t.stderr;
+      // Node itself keeps a compile cache in TMPDIR on this version, and removing it mid-run would defeat it; it is not a
+      // test temp directory, so it is the one name the check ignores.
+      const leftovers = readdirSync(TMP_ROOT).filter((name) => name !== 'node-compile-cache');
+      for (const name of leftovers) rmSync(join(TMP_ROOT, name), { recursive: true, force: true });
+      const { tests, pass, fail, skipped } = parseTestSummary(out);
+      // A split part must report exactly the tests it was declared to run. A name pattern that stops matching, or a part
+      // letter past the number of parts, does not fail on its own: node reports a pass over nothing, so the part would be
+      // green while checking none of its half. That is the defect R-25 exists to remove, so it is a failure here.
+      const wrongCount = split && part.expectTests !== undefined && tests !== part.expectTests;
+      totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
+      const label = `shard ${i + 1}/${shards.length}${split ? ` part ${part.label}` : ''}`;
+      say(`${label}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
+      // A passing shard can still say it did not check something. Echo those lines beside the shard, so a green gate
+      // carries the record of what it did not do instead of claiming it (R-25).
+      const notrun = parseNotRun(out);
+      totals.notrun += notrun.length;
+      for (const line of notrun) say(`  NOTRUN ${line}`);
+      if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
+      if (leftovers.length) say(`${label}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}`);
+      if (wrongCount) say(`${label}: ran ${tests} test(s), expected ${part.expectTests} - the part's filter did not apply`);
+      if (wrongCount || fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
+        // Name the failures and skips in either reporter shape (TAP and spec, A303);
+        // the spec shape repeats a failure in its summary block, so dedupe by name.
+        const skips = [...new Set([
+          ...[...out.matchAll(/^ok \d+ - (.*?) # SKIP (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),
+          ...[...out.matchAll(/^﹣ (.*?) \([\d.]+ms\) # (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),
+        ])];
+        if (skips.length) say(skips.join('\n'));
+        const bad = [...new Set([
+          ...[...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => `  FAILED ${m[1]}`),
+          ...[...out.matchAll(/^✖ (.*?) \([\d.]+ms\)$/gm)].map((m) => `  FAILED ${m[1]}`),
+        ])];
+        if (bad.length) say(bad.slice(0, 20).join('\n'));
+        return { status: 1, out };
+      }
+      return { status: 0, out };
+    },
+  }));
+};
 
 const steps = [
   { id: 'build-llms', run: () => run(process.execPath, ['tools/build-llms.mjs']) },
@@ -136,43 +189,7 @@ const steps = [
       return { status: t.status === 0 ? 0 : 1, out };
     },
   },
-  ...shards.map((files, i) => ({
-    id: `test-${i + 1}`,
-    run: () => {
-      const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...files], { env: { ...process.env, TMPDIR: TMP_ROOT } });
-      const out = t.stdout + t.stderr;
-      // Node itself keeps a compile cache in TMPDIR on this version, and removing it mid-run would defeat it; it is not a
-      // test temp directory, so it is the one name the check ignores.
-      const leftovers = readdirSync(TMP_ROOT).filter((name) => name !== 'node-compile-cache');
-      for (const name of leftovers) rmSync(join(TMP_ROOT, name), { recursive: true, force: true });
-      const { tests, pass, fail, skipped } = parseTestSummary(out);
-      totals.tests += tests || 0; totals.pass += pass || 0; totals.fail += fail || 0; totals.skipped += skipped || 0;
-      say(`shard ${i + 1}/${shards.length}: ${files.length} file(s), tests ${tests}, pass ${pass}, fail ${fail}, skipped ${skipped}`);
-      // A passing shard can still say it did not check something. Echo those lines beside the shard, so a green gate
-      // carries the record of what it did not do instead of claiming it (R-25).
-      const notrun = parseNotRun(out);
-      totals.notrun += notrun.length;
-      for (const line of notrun) say(`  NOTRUN ${line}`);
-      if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
-      if (leftovers.length) say(`shard ${i + 1}/${shards.length}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}${leftovers.length > 5 ? ', ...' : ''}`);
-      if (fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
-        // Name the failures and skips in either reporter shape (TAP and spec, A303);
-        // the spec shape repeats a failure in its summary block, so dedupe by name.
-        const skips = [...new Set([
-          ...[...out.matchAll(/^ok \d+ - (.*?) # SKIP (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),
-          ...[...out.matchAll(/^﹣ (.*?) \([\d.]+ms\) # (.*)$/gm)].map((m) => `  SKIPPED ${m[1]}: ${m[2]}`),
-        ])];
-        if (skips.length) say(skips.join('\n'));
-        const bad = [...new Set([
-          ...[...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => `  FAILED ${m[1]}`),
-          ...[...out.matchAll(/^✖ (.*?) \([\d.]+ms\)$/gm)].map((m) => `  FAILED ${m[1]}`),
-        ])];
-        if (bad.length) say(bad.slice(0, 20).join('\n'));
-        return { status: 1, out };
-      }
-      return { status: 0, out };
-    },
-  })),
+  ...shards.flatMap((files, i) => shardSteps(files, i)),
   {
     id: 'claim',
     run: () => {

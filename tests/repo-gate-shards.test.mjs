@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, SHARD_FILE_CAP } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -142,4 +142,79 @@ test('every spawning test is measured as launching or as measured-not-launching'
   const both = Object.keys(MEASURED).filter((f) => f in NOT_LAUNCHING);
   assert.deepEqual(both, [], `measured as both launching and not launching: ${both.join(', ')}`);
   for (const f of Object.keys(MEASURED)) assert.ok(BROWSER_HEAVY.has(f), `${f} was measured as launching a browser, so it must be in BROWSER_HEAVY`);
+});
+
+// R-25, the measured half: the cost of a file is recorded, and the two files that ran past a minute are split. Both are
+// claims that go stale the moment a file is added or renamed, so both are held here: a browser-heavy or cost-heavy file
+// with no recorded seconds is an unmeasured claim, and a split named for a file that is not browser-heavy is a split that
+// would quietly stop applying.
+test('every browser-heavy and cost-heavy file carries its measured seconds', () => {
+  const missing = [...BROWSER_HEAVY, ...Object.keys(COST_HEAVY)].filter((f) => !(f in SHARD_MEASURED_MS));
+  assert.deepEqual(missing, [], `no measured seconds recorded for: ${missing.join(', ')}`);
+  for (const [f, ms] of Object.entries(SHARD_MEASURED_MS)) {
+    assert.equal(typeof ms, 'number', `${f} carries ${typeof ms}, not a number of milliseconds`);
+    assert.ok(ms > 0, `${f} records ${ms}ms`);
+  }
+});
+
+test('a split shard is a browser-heavy file split into two or more named parts', () => {
+  for (const [f, split] of Object.entries(SPLIT_SHARDS)) {
+    assert.ok(BROWSER_HEAVY.has(f), `${f} is split but is not browser-heavy, so the split never applies`);
+    assert.ok(split.measured, `${f} is split with no recorded measurement behind the split`);
+    assert.ok(split.parts.length >= 2, `${f} is split into ${split.parts.length} part(s)`);
+    const labels = split.parts.map((p) => p.label);
+    assert.equal(new Set(labels).size, labels.length, `${f} repeats a part label: ${labels.join(', ')}`);
+    for (const part of split.parts) {
+      assert.ok(part.env || part.args, `${f} part ${part.label} carries no env or args`);
+      // A part that does not say how many tests it must report cannot notice its filter has stopped applying: a name
+      // pattern that matches nothing still reports a passing test, and a part letter past the number of parts takes an
+      // empty slice and passes over nothing. Both are green without this number.
+      assert.ok(Number.isInteger(part.expectTests) && part.expectTests > 0, `${f} part ${part.label} declares expectTests ${part.expectTests}`);
+    }
+  }
+});
+
+test('the gate emits one step per split part, and the parts replace the whole-shard step', () => {
+  const r = spawnSync(process.execPath, ['tools/repo-gate.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' });
+  const ids = (r.stdout || '').split('\n').map((l) => l.trim()).filter((l) => /^test-\d+[a-z]?$/.test(l));
+  for (const split of Object.values(SPLIT_SHARDS)) {
+    for (const part of split.parts) {
+      assert.ok(ids.some((id) => id.endsWith(part.label)), `no step ends with part ${part.label}: ${ids.join(', ')}`);
+    }
+  }
+  const shards = planShards(files);
+  const splitIndexes = Object.keys(SPLIT_SHARDS).map((f) => shards.findIndex((s) => s.includes(f)));
+  for (const i of splitIndexes) {
+    assert.ok(i >= 0, 'a split file is not in any shard');
+    assert.ok(!ids.includes(`test-${i + 1}`), `shard test-${i + 1} still runs as one whole step`);
+  }
+  assert.equal(ids.filter((id) => /^test-/.test(id)).length, shards.length + [...Object.values(SPLIT_SHARDS)].reduce((n, s) => n + s.parts.length - 1, 0));
+});
+// Court's finding on the corpus split: a part can carry its sibling's slice and run green, because expectTests proves a
+// count, not an identity. The table is typed once, so the typing is what gets checked: the CORPUS_PART values in label
+// order are exactly 1..N, CORPUS_PARTS is the number of parts, and the slices the parts declare cover every page of the
+// corpus exactly once - so a typo in the table is a red test instead of a quiet hole in the coverage.
+test('a split part declares the slice its label names, and the parts cover the corpus', () => {
+  for (const [f, split] of Object.entries(SPLIT_SHARDS)) {
+    const byLabel = [...split.parts].sort((a, b) => a.label.localeCompare(b.label));
+    const numbered = byLabel.filter((p) => p.env && 'CORPUS_PART' in p.env);
+    if (!numbered.length) continue;
+    assert.equal(numbered.length, split.parts.length, `${f}: some parts carry CORPUS_PART and some do not`);
+    assert.deepEqual(
+      byLabel.map((p) => Number(p.env.CORPUS_PART)),
+      byLabel.map((_, i) => i + 1),
+      `${f}: the CORPUS_PART values in label order are not 1..${byLabel.length}`,
+    );
+    for (const p of byLabel) {
+      assert.equal(Number(p.env.CORPUS_PARTS), split.parts.length, `${f} part ${p.label}: CORPUS_PARTS is not the number of parts`);
+    }
+    // Any corpus length, not just today's: the rule is a modulo, so a length that does not divide evenly is the case that
+    // would drop a page if the rule were wrong.
+    for (const size of [16, 17, 21]) {
+      const corpus = Array.from({ length: size }, (_, i) => `page-${i}`);
+      const union = byLabel.flatMap((p) => corpusSlice(corpus, Number(p.env.CORPUS_PART), Number(p.env.CORPUS_PARTS)));
+      assert.equal(new Set(union).size, size, `${f}: ${size} pages, the parts cover ${new Set(union).size} of them`);
+      assert.equal(union.length, size, `${f}: ${size} pages, the parts run ${union.length} - a page is in more than one part`);
+    }
+  }
 });

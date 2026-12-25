@@ -17,6 +17,67 @@
 // It is case-sensitive and it reads a file's text rather than its calls, so it both over- and under-counts (C357 found
 // six of its hits missing from the list; C358 found it blind to capital-P "Playwright" and to a browser started through a
 // spawned script). NOT_BROWSER records every file with browser evidence that still does not get a window, with the reason.
+// R-25, the measured half: the gate is slow because six browser tests are slow, not because the split is lopsided.
+// A full run on 25 Dec 2026 measured 675.6s: 7.7s of fixed steps and 667.9s (98.9%) in the 42 test shards, where the
+// six single-file browser shards were 347s (51%) and the other 36 averaged 8.9s. Recording the seconds per file is what
+// makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
+// came to outgrow its window in the first place.
+export const SHARD_MEASURED_MS = {
+  'tests/ship-gate-budget.test.mjs': 43000,
+  'tests/ship-gate-content.test.mjs': 43000,
+  'tests/component-contrast-corpus.test.mjs': 67000,
+  'tests/parity-phone-build.test.mjs': 59800,
+  'tests/budget-time-to-content.test.mjs': 50200,
+  'tests/ship-gate-deep.test.mjs': 44000,
+  'tests/taste-smoke.test.mjs': 42800,
+  'tests/consistency-paint-order.test.mjs': 38200,
+  'tests/consistency-focus-cover.test.mjs': 36800,
+  'tests/components-smoke.test.mjs': 23000,
+  'tests/parity-check.test.mjs': 22300,
+  'tests/typecheck-ratchet.test.mjs': 21400,
+  'tests/qa-walk.test.mjs': 17900,
+  'tests/visual-signature.test.mjs': 17500,
+  'tests/a11y-opacity-contrast.test.mjs': 15700,
+  'tests/slop-check.test.mjs': 14900,
+  'tests/a11y-check.test.mjs': 12800,
+  'tests/header-contrast.test.mjs': 12500,
+  'tests/regression.test.mjs': 7000,
+  'tests/parity-resource-errors.test.mjs': 6600,
+  'tests/qa-skill-example.test.mjs': 6100,
+  'tests/ship-gate.test.mjs': 5900,
+  'tests/a11y-transparent-fill.test.mjs': 4000,
+  'tests/a11y-unmeasured-list.test.mjs': 4000,
+  'tests/component-previews.test.mjs': 3300,
+  'tests/component-mobile-tap.test.mjs': 3100,
+  'tests/component-destroy-runtime.test.mjs': 2400,
+  'tests/consistency-cover-probes.test.mjs': 2300,
+  'tests/marquee-keyboard.test.mjs': 2200,
+  'tests/neel-callout-clearance.test.mjs': 1600,
+  'tests/gravitas-thinking.test.mjs': 100,
+  'tests/vendored-skills.test.mjs': 100,
+};
+// A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
+// matches nothing still reports a passing test, and a part letter past the number of parts takes an empty slice and passes
+// over nothing. The gate fails a part whose count is not the declared one, so a broken filter is red instead of green.
+// One shard ran past a minute and is split into two steps, so no step can outgrow the window it is given: the contrast
+// corpus splits its sixteen pages in two halves through the env the test reads. ship-gate-budget was split the other way
+// first, by --test-name-pattern, and that was withdrawn: node reports a file-level pass when a pattern matches nothing
+// (`1..0`, then `ok 1 - <file>`), so a pattern that stopped applying looked exactly like a green step. Its second test now
+// lives in tests/ship-gate-content.test.mjs, where one file is one test and no filter decides what runs.
+// The slice rule itself, exported so the test that reads the env and the test that checks the plan cannot disagree about
+// what a part means: page i belongs to part k of n when i % n === k - 1. Court found the shape this closes - a part whose
+// env named its sibling's slice ran that sibling's pages and passed, because a count proves how many tests ran, not which.
+export const corpusSlice = (all, part, parts) => (parts <= 1 ? all : all.filter((_, i) => i % parts === part - 1));
+
+export const SPLIT_SHARDS = {
+  'tests/component-contrast-corpus.test.mjs': {
+    measured: '67000ms on 25 Dec 2026, sixteen component pages in batches of four',
+    parts: [
+      { label: 'a', env: { CORPUS_PARTS: '2', CORPUS_PART: '1' }, expectTests: 2 },
+      { label: 'b', env: { CORPUS_PARTS: '2', CORPUS_PART: '2' }, expectTests: 2 },
+    ],
+  },
+};
 export const SHARD_FILE_CAP = 12;
 export const BROWSER_HEAVY = new Set([
   'tests/a11y-check.test.mjs',
@@ -43,6 +104,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/qa-walk.test.mjs',
   'tests/regression.test.mjs',
   'tests/ship-gate-budget.test.mjs',
+  'tests/ship-gate-content.test.mjs',
   'tests/ship-gate-deep.test.mjs',
   'tests/ship-gate.test.mjs',
   'tests/slop-check.test.mjs',
@@ -88,6 +150,7 @@ export const BROWSER_MEASURED = {
   'tests/regression.test.mjs': 1,
   'tests/taste-smoke.test.mjs': 1,
   'tests/ship-gate-budget.test.mjs': 1,
+  'tests/ship-gate-content.test.mjs': 1,
   'tests/ship-gate-deep.test.mjs': 1,
   'tests/ship-gate.test.mjs': 1,
   'tests/visual-signature.test.mjs': 1,
