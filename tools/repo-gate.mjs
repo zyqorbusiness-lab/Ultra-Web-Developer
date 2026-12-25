@@ -160,8 +160,14 @@ const steps = [
       // main, which is how a docs branch nearly removed a merged entry's closing status line on 25 Dec 2026.
       // The base is configurable because the gate does not know how a given clone names main: BRANCH_BASE_REF=origin/main
       // is the default, and the line says which base was used so a wrong base reads as a wrong base, not as a stale branch.
-      const r = checkBranchBase();
-      if (r.ok) { say(`branch-base: PASS (HEAD contains ${r.base} at ${r.baseSha.slice(0, 7)})`); return { status: 0, out: '' }; }
+      // The ref itself is refreshed first (A794): a stale origin/main answers this question with an old fact, which is how
+      // a branch that had fallen behind main passed this step on 25 Dec 2026 while the merge button said it was unsafe.
+      const r = checkBranchBase(process.cwd(), process.env.BRANCH_BASE_REF || 'origin/main', { refresh: true });
+      if (r.ok) {
+        const at = String(r.baseSha || '').slice(0, 7);
+        say(`branch-base: PASS (HEAD contains ${r.base} at ${at})${r.note ? ` - ${r.note}` : ''}`);
+        return { status: 0, out: '' };
+      }
       const out = `branch-base: FAIL (base ${r.base || 'origin/main'})\n  ${r.reason}\n  fix: ${r.fix}\n`;
       say(out.trimEnd());
       return { status: 1, out };
