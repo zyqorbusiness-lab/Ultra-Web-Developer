@@ -5586,7 +5586,7 @@ function lib(paintOrder) {
       const cl = clips(el);
       // the shape `note` builds. Without it TypeScript sees the assignment inside that closure as unreachable and
       // narrows `worst` to null, which is why twelve findings here read "does not exist on type 'never'": a closure
-      // blind spot rather than a dead branch, since note() is called four times above before worst is read.
+      // blind spot rather than a dead branch, since note() is called six times on the four lines above before worst is read.
       /** @type {{ by: number, how: string, line: any, by_: Element | null } | null} */ let worst = null; let hidden = 0, visible = 0, hider = null;
       const note = (by, how, line, by_) => { if (!worst || by > worst.by) worst = { by: Math.round(by), how, line, by_ }; };
       for (const L of ls) {
