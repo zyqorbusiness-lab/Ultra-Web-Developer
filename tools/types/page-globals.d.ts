@@ -30,8 +30,10 @@ declare global {
     };
     /** set once a probe has read the page's declared scenes and colours, so a second walk does not repeat it */
     __ccDeclared?: { scenes: Set<any>; colours: Set<any> };
-    /** the smooth-scroll library the page may have installed (Lenis), if it did */
+    /** the smooth-scroll library the page may have installed (Lenis), if it did: the instance, and the constructor
+     *  teardown.mjs reads as window.Lenis to tell a page that ships the library from one that merely uses it */
     lenis?: { scrollTo?: (y: number, opts?: Record<string, unknown>) => unknown };
+    Lenis?: new (...args: any[]) => { scrollTo?: (y: number, opts?: Record<string, unknown>) => unknown };
     __lenis?: { scrollTo?: (y: number, opts?: Record<string, unknown>) => unknown };
     /** the probe's own helper bag on the page: scrollTo and the page readers the checks call by name */
     __cc?: Record<string, any>;

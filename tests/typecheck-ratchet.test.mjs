@@ -28,10 +28,10 @@ const FIRST_CHECKED = [
 // Parked, with the finding count measured on 19 Dec 2026 under this project's options. A parked file may only go down.
 const PARKED = {
   'skills/taste-skill/scripts/consistency.mjs': 217,
-  'skills/award-site-teardown-method/scripts/teardown.mjs': 39,
+  'skills/award-site-teardown-method/scripts/teardown.mjs': 37,
   'skills/taste-skill/scripts/photos.mjs': 24,
   'skills/taste-skill/scripts/perf.mjs': 19,
-  'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs': 13,
+  'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs': 3,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));
@@ -89,11 +89,16 @@ test('no parked file has gained findings, and none is clean enough to stay parke
       counts[f] = (counts[f] || 0) + 1;
     }
     assert.ok(Object.keys(counts).length > 0, `the ratchet compile found nothing at all, which means it compiled nothing:\n${out.slice(0, 400)}`);
-    const grew = Object.entries(PARKED)
+    // Equality, not a ceiling. `now > cap` only failed upward, so a file that got better kept its old number and the
+    // slack it left was headroom a later edit could spend without the ratchet noticing - budget-check.mjs went 13 to 3
+    // on 24 Dec and stayed listed at 13, ten findings of headroom that survived a day. A ceiling that only fails upward
+    // is not a ratchet, it is a memory of the worst day: the number here is the measurement, and a file that improves
+    // has to bring its number down in the same commit.
+    const drifted = Object.entries(PARKED)
       .map(([f, cap]) => [f, counts[f] || 0, cap])
-      .filter(([, now, cap]) => now > cap)
-      .map(([f, now, cap]) => `${f}: ${now} findings, was ${cap}`);
-    assert.deepEqual(grew, [], 'parked files that gained type findings');
+      .filter(([, now, cap]) => now !== cap)
+      .map(([f, now, cap]) => `${f}: ${now} findings, PARKED says ${cap}`);
+    assert.deepEqual(drifted, [], 'parked files whose findings do not equal their recorded count (lower the number in the same commit that lowers the findings)');
     const ready = Object.entries(PARKED).filter(([f]) => !counts[f]).map(([f]) => f);
     assert.deepEqual(ready, [], 'parked files with no findings left: move them into tsconfig.skills.json include and out of PARKED');
   } finally { rmSync(dir, { recursive: true, force: true }); }
