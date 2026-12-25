@@ -4860,7 +4860,7 @@ class Tab {
   /** @type {string} */ sid = '';
   /** @type {number} */ vw = 0;
   /** @type {number} */ vh = 0;
-  /** @type {Array<{ url: string, type: string, why: string }>} */ failed = [];
+  /** @type {Array<{ url: string, type?: string, why: string }>} */ failed = [];
   static async open(cdp, { width, height, mobile = false, net = false }) {
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });

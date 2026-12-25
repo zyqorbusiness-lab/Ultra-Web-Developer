@@ -1,6 +1,6 @@
 // R-27: the skill scripts were not type checked at all, and the largest of them is over eleven thousand lines. Checking
-// them needs the DOM lib, because most of their code runs inside page.evaluate callbacks, and 396 findings across 6
-// files is a project rather than an afternoon. So it is a ratchet instead of a switch: tsconfig.skills.json lists the
+// them needs the DOM lib, because most of their code runs inside page.evaluate callbacks, and 343 findings across 5
+// files (measured at 59fe918) is a project rather than an afternoon. So it is a ratchet instead of a switch: tsconfig.skills.json lists the
 // files that are clean today, and this test holds both ends.
 //
 // A file may leave the parked list and join the checked list. It may never go the other way, it may never gain findings
