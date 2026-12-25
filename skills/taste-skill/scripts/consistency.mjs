@@ -4685,6 +4685,14 @@ async function launch() {
 }
 
 class CDP {
+  // Fields set by connect() rather than a constructor: the socket must exist before they do, so the compiler cannot infer
+  // them. Declared here with their types so it can see them (R-27, A785). The initialisers keep the declared type and cost
+  // nothing: every one is overwritten by connect() before it is used.
+  /** @type {number} */ n = 0;
+  /** @type {Map<number, { t: any, res: (v: any) => void, rej: (e: any) => void }>} */ pending = new Map();
+  /** @type {Map<string, Function[]>} */ listeners = new Map();
+  /** @type {WebSocket} */ ws = /** @type {any} */ (null);
+  /** @type {boolean} */ closed = false;
   static async connect(wsUrl) {
     const c = new CDP(); c.n = 1; c.pending = new Map(); c.listeners = new Map();
     c.ws = new WebSocket(wsUrl);
@@ -4846,6 +4854,13 @@ const IO_HOOK = `(() => {
 })();`;
 
 class Tab {
+  // Same shape as CDP: set by open(), declared here so the compiler can see them (R-27, A785).
+  /** @type {CDP} */ cdp = /** @type {any} */ (null);
+  /** @type {string} */ targetId = '';
+  /** @type {string} */ sid = '';
+  /** @type {number} */ vw = 0;
+  /** @type {number} */ vh = 0;
+  /** @type {Array<{ url: string, type: string, status?: number, errorText?: string }>} */ failed = [];
   static async open(cdp, { width, height, mobile = false, net = false }) {
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
