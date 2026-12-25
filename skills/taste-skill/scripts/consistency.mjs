@@ -737,7 +737,7 @@ function visualProbe(o) {
   };
   // the targets of the running finite animations, read once
   const running = new Set();
-  try { for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (t && a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations)) running.add(t); } } catch (e) { /* no animations */ }
+  try { for (const a of document.getAnimations()) { const t = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (t && a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations)) running.add(t); } } catch (e) { /* no animations */ }
   const moving = (el) => { for (let e = el; e; e = e.parentElement) if (running.has(e)) return true; return false; };
   const out = { W, H, maxScroll: Math.max(0, document.scrollingElement.scrollHeight - H), captions: [], cands: [], broken: [], bgUrls: [], notes: [], overN: 0, over: [] };
   const SKIPTAG = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|META|LINK)$/;
@@ -949,7 +949,7 @@ async function driftProbe(o) {
   const boxed = (e) => { const s = cs(e); if (alphaOf(s.backgroundColor) > 0.03 || (s.backgroundImage && s.backgroundImage !== 'none') || (s.boxShadow && s.boxShadow !== 'none')) return true; return ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && alphaOf(s['border' + k + 'Color']) > 0.05); };
   const fixedLike = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const p = cs(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
   // the targets of the running finite animations, read once a step (not once an element)
-  const running = () => { const s = new Set(); try { for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (t && a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations)) s.add(t); } } catch (e) { /* no animations */ } return s; };
+  const running = () => { const s = new Set(); try { for (const a of document.getAnimations()) { const t = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (t && a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations)) s.add(t); } } catch (e) { /* no animations */ } return s; };
   const under = (el, s) => { for (let e = el; e; e = e.parentElement) if (s.has(e)) return true; return false; };
   const st = document.createElement('style'); st.textContent = 'html,body{scroll-behavior:auto !important}'; document.head.appendChild(st);
   try {
@@ -4848,7 +4848,7 @@ const IO_HOOK = `(() => {
         if (hits.length && scrollY > 0) setTimeout(() => {
           try {
             for (const a of document.getAnimations()) {
-              const t = a.effect && a.effect.target; if (!(t instanceof Element)) continue;
+              const t = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (!(t instanceof Element)) continue;
               const host = hits.find((h) => h === t || h.contains(t)); if (!host) continue;
               const tm = a.effect.getComputedTiming(); if (tm.iterations === Infinity || !(tm.duration > 0)) continue;
               if ((a.currentTime || 0) > 500) continue;
@@ -5687,7 +5687,7 @@ function lib(paintOrder) {
   function loopMoved(el) {
     if (loopAt !== csC) {
       loopAt = csC; loopSet = new Set();
-      try { for (const an of document.getAnimations ? document.getAnimations() : []) { const t = an.effect && an.effect.target; if (!t || an.playState !== 'running') continue; const tm = an.effect.getComputedTiming(); if (tm.iterations !== Infinity) continue; const kf = JSON.stringify(an.effect.getKeyframes ? an.effect.getKeyframes() : []); if (/transform|translate|left|margin|inset|offset/.test(kf)) loopSet.add(t); } } catch (e) {}
+      try { for (const an of document.getAnimations ? document.getAnimations() : []) { const t = an.effect && /** @type {{ target?: Element | null }} */ (an.effect).target; if (!t || an.playState !== 'running') continue; const tm = an.effect.getComputedTiming(); if (tm.iterations !== Infinity) continue; const kf = JSON.stringify(/** @type {KeyframeEffect} */ (an.effect).getKeyframes ? /** @type {KeyframeEffect} */ (an.effect).getKeyframes() : []); if (/transform|translate|left|margin|inset|offset/.test(kf)) loopSet.add(t); } } catch (e) {}
     }
     if (!loopSet.size) return false;
     for (let a = el; a && a !== document.body; a = a.parentElement) if (loopSet.has(a)) return true;
@@ -7114,7 +7114,7 @@ function lib(paintOrder) {
     for (const a of document.getAnimations()) {
       const tl = a.timeline;
       if (!tl || (typeof DocumentTimeline !== 'undefined' && tl instanceof DocumentTimeline)) continue;
-      const el = a.effect && a.effect.target; if (!el || !(el instanceof Element) || done.has(el)) continue;
+      const el = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (!el || !(el instanceof Element) || done.has(el)) continue;
       done.add(el);
       if (linkedDone.has(el) || inBar(el)) continue;
       linkedDone.add(el); moving.add(el);
@@ -7613,7 +7613,7 @@ function lib(paintOrder) {
     for (const e of document.querySelectorAll('[data-ui], .ui[class*=ui-], canvas, video')) { if (e.tagName === 'VIDEO' && /** @type {HTMLVideoElement} */ (e).controls) continue; take(e); }
     if (document.getAnimations) for (const a of document.getAnimations()) {
       try { if (a.effect.getComputedTiming().iterations !== Infinity) continue; } catch { continue; }
-      const e = a.effect && a.effect.target; if (e instanceof Element) take(e);
+      const e = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (e instanceof Element) take(e);
     }
     return out.slice(0, 40);
   }
@@ -8180,7 +8180,7 @@ function lib(paintOrder) {
     fresh();
     const vh = innerHeight, out = [], seenM = new Set();
     for (const a of document.getAnimations ? document.getAnimations() : []) {
-      const t = a.effect && a.effect.target; if (!(t instanceof Element) || a.playState !== 'running') continue;
+      const t = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (!(t instanceof Element) || a.playState !== 'running') continue;
       let tm; try { tm = a.effect.getComputedTiming(); } catch { continue; }
       if (!(tm.duration > 80)) continue;
       const r = t.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > vh || inFixed(t)) continue;
@@ -11362,7 +11362,7 @@ async function sweepWidth(cdp, w) {
 function narrowProbe() {
   const vw = document.documentElement.clientWidth || innerWidth, docW = document.documentElement.scrollWidth;
   const S = (el) => getComputedStyle(el);
-  const loops = new Set(); try { for (const an of document.getAnimations()) { const t = an.effect && an.effect.target; if (t && an.effect.getComputedTiming().iterations === Infinity) loops.add(t); } } catch {}
+  const loops = new Set(); try { for (const an of document.getAnimations()) { const t = an.effect && /** @type {{ target?: Element | null }} */ (an.effect).target; if (t && an.effect.getComputedTiming().iterations === Infinity) loops.add(t); } } catch {}
   const looping = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (loops.has(a)) return true; return false; };
   const clipped = (el) => { for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) { const c = S(a); if (c.overflowX !== 'visible' || c.clipPath !== 'none' || /paint|strict|content/.test(c.contain)) return true; } return false; };
   const shown = (el) => { const c = S(el); if (c.visibility !== 'visible' || c.display === 'none') return false; return !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
