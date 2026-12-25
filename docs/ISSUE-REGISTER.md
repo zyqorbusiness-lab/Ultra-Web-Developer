@@ -134,7 +134,7 @@ Totals: **19 issues — 0 critical, 3 high, 6 medium, 7 low, 3 info.**
 - **Why it matters:** this page is the honest map of what is real. The three highest-stakes judgement rules are missing from it, so a reader concludes the map is complete when it is not.
 - **Proposed correction:** add all three, each with its home (checklist item, prose rule, or gate WARN) and what would make it fail.
 - **Verification:** every rule the quality gate states appears in exactly one of the page's two lists; a test can assert the checklist headings are all named.
-- **Status: OPEN (checked 24 Dec 2026).** The map still omits the checklist rules that decide how a build looks. Counting mentions in `docs/ENFORCEMENT.md`: motion 2, contrast 1, and typography, spacing, radius, hierarchy and reduced motion 0 each, while `docs/quality-gate.md` states all of them under "The checklist". A reader who trusts the map would conclude that type, spacing and radius are unchecked.
+- **Status: FIXED (25 Dec 2026).** `docs/ENFORCEMENT.md` now carries a rule-to-checker table for the seven families that decide how a build looks, with the rule id each one fails on, so the page answers "is type checked" without opening a script. The counts that opened this entry were still true on the day it was fixed - typography 0, spacing 0, radius 0, hierarchy 0, "reduced motion" 0, motion 2, contrast 1 mentions in the page - and the table closes six of the seven; the seventh, spacing, has no checker at all and is recorded as its own entry, R-371, rather than as a row that reads like a pass. Counting mentions in `docs/ENFORCEMENT.md`: motion 2, contrast 1, and typography, spacing, radius, hierarchy and reduced motion 0 each, while `docs/quality-gate.md` states all of them under "The checklist". A reader who trusts the map would conclude that type, spacing and radius are unchecked.
 
 ## R-12 — The largest checker in the repo never runs on a shipping site
 
@@ -672,3 +672,14 @@ now measured by a rule that reads CSS the way the browser does.
 - **Proposed correction:** make the punctuation rules read the title and the meta description, and say in the header which rules read them, so the claim and the code agree.
 - **Verification:** a fixture with an em dash only in `<title>` fails `copy-em-dash`; a fixture with an em dash only in the meta description fails it too; a clean title and description pass; no showcase changes verdict.
 - **Status: FIXED (24 Dec 2026).** `copy-em-dash` counts the page text plus `R.title` and `R.meta`, and the header now says the slop-word and punctuation rules read those two lines as well as the page text. Measured: a fixture with `Fast — quiet` as its title reports `FAIL copy-em-dash 1`; the same with the dash only in the description does too; `Fast, quiet` with a clean description reports nothing. No showcase carries an em dash in its title or description, so no showcase verdict moved.
+
+## R-371 - Spacing is written but unchecked, and it is the property the premium bar rests on
+
+- **Severity:** Medium
+- **Location:** the spacing scale in the skills' guidance - `skills/premium-website-playbook/scripts/route.mjs` is the only file in the repo that names it - and the absence of any checker for it.
+- **Problem:** every gate can pass on a page whose section padding, gaps and margins are arbitrary pixel values, or one value repeated down the whole page. Nothing measures a spacing scale, no rule fails on an off-scale value, and `docs/ENFORCEMENT.md` named the family nowhere until R-11's table, which now records it as unchecked.
+- **Why it matters:** the premium bar in this repo rests on scale, rhythm and whitespace more than on any single other property, and a rule that exists only as guidance text is the same defect class as a gate printing PASS on what it did not measure. The map saying so is honest; honest is not fixed.
+- **What a checker would have to decide, and each one is a decision rather than a measurement:** a consistent scale exists and the page's spacing values come from it; no arbitrary pixel value appears off that scale; and one value is not used for every gap and section on the page, which is the shape that reads as flat no matter how correct each individual value is.
+- **Proposed correction:** none written here on purpose. This entry records the gap so it can be seen and prioritised; it is not planned work with a date.
+- **Verification when it is picked up:** a fixture page with three off-scale values fails and names each one; a page using a single spacing value throughout fails; a page built on a declared scale passes.
+- **Status: OPEN (25 Dec 2026).** No checker exists.
