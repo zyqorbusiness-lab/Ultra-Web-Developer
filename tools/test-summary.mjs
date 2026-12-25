@@ -13,6 +13,9 @@ export function parseTestSummary(out) {
 // repeats the child output on failure, skip or leftover, so a `# NOTRUN:` line from a passing test was dropped and a green
 // gate claimed work it had not done. This pulls those lines out so the gate can print them beside the shard line.
 export function parseNotRun(out) {
-  const lines = [...String(out || '').matchAll(/^#\s*NOTRUN:\s*(.+)$/gm)].map((m) => m[1].trim());
+  // Node escapes the leading hash in a diagnostic, so the same line can arrive as `# NOTRUN: ...` or as
+  // `# \# NOTRUN: ...`. The escaped form is the hiding route: a parser that matches only the first shape counts
+  // nothing and the gate goes green while a test has said it checked nothing.
+  const lines = [...String(out || '').matchAll(/^#\s*\\?#?\s*NOTRUN:\s*(.+)$/gm)].map((m) => m[1].trim());
   return [...new Set(lines)];
 }
