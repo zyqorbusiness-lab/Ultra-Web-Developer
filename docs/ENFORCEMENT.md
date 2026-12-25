@@ -28,6 +28,22 @@ Tested in `tests/ship-gate.test.mjs`: no receipts fails, a stale receipt fails, 
 
 For one ranked findings list instead of five checker outputs, run `npm run audit -- <site-folder> [--tier <t>]` (`tools/audit.mjs`): it merges copy-lint, slop-check, seo-check, tier-check, web-security and finish-check into a single report, every FAIL before any WARN, exits 1 on any FAIL, and a checker that cannot run is itself a FAIL finding. Tested in `tests/audit.test.mjs`.
 
+### Which look rules are checked, and by what (R-11, 25 Dec 2026)
+
+The list above names checkers; it does not say what they decide, so this page used to answer "is typography enforced" with silence - the word appeared nowhere on it (measured: typography 0, spacing 0, radius 0, hierarchy 0, "reduced motion" 0, motion 2, contrast 1). The rules that decide how a build looks, and the checker each one fails on:
+
+| Family | Checked by | The rules that fail |
+| --- | --- | --- |
+| Typography | `slop-check` (ship gate step 2) | `tiny-text`, `too-many-fonts`, `tight-line-height`, `all-caps-body`, `long-lines`, `display-tracking` |
+| Spacing | **nothing** - written only, see R-371 | - |
+| Radius | `slop-check` | `uniform-radius` |
+| Hierarchy | `slop-check` | `flat-hierarchy`, `centered-everything`, `three-equal-cards` |
+| Motion | `slop-check`, and `consistency.mjs` in the deep sweep | `linear-easing`, `bounce-easing`, `transition-all`, `marquee`, `blinking`, `pulsing-dot` |
+| Reduced motion | `a11y-check` (ship gate step 2), `consistency.mjs` (deep sweep) | `reduce`, `prefers-reduced-motion` |
+| Contrast | `a11y-check`, `slop-check` | `contrast`, `low-contrast`, `gray-on-color`, `pure-black-on-white` |
+
+Two things this table does not claim. `slop-check` reads the source, so it catches a rule broken in the markup or the stylesheet, not one that only appears once the page is laid out; the deep sweep is what sees the rendered result, and it is required rather than failing (R-12). And spacing has no checker at all: the only mention of a spacing scale in the repo is guidance text in `route.mjs`, so a page can pass every gate with arbitrary pixel values between its sections (R-371).
+
 ### The rendered-eye sweep is a required step, not a gate rule (R-12)
 
 `skills/taste-skill/scripts/consistency.mjs` is the largest checker in the repo (11,560 lines) and the only one that finds the faults a reviewer marks by eye in a real browser, including a link that goes to `#`. It is **required on every showcase-tier page before a build is called done**, and it is **not a step in the verdict**. Run it per page:
