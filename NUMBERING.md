@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 772,
-  "nextR": 374,
+  "nextA": 782,
+  "nextR": 384,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -211,6 +211,13 @@ used, or if two reservations overlap.
       "R": "R-360-R-369",
       "since": "2026-12-23",
       "note": "the contrast floor reads the text size and asks WCAG's threshold for it; takes A691 only"
+    },
+    {
+      "by": "repair/open-register-2026-12-25",
+      "A": "A772-A781",
+      "R": "R-374-R-383",
+      "since": "2026-12-25",
+      "note": "open register bundle: R-14 receipt cover, R-10 route cost, R-16 router coverage, R-27 ratchet; takes A772-A775 (A771 landed on main as the spacing wiring)"
     }
   ]
 }

@@ -839,8 +839,8 @@ A rule in a skill is prose until a command or a test can fail on it. This page l
 
 `npm run ship-gate -- <site-folder> --tier normal|advanced|premium` fails the site unless every check ran and passed:
 
-1. Read receipts: every skill on the tier's route was printed in full by `npm run read-receipt -- <site-folder> --route --tier <t>`, and its SKILL.md has not changed since. Each skill ends with an ACK code; the agent must give it back with `npm run read-receipt -- <site-folder> --ack <skill>:<code>` and the gate fails on any skill without it. This is a speed bump, not proof: a code can be copied without reading, so it shows the file was printed and handled, not understood.
-2. `seo-check`, `copy-lint`, `tier-check`, `slop-check`, `web-security`, `a11y-check`, `qa-harness`, `parity-check`, `label-floor` and `reference-classification`. These are gates for a site folder that ships: a component demo or a skill example page inside this repo is not a site, has no robots.txt, sitemap.xml or OG image, and reading its seo-check FAIL as a defect is a mistake we have already made once. `slop-check` was added to the ship gate on 17 Dec 2026 (R-02 in `ISSUE-REGISTER.md`): before that, the anti-slop rules ran only under `tools/audit.mjs`, which nothing called at ship time, so a page with `<video autoplay>` and `transition: all` could reach `GATE: PASS`. The gate blocks on slop-check's FAIL rules only (`all-caps-body`, `blinking`, `autoplay-media` and its own `no-input` error), because that is the exit code slop-check already returns: 1 on a FAIL, 0 when it has only WARNs. A WARN is reported in the gate's detail line and in `tools/audit.mjs` and does not block. Promoting the WARNs would fail pages this repo ships today and would turn a taste rule into a hard rule, which `docs/owner-rules.md` does not ask for. The static checkers that do apply to every page in the repo are harden-check, slop-check and finish-check.
+1. Read receipts: every skill on the tier's route was printed in full by `npm run read-receipt -- <site-folder> --route --tier <t>`, and its cover hash is current: SKILL.md plus every file under its `scripts/` and `references/` (`tools/skill-hash.mjs`, R-14), so a checker edit stales the receipt the same way a rules edit does. Each skill ends with an ACK code; the agent must give it back with `npm run read-receipt -- <site-folder> --ack <skill>:<code>` and the gate fails on any skill without it. This is a speed bump, not proof: a code can be copied without reading, so it shows the file was printed and handled, not understood.
+2. `seo-check`, `copy-lint`, `tier-check`, `slop-check`, `web-security`, `a11y-check`, `qa-harness`, `parity-check`, `label-floor`, `reference-classification`, `harden-check` and `spacing-check`. These are gates for a site folder that ships: a component demo or a skill example page inside this repo is not a site, has no robots.txt, sitemap.xml or OG image, and reading its seo-check FAIL as a defect is a mistake we have already made once. `slop-check` was added to the ship gate on 17 Dec 2026 (R-02 in `ISSUE-REGISTER.md`): before that, the anti-slop rules ran only under `tools/audit.mjs`, which nothing called at ship time, so a page with `<video autoplay>` and `transition: all` could reach `GATE: PASS`. The gate blocks on slop-check's FAIL rules only (`all-caps-body`, `blinking`, `autoplay-media` and its own `no-input` error), because that is the exit code slop-check already returns: 1 on a FAIL, 0 when it has only WARNs. A WARN is reported in the gate's detail line and in `tools/audit.mjs` and does not block. Promoting the WARNs would fail pages this repo ships today and would turn a taste rule into a hard rule, which `docs/owner-rules.md` does not ask for. The static checkers that do apply to every page in the repo are harden-check, slop-check and finish-check.
    `reference-classification` (R-04) FAILs a build whose classification calls an element something other than taken, adapted or dropped, adapts or drops one with no reason, or lists a reference it never classified; a build with no classification at all gets a named WARN, so the showcases that shipped before the rule are not reddened.
 3. A failing checker shows up to two of its red-flag lines in the gate detail, not only its last line.
 4. A checker that crashes, is missing or does not run counts as FAIL or INCOMPLETE, never as a pass. `--static-only` marks accessibility, QA and parity as `NOTRUN`, so a clean static run ends in `GATE: INCOMPLETE` (exit 3).
@@ -856,14 +856,14 @@ The list above names checkers; it does not say what they decide, so this page us
 | Family | Checked by | The rules that fail |
 | --- | --- | --- |
 | Typography | `slop-check` (ship gate step 2) | `tiny-text`, `too-many-fonts`, `tight-line-height`, `all-caps-body`, `long-lines`, `display-tracking` |
-| Spacing | **nothing** - written only, see R-371 | - |
+| Spacing | `spacing-check` (ship gate step 2) | off a declared scale (`spacing-check: scale 4px`) is a FAIL naming value, property and file; no declared scale is a WARN, because no-scale is a design judgement |
 | Radius | `slop-check` | `uniform-radius` |
 | Hierarchy | `slop-check` | `flat-hierarchy`, `centered-everything`, `three-equal-cards` |
 | Motion | `slop-check`, and `consistency.mjs` in the deep sweep | `linear-easing`, `bounce-easing`, `transition-all`, `marquee`, `blinking`, `pulsing-dot` |
 | Reduced motion | `a11y-check` (ship gate step 2), `consistency.mjs` (deep sweep) | `reduce`, `prefers-reduced-motion` |
 | Contrast | `a11y-check`, `slop-check` | `contrast`, `low-contrast`, `gray-on-color`, `pure-black-on-white` |
 
-Two things this table does not claim. `slop-check` reads the source, so it catches a rule broken in the markup or the stylesheet, not one that only appears once the page is laid out; the deep sweep is what sees the rendered result, and it is required rather than failing (R-12). And spacing has no checker at all: the only mention of a spacing scale in the repo is guidance text in `route.mjs`, so a page can pass every gate with arbitrary pixel values between its sections (R-371).
+Two things this table does not claim. `slop-check` reads the source, so it catches a rule broken in the markup or the stylesheet, not one that only appears once the page is laid out; the deep sweep is what sees the rendered result, and it is required rather than failing (R-12). Spacing is the partial one (R-371): `spacing-check` fails a page that declares a scale and breaks it, and WARNs a page that declares none, listing what it would have failed - so a page with no declared scale can still pass with arbitrary pixel values, and the flat-page judgement (one value for every gap) stays written only.
 
 ### The rendered-eye sweep is a required step, not a gate rule (R-12)
 
@@ -879,13 +879,43 @@ Why it is documented rather than wired: its findings are a reviewer's judgement 
 
 Limit: nothing forces an agent to run the gate. It binds only when someone runs it, or when a hook or CI calls it.
 
-Cost of the read step, measured on 9 Dec 2026 by printing what each tier must read (3d, video and configurator flags off): normal 1,551 lines, 112,149 characters (about 28,000 tokens at 4 characters per token; six skills: taste-skill, premium-tiers, seo-and-meta, web-security, accessibility-and-reduced-motion, qa-harness, the ones whose checker the gate runs); advanced 5,350 lines, 357,001 characters (about 89,000 tokens; the whole route); premium 6,003 lines, 405,512 characters (about 101,000 tokens). Token counts are an estimate, not a tokenizer count. On the NORMAL route the other skills are "consult when needed" (house rule: simple site = fast route, premium = full route); the gate still runs every checker.
+Cost of the read step, measured by `node tools/route-cost.mjs` on this tree (3d, video and configurator flags off; R-10): normal 1,829 lines, 133,177 characters (about 33,294 tokens at 4 characters per token; 6 skills); advanced 5,855 lines, 404,672 characters (about 101,168 tokens; 19 skills); premium 6,519 lines, 454,308 characters (about 113,577 tokens; 21 skills). Token counts are an estimate, not a tokenizer count. `tests/route-cost.test.mjs` recomputes these from the tree and fails when this paragraph and the skills disagree, so the figures cannot drift the way the hand-typed 9 Dec 2026 ones did. On the NORMAL route the other skills are "consult when needed" (house rule: simple site = fast route, premium = full route); the gate still runs every checker.
 
 Why it is not run by itself: the gate and the receipts are commands in this repo, and no hook calls them. An agent that never runs them is not stopped.
 
 ## Enforced by an agent hook (taste-skill only)
 
 `skills/taste-skill/scripts/gate.mjs` can run as a Stop hook (Claude Code, Codex, Antigravity). While a build is armed it blocks the agent from stopping with open FAILs from its browser checker and `copy-lint`, for a counted number of rounds. It binds only when that skill is loaded, the build was armed with `--start`, and the agent runtime honours the hook.
+
+## Skills the router does not name (R-16)
+
+A route is a minimum, not the whole toolkit. `route.mjs` names 25 of the 45 skill folders; the other 20 are
+consult-when-needed skills and redirect stubs, listed here with the trigger that calls each one, so an agent
+following the route can still find them. `tests/router-coverage.test.mjs` asserts every skill folder is either
+named by the router or named in this table, so a new skill cannot land invisible.
+
+| Skill | Consult it when |
+| --- | --- |
+| `anti-ui-slop` | before shipping any page: the countable generic-AI-design checklist (its slop-check already runs in the ship gate) |
+| `app-redesign-system` | the build is a mobile app screen redesign, not a website |
+| `asset-sources-and-licence-check` | redirect stub: merged into `imagery-assets-licensing` (A595) |
+| `award-winning-reference-research` | redirect stub: merged into `reference-research` (A596) |
+| `backend-security-gate` | the site or app has a backend: authorisation, secrets, dependency review |
+| `client-delivery-kit` | quoting, delivering or handing over to a real client, or packaging a kit for someone to run |
+| `effectcraft-compositing` | the deliverable is a reel needing compositing or effects |
+| `emil-design-engineering` | a last polish pass, or a jank or layout-shift bug on a built page |
+| `figma-to-code-workflow` | the design arrives as a Figma file and must not drift in code |
+| `gravitas-thinking` | before any build, fix or review in this repo (AGENTS.md read order) |
+| `kit-packaging-and-handoff` | redirect stub: merged into `client-delivery-kit` (A593) |
+| `landing-page-structure` | redirect stub: merged into `premium-website-playbook` Step 6 (A594) |
+| `motion-graphics-blender` | a reel or promo needs a real 3D object rendered in Blender |
+| `pre-launch-checks` | before a site or app goes live: secrets, exposed files, legal risk (its harden-check already runs in the ship gate) |
+| `product-hero-system` | the hero is one physical product that sets the colour and stays on screen |
+| `reference-frame-breakdown` | redirect stub: merged into `reference-to-video` (A451) |
+| `reference-to-video` | the deliverable is a vertical reel made from a reference or topic |
+| `sound-design` | a reel or promo needs sound placed on visual events |
+| `vercel-web-design-guidelines` | redirect stub: merged into `accessibility-and-reduced-motion` (A597) |
+| `video-editing-reels` | planning or judging a short vertical reel or launch film |
 
 ## Written only (no command can fail on it)
 

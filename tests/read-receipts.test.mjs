@@ -1,4 +1,4 @@
-// A read receipt binds a skill's text to a site by sha256, so editing a skill that a showcase's route includes makes
+// A read receipt binds a skill's cover hash (SKILL.md, scripts/, references/) to a site, so editing a skill that a showcase's route includes makes
 // that receipt stale and the ship gate fails its first check - four minutes into CI, on a step that also runs four
 // browser profiles. A142 and A143 both went red that way. This walks each showcase's recorded receipts, rehashes the
 // skill text and fails in seconds with the same one-line fix the gate prints. No browser, no network: sha256 only.
@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
+import { skillCoverHash } from '../tools/skill-hash.mjs';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -46,7 +46,7 @@ test('every recorded read receipt still matches the skill text it was recorded a
       if (route.size && !route.has(skill)) continue; // recorded once, not on this site's route any more: the gate does not check it either
       const file = path.join(ROOT, 'skills', skill, 'SKILL.md');
       if (!fs.existsSync(file)) { stale.push({ site, skill, why: 'skill no longer exists' }); continue; }
-      const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+      const sha = skillCoverHash(skill).sha256; // R-14: SKILL.md plus scripts/ and references/
       if (sha !== entry.sha256) stale.push({ site, skill, why: 'changed since read' });
     }
   }

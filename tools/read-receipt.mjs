@@ -2,13 +2,15 @@
 // read-receipt.mjs: print a skill's SKILL.md in full to the terminal and record a receipt for it.
 //   node tools/read-receipt.mjs <site-folder> <skill> [<skill> ...]
 //   node tools/read-receipt.mjs <site-folder> --route --tier normal|advanced|premium [--type local-business] [--3d --video --configurator]
-// The receipt (<site>/.build/receipts.json) holds the sha256 of the SKILL.md as it is now. tools/ship-gate.mjs refuses to
-// pass a site unless every skill on its route has a receipt with the current hash, so a skill that changed after it was
-// read must be read again. Limit, stated plainly: a receipt proves the file was printed to the agent, not that it was understood.
+// The receipt (<site>/.build/receipts.json) holds the cover hash of the skill as it is now: SKILL.md plus every file
+// under scripts/ and references/ (tools/skill-hash.mjs, R-14). tools/ship-gate.mjs refuses to pass a site unless
+// every skill on its route has a receipt with the current cover hash, so a skill whose text or checker changed after
+// it was read must be read again. The receipt names the files it covers. Limit, stated plainly: a receipt proves the file was printed to the agent, not that it was understood.
 // Second factor: each skill ends with an ACK code; --ack <skill>:<code> records it. A speed bump, not proof of understanding.
 // MIT, Zyqor Studio (Sujon Hoque) 2026.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { skillCoverHash } from './skill-hash.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const a = process.argv.slice(2);
 const site = a[0]; if (!site || site.startsWith('--')) { console.error('usage: read-receipt.mjs <site-folder> <skill...> | --route --tier <t>'); process.exit(2); }
@@ -39,14 +41,15 @@ for (const s of skills) {
   const p = path.join(ROOT, 'skills', s, 'SKILL.md');
   if (!fs.existsSync(p)) { console.error('no such skill: ' + s); process.exit(2); }
   const text = fs.readFileSync(p, 'utf8');
-  console.log(`\n===== skills/${s}/SKILL.md (${text.split('\n').length} lines) =====\n`); console.log(text); console.log(`\nACK ${s}: ${code(crypto.createHash('sha256').update(text).digest('hex'))}   (then run: node tools/read-receipt.mjs ${site} --ack ${s}:<code>)`);
+  console.log(`\n===== skills/${s}/SKILL.md (${text.split('\n').length} lines) =====\n`); console.log(text); const cover = skillCoverHash(s);
+  console.log(`\nACK ${s}: ${code(cover.sha256)}   (covers ${cover.files.length} files: SKILL.md, scripts/, references/; then run: node tools/read-receipt.mjs ${site} --ack ${s}:<code>)`);
   // Reading a route must not cost a site its acknowledgements: the receipt keeps acked (and its original timestamp)
   // when the skill text is unchanged, and only a changed text resets it. Printing a route used to clear every ack it
   // touched, which is how two pushes went red (C285).
-  const sha = crypto.createHash('sha256').update(text).digest('hex');
+  const sha = cover.sha256;
   const prev = rec[s];
   const same = prev && prev.sha256 === sha;
-  rec[s] = { sha256: sha, bytes: Buffer.byteLength(text), at: same && prev.at ? prev.at : new Date().toISOString(), acked: same ? !!prev.acked : false };
+  rec[s] = { sha256: sha, files: cover.files, bytes: Buffer.byteLength(text), at: same && prev.at ? prev.at : new Date().toISOString(), acked: same ? !!prev.acked : false };
 }
 fs.writeFileSync(file, JSON.stringify(rec, null, 1));
 console.error(`\nreceipts written for ${skills.length} skill(s): ${path.relative(process.cwd(), file) || file}`);

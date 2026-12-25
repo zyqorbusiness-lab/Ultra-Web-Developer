@@ -5,13 +5,14 @@
 //                           [--static-only] [--deep] [--deep-timeout seconds] [--json out.json]
 // Checks, in order: read-receipts (every skill on the route was printed by read-receipt.mjs, hash current), seo-check,
 // copy-lint, tier-check, slop-check, gpu-check, web-security check, a11y-check, qa-harness, parity-check (browser),
-// harden-check, budget-check (browser, served page), label-floor; --deep records the rendered-eye sweep without judging it.
+// harden-check, spacing-check, budget-check (browser, served page), label-floor; --deep records the rendered-eye sweep without judging it.
 // Verdict lines (the last line printed): GATE: PASS | GATE: FAIL <n> | GATE: INCOMPLETE <n> (checks not run).
 // Exit 0 PASS, 1 FAIL, 3 INCOMPLETE. --static-only skips the browser checks and can therefore never PASS.
 // A written report goes to <site>/.build/gate-report.json; that folder also holds the QA screenshots and the read receipts, and
 // git ignores it (.build/ in .gitignore), so running the gate never dirties the working tree. MIT, Zyqor Studio (Sujon Hoque) 2026.
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { skillCoverHash } from './skill-hash.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 { // the pre-push hook is a local convenience only; CI (.github/workflows/ci.yml) is the real gate
   const inside = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', cwd: ROOT });
@@ -41,7 +42,8 @@ const push = (name, status, detail) => { results.push({ name, status, detail });
     const bad = [];
     for (const s of need) {
       const p = sk(s + '/SKILL.md'); if (!fs.existsSync(p)) { bad.push(s + ' (skill missing)'); continue; }
-      const h = crypto.createHash('sha256').update(fs.readFileSync(p, 'utf8')).digest('hex');
+      // R-14: the receipt covers SKILL.md plus scripts/ and references/, so a checker edit stales it too.
+      const h = skillCoverHash(s).sha256;
       if (!rec[s]) bad.push(s + ' (not read)'); else if (rec[s].sha256 !== h) bad.push(s + ' (changed since read)'); else if (!rec[s].acked) bad.push(s + ' (no ACK code given back)');
     }
     bad.length ? push('read-receipts', 'FAIL', `${bad.length} of ${need.length}: ${bad.slice(0, 6).join(', ')}${bad.length > 6 ? ', ...' : ''}; run: node tools/read-receipt.mjs ${site} --route ${routeArgs.join(' ')}`) : push('read-receipts', 'PASS', `${need.length} skills read`);
@@ -98,6 +100,7 @@ run('parity-check', 'tools/parity-site.mjs', [dir], true);
 // delivery route requires it on sites with text or forms; the gate never ran it, so GATE: PASS could be printed on a site
 // with no long-text protection at all (R-13). It reads HTML and CSS text, so it runs for every tier and every mode.
 run('harden-check', 'skills/pre-launch-checks/scripts/harden-check.mjs', [dir]);
+
 
 // budget-check: the route's step 14 requires a measured budget run (LCP <= 2.5 s, CLS <= 0.1 inside the tier budget)
 // and the gate used to print GATE: PASS without one (R-13). It measures a served page, so the gate serves the folder
