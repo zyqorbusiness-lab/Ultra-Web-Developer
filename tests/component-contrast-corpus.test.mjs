@@ -8,6 +8,7 @@
 // the corpus runs in batches so one page cannot take the whole check down with it, and an abnormal exit is reported as
 // itself - the signal, the exit code and the batch - instead of being dressed up as a verdict.
 import test from 'node:test';
+import { corpusSlice } from '../tools/shard-plan.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -63,7 +64,7 @@ test('every component page passes the contrast check', { skip, timeout: 280000 }
 // The corpus split (R-25): CORPUS_PARTS=2 CORPUS_PART=1 takes the odd pages, PART=2 the even ones. Unset means all pages.
 const PART = Number(process.env.CORPUS_PART || 1);
 const PARTS = Number(process.env.CORPUS_PARTS || 1);
-const partOf = (all) => (PARTS <= 1 ? all : all.filter((_, i) => i % PARTS === PART - 1));
+const partOf = (all) => corpusSlice(all, PART, PARTS);
 
 test('R-25: the corpus parts cover every page exactly once', () => {
   const all = Array.from({ length: 21 }, (_, i) => `page-${i}`);

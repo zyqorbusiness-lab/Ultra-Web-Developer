@@ -64,6 +64,11 @@ export const SHARD_MEASURED_MS = {
 // first, by --test-name-pattern, and that was withdrawn: node reports a file-level pass when a pattern matches nothing
 // (`1..0`, then `ok 1 - <file>`), so a pattern that stopped applying looked exactly like a green step. Its second test now
 // lives in tests/ship-gate-content.test.mjs, where one file is one test and no filter decides what runs.
+// The slice rule itself, exported so the test that reads the env and the test that checks the plan cannot disagree about
+// what a part means: page i belongs to part k of n when i % n === k - 1. Court found the shape this closes - a part whose
+// env named its sibling's slice ran that sibling's pages and passed, because a count proves how many tests ran, not which.
+export const corpusSlice = (all, part, parts) => (parts <= 1 ? all : all.filter((_, i) => i % parts === part - 1));
+
 export const SPLIT_SHARDS = {
   'tests/component-contrast-corpus.test.mjs': {
     measured: '67000ms on 25 Dec 2026, sixteen component pages in batches of four',

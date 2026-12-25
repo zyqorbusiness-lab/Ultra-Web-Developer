@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -189,4 +189,32 @@ test('the gate emits one step per split part, and the parts replace the whole-sh
     assert.ok(!ids.includes(`test-${i + 1}`), `shard test-${i + 1} still runs as one whole step`);
   }
   assert.equal(ids.filter((id) => /^test-/.test(id)).length, shards.length + [...Object.values(SPLIT_SHARDS)].reduce((n, s) => n + s.parts.length - 1, 0));
+});
+// Court's finding on the corpus split: a part can carry its sibling's slice and run green, because expectTests proves a
+// count, not an identity. The table is typed once, so the typing is what gets checked: the CORPUS_PART values in label
+// order are exactly 1..N, CORPUS_PARTS is the number of parts, and the slices the parts declare cover every page of the
+// corpus exactly once - so a typo in the table is a red test instead of a quiet hole in the coverage.
+test('a split part declares the slice its label names, and the parts cover the corpus', () => {
+  for (const [f, split] of Object.entries(SPLIT_SHARDS)) {
+    const byLabel = [...split.parts].sort((a, b) => a.label.localeCompare(b.label));
+    const numbered = byLabel.filter((p) => p.env && 'CORPUS_PART' in p.env);
+    if (!numbered.length) continue;
+    assert.equal(numbered.length, split.parts.length, `${f}: some parts carry CORPUS_PART and some do not`);
+    assert.deepEqual(
+      byLabel.map((p) => Number(p.env.CORPUS_PART)),
+      byLabel.map((_, i) => i + 1),
+      `${f}: the CORPUS_PART values in label order are not 1..${byLabel.length}`,
+    );
+    for (const p of byLabel) {
+      assert.equal(Number(p.env.CORPUS_PARTS), split.parts.length, `${f} part ${p.label}: CORPUS_PARTS is not the number of parts`);
+    }
+    // Any corpus length, not just today's: the rule is a modulo, so a length that does not divide evenly is the case that
+    // would drop a page if the rule were wrong.
+    for (const size of [16, 17, 21]) {
+      const corpus = Array.from({ length: size }, (_, i) => `page-${i}`);
+      const union = byLabel.flatMap((p) => corpusSlice(corpus, Number(p.env.CORPUS_PART), Number(p.env.CORPUS_PARTS)));
+      assert.equal(new Set(union).size, size, `${f}: ${size} pages, the parts cover ${new Set(union).size} of them`);
+      assert.equal(union.length, size, `${f}: ${size} pages, the parts run ${union.length} - a page is in more than one part`);
+    }
+  }
 });
