@@ -5584,7 +5584,10 @@ function lib(paintOrder) {
       if (!ls.length) continue;
       const tolY = Math.max(2, 0.18 * fs), tolX = Math.max(2, 0.4 * fs);
       const cl = clips(el);
-      let worst = null; let hidden = 0, visible = 0, hider = null;
+      // the shape `note` builds. Without it TypeScript sees the assignment inside that closure as unreachable and
+      // narrows `worst` to null, which is why twelve findings here read "does not exist on type 'never'": a closure
+      // blind spot rather than a dead branch, since note() is called four times above before worst is read.
+      /** @type {{ by: number, how: string, line: any, by_: Element | null } | null} */ let worst = null; let hidden = 0, visible = 0, hider = null;
       const note = (by, how, line, by_) => { if (!worst || by > worst.by) worst = { by: Math.round(by), how, line, by_ }; };
       for (const L of ls) {
         let gone = false;
