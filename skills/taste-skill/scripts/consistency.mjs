@@ -4269,7 +4269,15 @@ function pageProbe() {
 // every control the Tab key can reach, read at rest (nothing focused), so a focus can be told from the rest look
 function restProbe() {
   /* LIB */
-  if (document.activeElement && document.activeElement !== document.body) /** @type {HTMLElement} */ (document.activeElement).blur();
+  // focus is cleared only when the active element really is an HTMLElement: a focused SVG shape has no blur(), and
+  // calling one would throw and lose the whole rest look. When it cannot be cleared the reading carries the caveat
+  // instead of pretending the look was taken at rest - a probe that measures a state it did not establish and says
+  // nothing is worse than one that reports a qualified reading.
+  const focused = document.activeElement;
+  const focusLeft = focused && focused !== document.body && !(focused instanceof HTMLElement)
+    ? `the rest look was taken with focus left in place: the active element is <${String(focused.tagName || 'unknown').toLowerCase()}>, which is not an HTMLElement and has no blur()`
+    : '';
+  if (focused && focused !== document.body && focused instanceof HTMLElement) focused.blur();
   const look = (el) => {
     const cs = getComputedStyle(el), b = getComputedStyle(el, '::before'), a = getComputedStyle(el, '::after');
     const pseudo = (p) => [p.content, p.opacity, p.transform, p.backgroundColor, p.borderBottomColor, p.width, p.boxShadow].join('|');
@@ -4284,7 +4292,7 @@ function restProbe() {
   const hero = document.querySelector('main section, main > *, .hero');
   const main = (hero && (hero.querySelector('.btn--primary') || hero.querySelector('a.btn, button.btn'))) || document.querySelector('main .btn--primary');
   window.__bx.main = main || null;
-  return { vh: innerHeight, main: main ? sel(main) : null };
+  return { vh: innerHeight, main: main ? sel(main) : null, focusLeft };
 }
 
 // the control the last Tab reached: how it shows its focus, and whether anything fixed covers it
@@ -4484,6 +4492,7 @@ async function run(ctx) {
   // ---------------------------------------------------------------- the Tab walk: the first screen and the main action
   const R = await ctx.safe('focus-visible', () => tab.eval(call(restProbe), 20000));
   if (R) {
+    if (R.focusLeft) F.push(put({ check: 'focus-visible', sev: 'WARN', id: 0, sel: 'body', text: '', msg: R.focusLeft }));
     const key = async () => { await tab.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 }); await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 }); };
     const seen = new Set(); let firstStop = null, mainAt = -1, n = 0, bad = 0, hid = 0;
     for (let i = 0; i < 40; i++) {
