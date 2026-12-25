@@ -20,7 +20,8 @@
     "audit": "node tools/audit.mjs",
     "finish-check": "node tools/finish-check.mjs",
     "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.skills.json",
-    "visual-check": "node tools/visual-signature.mjs --check"
+    "visual-check": "node tools/visual-signature.mjs --check",
+    "typecheck:consistency": "tsc --noEmit -p tsconfig.consistency.json"
   },
   "license": "MIT",
   "bin": {
