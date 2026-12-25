@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.skills.json", "include": ["skills/taste-skill/scripts/consistency.mjs"] }
+{ "extends": "./tsconfig.skills.json", "include": ["skills/taste-skill/scripts/consistency.mjs", "tools/types/*.d.ts"] }
