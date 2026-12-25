@@ -121,6 +121,7 @@ test('the gate fails a shard that leaves a temp directory behind', () => {
     cp('tools/repo-gate.mjs', 'tools/repo-gate.mjs');
     cp('tools/claim-range.mjs', 'tools/claim-range.mjs');
     cp('tools/shard-plan.mjs', 'tools/shard-plan.mjs');
+    cp('tools/branch-base.mjs', 'tools/branch-base.mjs');
     cp('tools/test-summary.mjs', 'tools/test-summary.mjs');
     cp('tools/cross-platform.mjs', 'tools/cross-platform.mjs');
     cp('tests/_tmp-clean.mjs', 'tests/_tmp-clean.mjs');
@@ -140,6 +141,8 @@ test('the gate fails a shard that leaves a temp directory behind', () => {
     const git = (args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
     git(['init', '-q']); git(['config', 'user.email', 'fixture@example.invalid']); git(['config', 'user.name', 'fixture']);
     git(['add', '-A']); git(['commit', '-qm', 'fixture']);
+    // R-372: the gate refuses a branch that does not contain its base, so the fixture carries one.
+    git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
     const env = { ...process.env, GATE_LEDGER: ledger };
     delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS;
     const r = spawnSync(process.execPath, ['tools/repo-gate.mjs'], { cwd: dir, encoding: 'utf8', env });

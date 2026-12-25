@@ -26,6 +26,7 @@ import { join } from 'node:path';
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
 import { planShards, SPLIT_SHARDS } from './shard-plan.mjs';
+import { checkBranchBase } from './branch-base.mjs';
 import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
 // creates, and a gate run from any directory has to load it or the suite leaks again (A416).
@@ -149,6 +150,20 @@ const steps = [
       if (!paths.length) { say('tree-clean: PASS (every path the generators touched is staged, and nothing is untracked)'); return { status: 0, out: '' }; }
       const out = 'unstaged paths a commit cannot carry:\n' + paths.slice(0, 20).map((l) => '  ' + l).join('\n') + '\nstage them by path and run the gate again. tools/push.sh stages for you and refuses a staged symlink.';
       say('tree-clean: FAIL\n' + out);
+      return { status: 1, out };
+    },
+  },
+  {
+    id: 'branch-base',
+    run: () => {
+      // R-372: a branch cut from an older main merges cleanly and takes the older content of every file it shares with
+      // main, which is how a docs branch nearly removed a merged entry's closing status line on 25 Dec 2026.
+      // The base is configurable because the gate does not know how a given clone names main: BRANCH_BASE_REF=origin/main
+      // is the default, and the line says which base was used so a wrong base reads as a wrong base, not as a stale branch.
+      const r = checkBranchBase();
+      if (r.ok) { say(`branch-base: PASS (HEAD contains ${r.base} at ${r.baseSha.slice(0, 7)})`); return { status: 0, out: '' }; }
+      const out = `branch-base: FAIL (base ${r.base || 'origin/main'})\n  ${r.reason}\n  fix: ${r.fix}\n`;
+      say(out.trimEnd());
       return { status: 1, out };
     },
   },
