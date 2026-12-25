@@ -70,6 +70,20 @@ run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-che
 // CSS. A WARN never blocks a site. R-02 in docs/ISSUE-REGISTER.md: before this line existed, a page with <video autoplay>
 // and transition: all reached GATE: PASS.
 run('slop-check', 'skills/anti-ui-slop/scripts/slop-check.mjs', [dir]);
+
+// R-371: the spacing scale. A declared scale that a value breaks is a FAIL naming the value, the property and the file; a page
+// that declares no scale is a WARN, not a PASS, and the line carries the file and the count. That last part is the lesson of
+// R-25 and R-373: a page nobody measured must not print the same thing as a page that passed. The flat-page judgement is not
+// checked here and stays in the guidance - nothing yet fires on the flat case while staying quiet on a good page.
+{
+  const tool = path.join(ROOT, 'skills/taste-skill/scripts/spacing-check.mjs');
+  const r = spawnSync(process.execPath, [tool, dir, '--json'], { encoding: 'utf8', timeout: 120000, cwd: dir });
+  let out = null; try { out = JSON.parse(r.stdout); } catch { /* reported below as an error, never as a pass */ }
+  if (r.error || !out) push('spacing-check', 'ERROR', r.error ? String(r.error.message) : `no JSON from spacing-check: ${((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-1)[0] || 'no output'}`.slice(0, 200));
+  else if (out.fail.length) push('spacing-check', 'FAIL', `${out.fail.length} value(s) off the declared ${out.declared}px scale: ${out.fail.slice(0, 2).join(' | ')}`.slice(0, 260));
+  else if (out.declared) push('spacing-check', 'PASS', `declared ${out.declared}px scale, ${out.declarations} spacing declaration(s) on it`);
+  else push('spacing-check', 'WARN', `no scale declared, so ${out.declarations} spacing declaration(s) across ${out.distinct} value(s) were not judged: add /* spacing-check: scale 4px */ to the stylesheet to have them checked`);
+}
 // gpu-check: the JavaScript half of a page - a WebGL entry point with no fallback, work allocated inside a render loop,
 // and GPU resources with no disposal path. All three rules are WARN, so nothing here blocks a site: each is a reading of
 // source text, and the limit of each reading is in its own threshold (node skills/anti-ui-slop/scripts/gpu-check.mjs
