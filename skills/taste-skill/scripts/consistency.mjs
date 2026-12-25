@@ -771,7 +771,7 @@ function visualProbe(o) {
   const blocks = [], seen = new Set();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (!/\S/.test(n.data)) continue;
+    if (!/\S/.test(/** @type {Text} */ (n).data)) continue;
     let el = n.parentElement;
     if (!el || el.closest('script,style,noscript,template,svg,[hidden]')) continue;
     while (el && /^inline/.test(cs(el).display) && el.parentElement) el = el.parentElement;
@@ -2169,7 +2169,7 @@ function measure(opt) {
     if (big) rendered.push({ el, z, r, raw, layer });
     let own = null;
     for (const n of el.childNodes) {
-      if (n.nodeType !== 3 || !/\S/.test(n.data)) continue;
+      if (n.nodeType !== 3 || !/\S/.test(/** @type {Text} */ (n).data)) continue;
       if (!own) { const oc = ownClip(el); own = oc ? inter(clip, oc) : clip; }
       rg.selectNodeContents(n);
       for (const cr of rg.getClientRects()) {
@@ -3861,7 +3861,7 @@ function areaProbe() {
       // the words: each block by the extent of its own lines
       let tl = Infinity, tt = Infinity, tr = -Infinity, tb = -Infinity;
       for (const n of el.childNodes) {
-        if (n.nodeType !== 3 || !/\S/.test(n.data)) continue;
+        if (n.nodeType !== 3 || !/\S/.test(/** @type {Text} */ (n).data)) continue;
         rg.selectNodeContents(n);
         for (const q of rg.getClientRects()) if (q.width >= 2 && q.height >= 2) { tl = Math.min(tl, q.left); tt = Math.min(tt, q.top); tr = Math.max(tr, q.right); tb = Math.max(tb, q.bottom); }
       }
@@ -4234,7 +4234,7 @@ function pageProbe() {
       if (!/^(SPAN|EM|SMALL|I|B|STRONG)$/.test(c.tagName) || c.closest('.ly-word, .ly-pic, .ly-mark')) continue;
       const other = c.classList.contains('muted') || getComputedStyle(c).color !== hc;
       if (!other) continue;
-      let before = ''; for (let n = c.previousSibling; n; n = n.previousSibling) { if (n.nodeType === 1 && n.tagName === 'BR') { before = '.'; break; } before = (n.textContent || '') + before; if (squash(before)) break; }
+      let before = ''; for (let n = c.previousSibling; n; n = n.previousSibling) { if (n.nodeType === 1 && /** @type {Element} */ (n).tagName === 'BR') { before = '.'; break; } before = (n.textContent || '') + before; if (squash(before)) break; }
       const b = squash(before), t = squash(c.textContent);
       if (!b || !t || /[.!?:;,…–—)»"”’]$/.test(b) || !/^[\p{Lu}\d]/u.test(t)) continue;
       out.runOn.push({ sel: sel(h), text: squash(h.textContent).slice(0, 70), at: b.slice(-24) + ' | ' + t.slice(0, 24), doc: doc(h) });
@@ -7338,8 +7338,8 @@ function lib(paintOrder) {
     if (h1) {
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT); w.currentNode = h1; let e;
       while ((e = w.nextNode())) {
-        if (h1.contains(e) || inDrawn(e) || inFixed(e) || e.closest(INTER)) continue;
-        if (ownText(e) && visible(e) && full(e).length >= 12) { const b = e.closest('p, li, h2, h3, div') || e; after = full(b).slice(0, 400); break; }
+        if (h1.contains(e) || inDrawn(e) || inFixed(e) || /** @type {Element} */ (e).closest(INTER)) continue;
+        if (ownText(e) && visible(e) && full(e).length >= 12) { const b = /** @type {Element} */ (e).closest('p, li, h2, h3, div') || e; after = full(b).slice(0, 400); break; }
       }
     }
     let heroText = '';
@@ -7487,13 +7487,13 @@ function lib(paintOrder) {
       const hq = h.getBoundingClientRect();
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT); w.currentNode = h; let e, nx = null, nb = null;
       while ((e = w.nextNode())) {
-        if (h.contains(e) || inDrawn(e) || e.closest(INTER)) continue;
-        if (e.matches(HEADS) || e.closest(HEADS)) break;
+        if (h.contains(e) || inDrawn(e) || /** @type {Element} */ (e).closest(INTER)) continue;
+        if (/** @type {Element} */ (e).matches(HEADS) || /** @type {Element} */ (e).closest(HEADS)) break;
         // the first text after it, read as its block (a paragraph set word by word in spans is one paragraph)
-        if (ownText(e) && visible(e)) { const b = e.closest('p, li, dd, blockquote, figcaption') || e; if (full(b).length >= 24) { nx = e; nb = b; } break; }
+        if (ownText(e) && visible(e)) { const b = /** @type {Element} */ (e).closest('p, li, dd, blockquote, figcaption') || e; if (full(b).length >= 24) { nx = e; nb = b; } break; }
       }
       if (!nx) continue;
-      const nq = nb.getBoundingClientRect();
+      const nq = /** @type {Element} */ (nb).getBoundingClientRect();
       if (nq.top - hq.bottom > 160 || nq.top < hq.bottom - 4 || nq.left >= hq.right || nq.right <= hq.left) continue; // under it, near it
       const nc = CS(nx), up = hc.textTransform === 'uppercase';
       const a = ink(hc, up ? 'H' : 'x'), b = ink(nc, 'x'); if (!a || !b) continue;
@@ -8516,7 +8516,7 @@ function lib(paintOrder) {
       if (inDrawn(i) || !i.naturalWidth || i.srcset || (i.closest('picture') && i.closest('picture').querySelector('source[srcset]'))) continue;
       const r = i.getBoundingClientRect(); if (r.width < 120 || r.height < 80 || !visible(i)) continue;
       const src = i.currentSrc || i.src; if (/\.svg(\?|#|$)|^data:/i.test(src)) continue;
-      const e = performance.getEntriesByName(src)[0], kb = e ? Math.round((e.encodedBodySize || e.decodedBodySize || e.transferSize || 0) / 1000) : 0;
+      const e = /** @type {PerformanceResourceTiming} */ (performance.getEntriesByName(src)[0]), kb = e ? Math.round((e.encodedBodySize || e.decodedBodySize || e.transferSize || 0) / 1000) : 0;
       if (i.naturalWidth >= 3 * r.width && i.naturalWidth >= 1200 && kb >= 150) out.heavy.push({ id: idOf(i), sel: sel(i), text: src.split('/').pop().slice(0, 50), nw: i.naturalWidth, w: Math.round(r.width), kb, lazy: i.loading === 'lazy', doc: doc(i) });
     }
     // a number broken from its unit at the end of a line ("250 / W")
@@ -8745,7 +8745,7 @@ function lib(paintOrder) {
       const t = document.getElementById(id); if (!t || t.matches('section, main, footer, header, article') && !t.matches('details')) continue;
       const det = t.matches('details') ? t : t.closest('details');
       const pane = !det && t.closest('[hidden], [role="tabpanel"], [aria-hidden="true"]');
-      if (!(det && !det.open) && !pane) continue;
+      if (!(det && !/** @type {HTMLDetailsElement} */ (det).open) && !pane) continue;
       const before = location.hash;
       try { location.hash = '#' + id; } catch (e) {}
       await wait(300);
