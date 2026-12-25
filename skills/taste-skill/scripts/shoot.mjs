@@ -122,6 +122,7 @@ function findChrome() {
 }
 
 /* ---------------------------------------------------------------- PNG (8-bit RGB/RGBA, no interlace) */
+/** @returns {{ w: number, h: number, px: Buffer }} a decoded picture: width, height and RGBA pixels */
 function decodePNG(buf) {
   let pos = 8, w = 0, h = 0, type = 0;
   const idat = [];
@@ -198,7 +199,7 @@ function sectionsProbe(o) {
     return r.height > 40 && getComputedStyle(e).display !== 'none';
   }).filter((e, _, a) => !a.some((x) => x !== e && x.contains(e)));
   secs.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-  window.__tilesSecs = secs;
+  /** @type {any} */ (window).__tilesSecs = secs;
   // a held stage: a sticky panel 60% of the screen each way, a GSAP pin, or a scroll scene (its height is its runway)
   const held = (e) => e.matches('[data-scene], [data-big-scene], .pin-spacer') || !!e.closest("[data-scene], [data-big-scene]") || !!e.querySelector('.pin-spacer, [data-scene], [data-big-scene]') ||
     [...e.querySelectorAll('*')].some((x) => { if (getComputedStyle(x).position !== 'sticky') return false; const q = x.getBoundingClientRect(); return q.width >= vw * 0.6 && q.height >= H * 0.6; });
@@ -213,7 +214,7 @@ function sectionsProbe(o) {
 }
 // a jump, not a glide: a smooth-scroll library is told to jump too, or it eases the page back
 function jumpTo(y) {
-  const L = window.lenis || window.__lenis;
+  const W = /** @type {any} */ (window), L = W.lenis || W.__lenis;
   try { if (L && L.scrollTo) L.scrollTo(y, { immediate: true, force: true }); } catch (e) { /* not ours */ }
   scrollTo({ top: y, left: 0, behavior: 'instant' });
   return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(Math.round(scrollY)))));
@@ -395,6 +396,7 @@ try {
     return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(1))));
   })()`;
   // (a smooth-scroll library is told to jump too, or it eases the page back to where it was)
+  /** @type {Array<[number, { w: number, h: number, px: Buffer }]>} */
   const shots = [], at = (y) => ev(`((() => { const L = window.lenis || window.__lenis; try { if (L && L.scrollTo) L.scrollTo(${y}, { immediate: true, force: true }); } catch (e) {} })(), scrollTo({ top: ${y}, left: 0, behavior: 'instant' }), new Promise(r => setTimeout(() => r(Math.round(scrollY)), ${settle})))`);
   // pictures on screen still loading (a lazy one just reached): waited for up to 3 s, so a frame is not shot empty;
   // the ones that never arrive are named
