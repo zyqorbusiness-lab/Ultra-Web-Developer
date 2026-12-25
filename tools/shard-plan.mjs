@@ -161,6 +161,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/audit.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/branch-base.test.mjs': 'spawns git in throwaway repositories; no browser, no page',
   'tests/spacing-check.test.mjs': 'spawns the spacing checker over temp CSS fixtures; no browser, no page',
+  'tests/ship-gate-spacing.test.mjs': 'spawns the ship gate with --static-only over temp pages; no browser, no page',
   'tests/authz-matrix.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/award-refs-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/build-spec.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
@@ -237,6 +238,7 @@ export const NOT_BROWSER = {
   'tests/cross-platform-tools.test.mjs': 'asserts on playwright as a lockfile package name; it starts no browser, measured 60ms',
   'tests/repo-gate-shards.test.mjs': "carries the browser patterns as this rule's own text, which is not an import",
   'tests/security-defensive-only.test.mjs': 'names Playwright in prose about the defensive-only rule; measured 81ms',
+  'tests/ship-gate-spacing.test.mjs': 'spawns ship-gate with --static-only, which marks every browser checker NOTRUN instead of launching one; the three runs take about 1s each, measured 25 Dec 2026',
 };// Every file appears in exactly one shard: the heavy ones alone, the rest round-robin over just enough shards to stay
 // under the cap. Deterministic for a given list, so the ledger's step ids stay stable between runs on the same tree.
 export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) => {
