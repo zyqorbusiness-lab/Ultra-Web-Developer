@@ -3037,8 +3037,8 @@ async function expandAll() {
   let opened = 0, clicked = 0;
   for (const d of [...root.querySelectorAll('details')]) if (!d.open) { d.open = true; opened++; check(d.querySelector('summary') || d); }
   for (const c of [...root.querySelectorAll('[aria-expanded="false"], [role="tab"]')]) {
-    if (c.disabled || c.getAttribute('aria-disabled') === 'true') continue;
-    c.click(); clicked++;
+    if (/** @type {{ disabled?: boolean }} */ (c).disabled || c.getAttribute('aria-disabled') === 'true') continue;
+    /** @type {HTMLElement} */ (c).click(); clicked++;
     await new Promise((r) => setTimeout(r, 120));
     check(c);
   }
@@ -3916,7 +3916,7 @@ function areaProbe() {
     }
     const lastB = boxes.reduce((a, b) => (b.b > a.b ? b : a));
     out.push({
-      sel: sel(sec), text: ((head || sec).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40), share: Math.round(share * 1000) / 1000,
+      sel: sel(sec), text: ((/** @type {HTMLElement} */ (head || sec)).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40), share: Math.round(share * 1000) / 1000,
       above: Math.round(above * C), below: Math.round(below * C), between: Math.round(between * C), side: Math.round(side * C * C), h: Math.round(T1 - T0), cw: Math.round(cw), last: sel(lastB.el),
       docs: best ? [{ left: Math.round(cl + best.x * C), top: Math.round(T0 + best.y * C), width: Math.round(Math.min(cw - best.x * C, best.w * C)), height: Math.round(Math.min(T1 - T0 - best.y * C, best.h * C)) }] : [secBox],
       sec: secBox,
@@ -4142,21 +4142,21 @@ function pageProbe() {
     if (el.tagName === 'IMG') {
       if (el.closest('[data-ui], .ui[class*=ui-]')) continue;
       const r = el.getBoundingClientRect(); if (r.width && r.width < 4 && r.height < 4) continue;
-      if (!el.hasAttribute('alt')) out.alts.push({ sev: 'FAIL', sel: sel(el), src: /^data:/.test(el.getAttribute('src') || '') ? 'a data: picture' : (el.currentSrc || el.getAttribute('src') || '').split('/').pop().slice(0, 50), why: 'has no alt', doc: doc(el) });
-      else if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(el.alt.trim()) || /^(image|photo|picture|img|bild|foto)\s*\d*$/i.test(el.alt.trim())) out.alts.push({ sev: 'WARN', sel: sel(el), src: (el.getAttribute('src') || '').split('/').pop().slice(0, 50), why: 'has alt "' + el.alt.trim().slice(0, 40) + '", a file name or a bare word, not what it shows', doc: doc(el) });
+      if (!el.hasAttribute('alt')) out.alts.push({ sev: 'FAIL', sel: sel(el), src: /^data:/.test(el.getAttribute('src') || '') ? 'a data: picture' : (/** @type {HTMLImageElement} */ (el).currentSrc || el.getAttribute('src') || '').split('/').pop().slice(0, 50), why: 'has no alt', doc: doc(el) });
+      else if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(/** @type {HTMLImageElement} */ (el).alt.trim()) || /^(image|photo|picture|img|bild|foto)\s*\d*$/i.test(/** @type {HTMLImageElement} */ (el).alt.trim())) out.alts.push({ sev: 'WARN', sel: sel(el), src: (el.getAttribute('src') || '').split('/').pop().slice(0, 50), why: 'has alt "' + /** @type {HTMLImageElement} */ (el).alt.trim().slice(0, 40) + '", a file name or a bare word, not what it shows', doc: doc(el) });
     } else if (!squash(el.getAttribute('aria-label')) && !squash(el.getAttribute('aria-labelledby') && nameOf(el)) && !el.querySelector(':scope > title') && el.getClientRects().length) {
       out.alts.push({ sev: 'FAIL', sel: sel(el), src: '', why: 'is a role="img" picture with no aria-label', doc: doc(el) });
     }
   }
   // field-label
   for (const el of document.querySelectorAll('input, select, textarea')) {
-    if (/^(hidden|submit|button|reset|image)$/.test(el.type) || drawn(el) || !el.getClientRects().length) continue;
+    if (/^(hidden|submit|button|reset|image)$/.test(/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type) || drawn(el) || !el.getClientRects().length) continue;
     const vis = (l) => { const r = l.getBoundingClientRect(); const cs = getComputedStyle(l); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.clipPath !== 'inset(50%)' && !/rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(cs.clip) && squash(l.textContent); };
-    const labs = [...(el.labels || [])];
+    const labs = [...(/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).labels || [])];
     const by = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map((i) => document.getElementById(i)).filter(Boolean);
     if (labs.some(vis) || by.some(vis)) continue;
     const why = labs.length ? 'its <label> is hidden' : el.getAttribute('placeholder') ? 'only a placeholder ("' + squash(el.getAttribute('placeholder')).slice(0, 30) + '") names it' : el.getAttribute('aria-label') ? 'only an aria-label names it' : 'nothing names it';
-    out.labels.push({ sel: sel(el), what: el.tagName.toLowerCase() + (el.type ? '[type=' + el.type + ']' : ''), why, doc: doc(el) });
+    out.labels.push({ sel: sel(el), what: el.tagName.toLowerCase() + (/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type ? '[type=' + /** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type + ']' : ''), why, doc: doc(el) });
   }
   // heading-order
   let prev = 0;
@@ -4222,7 +4222,7 @@ function pageProbe() {
   }
   out.anyAssumed = !!document.querySelector('[data-assumed]');
   out.hours = hours.length;
-  for (const el of document.querySelectorAll('[data-assumed]')) { if (el.parentElement && el.parentElement.closest('[data-assumed]')) continue; out.assumed.push({ sel: sel(el), text: squash(el.innerText || el.textContent || el.getAttribute('content') || '').slice(0, 60), doc: el.getClientRects().length ? doc(el) : null }); }
+  for (const el of document.querySelectorAll('[data-assumed]')) { if (el.parentElement && el.parentElement.closest('[data-assumed]')) continue; out.assumed.push({ sel: sel(el), text: squash(/** @type {HTMLElement} */ (el).innerText || el.textContent || el.getAttribute('content') || '').slice(0, 60), doc: el.getClientRects().length ? doc(el) : null }); }
   // run-on: a heading whose later part (a span in another colour or .muted) starts a new sentence with no stop before it
   for (const h of document.querySelectorAll('h1, h2, h3')) {
     if (drawn(h) || !shown(h)) continue;
@@ -4243,17 +4243,17 @@ function pageProbe() {
     if (drawn(f) || !shown(f)) continue;
     const info = { sel: sel(f), doc: doc(f), action: (f.getAttribute('action') || '').trim(), endpoint: (f.dataset.endpoint || '').trim(), status: !!f.querySelector('[role=status], [aria-live], output, [data-form-status]'), fields: [], disabled: false, paste: [], thanks: '' };
     const sub = f.querySelector('button:not([type=button]):not([type=reset]), input[type=submit]');
-    info.disabled = !!(sub && (sub.disabled || sub.getAttribute('aria-disabled') === 'true'));
+    info.disabled = !!(sub && (/** @type {HTMLButtonElement | HTMLInputElement} */ (sub).disabled || sub.getAttribute('aria-disabled') === 'true'));
     for (const el of f.querySelectorAll('input, select, textarea')) {
-      if (/^(hidden|submit|button|reset|image|checkbox|radio|file)$/.test(el.type) || !el.getClientRects().length) continue;
-      const lab = squash([...(el.labels || [])].map((l) => l.textContent).join(' ') + ' ' + (el.name || '') + ' ' + (el.id || '') + ' ' + (el.getAttribute('aria-label') || '')).toLowerCase();
+      if (/^(hidden|submit|button|reset|image|checkbox|radio|file)$/.test(/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type) || !el.getClientRects().length) continue;
+      const lab = squash([...(/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).labels || [])].map((l) => l.textContent).join(' ') + ' ' + (/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).name || '') + ' ' + (el.id || '') + ' ' + (el.getAttribute('aria-label') || '')).toLowerCase();
       const ev = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
       const blocked = el.hasAttribute('onpaste') || !el.dispatchEvent(ev);
       if (blocked) info.paste.push(sel(el));
       const kind = /e-?mail/.test(lab) ? 'email' : /\b(phone|tel|telefon|telephone|mobile|handy)\b/.test(lab) ? 'tel' : /\b(guests?|people|persons?|gäste|personen|quantity|qty|anzahl|number of|count)\b/.test(lab) ? 'count' : /\b(name|vorname|nachname|full name)\b/.test(lab) && !/\b(company|firma|business|event)\b/.test(lab) ? 'name' : '';
       if (!kind) continue;
       const ac = (el.getAttribute('autocomplete') || '').toLowerCase(), im = (el.getAttribute('inputmode') || '').toLowerCase();
-      const miss = kind === 'email' ? [el.type !== 'email' && im !== 'email' ? 'type="email"' : '', !/email/.test(ac) ? 'autocomplete="email"' : ''] : kind === 'tel' ? [el.type !== 'tel' ? 'type="tel"' : '', !/tel/.test(ac) ? 'autocomplete="tel"' : ''] : kind === 'count' ? [el.type !== 'number' && !/numeric|decimal/.test(im) && el.tagName !== 'SELECT' ? 'inputmode="numeric"' : ''] : [!/name/.test(ac) && ac !== 'off' ? 'autocomplete="name"' : ''];
+      const miss = kind === 'email' ? [/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type !== 'email' && im !== 'email' ? 'type="email"' : '', !/email/.test(ac) ? 'autocomplete="email"' : ''] : kind === 'tel' ? [/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type !== 'tel' ? 'type="tel"' : '', !/tel/.test(ac) ? 'autocomplete="tel"' : ''] : kind === 'count' ? [/** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} */ (el).type !== 'number' && !/numeric|decimal/.test(im) && el.tagName !== 'SELECT' ? 'inputmode="numeric"' : ''] : [!/name/.test(ac) && ac !== 'off' ? 'autocomplete="name"' : ''];
       const m2 = miss.filter(Boolean); if (m2.length) info.fields.push({ sel: sel(el), kind, miss: m2 });
     }
     // a thank-you line ready in the form or right after it (shown or hidden), with nowhere to send to
@@ -4269,7 +4269,7 @@ function pageProbe() {
 // every control the Tab key can reach, read at rest (nothing focused), so a focus can be told from the rest look
 function restProbe() {
   /* LIB */
-  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (document.activeElement && document.activeElement !== document.body) /** @type {HTMLElement} */ (document.activeElement).blur();
   const look = (el) => {
     const cs = getComputedStyle(el), b = getComputedStyle(el, '::before'), a = getComputedStyle(el, '::after');
     const pseudo = (p) => [p.content, p.opacity, p.transform, p.backgroundColor, p.borderBottomColor, p.width, p.boxShadow].join('|');
@@ -4277,7 +4277,7 @@ function restProbe() {
   };
   window.__bx = { look, rest: new Map() };
   const Q = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
-  for (const el of document.querySelectorAll(Q)) { if (!el.disabled) window.__bx.rest.set(el, look(el)); }
+  for (const el of document.querySelectorAll(Q)) { if (!/** @type {{ disabled?: boolean }} */ (el).disabled) window.__bx.rest.set(el, look(el)); }
   // a start point before the first element: Tab then lands on the page's first stop
   const s = document.createElement('span'); s.tabIndex = -1; s.setAttribute('data-bx-start', ''); s.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;outline:none';
   document.body.prepend(s); scrollTo(0, 0); s.focus({ preventScroll: true });
@@ -4355,7 +4355,7 @@ function toggleProbe(step) {
   const cands = [...document.querySelectorAll('header button, .nav button, [aria-controls][aria-expanded], .nav__toggle')].filter((b) => shown(b) && !drawn(b) && b.getBoundingClientRect().width > 8);
   const t = cands.find((b) => b.matches('.nav__toggle, [class*=toggle], [class*=burger], [class*=menu-btn], [class*=hamburger]') || /\b(menu|menü|navigation|nav)\b/i.test(nameOf(b)));
   if (!t) return null;
-  if (step === 'click') { t.click(); return { clicked: true }; }
+  if (step === 'click') { /** @type {HTMLElement} */ (t).click(); return { clicked: true }; }
   return { sel: sel(t), text: nameOf(t), has: t.hasAttribute('aria-expanded'), value: t.getAttribute('aria-expanded'), doc: doc(t), view: view(t) };
 }
 
@@ -7595,7 +7595,7 @@ function lib(paintOrder) {
       picked.push(e); out.push({ id: idOf(e), sel: sel(e), text: label(e), doc: D(r) });
     };
     for (const e of document.querySelectorAll('.panel, .panel__screen, .frame, [data-fx], [data-fx-mounted]')) if (e.querySelector('canvas, [data-ui], .ui[class*=ui-]') || e.matches('[data-fx], [data-fx-mounted]')) take(e);
-    for (const e of document.querySelectorAll('[data-ui], .ui[class*=ui-], canvas, video')) { if (e.tagName === 'VIDEO' && e.controls) continue; take(e); }
+    for (const e of document.querySelectorAll('[data-ui], .ui[class*=ui-], canvas, video')) { if (e.tagName === 'VIDEO' && /** @type {HTMLVideoElement} */ (e).controls) continue; take(e); }
     if (document.getAnimations) for (const a of document.getAnimations()) {
       try { if (a.effect.getComputedTiming().iterations !== Infinity) continue; } catch { continue; }
       const e = a.effect && a.effect.target; if (e instanceof Element) take(e);
@@ -8045,7 +8045,7 @@ function lib(paintOrder) {
       const mc = CS(m);
       if (mc.display === 'none') continue; // taken out at this width on purpose
       const mr = m.getBoundingClientRect();
-      const broken = m.tagName === 'IMG' && !!m.getAttribute('src') && m.complete && !m.naturalWidth;
+      const broken = m.tagName === 'IMG' && !!m.getAttribute('src') && /** @type {HTMLImageElement} */ (m).complete && !/** @type {HTMLImageElement} */ (m).naturalWidth;
       const faded = mc.visibility === 'hidden' || effOpacity(m) < 0.05;
       if (!broken && !faded) continue;
       let host = null;
@@ -8058,7 +8058,7 @@ function lib(paintOrder) {
       const hr = host.getBoundingClientRect(); if (!whole(hr) || !shown(host, hr)) continue;
       // a picture that comes on hover is the hidden-visual check's
       if (host.closest('a[href], button, .card') && !broken && /opacity|visibility/.test(CS(m).transitionProperty || '')) continue;
-      push(host, hr, 'frame', { why: broken ? `its picture ${(m.currentSrc || m.getAttribute('src') || '').split('/').pop().slice(0, 50)} did not load` : `its ${m.tagName.toLowerCase()} is ${mc.visibility === 'hidden' ? 'hidden' : 'faded to nothing'} at rest` });
+      push(host, hr, 'frame', { why: broken ? `its picture ${(/** @type {{ currentSrc?: string }} */ (m).currentSrc || m.getAttribute('src') || '').split('/').pop().slice(0, 50)} did not load` : `its ${m.tagName.toLowerCase()} is ${mc.visibility === 'hidden' ? 'hidden' : 'faded to nothing'} at rest` });
     }
     return out;
   }
@@ -8119,7 +8119,7 @@ function lib(paintOrder) {
     const vh = innerHeight, cands = [], out = [];
     const faded = (m) => CS(m).visibility === 'hidden' || effOpacity(m) < 0.1;
     for (const m of document.querySelectorAll('img, video')) {
-      if (!(m.tagName === 'IMG' ? m.complete && m.naturalWidth > 0 : m.readyState >= 2)) continue;
+      if (!(m.tagName === 'IMG' ? /** @type {HTMLImageElement} */ (m).complete && /** @type {HTMLImageElement} */ (m).naturalWidth > 0 : /** @type {HTMLMediaElement} */ (m).readyState >= 2)) continue;
       if (CS(m).display === 'none' || inFixed(m) || m.closest('dialog, [role="menu"], .nav__menu, [hidden], template, [inert], [aria-hidden="true"], details:not([open]), [role="tabpanel"]')) continue;
       const r = m.getBoundingClientRect(); if (r.width < 64 || r.height < 48 || !faded(m)) continue;
       if (m.closest('a[href], button, [tabindex]')) continue; // a picture that comes on hover or focus: hidden-visual's
@@ -8138,7 +8138,7 @@ function lib(paintOrder) {
         if (quickKind(a) || a.matches('figure, picture, .frame, .media, [class*="photo"], [class*="frame"], [class*="media"]')) { host = a; break; }
       }
       const hr = host.getBoundingClientRect(), mc = CS(m);
-      out.push({ id: idOf(host), img: idOf(m), sel: sel(host), src: (m.currentSrc || m.getAttribute('src') || m.tagName.toLowerCase()).split('/').pop().slice(0, 50), how: mc.visibility === 'hidden' ? 'hidden' : `at opacity ${effOpacity(m).toFixed(2)}`, tall: r0.height > vh, doc: D(hr) });
+      out.push({ id: idOf(host), img: idOf(m), sel: sel(host), src: (/** @type {{ currentSrc?: string }} */ (m).currentSrc || m.getAttribute('src') || m.tagName.toLowerCase()).split('/').pop().slice(0, 50), how: mc.visibility === 'hidden' ? 'hidden' : `at opacity ${effOpacity(m).toFixed(2)}`, tall: r0.height > vh, doc: D(hr) });
     }
     scrollToY(0); await wait(200);
     return out;
@@ -8381,8 +8381,8 @@ function lib(paintOrder) {
       for (const f of document.querySelectorAll('[data-product]')) {
         if (inFixed(f) || f.closest('[class*="marquee"], [class*="ticker"]')) continue;
         const r = f.getBoundingClientRect(); if (r.width < 120 || r.height < 90 || !visible(f)) continue;
-        const view = (f.getAttribute('data-product-view') || f.dataset.productView || 'three-quarter').toLowerCase(), scene = (f.getAttribute('data-product-scene') || '').toLowerCase();
-        const colour = (f.dataset.productColorShown || f.getAttribute('data-product-color') || '').toLowerCase();
+        const view = (f.getAttribute('data-product-view') || /** @type {HTMLElement} */ (f).dataset.productView || 'three-quarter').toLowerCase(), scene = (f.getAttribute('data-product-scene') || '').toLowerCase();
+        const colour = (/** @type {HTMLElement} */ (f).dataset.productColorShown || f.getAttribute('data-product-color') || '').toLowerCase();
         items.push({ el: f, key: 'P|' + (f.getAttribute('data-product') || '') + '|' + view + '|' + scene, colour, name: `${view}${scene ? ' / ' + scene : ''}`, top: Math.round(r.top + scrollY) });
       }
       for (const i of document.images) {
@@ -8587,7 +8587,7 @@ function lib(paintOrder) {
     // <details> hides it: the footer holds one credits line, the list is a page of its own (photos.mjs credits --write)
     { const CH = /(^|\.)(wikimedia\.org|unsplash\.com|pexels\.com|pixabay\.com|flickr\.com|creativecommons\.org|publicdomainpictures\.net)$/i;
       const links = [];
-      for (const a of document.querySelectorAll('footer a[href]')) { let h = ''; try { h = new URL(a.href, location.href).hostname; } catch (x) { continue; } if (CH.test(h)) links.push(a); }
+      for (const a of document.querySelectorAll('footer a[href]')) { let h = ''; try { h = new URL(/** @type {HTMLAnchorElement} */ (a).href, location.href).hostname; } catch (x) { continue; } if (CH.test(h)) links.push(a); }
       if (links.length) { const ft = links[0].closest('footer'); out.creditLinks = { id: idOf(ft), sel: sel(ft), text: label(links[0]), n: links.length, hidden: links.filter((a) => !visible(a)).length, doc: doc(ft) }; } }
     // a note that the page's names and figures are examples; a caption that explains the picture; any line of words
     // right under a photograph; a stand-in address printed on the page
@@ -9015,7 +9015,7 @@ function lib(paintOrder) {
     out.labels = {};
     for (const e of document.querySelectorAll('a[href], button, input[type="submit"]')) {
       if (e.closest('[data-ui], .ui[class*=ui-], [role="img"], dialog, .nav__menu, [hidden], [role="tablist"]') || !visible(e)) continue;
-      const k = String(e.value && e.tagName === 'INPUT' ? e.value : full(e)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); if (!k || k.length > 40) continue;
+      const k = String(/** @type {HTMLInputElement} */ (e).value && e.tagName === 'INPUT' ? /** @type {HTMLInputElement} */ (e).value : full(e)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); if (!k || k.length > 40) continue;
       out.labels[k] = (out.labels[k] || 0) + 1;
     }
     // links that promise their own card's thing ("Book this room") but all go to one place that cannot know which
@@ -10084,7 +10084,7 @@ function hiddenProbe() {
     if (r.width < 4 || r.height < 4 || r.bottom < 30 || r.top > H - 30 || r.right < 0 || r.left > W) continue;
     if (el.closest(EX)) continue;
     const det = el.closest('details:not([open])'); if (det && !el.closest('summary')) continue;
-    const tp = el.closest('[role=tabpanel]'); if (tp && (tp.hidden || tp.getAttribute('aria-hidden') === 'true')) continue;
+    const tp = el.closest('[role=tabpanel]'); if (tp && (/** @type {HTMLElement} */ (tp).hidden || tp.getAttribute('aria-hidden') === 'true')) continue;
     let why = '', op = 1, popup = false, grad = false, tx = 0, ty = 0;
     const share = (a, dx, dy) => { const ix = Math.max(0, Math.min(a.right, r.right + dx) - Math.max(a.left, r.left + dx)), iy = Math.max(0, Math.min(a.bottom, r.bottom + dy) - Math.max(a.top, r.top + dy)); return r.width * r.height > 0 ? (ix * iy) / (r.width * r.height) : 1; };
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
@@ -10108,7 +10108,7 @@ function hiddenProbe() {
     for (let a = el, d = 0; a && a.parentElement && d < 3 && !alt; a = a.parentElement, d++) for (const sib of a.parentElement.children) { if (sib === a || !shown(sib)) continue; const q = sib.getBoundingClientRect(); const ix = Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left)), iy = Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top)); if (ix * iy >= 0.5 * r.width * r.height) { alt = true; break; } }
     if (alt) continue;
     const vis = { left: Math.round(Math.max(0, r.left)), top: Math.round(Math.max(0, r.top)), width: Math.round(Math.min(W, r.right) - Math.max(0, r.left)), height: Math.round(Math.min(H, r.bottom) - Math.max(0, r.top)) };
-    out.push({ key: sel(el) + '|' + (el.textContent || '').trim().slice(0, 30), sel: sel(el), text: pic ? 'the photograph ' + String(el.currentSrc || el.getAttribute('src') || el.getAttribute('poster') || '').split(/[?#]/)[0].split('/').pop().slice(0, 40) : (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), why, mock: !!el.closest(MOCK), first: scrollY < 2, rect: vis });
+    out.push({ key: sel(el) + '|' + (el.textContent || '').trim().slice(0, 30), sel: sel(el), text: pic ? 'the photograph ' + String(/** @type {{ currentSrc?: string }} */ (el).currentSrc || el.getAttribute('src') || el.getAttribute('poster') || '').split(/[?#]/)[0].split('/').pop().slice(0, 40) : (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50), why, mock: !!el.closest(MOCK), first: scrollY < 2, rect: vis });
     if (out.length >= 40) break;
   }
   return out;
@@ -11361,7 +11361,7 @@ function narrowProbe() {
     if (/fixed|sticky/.test(S(el).position) && r.left <= 1 && r.right >= docW - 1 && docW > vw + 1) continue; // a bar spanning the widened page follows the fault, it is none
     over.add(el);
     if (el.parentElement && over.has(el.parentElement)) continue;
-    list.push({ sel: name(el), text: String(el.innerText || el.getAttribute('alt') || '').trim().replace(/\s+/g, ' ').slice(0, 48), top: Math.round(r.top + scrollY), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height), by: Math.round(by), side: r.right - vw > -r.left ? 'right' : 'left', fixed: /fixed|sticky/.test(S(el).position) });
+    list.push({ sel: name(el), text: String(/** @type {HTMLElement} */ (el).innerText || el.getAttribute('alt') || '').trim().replace(/\s+/g, ' ').slice(0, 48), top: Math.round(r.top + scrollY), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height), by: Math.round(by), side: r.right - vw > -r.left ? 'right' : 'left', fixed: /fixed|sticky/.test(S(el).position) });
   }
   return { vw, docW, list: list.slice(0, 8) };
 }
