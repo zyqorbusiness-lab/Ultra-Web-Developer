@@ -4690,7 +4690,7 @@ class CDP {
   // nothing: every one is overwritten by connect() before it is used.
   /** @type {number} */ n = 0;
   /** @type {Map<number, { t: any, res: (v: any) => void, rej: (e: any) => void }>} */ pending = new Map();
-  /** @type {Map<string, Function[]>} */ listeners = new Map();
+  /** @type {Map<string, Set<Function>>} */ listeners = new Map();
   /** @type {WebSocket} */ ws = /** @type {any} */ (null);
   /** @type {boolean} */ closed = false;
   static async connect(wsUrl) {
@@ -4860,7 +4860,7 @@ class Tab {
   /** @type {string} */ sid = '';
   /** @type {number} */ vw = 0;
   /** @type {number} */ vh = 0;
-  /** @type {Array<{ url: string, type: string, status?: number, errorText?: string }>} */ failed = [];
+  /** @type {Array<{ url: string, type?: string, why: string }>} */ failed = [];
   static async open(cdp, { width, height, mobile = false, net = false }) {
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
