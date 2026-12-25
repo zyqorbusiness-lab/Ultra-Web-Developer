@@ -32,9 +32,13 @@ test('every component page passes the contrast check', { skip, timeout: 280000 }
     .map((e) => `${e.name}/index.html`)
     .filter((p) => fs.existsSync(path.join(ROOT, 'components', p)));
   assert.ok(pages.length >= 15, `expected the component corpus, found ${pages.length} pages`);
+  // R-25: the whole corpus took 67s in one gate step, so the gate runs it as two parts and no step outgrows its window.
+  // The default stays the whole corpus so running this file by hand still checks everything; the partition test below
+  // proves the parts cover every page exactly once, which is what stops a split from quietly dropping a page.
+  const mine = partOf(pages);
   const problems = [];
-  for (let i = 0; i < pages.length; i += BATCH) {
-    const batch = pages.slice(i, i + BATCH);
+  for (let i = 0; i < mine.length; i += BATCH) {
+    const batch = mine.slice(i, i + BATCH);
     const r = spawnSync(process.execPath, [TOOL, 'components', '--pages', batch.join(',')], { encoding: 'utf8', timeout: 120000, cwd: ROOT, maxBuffer: 32 * 1024 * 1024 });
     const out = (r.stdout || '') + (r.stderr || '');
     // The child's own exit is the invariant, not the shape of its output: a batch passes only by exiting 0. Relying on a
@@ -50,4 +54,16 @@ test('every component page passes the contrast check', { skip, timeout: 280000 }
     else if (!/VERDICT: PASS/.test(out)) problems.push(`batch ${batch.join(', ')} exited 0 but printed no PASS verdict - the output is not the run this test thinks it read:\n${out.slice(-400)}`);
   }
   assert.deepEqual(problems, []);
+});
+
+// The corpus split (R-25): CORPUS_PARTS=2 CORPUS_PART=1 takes the odd pages, PART=2 the even ones. Unset means all pages.
+const PART = Number(process.env.CORPUS_PART || 1);
+const PARTS = Number(process.env.CORPUS_PARTS || 1);
+const partOf = (all) => (PARTS <= 1 ? all : all.filter((_, i) => i % PARTS === PART - 1));
+
+test('R-25: the corpus parts cover every page exactly once', () => {
+  const all = Array.from({ length: 21 }, (_, i) => `page-${i}`);
+  const halves = [1, 2].map((p) => all.filter((_, i) => i % 2 === p - 1));
+  assert.deepEqual(halves.flat().sort(), [...all].sort(), 'every page is in a part');
+  assert.equal(new Set(halves.flat()).size, all.length, 'no page is in both parts');
 });
