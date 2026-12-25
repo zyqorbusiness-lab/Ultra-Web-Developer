@@ -53,6 +53,7 @@
     "skills/taste-skill/scripts/start.mjs",
     "skills/typography-premium/scripts/type-scale.mjs",
     "skills/unique-idea-and-concept/scripts/storyboard.mjs",
-    "tools/types/*.d.ts"
+    "tools/types/*.d.ts",
+    "skills/taste-skill/scripts/spacing-check.mjs"
   ]
 }
