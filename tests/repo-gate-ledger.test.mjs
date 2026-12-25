@@ -31,6 +31,7 @@ const fixture = () => {
   // The gate imports its shard plan as well, and a fixture carrying the gate without its imports tests a gate that
   // does not exist (A245 learned this for claim-range).
   fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
+  fs.writeFileSync(path.join(dir, 'tools', 'branch-base.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'branch-base.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'test-summary.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'test-summary.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'cross-platform.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'cross-platform.mjs')));
   // The shard step runs node --test with the temp-dir preload, so the fixture carries it for the same reason it carries the
@@ -41,6 +42,8 @@ const fixture = () => {
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'gate-fixture', private: true, scripts: { validate: 'node -e "console.log(\'validate: PASS\')"', typecheck: 'node -e "0"' } }, null, 1));
   fs.writeFileSync(path.join(dir, 'tests', 'a.test.mjs'), "import test from 'node:test';\ntest('a passes', () => {});\n");
   for (const a of [['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'fixture'], ['add', '-A'], ['commit', '-qm', 'fixture']]) sh(dir, 'git', a);
+  // R-372: the gate now refuses a branch that does not contain its base, so the fixture carries one.
+  sh(dir, 'git', ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
   // the ledger lives outside the fixture: a ledger file inside the tree is itself an untracked file, so it would
   // change the key on every run and no pass would ever be reused
   return { dir, ledger: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gate-ledger-out-')), 'ledger.json') };

@@ -29,6 +29,7 @@ const fixture = (llmsBody) => {
   fs.writeFileSync(path.join(dir, 'tools', 'changelog-claim.mjs'), "console.log('changelog-claim: PASS (0 bullets)');\n");
   fs.writeFileSync(path.join(dir, 'tools', 'claim-range.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'claim-range.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'shard-plan.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'shard-plan.mjs')));
+  fs.writeFileSync(path.join(dir, 'tools', 'branch-base.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'branch-base.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'test-summary.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'test-summary.mjs')));
   fs.writeFileSync(path.join(dir, 'tools', 'cross-platform.mjs'), fs.readFileSync(path.join(ROOT, 'tools', 'cross-platform.mjs')));
   // The shard step runs node --test with the temp-dir preload (A416), so the fixture carries it for the same reason it
@@ -39,6 +40,8 @@ const fixture = (llmsBody) => {
   fs.writeFileSync(path.join(dir, 'llms-full.txt'), 'generated\n');
   fs.writeFileSync(path.join(dir, 'README.md'), '# fixture\n');
   for (const a of [['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'fixture'], ['add', '-A'], ['commit', '-qm', 'fixture']]) sh(dir, 'git', a);
+  // R-372: the gate now refuses a branch that does not contain its base, so the fixture carries one.
+  sh(dir, 'git', ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
   return { dir, ledger: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gate-tree-clean-out-')), 'ledger.json') };
 };
 const gate = ({ dir, ledger }) => sh(dir, process.execPath, ['tools/repo-gate.mjs'], { GATE_LEDGER: ledger });
