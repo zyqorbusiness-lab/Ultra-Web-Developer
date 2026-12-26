@@ -39,6 +39,11 @@ test('consistency.mjs runs end to end on a minimal page: exit 0/1 and a summary 
   assert.notEqual(r.status, 2, `exit 2 means the page could not be checked\n${out}`);
   assert.notEqual(r.status, null, `timed out\n${out}`);
   assert.match(r.stdout, /total\s+\d+ FAIL\s+\d+ WARN/, out);
+  // a run that lost a probe did not measure what it reports, so it is not evidence: the checker says so honestly in a
+  // "partly measured" line, and this test refuses to let a gate read that run as a pass. The answer is a quieter machine,
+  // not a smaller number.
+  const lost = [...String(r.stdout).matchAll(/partly measured: ([^\n]+)/g)].map((m) => m[1]);
+  assert.equal(lost.length, 0, `the run lost ${lost.length} probe(s) and cannot be read as evidence: ${lost.join(' | ')}\nre-run when the machine is quieter; a partly measured run is not a pass\n${out}`);
 });
 
 test('gate.mjs manual run with no armed build prints GATE: OFF and exits 0', { skip, timeout: 90000 }, () => {
