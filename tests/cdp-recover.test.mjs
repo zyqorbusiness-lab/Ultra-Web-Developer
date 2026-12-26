@@ -4,7 +4,7 @@
 // past two minutes; a 16 s page stall is absorbed by prescroll's 600 s budget). The fakes let the path run at all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discriminate, recover } from '../tools/cdp-recover.mjs';
+import { discriminate, recover, recoverable } from '../tools/cdp-recover.mjs';
 
 const browser = (version = true, listed = true) => ({
   send: async (method) => {
@@ -58,7 +58,7 @@ test('an unknown target state refuses before any recycle, rather than picking th
     recycle: async () => { recycles++; return { id: 'fresh' }; },
     restore: async () => ({ ok: true, restored: 'scroll 0' }),
     evalOn: async () => 42,
-  }, 'window.__cc.address()', 60000);
+  }, 'window.__cc.address()', 60000, 'address');
   assert.equal(r.ok, false);
   assert.equal(recycles, 0, 'nothing is recycled when the target state was not found out');
   assert.equal(r.verdict.verdict, 'target state unknown');
@@ -75,7 +75,7 @@ const deps = (over = {}) => ({
 });
 
 test('a lost call is re-issued once on a fresh target and marked as recovered, with what was restored', async () => {
-  const r = await recover(deps(), 'window.__cc.measure(3)', 120000);
+  const r = await recover(deps(), 'window.__cc.measure(3)', 120000, 'address');
   assert.equal(r.ok, true);
   assert.equal(r.value, 42);
   assert.equal(r.verdict.verdict, 'renderer blocked');
@@ -87,7 +87,7 @@ test('the recycle happens once, and a second silence is not tried again', async 
   const r = await recover(deps({
     recycle: async () => { recycles++; return { id: 'fresh' }; },
     evalOn: async () => { tries++; throw new Error('CDP timeout: Runtime.evaluate after 60000 ms'); },
-  }), 'window.__cc.measure(3)', 120000);
+  }), 'window.__cc.measure(3)', 120000, 'address');
   assert.equal(r.ok, false);
   assert.equal(recycles, 1, 'one recycle');
   assert.equal(tries, 1, 'one re-issue, no loop');
@@ -99,7 +99,7 @@ test('a position that cannot be restored leaves the probe lost rather than answe
   const r = await recover(deps({
     restore: async () => ({ ok: false, why: 'the page is 200px shorter than it was' }),
     evalOn: async () => { tries++; return 42; },
-  }), 'window.__cc.measure(3)', 120000);
+  }), 'window.__cc.measure(3)', 120000, 'address');
   assert.equal(r.ok, false);
   assert.equal(tries, 0, 'the probe is not re-issued at the wrong position');
   assert.match(r.why, /could not be restored/);
@@ -110,8 +110,51 @@ test('a browser that does not answer is not recycled at all', async () => {
   const r = await recover(deps({
     cdp: browser(false, true),
     recycle: async () => { recycles++; return { id: 'fresh' }; },
-  }), 'window.__cc.measure(3)', 120000);
+  }), 'window.__cc.measure(3)', 120000, 'address');
   assert.equal(r.ok, false);
   assert.equal(recycles, 0, 'nothing to recycle in a browser that is not there');
   assert.equal(r.verdict.verdict, 'browser unresponsive');
+});
+
+// The recoverable set is the decision, so it is tested on both sides: what may be recovered, and what is refused before
+// anything is asked or recycled (A820).
+test('a probe whose answer is a fact about the DOM may be recovered', () => {
+  assert.equal(recoverable('address').ok, true);
+  assert.equal(recoverable('hidden content').ok, true);
+  assert.match(recoverable('address').why, /DOM/);
+});
+
+test('a probe that measures the library or the screen is refused with its reason', () => {
+  for (const name of ['visual-empty', 'rhythm lib', 'motion-hooks', 'effect-kind', 'rhythm shot']) {
+    const r = recoverable(name);
+    assert.equal(r.ok, false, name + ' must not be recoverable');
+    assert.match(r.why, /not recoverable/);
+  }
+});
+
+test('a probe with no name, or a name nobody recorded, is not recoverable', () => {
+  assert.equal(recoverable('').ok, false);
+  assert.equal(recoverable('some new probe').ok, false);
+});
+
+test('a refused probe is refused before any browser call or recycle', async () => {
+  let asked = 0, recycles = 0;
+  const r = await recover({
+    cdp: { send: async () => { asked++; return {}; } },
+    targetId: 't-1',
+    recycle: async () => { recycles++; return { id: 'fresh' }; },
+    restore: async () => ({ ok: true, restored: 'scroll 0' }),
+    evalOn: async () => 42,
+  }, 'window.__h.diffH()', 45000, 'visual-empty');
+  assert.equal(r.ok, false);
+  assert.equal(asked, 0, 'the browser is not asked about a probe that cannot be recovered');
+  assert.equal(recycles, 0, 'nothing is recycled');
+  assert.equal(r.verdict.verdict, 'not attempted');
+  assert.match(r.why, /screenshot/);
+});
+
+test('a recovered value says it is a second attempt on a rebuilt page', async () => {
+  const r = await recover(deps(), 'window.__cc.address()', 60000, 'address');
+  assert.equal(r.ok, true);
+  assert.match(r.recovered.attempt, /second attempt on a rebuilt page/);
 });
