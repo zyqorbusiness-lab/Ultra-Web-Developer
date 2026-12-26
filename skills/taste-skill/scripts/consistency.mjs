@@ -10398,7 +10398,7 @@ const sameFault = (f, L) => {
 async function runWidth(cdp, helper, { w: width, h }, first) {
   const height = h || HEIGHTS[width] || (width < 700 ? 844 : 900);
   const mobile = width < 700;
-  const tab = await Tab.open(cdp, { width, height, mobile, net: first });
+  let tab = await Tab.open(cdp, { width, height, mobile, net: first });
   await tab.send('Page.bringToFront').catch(() => {});
   const F = [], shots = [], stopY = [], grid = [], buttons = new Map(), screenLooks = [], pairs = new Map(), navs = [], linked = [];
   const errors = /** @type {any[] & { lost?: {name:string, why:string}[], aliveMs?: number }} */ ([]);
@@ -10410,6 +10410,23 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
   let vw = width, vh = height, docWidth = width, stops = 0, held = [], PG = null, copy = null, secCount = 0;
   let tm0 = Date.now(); const TM = (n) => { if (process.env.CC_TIMING) { console.error(`  [${width}] ${n}: ${((Date.now() - tm0) / 1000).toFixed(1)} s`); } tm0 = Date.now(); };
   const safe = async (name, fn) => { try { return await fn(); } catch (e) { lose(errors, name, e); return null; } };
+  // R-384: a probe that loses here may be asked again on a rebuilt page, and the rebuilt page is brought to the state this
+  // walk reads from - the library injected and the page prescrolled the way this run prescrolled it - so the second answer
+  // is about the same page rather than a blank one. The value is refused when the page could not be rebuilt, and the run
+  // continues on the tab that answers (A824).
+  const recovered = [];
+  const probe = async (name, expr, ms) => {
+    const v = await safe(name, () => tab.eval(expr, ms));
+    if (v != null) return v;
+    const rec = await recoverProbe({
+      tab, errors, openTab: () => Tab.open(cdp, { width, height, mobile, net: first }),
+      loadLib: async (t) => { await t.eval(`(${lib.toString()})(${paintsAbove.toString()})`); await t.eval(`window.__cc.prescroll(${!quick})`, 600000); },
+      url, sleep, adopt: (t) => { tab = t; },
+    }, name, expr, ms);
+    if (!rec.ok) return null;
+    recovered.push(rec.note);
+    return rec.value;
+  };
   // a box in page coordinates, put on the measured screen that shows the most of it
   const place = (d) => {
     let best = -1, ov = 0;
@@ -10511,7 +10528,7 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
       if (PG) { copy = copyChecks(PG); for (const x of copy.F) later.push(x); }
     }
     TM('pageInfo');
-    const AU = await safe('audit', () => tab.eval(`window.__cc.audit(${JSON.stringify(FAMILIES)})`, 120000));
+    const AU = await probe('audit', `window.__cc.audit(${JSON.stringify(FAMILIES)})`, 120000);
     if (AU) auditFindings(AU, first, later);
     // the first screen shows the hero alone; numbers kept with their units, rows of tabs, figures, credits, notes and
     // captions, printed stand-in addresses, forms three boxes deep (read at the top of the page)
@@ -10528,8 +10545,10 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
     }
     // prints over photographs, grounds, splits, opening hours, the menu button's fill, short sections, the hero's
     // buttons under the fold, the main action on too many buttons
-    { const MC = await safe('more', () => tab.eval('window.__cc.moreChecks()', 60000));
+    { const MC = await probe('more', 'window.__cc.moreChecks()', 60000);
       moreFindings(MC, PG, first, later, width, height, copy && copy.T); }
+    // what was read again on a rebuilt page, said as a WARN so a recovered run never reads as a clean one
+    if (recovered.length) later.push(...recovered);
     // links that land on a closed answer or a hidden panel (once)
     if (first) for (const x of (await safe('anchors', () => tab.eval('window.__cc.closedAnchors()', 30000))) || []) later.push({ check: 'links', sev: 'WARN', id: x.id, sel: x.sel, text: x.text, msg: `"${x.text.slice(0, 40)}" goes to #${x.target}, ${x.kind} that stays shut when the link is followed`, doc: null, fix: 'open the target when its hash is followed (details.open = true on hashchange), or link to the section' });
     // web fonts the type asks for that never loaded (once)
