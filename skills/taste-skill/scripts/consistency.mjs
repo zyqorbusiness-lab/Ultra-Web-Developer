@@ -4701,17 +4701,21 @@ async function launch() {
   return { ws, pid, stop, close };
 }
 
+// a command that took longer than this is kept in the run's own record: a run that lost a probe should be able to say
+// whether the browser was answering slowly or not at all, and on which call (R-384)
+const SLOW_MS = 2000;
 class CDP {
   // Fields set by connect() rather than a constructor: the socket must exist before they do, so the compiler cannot infer
   // them. Declared here with their types so it can see them (R-27, A785). The initialisers keep the declared type and cost
   // nothing: every one is overwritten by connect() before it is used.
   /** @type {number} */ n = 0;
-  /** @type {Map<number, { t: any, res: (v: any) => void, rej: (e: any) => void }>} */ pending = new Map();
+  /** @type {Map<number, { t: any, t0: number, method: string, res: (v: any) => void, rej: (e: any) => void }>} */ pending = new Map();
+  /** @type {{ method: string, ms: number, took: number, timeout: boolean }[]} */ slow = [];
   /** @type {Map<string, Set<Function>>} */ listeners = new Map();
   /** @type {WebSocket} */ ws = /** @type {any} */ (null);
   /** @type {boolean} */ closed = false;
   static async connect(wsUrl) {
-    const c = new CDP(); c.n = 1; c.pending = new Map(); c.listeners = new Map();
+    const c = new CDP(); c.n = 1; c.pending = new Map(); c.listeners = new Map(); c.slow = [];
     c.ws = new WebSocket(wsUrl);
     await new Promise((res, rej) => { c.ws.onopen = res; c.ws.onerror = () => rej(new Error('CDP socket failed')); });
     c.ws.onclose = () => { c.closed = true; for (const p of c.pending.values()) { clearTimeout(p.t); p.rej(new Error('CDP socket closed')); } c.pending.clear(); };
@@ -4719,6 +4723,8 @@ class CDP {
       const msg = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString());
       if (msg.id && c.pending.has(msg.id)) {
         const p = c.pending.get(msg.id); c.pending.delete(msg.id); clearTimeout(p.t);
+        const took = Date.now() - p.t0;
+        if (took > SLOW_MS) c.slow.push({ method: p.method, ms: 0, took, timeout: false });
         if (msg.error) p.rej(new Error(msg.error.message)); else p.res(msg.result);
       } else if (msg.method) {
         const fns = c.listeners.get((msg.sessionId || '') + '|' + msg.method);
@@ -4729,10 +4735,14 @@ class CDP {
   }
   send(method, params = {}, sessionId, ms = 30000) {
     if (this.closed) return Promise.reject(new Error('CDP socket closed'));
-    const id = this.n++;
+    const id = this.n++, t0 = Date.now();
     return new Promise((res, rej) => {
-      const t = setTimeout(() => { this.pending.delete(id); rej(new Error('CDP timeout: ' + method)); }, ms);
-      this.pending.set(id, { res, rej, t });
+      const t = setTimeout(() => {
+        this.pending.delete(id);
+        this.slow.push({ method, ms, took: Date.now() - t0, timeout: true });
+        rej(new Error('CDP timeout: ' + method + ' after ' + ms + ' ms'));
+      }, ms);
+      this.pending.set(id, { res, rej, t, t0, method });
       this.ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
     });
   }
@@ -10364,12 +10374,19 @@ const sameFault = (f, L) => {
   if (f.check === 'section-tile') return tilesMod.dupOf(f, L);
   return false;
 };
+/**
+ * What one width of a page gave: the screens walked, what was found, and what the browser cost (R-384). `load` is only
+ * present when a command was slow or timed out, and `errors.aliveMs` only when a probe was lost and the heartbeat ran.
+ * @returns {Promise<{width:number, height:number, screens:number, held:number, errors:any[] & { lost?: {name:string, why:string}[], aliveMs?: number }, findings:any[], glAsked:number, slow?:{method:string, ms:number, took:number, timeout:boolean}[], load?:{commands:number, timeouts:number, slowest:{method:string, ms:number, took:number, timeout:boolean}[]}, failed?:boolean}>}
+ */
 async function runWidth(cdp, helper, { w: width, h }, first) {
   const height = h || HEIGHTS[width] || (width < 700 ? 844 : 900);
   const mobile = width < 700;
   const tab = await Tab.open(cdp, { width, height, mobile, net: first });
   await tab.send('Page.bringToFront').catch(() => {});
-  const F = [], shots = [], stopY = [], grid = [], buttons = new Map(), screenLooks = [], pairs = new Map(), navs = [], errors = [], linked = [];
+  const F = [], shots = [], stopY = [], grid = [], buttons = new Map(), screenLooks = [], pairs = new Map(), navs = [], linked = [];
+  const errors = /** @type {any[] & { lost?: {name:string, why:string}[], aliveMs?: number }} */ ([]);
+  const slow0 = cdp.slow.length; // what this width cost the browser, kept apart from the other widths (R-384)
   const navSigs = [], grades = [], fakes = [], credits = new Map(), later = [], centred = [], inks = [], bodies = [];
   let glMax = { n: 0, stop: null, items: [] }, glAsked = 0; // the screen with the most live WebGL contexts
   const fxObs = []; // every effect ground seen, with how flat it read
@@ -11346,6 +11363,14 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
   } catch (e) {
     errors.push(e.message);
   } finally {
+    // a probe was lost: ask the browser the cheapest question there is, so the report can say whether it was slow or gone
+    // rather than leaving a reader to guess which (R-384). One bare evaluate, not a second attempt at the lost call.
+    if (errors.lost && errors.lost.length) {
+      const b0 = Date.now();
+      try { await tab.eval('1', 5000); errors.aliveMs = Date.now() - b0; }
+      catch { errors.aliveMs = -1; }
+      for (const l of errors.lost) l.why += errors.aliveMs < 0 ? ' - the browser did not answer a bare evaluate within 5 s' : ` - the browser answered a bare evaluate in ${errors.aliveMs} ms`;
+    }
     await tab.close();
   }
 
@@ -11359,7 +11384,7 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
   let n = 0;
   const crops = out.filter((f) => f.stop != null && shots[f.stop] && f.rects && f.rects.length).sort((a, b) => a.stop - b.stop).slice(0, 80);
   for (const f of crops) await cropTo(helper, shots[f.stop], f, vw, vh, `${width}-${String(++n).padStart(2, '0')}-${f.check}.jpg`);
-  return { width, height, screens: stops, held: held.length, errors, findings: out.map(clean), glAsked };
+  return { width, height, screens: stops, held: held.length, errors, findings: out.map(clean), glAsked, slow: cdp.slow.slice(slow0) };
 }
 
 // ---------------------------------------------------------------- the first screen between the main widths
@@ -11514,10 +11539,18 @@ try {
     let r = null;
     for (let t = 0; t < 2 && !(r && r.screens > 0); t++) {
       if (t) { console.error(`consistency: ${w.w}px gave ${r ? r.errors[0] || 'no screens' : 'an error'}; trying it once more`); await sleep(5000); }
-      try { r = await runWidth(cdp, helper, w, i === 0); } catch (e) { r = { width: w.w, height: w.h || HEIGHTS[w.w] || (w.w < 700 ? 844 : 900), screens: 0, held: 0, errors: [e.message], findings: [], glAsked: 0 }; }
+      try { r = await runWidth(cdp, helper, w, i === 0); } catch (e) { r = { width: w.w, height: w.h || HEIGHTS[w.w] || (w.w < 700 ? 844 : 900), screens: 0, held: 0, errors: [e.message], findings: [], glAsked: 0, slow: [], load: undefined, failed: true }; }
     }
     if (!(r.screens > 0)) r.failed = true;
     report.widths.push(r);
+    // what the browser cost at this width: a run that lost a probe says so in numbers, so a reviewer can tell a loaded
+    // machine from a page that hung the renderer (R-384). Kept only when there is something to say.
+    if (r.slow && r.slow.length) {
+      const touts = r.slow.filter((x) => x.timeout).length, worst = r.slow.reduce((a, b) => (b.took > a.took ? b : a));
+      r.load = { commands: r.slow.length, timeouts: touts, slowest: r.slow.slice().sort((a, b) => b.took - a.took).slice(0, 6) };
+      console.error(`consistency: ${r.width}px - ${touts} command timeout(s), ${r.slow.length} command(s) over ${SLOW_MS} ms; slowest ${worst.method} ${worst.took} ms`);
+    }
+    delete r.slow;
     // gl-fallback: once, at the first width, on a page that asks for WebGL
     if (i === 0 && report.widths[0].glAsked && !noGlFail) {
       const g = await glFallbackPass(cdp, helper, w);
