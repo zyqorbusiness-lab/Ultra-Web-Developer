@@ -269,6 +269,12 @@ Read `copy.md`, `copy-voice.md`, `system.md`, `layout-v4.md` and `sections.md` i
    node <skill>/scripts/perf.mjs index.html --profile <dir>
    ```
 
+   A page is safe to check one run at a time. Two runs of the same page used to delete each other's
+   crops; the output folder now carries the run's port (`<page>/.taste-skill/consistency-<port>`), so
+   two runs at once no longer collide by default - but two runs sharing an explicit `--out`, or given
+   the same port, still can, and a busy machine loses probes, which the run reports as `partly
+   measured` rather than as a pass (R-384, R-386). Serialize the runs.
+
    Shoot 1024, 820x1180, 768x1024, 390 and 360 as well. Every `check.mjs` finding fails the page (no `--no-stress`).
    copy-lint opens no browser and takes under a second. Fix every FAIL (a copy-lint WARN too, or say
    why it stays) and read the copy aloud (`copy-voice.md` section 6); shoot again and read every
