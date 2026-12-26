@@ -4,7 +4,7 @@
 // past two minutes; a 16 s page stall is absorbed by prescroll's 600 s budget). The fakes let the path run at all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discriminate, recover, recoverable, recoverProbe, probeOrRecover, rebuildPage } from '../tools/cdp-recover.mjs';
+import { discriminate, recover, recoverable, recoverProbe, probeOrRecover, rebuildPage, settleMs } from '../tools/cdp-recover.mjs';
 
 const browser = (version = true, listed = true) => ({
   send: async (method) => {
@@ -290,9 +290,9 @@ test('a rebuilt page is brought up in the order the first one was: fonts, ready,
   const step = (name) => async () => { order.push(name); };
   await rebuildPage({
     fonts: step('fonts'), waitReady: step('waitReady'), sleep: async (ms) => { order.push('sleep ' + ms); },
-    inject: step('inject'), prescroll: step('prescroll'),
+    inject: step('inject'), prescroll: step('prescroll'), settle: step('settle'),
   }, { id: 'rebuilt' });
-  assert.deepEqual(order, ['fonts', 'waitReady', 'sleep 1800', 'inject', 'prescroll'], 'the font wait is not optional: a page measured in fallback metrics moves the rect-based reads');
+  assert.deepEqual(order, ['fonts', 'waitReady', 'sleep 1800', 'inject', 'prescroll', 'settle'], 'the font wait is not optional: a page measured in fallback metrics moves the rect-based reads, and neither is the settle: a read taken before it judges mid-fade elements as not shown');
 });
 
 test('a lost audit or more is read again only after the rebuilt page is ready', async () => {
@@ -307,15 +307,20 @@ test('a lost audit or more is read again only after the rebuilt page is ready', 
     openTab: async () => { order.push('open'); return ptab(0, { eval: async (expr) => { order.push(expr.startsWith('window.__cc') ? 'probe' : 'hint'); return 7; } }); },
     loadLib: (t) => rebuildPage({
       fonts: async () => { order.push('fonts'); }, waitReady: async () => { order.push('waitReady'); }, sleep: async (ms) => { order.push('sleep ' + ms); },
-      inject: async () => { order.push('inject'); }, prescroll: async () => { order.push('prescroll'); },
+      inject: async () => { order.push('inject'); }, prescroll: async () => { order.push('prescroll'); }, settle: async () => { order.push('settle'); },
     }, t),
     adopt: (t) => { live = t; },
     recovered,
   }, 'audit', 'window.__cc.audit([])', 120000);
   assert.equal(got, 7, 'the second attempt is the value the walk gets');
-  assert.deepEqual(order, ['probe', 'hint', 'open', 'fonts', 'waitReady', 'sleep 1800', 'inject', 'prescroll', 'probe'], 'the lost read, the position hint on the silent tab, then the rebuild, and only then the second read');
+  assert.deepEqual(order, ['probe', 'hint', 'open', 'fonts', 'waitReady', 'sleep 1800', 'inject', 'prescroll', 'settle', 'probe'], 'the lost read, the position hint on the silent tab, then the whole rebuild including the settle, and only then the second read');
   assert.equal(recovered.length, 1);
   assert.equal(recovered[0].check, 'audit');
   assert.equal(errors.length, 0, 'the loss is withdrawn from the printed list');
   assert.equal(errors.lost.length, 0);
+});
+
+test('the settle after prescroll is one number, so the first walk and a rebuilt page cannot drift', () => {
+  assert.equal(settleMs(true), 1200);
+  assert.equal(settleMs(false), 400);
 });
