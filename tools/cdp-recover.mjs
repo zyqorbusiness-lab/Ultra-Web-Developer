@@ -16,7 +16,7 @@
 
 /**
  * The three outcomes of asking the browser process about a silence, plus the timings that produced them.
- * @typedef {{ verdict: 'renderer blocked' | 'target gone' | 'browser unresponsive', browserMs: number | null, targetListed: boolean | null }} Verdict
+ * @typedef {{ verdict: 'renderer blocked' | 'target gone' | 'target state unknown' | 'browser unresponsive', browserMs: number | null, targetListed: boolean | null }} Verdict
  */
 
 /**
@@ -38,7 +38,11 @@ export async function discriminate(cdp, targetId, ms = 2000) {
     const { targetInfos } = await cdp.send('Target.getTargets', {}, undefined, ms);
     listed = Array.isArray(targetInfos) ? targetInfos.some((t) => t.targetId === targetId) : null;
   } catch { listed = null; }
-  // the browser answered, so the silence belongs to the target: either it is still there and blocked, or it is gone
+  // the browser answered, so the silence belongs to the target: either it is still there and blocked, or it is gone -
+  // but only when the target list was actually read. A `Target.getTargets` that threw leaves the target's state unknown,
+  // and that is its own verdict rather than a guess at the more interesting of the two: a browser under pressure is
+  // exactly when an unrelated call fails, so this is the case that will happen (A819).
+  if (listed === null) return { verdict: 'target state unknown', browserMs, targetListed: null };
   if (listed === false) return { verdict: 'target gone', browserMs, targetListed: false };
   return { verdict: 'renderer blocked', browserMs, targetListed: listed };
 }
@@ -64,8 +68,10 @@ export async function discriminate(cdp, targetId, ms = 2000) {
 export async function recover(deps, expr, ms) {
   const ask = deps.discriminate || discriminate;
   const verdict = await ask(deps.cdp, deps.targetId);
-  // nothing can be recycled in a browser that does not answer: say so and let the probe stay lost
+  // nothing can be recycled when the state is not known: an unresponsive browser, or one that answered but would not
+  // say whether the target is still there. Both refuse rather than guess, and the probe stays lost.
   if (verdict.verdict === 'browser unresponsive') return { ok: false, verdict, why: 'the browser did not answer, so there was nothing to recycle' };
+  if (verdict.verdict === 'target state unknown') return { ok: false, verdict, why: 'the browser answered but would not say whether the target is still there, so nothing was recycled' };
   let tab;
   try { tab = await deps.recycle(); } catch (e) { return { ok: false, verdict, why: `the target could not be recycled: ${String(e && e.message || e).slice(0, 80)}` }; }
   const put = await deps.restore(tab);

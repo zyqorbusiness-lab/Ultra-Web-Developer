@@ -33,6 +33,38 @@ test('a browser that does not answer is reported as starved rather than waited o
   assert.equal(v.browserMs, null);
 });
 
+// the case that will actually happen: a browser under pressure answers one call and fails the next. The target's state
+// is then unknown, and unknown is its own verdict rather than a guess at "blocked" (A819).
+const browserWithTargetsDown = {
+  send: async (method) => {
+    if (method === 'Browser.getVersion') return { product: 'Chrome/120' };
+    if (method === 'Target.getTargets') throw new Error('CDP timeout: Target.getTargets after 2000 ms');
+    throw new Error('unexpected ' + method);
+  },
+};
+
+test('a browser that answers but will not say whether the target is there reports the state as unknown', async () => {
+  const v = await discriminate(browserWithTargetsDown, 't-1');
+  assert.equal(v.verdict, 'target state unknown');
+  assert.equal(v.targetListed, null);
+  assert.ok(typeof v.browserMs === 'number', 'the browser did answer, and that is recorded');
+});
+
+test('an unknown target state refuses before any recycle, rather than picking the interesting verdict', async () => {
+  let recycles = 0;
+  const r = await recover({
+    cdp: browserWithTargetsDown,
+    targetId: 't-1',
+    recycle: async () => { recycles++; return { id: 'fresh' }; },
+    restore: async () => ({ ok: true, restored: 'scroll 0' }),
+    evalOn: async () => 42,
+  }, 'window.__cc.address()', 60000);
+  assert.equal(r.ok, false);
+  assert.equal(recycles, 0, 'nothing is recycled when the target state was not found out');
+  assert.equal(r.verdict.verdict, 'target state unknown');
+  assert.match(r.why, /would not say whether the target/);
+});
+
 const deps = (over = {}) => ({
   cdp: browser(true, true),
   targetId: 't-1',
