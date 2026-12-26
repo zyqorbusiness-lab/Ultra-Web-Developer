@@ -8747,9 +8747,10 @@ function lib(paintOrder) {
     for (const a of links) {
       const id = decodeURIComponent(a.getAttribute('href').slice(1)); if (seen.has(id)) continue; seen.add(id);
       const t = document.getElementById(id); if (!t || t.matches('section, main, footer, header, article') && !t.matches('details')) continue;
-      const det = t.matches('details') ? t : t.closest('details');
+      // both branches are a <details>: the target itself when it matches, else the nearest ancestor that does
+      const det = /** @type {HTMLDetailsElement | null} */ (t.matches('details') ? t : t.closest('details'));
       const pane = !det && t.closest('[hidden], [role="tabpanel"], [aria-hidden="true"]');
-      if (!(det && !/** @type {HTMLDetailsElement} */ (det).open) && !pane) continue;
+      if (!(det && !det.open) && !pane) continue;
       const before = location.hash;
       try { location.hash = '#' + id; } catch (e) {}
       await wait(300);
