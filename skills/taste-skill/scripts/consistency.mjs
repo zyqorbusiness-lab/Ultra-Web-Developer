@@ -10171,8 +10171,21 @@ async function hiddenWalk(cdp, helper, { w: width, h }, how, skip = new Set()) {
     let y = 0;
     for (let k = 0; k < 40; k++) {
       const sy = await tab.eval(`(document.documentElement.style.scrollBehavior = 'auto', scrollTo({ top: ${Math.round(y)}, left: 0, behavior: 'instant' }), Math.round(scrollY))`);
-      await sleep(k ? 700 : 100);
-      const list = (await hiddenNow(tab)).filter((x) => !told.has(x.key) && !skip.has(x.sel));
+      // a reveal that fires after the scroll shows up in a later sample, so the page is judged once two consecutive samples
+      // agree rather than at a fixed 700 ms; an element that is genuinely hidden agrees at once, and a page that never settles
+      // is reported as unmeasured rather than judged at the deadline
+      let list = [], prev = null, settled = false;
+      const until = Date.now() + 2500;
+      await sleep(k ? 120 : 100);
+      for (;;) {
+        const now = (await hiddenNow(tab)).filter((x) => !told.has(x.key) && !skip.has(x.sel));
+        const key = now.map((x) => x.key).sort().join('|');
+        if (prev !== null && key === prev) { list = now; settled = true; break; }
+        prev = key; list = now;
+        if (Date.now() > until) break;
+        await sleep(150);
+      }
+      if (!settled) lose(errors, 'hidden content', null, `the reveal did not settle within 2.5 s at screen ${Math.round(y / height) + 1}`);
       read++;
       if (list.length) {
         list.forEach((x) => told.add(x.key));
