@@ -289,7 +289,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { recoverProbe } from '../../../tools/cdp-recover.mjs';
+import { recoverProbe, probeOrRecover, rebuildPage } from '../../../tools/cdp-recover.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -10415,18 +10415,19 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
   // is about the same page rather than a blank one. The value is refused when the page could not be rebuilt, and the run
   // continues on the tab that answers (A824).
   const recovered = [];
-  const probe = async (name, expr, ms) => {
-    const v = await safe(name, () => tab.eval(expr, ms));
-    if (v != null) return v;
-    const rec = await recoverProbe({
-      tab, errors, openTab: () => Tab.open(cdp, { width, height, mobile, net: first }),
-      loadLib: async (t) => { await t.eval(`(${lib.toString()})(${paintsAbove.toString()})`); await t.eval(`window.__cc.prescroll(${!quick})`, 600000); },
-      url, sleep, adopt: (t) => { tab = t; },
-    }, name, expr, ms);
-    if (!rec.ok) return null;
-    recovered.push(rec.note);
-    return rec.value;
-  };
+  const probe = (name, expr, ms) => probeOrRecover({
+    tab, errors, safe, url, sleep,
+    openTab: () => Tab.open(cdp, { width, height, mobile, net: first }),
+    loadLib: (t) => rebuildPage({
+      fonts: (x) => x.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {}),
+      waitReady: (x) => waitReady(x),
+      sleep,
+      inject: (x) => x.eval(`(${lib.toString()})(${paintsAbove.toString()})`),
+      prescroll: (x) => x.eval(`window.__cc.prescroll(${!quick})`, 600000),
+    }, t),
+    adopt: (t) => { tab = t; },
+    recovered,
+  }, name, expr, ms);
   // a box in page coordinates, put on the measured screen that shows the most of it
   const place = (d) => {
     let best = -1, ov = 0;

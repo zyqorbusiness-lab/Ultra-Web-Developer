@@ -204,3 +204,43 @@ export async function recoverProbe(deps, name, expr, ms, opts = {}) {
     note: { check: name, sev: 'WARN', id: 0, sel: '(the page)', text: '', msg: `recovered: the ${name} probe was read again on a rebuilt page after the renderer went silent (${rec.verdict.verdict}; ${rec.recovered.restored}). The value is a second attempt at the same question, not the answer that was lost.` },
   };
 }
+
+/**
+ * Bring a rebuilt page up the way the walk that lost its probe brought the first one up. The order is the walk's own:
+ * fonts, the ready wait, the settle sleep, the library, then prescroll. A rebuild that skipped the font wait would measure
+ * a page in fallback metrics and move exactly the rect-based reads - a short section, a hero button under the fold - so
+ * the two paths are the same steps in the same order rather than "probably covered by prescroll's duration" (A825).
+ * @param {{ fonts: (t: any) => Promise<any>, waitReady: (t: any) => Promise<any>, sleep: (ms: number) => Promise<any>, inject: (t: any) => Promise<any>, prescroll: (t: any) => Promise<any> }} steps
+ * @param {any} tab
+ */
+export async function rebuildPage(steps, tab) {
+  await steps.fonts(tab);
+  await steps.waitReady(tab);
+  await steps.sleep(1800);
+  await steps.inject(tab);
+  await steps.prescroll(tab);
+  return tab;
+}
+
+/**
+ * One probe with the recovery path around it, in the shape a walk uses: read once through `deps.safe`, and on a loss ask
+ * `recoverProbe()` for a second attempt on a rebuilt page, keep the new tab, and record the note. This is the wiring the
+ * deep pass uses for `audit` and `more`, kept here rather than inline so a test can pin it - the module tests covered the
+ * names, not the wiring, and "goes through the recovery path" was only readable in the diff (A825).
+ * @param {{ tab: any, errors: any, safe: (name: string, fn: () => Promise<any>) => Promise<any>, openTab: () => Promise<any>, loadLib: (t: any) => Promise<any>, url: string, sleep: (ms: number) => Promise<any>, adopt: (t: any) => void, recovered: any[], rebuild?: (t: any) => Promise<any> }} deps
+ * @param {string} name
+ * @param {string} expr
+ * @param {number} ms
+ */
+export async function probeOrRecover(deps, name, expr, ms) {
+  const v = await deps.safe(name, () => deps.tab.eval(expr, ms));
+  if (v != null) return v;
+  const rec = await recoverProbe({
+    tab: deps.tab, errors: deps.errors, openTab: deps.openTab,
+    loadLib: deps.loadLib || ((t) => t.eval('1')),
+    url: deps.url, sleep: deps.sleep, adopt: deps.adopt,
+  }, name, expr, ms);
+  if (!rec.ok) return null;
+  if (deps.recovered) deps.recovered.push(rec.note);
+  return rec.value;
+}

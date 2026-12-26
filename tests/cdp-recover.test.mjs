@@ -4,7 +4,7 @@
 // past two minutes; a 16 s page stall is absorbed by prescroll's 600 s budget). The fakes let the path run at all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discriminate, recover, recoverable, recoverProbe } from '../tools/cdp-recover.mjs';
+import { discriminate, recover, recoverable, recoverProbe, probeOrRecover, rebuildPage } from '../tools/cdp-recover.mjs';
 
 const browser = (version = true, listed = true) => ({
   send: async (method) => {
@@ -281,4 +281,41 @@ test('the page-wide probes recover and withdraw the same way, on the names the w
     assert.match(rec.note.msg, /second attempt at the same question/);
     assert.ok(seen.adopted, name + ': the run continues on the rebuilt page');
   }
+});
+
+// Court's audit of A824: the rebuild skipped the font wait the first walk does, and `probe()` had no test at all - the
+// module tests covered the names, not the wiring. Both are pinned here on the code the walk actually calls (A825).
+test('a rebuilt page is brought up in the order the first one was: fonts, ready, settle, library, prescroll', async () => {
+  const order = [];
+  const step = (name) => async () => { order.push(name); };
+  await rebuildPage({
+    fonts: step('fonts'), waitReady: step('waitReady'), sleep: async (ms) => { order.push('sleep ' + ms); },
+    inject: step('inject'), prescroll: step('prescroll'),
+  }, { id: 'rebuilt' });
+  assert.deepEqual(order, ['fonts', 'waitReady', 'sleep 1800', 'inject', 'prescroll'], 'the font wait is not optional: a page measured in fallback metrics moves the rect-based reads');
+});
+
+test('a lost audit or more is read again only after the rebuilt page is ready', async () => {
+  const order = [];
+  const { deps } = pdeps();
+  const errors = []; // a walk's own list: the loss goes in, and a recovered probe takes it back out
+  const safe = async (name, fn) => { try { return await fn(); } catch (e) { errors.push(`${name}: ${e.message}`); (errors.lost ||= []).push({ name, why: e.message }); return null; } };
+  let live = ptab(0, { eval: async (expr) => { order.push(expr.startsWith('window.__cc') ? 'probe' : 'hint'); throw new Error('CDP timeout: Runtime.evaluate after 60000 ms'); } });
+  const recovered = [];
+  const got = await probeOrRecover({
+    get tab() { return live; }, errors, safe, url: 'https://example.test/showcase/humdinger', sleep: async () => {},
+    openTab: async () => { order.push('open'); return ptab(0, { eval: async (expr) => { order.push(expr.startsWith('window.__cc') ? 'probe' : 'hint'); return 7; } }); },
+    loadLib: (t) => rebuildPage({
+      fonts: async () => { order.push('fonts'); }, waitReady: async () => { order.push('waitReady'); }, sleep: async (ms) => { order.push('sleep ' + ms); },
+      inject: async () => { order.push('inject'); }, prescroll: async () => { order.push('prescroll'); },
+    }, t),
+    adopt: (t) => { live = t; },
+    recovered,
+  }, 'audit', 'window.__cc.audit([])', 120000);
+  assert.equal(got, 7, 'the second attempt is the value the walk gets');
+  assert.deepEqual(order, ['probe', 'hint', 'open', 'fonts', 'waitReady', 'sleep 1800', 'inject', 'prescroll', 'probe'], 'the lost read, the position hint on the silent tab, then the rebuild, and only then the second read');
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].check, 'audit');
+  assert.equal(errors.length, 0, 'the loss is withdrawn from the printed list');
+  assert.equal(errors.lost.length, 0);
 });
