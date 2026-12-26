@@ -1050,6 +1050,7 @@ async function emptyFindings(ctx, P, broken) {
     await go(s.y);
     const clips = (await ctx.safe('visual-empty', () => tab.eval(call(clipsProbe, { idx: s.list.map((c) => c.i) })))) || [];
     await ctx.sleep(700);
+    /** @type {{ c: any, cl: any, st: any, unmounted?: boolean }[]} */
     const res = [];
     for (const [k, c] of s.list.entries()) {
       const cl = clips[k];
