@@ -267,3 +267,18 @@ test('the recovered probe is handed back as a WARN that says it is a second atte
   assert.match(rec.note.msg, /recovered/);
   assert.match(rec.note.msg, /second attempt at the same question/);
 });
+
+test('the page-wide probes recover and withdraw the same way, on the names the walk uses', async () => {
+  for (const name of ['audit', 'more']) {
+    const { deps, seen } = pdeps();
+    deps.errors = [`${name}: CDP timeout: Runtime.evaluate after 120000 ms`, 'rhythm shot: CDP timeout: Page.captureScreenshot after 45000 ms'];
+    deps.errors.lost = [{ name, why: 'CDP timeout: Runtime.evaluate after 120000 ms' }, { name: 'rhythm shot', why: 'CDP timeout: Page.captureScreenshot after 45000 ms' }];
+    const rec = await recoverProbe(deps, name, 'window.__cc.' + name + '()', 120000);
+    assert.equal(rec.ok, true, name + ' is in the recoverable set and its caller asks again');
+    assert.deepEqual([...deps.errors], ['rhythm shot: CDP timeout: Page.captureScreenshot after 45000 ms'], name + ': the printed loss is withdrawn');
+    assert.deepEqual(deps.errors.lost.map((l) => l.name), ['rhythm shot'], name + ': and the object one');
+    assert.equal(rec.note.check, name);
+    assert.match(rec.note.msg, /second attempt at the same question/);
+    assert.ok(seen.adopted, name + ': the run continues on the rebuilt page');
+  }
+});
