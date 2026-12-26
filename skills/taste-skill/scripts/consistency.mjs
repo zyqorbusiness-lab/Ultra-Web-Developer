@@ -4709,7 +4709,7 @@ class CDP {
   // them. Declared here with their types so it can see them (R-27, A785). The initialisers keep the declared type and cost
   // nothing: every one is overwritten by connect() before it is used.
   /** @type {number} */ n = 0;
-  /** @type {Map<number, { t: any, t0: number, method: string, res: (v: any) => void, rej: (e: any) => void }>} */ pending = new Map();
+  /** @type {Map<number, { t: any, t0: number, method: string, ms: number, res: (v: any) => void, rej: (e: any) => void }>} */ pending = new Map();
   /** @type {{ method: string, ms: number, took: number, timeout: boolean }[]} */ slow = [];
   /** @type {Map<string, Set<Function>>} */ listeners = new Map();
   /** @type {WebSocket} */ ws = /** @type {any} */ (null);
@@ -4724,7 +4724,9 @@ class CDP {
       if (msg.id && c.pending.has(msg.id)) {
         const p = c.pending.get(msg.id); c.pending.delete(msg.id); clearTimeout(p.t);
         const took = Date.now() - p.t0;
-        if (took > SLOW_MS) c.slow.push({ method: p.method, ms: 0, took, timeout: false });
+        // the budget this command was actually given, carried from send(): a 0 here read as "no budget" in the report
+        // and was a field claiming a fact it did not have (A814)
+        if (took > SLOW_MS) c.slow.push({ method: p.method, ms: p.ms, took, timeout: false });
         if (msg.error) p.rej(new Error(msg.error.message)); else p.res(msg.result);
       } else if (msg.method) {
         const fns = c.listeners.get((msg.sessionId || '') + '|' + msg.method);
@@ -4742,7 +4744,7 @@ class CDP {
         this.slow.push({ method, ms, took: Date.now() - t0, timeout: true });
         rej(new Error('CDP timeout: ' + method + ' after ' + ms + ' ms'));
       }, ms);
-      this.pending.set(id, { res, rej, t, t0, method });
+      this.pending.set(id, { res, rej, t, t0, method, ms });
       this.ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
     });
   }
