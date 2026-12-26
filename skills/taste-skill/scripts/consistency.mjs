@@ -1271,7 +1271,7 @@ async function run(ctx) {
 // proof without a browser that the lint fires (shader-lint tells these in consistency.mjs; this module keeps the
 // cases): a shader that uses flat as a struct field (it failed on a real GPU), with the legal qualifier uses that must
 // stay silent; returns true when every case behaved
-function selfTest(log = () => {}) {
+function selfTest(/** @type {(s?: string) => void} */ log = () => {}) {
   const cases = [
     { name: 'flat as a struct field', file: 'js', src: 'const FRAG = `precision mediump float;\nstruct Hit { float flat; vec3 n; };\nvoid main() { Hit h; h.flat = 1.0; gl_FragColor = vec4(vec3(h.flat), 1.0); }`', expect: ['flat'] },
     { name: 'smooth as a local variable', file: 'glsl', src: 'void main() { float smooth = 0.5; gl_FragColor = vec4(smooth); }', expect: ['smooth'] },
@@ -1632,7 +1632,7 @@ function probe(scan) {
   const push = (hits, el, extra, boxOf) => { for (const h of hits) { if (out.length >= 300) return; out.push({ check: h.check, key: h.key, what: h.what.replace(/\s+/g, ' ').slice(0, 80), why: h.why, sel: el ? sel(el) : extra.sel, where: [el ? where(el) : '', extra.where || ''].filter(Boolean).join(', '), doc: boxOf ? boxOf(h) : null }); } };
 
   // the page's words, block by block: inline text joins up, a <br> or another block between two runs breaks the line
-  const blocks = new Map(), roots = [[document, null]]; let last = null;
+  const blocks = new Map(), roots = /** @type {[Document | ShadowRoot, Element | null][]} */ ([[document, null]]); let last = null;
   const ownerOf = (p) => { if (p.closest('svg')) return [p.closest('text') || p, null]; let e = p, item = null; while (e.parentElement && e.tagName !== 'BODY' && inline(e)) { if (row(e.parentElement)) item = e; e = e.parentElement; } return [e, item]; };
   const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TEXTAREA|SELECT|IFRAME|OBJECT|title|desc)$/;
   const walkText = (root, frame) => {
@@ -1937,7 +1937,7 @@ function measure(opt) {
   const hasDirectText = (el) => { for (const n of el.childNodes) if (n.nodeType === 3 && /\S/.test(n.data)) return true; return false; };
   const sameKind = (a, b) => a.tagName === b.tagName && [...a.classList].sort().join(' ') === [...b.classList].sort().join(' ');
   const pathOf = (el) => { const p = []; while (el && el !== body) { const par = el.parentElement; if (!par) break; p.push([...par.children].indexOf(el)); el = par; } return p.reverse().join('/'); };
-  const byPath = (p) => { let el = body; if (p === '') return null; for (const k of p.split('/')) { el = el && el.children[+k]; if (!el) return null; } return el; };
+  const byPath = (p) => { let el = /** @type {Element | null} */ (body); if (p === '') return null; for (const k of p.split('/')) { el = el && el.children[+k]; if (!el) return null; } return el; };
   const cssVar = (n, d) => { const v = parseFloat(getComputedStyle(de).getPropertyValue(n)); return isFinite(v) ? v : d; };
   // the element as the checker names it (lib's sel(): up to 4 parts, tag#id ends it, nth-of-type among like siblings)
   const selOf = (el) => {
@@ -2093,7 +2093,8 @@ function measure(opt) {
   // one offender: the element, its words, its box (or r), what is wrong; x adds sev, ref boxes, at (a scroll top)
   const off = (el, r, msg, x) => Object.assign({ sel: el ? selOf(el) : 'body', text: el ? words(el) : '', doc: r ? box(r) : el ? box(rectOf(el)) : null, moving: el ? movingOf(el) : null, msg }, x || {});
   const sh = document.scrollingElement.scrollHeight, maxY = Math.max(0, sh - H);
-  const pageKind = (document.querySelector('meta[name="page-kind"]') || {}).content || '';
+  const pk = document.querySelector('meta[name="page-kind"]');
+  const pageKind = (pk instanceof HTMLMetaElement ? pk.content : '') || '';
   const harness = {
     W, H, navH: rnd(navH), barH: rnd(barH), scrollHeight: sh, screens: rnd(sh / H), pageKind: pageKind || null,
     sections: S.map((s) => ({ n: s.i + 1, sel: selOf(s.el), text: words(s.el), top: rnd(s.top), h: rnd(s.h), doc: box(secR(s)), wrap: !!s.wrap })),
@@ -2497,9 +2498,9 @@ function measure(opt) {
       const lay = [...s.el.children].some((k) => !SKIPTAG.test(TU(k)) && visible(k) && !srOnly(k) && layerOf(TU(k) === 'PICTURE' && k.querySelector('img') ? k.querySelector('img') : k) && !layerProblems(k, s).length);
       const A = block(s), c = C(s.i);
       if (isG2(s) && A) {
-        for (const [gi, pick] of [[1, (x) => x.r.t < s.top + H], [2, (x) => x.r.t >= s.top + H]]) {
+        for (const [gi, pick] of /** @type {[number, (x: any) => boolean][]} */ ([[1, (x) => x.r.t < s.top + H], [2, (x) => x.r.t >= s.top + H]])) {
           const g = A.bx.filter(pick); const gt = g.length ? Math.min(...g.map((x) => x.r.t)) : null, gb = g.length ? Math.max(...g.map((x) => x.r.b)) : null;
-          const f = g.length ? (gb - gt) / H : 0;
+          const f = g.length && gt != null && gb != null ? (gb - gt) / H : 0;
           const v = lay ? 'PASS' : f >= 0.4 ? 'PASS' : f >= 0.25 ? 'WARN' : 'FAIL';
           if (v !== 'PASS') fOff.push(off(s.el, { l: s.l, r: s.r, t: s.top + (gi - 1) * H, b: s.top + gi * H }, `screen group ${gi} of this two-screen section fills ${pct(f)}% of a screen: 40% or more (25% WARN)`, { sev: v, d: (0.4 - f) * 100, ref: g.length ? [cbox(c, gt, gb)] : [] }));
           fv = worst([fv, v]);
@@ -3409,7 +3410,7 @@ function probe() {
   let css = false;
   for (const sh of document.styleSheets) {
     if (/\/motion\.css(?:[?#]|$)/.test(sh.href || '')) { css = true; break; }
-    try { for (const r of sh.cssRules) if (/\[data-motion\]/.test(r.selectorText || r.conditionText || (r.cssText || '').slice(0, 200))) { css = true; break; } } catch (e) { /* another origin */ }
+    try { for (const r of sh.cssRules) { const rule = /** @type {{ selectorText?: string, conditionText?: string }} */ (r); if (/\[data-motion\]/.test(rule.selectorText || rule.conditionText || (r.cssText || '').slice(0, 200))) { css = true; break; } } } catch (e) { /* another origin */ }
     if (css) break;
   }
   const counts = [...document.querySelectorAll('[data-m-count]')].map((e) => ({ sel: sel(e), text: (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40), doc: doc(e) }));
@@ -8548,6 +8549,9 @@ function lib(paintOrder) {
       if (rows.length >= 2 && rows[rows.length - 1].items.length === 1) { const lone = rows[rows.length - 1].items[0]; out.tabWraps.push({ id: idOf(lone), sel: sel(lone), text: label(lone), n: items.length, rows: rows.length, doc: doc(L) }); }
       const on = items.find((e) => e.matches('[aria-selected="true"], [aria-current], .is-active, .active, [aria-pressed="true"]'));
       if (on) {
+        // only fill and shape are read from this: the tab it describes is pushed with them and nothing else,
+        // so the type says that rather than pretending the object is a full button look
+        /** @type {{ fill?: string | null, shape?: string } | null} */
         let L2 = buttonLook(on, true), via = '';
         if (!L2 || !L2.fill) {
           // the indicator drawn under it (a pill that slides between tabs)
@@ -8556,7 +8560,7 @@ function lib(paintOrder) {
             if (c === on || c.contains(on) || on.contains(c)) continue;
             const q = c.getBoundingClientRect(), b = rgba(CS(c).backgroundColor);
             const ov = Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left)) * Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top));
-            if (b.a >= 0.5 && ov >= 0.8 * r.width * r.height && q.width * q.height <= 1.6 * r.width * r.height) { const rad = parseFloat(CS(c).borderTopLeftRadius) || 0; L2 = { fill: hex(b), shape: rad >= q.height / 2 - 2 ? 'pill' : rad <= 2 ? 'square' : rad <= 12 ? 'soft' : 'round', text: label(on), h: Math.round(q.height) }; via = 'its sliding indicator'; break; }
+            if (b.a >= 0.5 && ov >= 0.8 * r.width * r.height && q.width * q.height <= 1.6 * r.width * r.height) { const rad = parseFloat(CS(c).borderTopLeftRadius) || 0; L2 = { fill: hex(b), shape: rad >= q.height / 2 - 2 ? 'pill' : rad <= 2 ? 'square' : rad <= 12 ? 'soft' : 'round' }; via = 'its sliding indicator'; break; }
           }
         }
         if (L2 && L2.fill) out.tabs.push({ id: idOf(on), sel: sel(on), text: label(on), fill: L2.fill, shape: L2.shape, via, doc: doc(on) });
@@ -9014,7 +9018,7 @@ function lib(paintOrder) {
           }
           if (!content) content = Math.round(vw * 0.88);
           const bb = best.el.getBoundingClientRect();
-          out.heroProduct = { tag: best.el.tagName.toLowerCase(), how: best.how, w: Math.round(best.w), h: Math.round(best.h), content: Math.round(content), frac: best.w / content, boxW: Math.round(best.boxW), id: idOf(best.el), sel: sel(best.el), text: label(best.el).slice(0, 40), doc: D({ left: best.left, top: best.top, width: best.w, height: best.h }), more: [D(bb, best.el)] };
+          out.heroProduct = { tag: best.el.tagName.toLowerCase(), how: best.how, w: Math.round(best.w), h: Math.round(best.h), content: Math.round(content), frac: best.w / content, boxW: Math.round(best.boxW), id: idOf(best.el), sel: sel(best.el), text: label(best.el).slice(0, 40), doc: D({ left: best.left, top: best.top, width: best.w, height: best.h }), more: [D(bb)] };
         }
       } }
     // words a screen (a tech page is read in a glance: the words outside the UI mocks, per section, over the screens it takes)
@@ -10097,7 +10101,7 @@ function hiddenProbe() {
     // words, and photographs of 120x80px or more (a photo left at opacity 0 by a reveal that never fires: the readers'
     // an empty frame on a test page)
     const pic = /^(IMG|VIDEO)$/.test(el.tagName);
-    if (!pic && ![...el.childNodes].some((n) => n.nodeType === 3 && /\S/.test(n.data))) continue;
+    if (!pic && ![...el.childNodes].some((n) => n.nodeType === 3 && /\S/.test(/** @type {Text} */ (n).data))) continue;
     if (!el.getClientRects().length) continue;
     const r = el.getBoundingClientRect();
     if (pic && (r.width < 120 || r.height < 80)) continue;
@@ -11337,7 +11341,7 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
 async function sweepWidth(cdp, w) {
   const height = HEIGHTS[w] || 800;
   const tab = await Tab.open(cdp, { width: w, height, mobile: false });
-  const F = [], errors = []; let shot = null, vw = w, vh = height;
+  const F = [], errors = /** @type {any[] & { lost?: any[] }} */ ([]); let shot = null, vw = w, vh = height;
   try {
     await tab.goto(url);
     await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
