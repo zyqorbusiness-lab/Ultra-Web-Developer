@@ -8183,13 +8183,16 @@ function lib(paintOrder) {
     for (const a of document.getAnimations ? document.getAnimations() : []) {
       const t = a.effect && /** @type {{ target?: Element | null }} */ (a.effect).target; if (!(t instanceof Element) || a.playState !== 'running') continue;
       let tm; try { tm = a.effect.getComputedTiming(); } catch { continue; }
-      if (!(tm.duration > 80)) continue;
+      // a duration is CSSNumberish: a number in ms, or a CSSNumericValue on a scroll-driven timeline, which has no ms to compare
+      const dur = typeof tm.duration === 'number' ? tm.duration : NaN;
+      if (!(dur > 80)) continue;
       const r = t.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > vh || inFixed(t)) continue;
       const loop = tm.iterations === Infinity;
-      if (!loop && (a.currentTime || 0) > 900) continue;
+      const at = typeof a.currentTime === 'number' ? a.currentTime : 0; if (!loop && at > 900) continue;
       const host = t.closest('section, article, figure, li, [data-ui], .ui[class*=ui-], .card') || t;
       if (seenM.has(host)) continue; seenM.add(host);
-      out.push({ id: idOf(t), sel: sel(t), text: label(t), loop, name: a.animationName || a.transitionProperty || 'an animation', dur: Math.round(tm.duration), rect: R(clipRect(t, r)), doc: D(r) });
+      const named = /** @type {{ animationName?: string, transitionProperty?: string }} */ (a);
+      out.push({ id: idOf(t), sel: sel(t), text: label(t), loop, name: named.animationName || named.transitionProperty || 'an animation', dur: Math.round(dur), rect: R(clipRect(t, r)), doc: D(r) });
       if (out.length >= 12) break;
     }
     return out;
