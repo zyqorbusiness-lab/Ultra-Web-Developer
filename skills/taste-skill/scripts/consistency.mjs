@@ -289,6 +289,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { recover } from '../../../tools/cdp-recover.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -1354,6 +1355,39 @@ const addressMod = (() => {
 // Flags: --address-allow "Weserstraße 58|+354 555 0142" (the contacts the brief gives, | between them: printed as given)
 // --no-address skips the module.
 
+// R-384: a probe lost to a renderer that went silent may be asked again - but only when its answer is a fact about the
+// page's own DOM, which re-injecting the library does not change. tools/cdp-recover.mjs holds that set and the reasons,
+// and refuses everything else before a browser call is made. A recovery withdraws the loss and leaves a WARN saying the
+// value came from a second attempt on a rebuilt page, so a run that recovered never reads as a clean one.
+async function recoverProbe(ctx, name, expr, ms) {
+  const before = await ctx.tab.eval('Math.round(scrollY)').catch(() => null);
+  let fresh = null;
+  const rec = await recover({
+    cdp: ctx.tab.cdp,
+    targetId: ctx.tab.targetId,
+    recycle: async () => {
+      fresh = await ctx.openTab();
+      await fresh.goto(ctx.url);
+      await ctx.loadLib(fresh);
+      return fresh;
+    },
+    restore: async (fresh) => {
+      if (before == null) return { ok: false, why: 'the scroll position could not be read before the recycle' };
+      await fresh.eval(`window.__cc && window.__cc.scrollTo(${before})`).catch(() => {});
+      await ctx.sleep(250);
+      const now = await fresh.eval('Math.round(scrollY)').catch(() => null);
+      return { ok: now === before, restored: `scroll ${before}, library re-injected`, why: now === before ? '' : `the rebuilt page sits at ${now}` };
+    },
+    evalOn: (fresh, e, m) => fresh.eval(e, m),
+  }, expr, ms, name);
+  if (!rec.ok) return { ok: false, why: rec.why };
+  // the loss is withdrawn, and what replaces it says what happened rather than passing the value off as the original
+  const drop = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (String(arr[i] && arr[i].name) === name) arr.splice(i, 1); };
+  if (ctx.errors) { drop(ctx.errors); if (ctx.errors.lost) drop(ctx.errors.lost); }
+  if (fresh) ctx.tab = fresh; // the probes after this one run on the rebuilt page, which is where the value came from
+  return { ok: true, value: rec.value, verdict: rec.verdict.verdict, restored: rec.recovered.restored, attempt: rec.recovered.attempt };
+}
+
 const id = 'address';
 const phase = 'width';
 const checks = [
@@ -1701,7 +1735,17 @@ function probe(scan) {
 async function run(ctx) {
   if (ctx.first) told = new Map();
   for (const [k, v] of told) if (v.width === ctx.width) told.delete(k); // (this width runs again: what it told is told again)
-  const list = (await ctx.safe('address', () => ctx.tab.eval(`(${probe.toString()})(${scan.toString()})`, 60000))) || [];
+  const recovered = []; // what this width had to ask twice, told as a WARN so a recovered run never reads as clean
+  const addrExpr = `(${probe.toString()})(${scan.toString()})`;
+  let list = await ctx.safe('address', () => ctx.tab.eval(addrExpr, 60000));
+  if (list == null) {
+    const rec = await recoverProbe(ctx, 'address', addrExpr, 60000);
+    if (rec.ok) {
+      list = rec.value;
+      recovered.push({ check: 'address', sev: 'WARN', id: 0, sel: '(the page)', text: '', msg: `recovered: the address block was read again on a rebuilt page after the renderer went silent (${rec.verdict}; ${rec.restored}). The value is a second attempt at the same question, not the answer that was lost.` });
+    }
+  }
+  list = list || [];
   // what the brief gives passes: --address-allow "Weserstraße 58|+354 555 0142" (matched without spaces or marks)
   const flat = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s.,'’\-–\/()+:]/g, '');
   const allow = String(ctx.flags['address-allow'] || '').split('|').map(flat).filter((x) => x.length >= 3);
@@ -1750,6 +1794,7 @@ async function run(ctx) {
     F.push(f);
   }
   ctx.log(`${list.length} matches, ${F.length} findings`);
+  F.unshift(...recovered); // a recovered probe is told as a WARN, so a run that recovered never reads as clean
   return F;
 }
   return { id, phase, checks, fixes, summary, flags, run };
@@ -1994,7 +2039,7 @@ function measure(opt) {
     /** @type {Array<{ min: number, max: number, items: any[], center: number, n: number }>} */ const out = [];
     for (const x of a) { const c = out[out.length - 1]; if (c && key(x) - c.max <= tol) { c.items.push(x); c.max = key(x); } else out.push({ min: key(x), max: key(x), items: [x], center: 0, n: 0 }); }
     for (const c of out) { const v = c.items.map(key).sort((p, q2) => p - q2); c.center = v[Math.floor(v.length / 2)]; c.n = v.length; }
-    return out;
+  return out;
   };
   const modeOf = (vals, tol, pick) => {
     if (!vals.length) return null;
