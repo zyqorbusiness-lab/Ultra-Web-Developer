@@ -8549,6 +8549,9 @@ function lib(paintOrder) {
       if (rows.length >= 2 && rows[rows.length - 1].items.length === 1) { const lone = rows[rows.length - 1].items[0]; out.tabWraps.push({ id: idOf(lone), sel: sel(lone), text: label(lone), n: items.length, rows: rows.length, doc: doc(L) }); }
       const on = items.find((e) => e.matches('[aria-selected="true"], [aria-current], .is-active, .active, [aria-pressed="true"]'));
       if (on) {
+        // only fill and shape are read from this: the tab it describes is pushed with them and nothing else,
+        // so the type says that rather than pretending the object is a full button look
+        /** @type {{ fill?: string | null, shape?: string } | null} */
         let L2 = buttonLook(on, true), via = '';
         if (!L2 || !L2.fill) {
           // the indicator drawn under it (a pill that slides between tabs)
@@ -8557,7 +8560,7 @@ function lib(paintOrder) {
             if (c === on || c.contains(on) || on.contains(c)) continue;
             const q = c.getBoundingClientRect(), b = rgba(CS(c).backgroundColor);
             const ov = Math.max(0, Math.min(q.right, r.right) - Math.max(q.left, r.left)) * Math.max(0, Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top));
-            if (b.a >= 0.5 && ov >= 0.8 * r.width * r.height && q.width * q.height <= 1.6 * r.width * r.height) { const rad = parseFloat(CS(c).borderTopLeftRadius) || 0; L2 = { ...buttonLook(on, true), fill: hex(b), shape: rad >= q.height / 2 - 2 ? 'pill' : rad <= 2 ? 'square' : rad <= 12 ? 'soft' : 'round', text: label(on), h: Math.round(q.height) }; via = 'its sliding indicator'; break; }
+            if (b.a >= 0.5 && ov >= 0.8 * r.width * r.height && q.width * q.height <= 1.6 * r.width * r.height) { const rad = parseFloat(CS(c).borderTopLeftRadius) || 0; L2 = { fill: hex(b), shape: rad >= q.height / 2 - 2 ? 'pill' : rad <= 2 ? 'square' : rad <= 12 ? 'soft' : 'round' }; via = 'its sliding indicator'; break; }
           }
         }
         if (L2 && L2.fill) out.tabs.push({ id: idOf(on), sel: sel(on), text: label(on), fill: L2.fill, shape: L2.shape, via, doc: doc(on) });
