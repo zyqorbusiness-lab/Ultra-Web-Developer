@@ -4630,8 +4630,11 @@ else {
   // the default range is 5200-5299; a --port outside it gets that port and the next 9
   const port = await listenFree(server, PORT, PORT >= 5200 && PORT <= 5299 ? 5299 : PORT + 9);
   url = `http://127.0.0.1:${port}/${relative(root, file).split(sep).map(encodeURIComponent).join('/')}`;
-  // index.html keeps .taste-skill/consistency; about.html gets .taste-skill/consistency-about, so it never wipes index's crops
-  outDir = resolve(OUT || join(dirname(file), '.taste-skill', basename(file) === 'index.html' ? 'consistency' : 'consistency-' + slug(basename(file, extname(file)))));
+  // index.html keeps .taste-skill/consistency-<port>; about.html gets .taste-skill/consistency-about-<port>, so it never
+  // wipes index's crops - and the port keys the folder to this run, because a run wipes every crop in its own folder at
+  // startup and two runs of one page would otherwise delete each other's files (R-386). An explicit --out is the
+  // caller's to own and is used as given.
+  outDir = resolve(OUT || join(dirname(file), '.taste-skill', (basename(file) === 'index.html' ? 'consistency' : 'consistency-' + slug(basename(file, extname(file)))) + '-' + port));
 }
 mkdirSync(outDir, { recursive: true });
 for (const f of readdirSync(outDir)) if (/^(sweep-)?\d{3,4}-.+\.jpg$/.test(f)) unlinkSync(join(outDir, f));

@@ -22,7 +22,7 @@
   "acked": true
  },
  "taste-skill": {
-  "sha256": "722afb86c52c0124ba3b6537b4f0dc9b62006ef7dedf565b0e994b5e5be6d74f",
+  "sha256": "d93ee6a1f4f57e1a8204d48d44eac594c5be933ac92099a17a38e6752caff6cc",
   "files": [
    "skills/taste-skill/SKILL.md",
    "skills/taste-skill/references/backgrounds.md",
@@ -61,8 +61,8 @@
    "skills/taste-skill/scripts/spacing-check.mjs",
    "skills/taste-skill/scripts/start.mjs"
   ],
-  "bytes": 31609,
-  "at": "2026-12-26T10:21:36.605Z",
+  "bytes": 32080,
+  "at": "2026-12-26T12:42:53.556Z",
   "acked": true
  },
  "award-winning-reference-research": {
