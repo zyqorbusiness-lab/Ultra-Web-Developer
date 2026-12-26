@@ -3035,7 +3035,7 @@ async function expandAll() {
     }
     prev = now;
   };
-  document.addEventListener('click', (e) => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault(); }, true);
+  document.addEventListener('click', (e) => { const a = e.target instanceof Element ? e.target.closest('a[href]') : null; if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault(); }, true);
   document.addEventListener('submit', (e) => e.preventDefault(), true);
   let opened = 0, clicked = 0;
   for (const d of [...root.querySelectorAll('details')]) if (!d.open) { d.open = true; opened++; check(d.querySelector('summary') || d); }
@@ -4902,8 +4902,8 @@ class Tab {
   async goto(u, ms = 30000) {
     let off; const loaded = new Promise((r) => { off = this.cdp.on(this.sid, 'Page.loadEventFired', () => r()); });
     const nav = await this.send('Page.navigate', { url: u }, ms).catch((e) => ({ errorText: e.message }));
-    if (nav.errorText && !/ERR_ABORTED/.test(nav.errorText)) { off(); throw new Error('navigate: ' + nav.errorText); }
-    await Promise.race([loaded, sleep(ms)]); off();
+    if (nav.errorText && !/ERR_ABORTED/.test(nav.errorText)) { /** @type {() => void} */ (off)(); throw new Error('navigate: ' + nav.errorText); }
+    await Promise.race([loaded, sleep(ms)]); /** @type {() => void} */ (off)();
   }
   async eval(expr, ms = 60000) {
     const r = await this.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, ms);
@@ -8985,8 +8985,8 @@ function lib(paintOrder) {
           const pl = n('paddingLeft') + n('borderLeftWidth'), pr = n('paddingRight') + n('borderRightWidth'), pt = n('paddingTop') + n('borderTopWidth'), pb = n('paddingBottom') + n('borderBottomWidth');
           const bx = { l: r.left + pl, t: r.top + pt, w: Math.max(1, r.width - pl - pr), h: Math.max(1, r.height - pt - pb) };
           let ink = inkBounds(e), how = ink ? 'pixels' : 'box';
-          if (!ink && e.tagName === 'CANVAS' && e.closest('[data-product]')) { ink = { x0: 0.07, x1: 0.93, y0: 0.07, y1: 0.93 }; how = 'estimate'; }
-          if (!ink) ink = { x0: 0, x1: 1, y0: 0, y1: 1 };
+          if (!ink && e.tagName === 'CANVAS' && e.closest('[data-product]')) { ink = { x0: 0.07, x1: 0.93, y0: 0.07, y1: 0.93, flat: false }; how = 'estimate'; }
+          if (!ink) ink = { x0: 0, x1: 1, y0: 0, y1: 1, flat: false };
           // the picture's own rectangle inside the box (object-fit, object-position)
           const nw = e.naturalWidth || e.videoWidth || e.width || bx.w, nh = e.naturalHeight || e.videoHeight || e.height || bx.h, fit = e.tagName === 'CANVAS' ? 'fill' : c.objectFit || 'fill';
           let dw = bx.w, dh = bx.h, ox = 0, oy = 0;
