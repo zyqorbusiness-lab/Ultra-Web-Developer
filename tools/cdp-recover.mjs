@@ -155,7 +155,8 @@ export async function recover(deps, expr, ms, name = '') {
 export async function recoverProbe(deps, name, expr, ms, opts = {}) {
   const hintMs = opts.hintMs || 2000;
   const before = deps.tab && deps.tab.eval ? await deps.tab.eval('Math.round(scrollY)', hintMs).catch(() => null) : null;
-  let fresh = null;
+  /** @type {any} */ let fresh = null;
+  let rebuilt = false;
   const rec = await recover({
     cdp: deps.tab.cdp,
     targetId: deps.tab.targetId,
@@ -163,6 +164,7 @@ export async function recoverProbe(deps, name, expr, ms, opts = {}) {
       fresh = await deps.openTab();
       await fresh.goto(deps.url);
       await deps.loadLib(fresh);
+      rebuilt = true;
       return fresh;
     },
     restore: async (t) => {
@@ -176,7 +178,19 @@ export async function recoverProbe(deps, name, expr, ms, opts = {}) {
     },
     evalOn: (t, e, m) => t.eval(e, m),
   }, expr, ms, name);
-  if (!rec.ok) return { ok: false, why: rec.why };
+  // The value stays refused when the position did not come back - that is the measurement being honest. But the renderer
+  // we recovered is alive, and `ctx.tab` would still point at the target that went silent, so every probe after this one
+  // in the same module - the crops, the screenshots - would run on a dead tab and be lost too, while a live one sat open
+  // until the browser closed. So a page that was rebuilt is adopted even though its value was refused (A823). Only a page
+  // that could not be rebuilt at all is closed, and the reason says which of the two happened.
+  if (!rec.ok) {
+    if (rebuilt) {
+      if (fresh && deps.adopt) deps.adopt(fresh);
+      return { ok: false, why: rec.why, adopted: true };
+    }
+    if (fresh && typeof fresh.close === 'function') await fresh.close().catch(() => {});
+    return { ok: false, why: `${rec.why} (the page could not be rebuilt, so the run keeps the tab it had)`, closed: true };
+  }
   // `errors` holds strings and `lost` holds objects: a withdrawal that knows only one shape leaves the printed report
   // saying the probe failed while the note beside it says it recovered (A822)
   const nameOf = (v) => (v && typeof v === 'object' ? v.name : String(v).split(':')[0]);

@@ -166,6 +166,7 @@ const ptab = (scroll, over = {}) => ({
   cdp: browser(true, true),
   targetId: 't-1',
   goto: async () => undefined,
+  close: async () => undefined,
   eval: async (expr, ms) => {
     if (expr === 'Math.round(scrollY)') return scroll;
     if (/scrollTo/.test(expr)) return undefined;
@@ -230,16 +231,32 @@ test('a position that cannot be read recovers anyway, and says nothing was resto
   assert.equal(deps.errors.length, 1, 'the address loss is still withdrawn');
 });
 
-test('a position that was read and does not come back keeps the probe lost, with the lists untouched', async () => {
+test('a position that was read and does not come back refuses the value but keeps the live page', async () => {
   const { deps, seen } = pdeps();
   deps.tab = ptab(1200);
-  deps.openTab = async () => { seen.opened++; return ptab(900); };
+  let closed = 0;
+  deps.openTab = async () => { seen.opened++; return ptab(900, { close: async () => { closed++; } }); };
   const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
-  assert.equal(rec.ok, false);
+  assert.equal(rec.ok, false, 'the value stays refused: it was not read at the position that was lost');
   assert.match(rec.why, /sits at 900 instead of 1200/);
   assert.equal(deps.errors.length, 2, 'the printed loss stays');
   assert.equal(deps.errors.lost.length, 2, 'and so does the object one');
-  assert.equal(seen.adopted, null, 'the run keeps its own tab when nothing was recovered');
+  assert.equal(rec.adopted, true);
+  assert.ok(seen.adopted, 'the rebuilt page is adopted: the probes after this one must not run on the silent target');
+  assert.equal(closed, 0, 'a live page is not closed to keep a tab pointer tidy');
+});
+
+test('a page that could not be rebuilt is closed, and the reason says that rather than a wrong position', async () => {
+  const { deps, seen } = pdeps();
+  let closed = 0;
+  deps.openTab = async () => { seen.opened++; return ptab(1200, { goto: async () => { throw new Error('CDP timeout: Page.navigate after 30000 ms'); }, close: async () => { closed++; } }); };
+  const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
+  assert.equal(rec.ok, false);
+  assert.equal(rec.closed, true);
+  assert.match(rec.why, /could not be recycled/);
+  assert.match(rec.why, /could not be rebuilt/);
+  assert.equal(closed, 1, 'the stray tab is closed');
+  assert.equal(seen.adopted, null, 'and the run keeps the tab it had, which is the one that went silent');
 });
 
 test('the recovered probe is handed back as a WARN that says it is a second attempt', async () => {
