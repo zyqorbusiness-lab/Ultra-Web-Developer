@@ -10185,7 +10185,10 @@ async function hiddenWalk(cdp, helper, { w: width, h }, how, skip = new Set()) {
       const until = Date.now() + 2500;
       await sleep(k ? 120 : 100);
       for (;;) {
-        busy = Number((await tab.eval('document.getAnimations ? document.getAnimations().filter((a) => a.playState === "running").length : 0', 15000).catch(() => 0)) || 0);
+        // only the animations that will finish: an infinite loop never leaves getAnimations(), so waiting for "none running" on a page
+        // with a spinner would wait on every screen for ever and report every screen as unsettled. A loop is the page's normal state,
+        // the same way the motion pass treats it with its own `loop` flag.
+        busy = Number((await tab.eval(`(() => { if (!document.getAnimations) return 0; let n = 0; for (const a of document.getAnimations()) { if (a.playState !== 'running') continue; let it = 1; try { it = a.effect ? a.effect.getComputedTiming().iterations : 1; } catch (e) { it = 1; } if (it !== Infinity) n++; } return n; })()`, 15000).catch(() => 0)) || 0);
         if (!busy || Date.now() > until) break;
         await sleep(100);
       }
