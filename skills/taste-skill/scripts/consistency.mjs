@@ -10301,6 +10301,15 @@ ORDER.splice(ORDER.indexOf('hover') + 1, 0, 'hover-move');
 ORDER.splice(ORDER.indexOf('overlap-text') + 1, 0, 'collide', 'tap-size');
 for (const M of MODULES) for (const c of M.checks) if (!ORDER.includes(c.id)) ORDER.push(c.id);
 const bySev = (a, b) => (a.sev === b.sev ? 0 : a.sev === 'FAIL' ? -1 : 1) || ORDER.indexOf(a.check) - ORDER.indexOf(b.check);
+/**
+ * a finding with its four crop keys stripped and `fix` filled in: `id`, `rects`, `merge` and `lines` are what the crop and the
+ * merge need on the way in, so they are the four this function acts on and the only four it names - a destructured binding with no
+ * default is required, and requiring them rejected every caller that honestly carries none of them (a block's own message, a
+ * partly-measured note, a hidden-walk finding). They are optional here because the function only removes them.
+ * The index signature is a deliberate trade: a finding is assembled at a dozen places with a dozen shapes (`check`, `sev`, `sel`,
+ * `text`, `msg`, `rects`, `shot`, `doc`, `stop`, `crop`, `width`, `host`, `why`, `part`), and naming every one would be a union that
+ * breaks on the next field a finding grows. So what is passed through is unchecked here, and what this function itself acts on is typed.
+ * @param {{ id?: any, rects?: any, merge?: any, lines?: any, [k: string]: any }} f */
 const clean = ({ id, rects, merge, lines, ...rest }) => Object.assign(rest, { fix: rest.fix || FIX[rest.check] || '' });
 async function cropTo(helper, shot, f, vw, vh, name) {
   const reg = region(f.rects, vw, vh); if (!reg) return;
