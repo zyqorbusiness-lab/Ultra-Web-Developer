@@ -4,7 +4,7 @@
 // past two minutes; a 16 s page stall is absorbed by prescroll's 600 s budget). The fakes let the path run at all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discriminate, recover, recoverable } from '../tools/cdp-recover.mjs';
+import { discriminate, recover, recoverable, recoverProbe } from '../tools/cdp-recover.mjs';
 
 const browser = (version = true, listed = true) => ({
   send: async (method) => {
@@ -157,4 +157,96 @@ test('a recovered value says it is a second attempt on a rebuilt page', async ()
   const r = await recover(deps(), 'window.__cc.address()', 60000, 'address');
   assert.equal(r.ok, true);
   assert.match(r.recovered.attempt, /second attempt on a rebuilt page/);
+});
+
+// The caller is where both defects Court found actually lived, so it is tested at the caller's own level: the printed
+// list (`errors`, which holds strings like "CDP timeout: Runtime.evaluate after 60000 ms") as well as `lost` (objects),
+// the hint's own budget, and what a hint that cannot be read or does not come back means for the probe (A822).
+const ptab = (scroll, over = {}) => ({
+  cdp: browser(true, true),
+  targetId: 't-1',
+  goto: async () => undefined,
+  eval: async (expr, ms) => {
+    if (expr === 'Math.round(scrollY)') return scroll;
+    if (/scrollTo/.test(expr)) return undefined;
+    return 42;
+  },
+  ...over,
+});
+
+const pdeps = (over = {}) => {
+  const seen = { evals: [], opened: 0, adopted: null, slept: [] };
+  // the shapes the checker itself keeps (lose()): the printed list holds "check: message" strings, and `lost` holds
+  // objects. A withdrawal that knows only the object shape leaves the printed line standing (A822).
+  const errors = ['address: CDP timeout: Runtime.evaluate after 60000 ms', 'rhythm shot: CDP timeout: Page.captureScreenshot after 45000 ms'];
+  errors.lost = [{ name: 'address', why: 'CDP timeout: Runtime.evaluate after 60000 ms' }, { name: 'rhythm shot', why: 'CDP timeout: Page.captureScreenshot after 45000 ms' }];
+  return {
+    seen,
+    deps: {
+      tab: ptab(1200),
+      errors,
+      openTab: async () => { seen.opened++; return ptab(1200, { eval: async (expr, ms) => { seen.evals.push([expr, ms]); if (expr === 'Math.round(scrollY)') return 1200; if (/scrollTo/.test(expr)) return undefined; return 42; } }); },
+      loadLib: async () => {},
+      url: 'https://example.test/showcase/humdinger',
+      sleep: async (ms) => { seen.slept.push(ms); },
+      adopt: (t) => { seen.adopted = t; },
+      ...over,
+    },
+  };
+};
+
+test('a recovery withdraws the loss from the printed list as well as from lost', async () => {
+  const { deps, seen } = pdeps();
+  const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
+  assert.equal(rec.ok, true);
+  assert.equal(rec.value, 42);
+  assert.equal(seen.opened, 1, 'one fresh tab');
+  assert.deepEqual([...deps.errors], ['rhythm shot: CDP timeout: Page.captureScreenshot after 45000 ms'], 'the printed list no longer says the address probe failed');
+  assert.deepEqual(deps.errors.lost.map((l) => l.name), ['rhythm shot'], 'and the object list lost only its own entry');
+  assert.equal(seen.adopted && seen.adopted.targetId, 't-1', 'the probes after this one run on the rebuilt page');
+});
+
+test('the position hint is read with its own short budget, not the probe\'s 60 s', async () => {
+  const { deps, seen } = pdeps();
+  const calls = [];
+  deps.tab = ptab(1200, { eval: async (expr, ms) => { calls.push([expr, ms]); return expr === 'Math.round(scrollY)' ? 1200 : 42; } });
+  const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
+  assert.equal(rec.ok, true);
+  const hint = calls.find(([e]) => e === 'Math.round(scrollY)');
+  assert.deepEqual(hint, ['Math.round(scrollY)', 2000], 'a silent renderer costs two seconds here, not a second minute');
+  const hints = seen.evals.filter(([e]) => e === 'Math.round(scrollY)');
+  assert.ok(hints.length > 0 && hints.every(([, ms]) => ms === 2000), 'every scroll read on the rebuilt page uses the hint budget');
+  assert.deepEqual(seen.evals.filter(([, ms]) => ms === 60000).map(([e]) => e), ['window.__cc.address()'], 'the probe itself keeps its own budget, and only the probe');
+});
+
+test('a position that cannot be read recovers anyway, and says nothing was restored', async () => {
+  const { deps, seen } = pdeps();
+  deps.tab = ptab(0, { eval: async () => { throw new Error('CDP timeout: Runtime.evaluate after 2000 ms'); } });
+  const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
+  assert.equal(rec.ok, true, 'the hint is a convenience, not the measurement');
+  assert.match(rec.restored, /could not be read/);
+  assert.match(rec.note.msg, /nothing was restored/);
+  assert.equal(seen.opened, 1);
+  assert.equal(deps.errors.length, 1, 'the address loss is still withdrawn');
+});
+
+test('a position that was read and does not come back keeps the probe lost, with the lists untouched', async () => {
+  const { deps, seen } = pdeps();
+  deps.tab = ptab(1200);
+  deps.openTab = async () => { seen.opened++; return ptab(900); };
+  const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
+  assert.equal(rec.ok, false);
+  assert.match(rec.why, /sits at 900 instead of 1200/);
+  assert.equal(deps.errors.length, 2, 'the printed loss stays');
+  assert.equal(deps.errors.lost.length, 2, 'and so does the object one');
+  assert.equal(seen.adopted, null, 'the run keeps its own tab when nothing was recovered');
+});
+
+test('the recovered probe is handed back as a WARN that says it is a second attempt', async () => {
+  const { deps } = pdeps();
+  const rec = await recoverProbe(deps, 'address', 'window.__cc.address()', 60000);
+  assert.equal(rec.note.check, 'address');
+  assert.equal(rec.note.sev, 'WARN');
+  assert.match(rec.note.msg, /recovered/);
+  assert.match(rec.note.msg, /second attempt at the same question/);
 });

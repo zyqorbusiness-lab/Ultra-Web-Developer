@@ -289,7 +289,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { recover } from '../../../tools/cdp-recover.mjs';
+import { recoverProbe } from '../../../tools/cdp-recover.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -1355,39 +1355,6 @@ const addressMod = (() => {
 // Flags: --address-allow "Weserstraße 58|+354 555 0142" (the contacts the brief gives, | between them: printed as given)
 // --no-address skips the module.
 
-// R-384: a probe lost to a renderer that went silent may be asked again - but only when its answer is a fact about the
-// page's own DOM, which re-injecting the library does not change. tools/cdp-recover.mjs holds that set and the reasons,
-// and refuses everything else before a browser call is made. A recovery withdraws the loss and leaves a WARN saying the
-// value came from a second attempt on a rebuilt page, so a run that recovered never reads as a clean one.
-async function recoverProbe(ctx, name, expr, ms) {
-  const before = await ctx.tab.eval('Math.round(scrollY)').catch(() => null);
-  let fresh = null;
-  const rec = await recover({
-    cdp: ctx.tab.cdp,
-    targetId: ctx.tab.targetId,
-    recycle: async () => {
-      fresh = await ctx.openTab();
-      await fresh.goto(ctx.url);
-      await ctx.loadLib(fresh);
-      return fresh;
-    },
-    restore: async (fresh) => {
-      if (before == null) return { ok: false, why: 'the scroll position could not be read before the recycle' };
-      await fresh.eval(`window.__cc && window.__cc.scrollTo(${before})`).catch(() => {});
-      await ctx.sleep(250);
-      const now = await fresh.eval('Math.round(scrollY)').catch(() => null);
-      return { ok: now === before, restored: `scroll ${before}, library re-injected`, why: now === before ? '' : `the rebuilt page sits at ${now}` };
-    },
-    evalOn: (fresh, e, m) => fresh.eval(e, m),
-  }, expr, ms, name);
-  if (!rec.ok) return { ok: false, why: rec.why };
-  // the loss is withdrawn, and what replaces it says what happened rather than passing the value off as the original
-  const drop = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (String(arr[i] && arr[i].name) === name) arr.splice(i, 1); };
-  if (ctx.errors) { drop(ctx.errors); if (ctx.errors.lost) drop(ctx.errors.lost); }
-  if (fresh) ctx.tab = fresh; // the probes after this one run on the rebuilt page, which is where the value came from
-  return { ok: true, value: rec.value, verdict: rec.verdict.verdict, restored: rec.recovered.restored, attempt: rec.recovered.attempt };
-}
-
 const id = 'address';
 const phase = 'width';
 const checks = [
@@ -1739,11 +1706,13 @@ async function run(ctx) {
   const addrExpr = `(${probe.toString()})(${scan.toString()})`;
   let list = await ctx.safe('address', () => ctx.tab.eval(addrExpr, 60000));
   if (list == null) {
-    const rec = await recoverProbe(ctx, 'address', addrExpr, 60000);
-    if (rec.ok) {
-      list = rec.value;
-      recovered.push({ check: 'address', sev: 'WARN', id: 0, sel: '(the page)', text: '', msg: `recovered: the address block was read again on a rebuilt page after the renderer went silent (${rec.verdict}; ${rec.restored}). The value is a second attempt at the same question, not the answer that was lost.` });
-    }
+    // R-384: the one probe that loses in the field. tools/cdp-recover.mjs holds the decision, the verdict and the
+    // withdrawal; this passes it the pieces of the page it needs and takes the new tab back when it recycles one.
+    const rec = await recoverProbe({
+      tab: ctx.tab, errors: ctx.errors, openTab: ctx.openTab, loadLib: ctx.loadLib, url: ctx.url, sleep: ctx.sleep,
+      adopt: (t) => { ctx.tab = t; },
+    }, 'address', addrExpr, 60000);
+    if (rec.ok) { list = rec.value; recovered.push(rec.note); }
   }
   list = list || [];
   // what the brief gives passes: --address-allow "Weserstraße 58|+354 555 0142" (matched without spaces or marks)
