@@ -137,3 +137,56 @@ export async function recover(deps, expr, ms, name = '') {
     return { ok: false, verdict, why: `the second attempt was silent too: ${String(e && e.message || e).slice(0, 80)}` };
   }
 }
+
+/**
+ * The caller's job: read the position, ask `recover()`, and - when the value comes back - withdraw the loss from both
+ * lists the checker keeps and hand back a note saying the value is a second attempt. Injected the same way, because this
+ * is where the two defects lived: a withdrawal that compared objects against strings, and a position hint read on the
+ * silent tab with the default budget, so a silent renderer cost a second minute and then refused to recover.
+ *
+ * The position is a convenience, never the value: a hint that cannot be read means "recover anyway, without the scroll
+ * restore", and only a position that was read and did not come back keeps the probe lost.
+ * @param {{ tab: any, errors?: any[] & { lost?: any[] }, openTab: () => Promise<any>, loadLib: (t: any) => Promise<any>, url: string, sleep: (ms: number) => Promise<any>, adopt?: (t: any) => void }} deps
+ * @param {string} name
+ * @param {string} expr
+ * @param {number} ms
+ * @param {{ hintMs?: number }} [opts]
+ */
+export async function recoverProbe(deps, name, expr, ms, opts = {}) {
+  const hintMs = opts.hintMs || 2000;
+  const before = deps.tab && deps.tab.eval ? await deps.tab.eval('Math.round(scrollY)', hintMs).catch(() => null) : null;
+  let fresh = null;
+  const rec = await recover({
+    cdp: deps.tab.cdp,
+    targetId: deps.tab.targetId,
+    recycle: async () => {
+      fresh = await deps.openTab();
+      await fresh.goto(deps.url);
+      await deps.loadLib(fresh);
+      return fresh;
+    },
+    restore: async (t) => {
+      if (before == null) return { ok: true, restored: 'the page was reloaded and the library re-injected; the scroll position could not be read, so nothing was restored' };
+      await t.eval(`window.__cc && window.__cc.scrollTo(${before})`).catch(() => {});
+      await deps.sleep(250);
+      const now = await t.eval('Math.round(scrollY)', hintMs).catch(() => null);
+      return now === before
+        ? { ok: true, restored: `scroll ${before}, library re-injected` }
+        : { ok: false, why: `the rebuilt page sits at ${now} instead of ${before}` };
+    },
+    evalOn: (t, e, m) => t.eval(e, m),
+  }, expr, ms, name);
+  if (!rec.ok) return { ok: false, why: rec.why };
+  // `errors` holds strings and `lost` holds objects: a withdrawal that knows only one shape leaves the printed report
+  // saying the probe failed while the note beside it says it recovered (A822)
+  const nameOf = (v) => (v && typeof v === 'object' ? v.name : String(v).split(':')[0]);
+  for (const arr of [deps.errors, deps.errors && deps.errors.lost]) {
+    if (!Array.isArray(arr)) continue;
+    for (let i = arr.length - 1; i >= 0; i--) if (nameOf(arr[i]) === name) arr.splice(i, 1);
+  }
+  if (fresh && deps.adopt) deps.adopt(fresh);
+  return {
+    ok: true, value: rec.value, verdict: rec.verdict.verdict, restored: rec.recovered.restored,
+    note: { check: name, sev: 'WARN', id: 0, sel: '(the page)', text: '', msg: `recovered: the ${name} probe was read again on a rebuilt page after the renderer went silent (${rec.verdict.verdict}; ${rec.recovered.restored}). The value is a second attempt at the same question, not the answer that was lost.` },
+  };
+}

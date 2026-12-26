@@ -289,6 +289,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { recoverProbe } from '../../../tools/cdp-recover.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -1701,7 +1702,19 @@ function probe(scan) {
 async function run(ctx) {
   if (ctx.first) told = new Map();
   for (const [k, v] of told) if (v.width === ctx.width) told.delete(k); // (this width runs again: what it told is told again)
-  const list = (await ctx.safe('address', () => ctx.tab.eval(`(${probe.toString()})(${scan.toString()})`, 60000))) || [];
+  const recovered = []; // what this width had to ask twice, told as a WARN so a recovered run never reads as clean
+  const addrExpr = `(${probe.toString()})(${scan.toString()})`;
+  let list = await ctx.safe('address', () => ctx.tab.eval(addrExpr, 60000));
+  if (list == null) {
+    // R-384: the one probe that loses in the field. tools/cdp-recover.mjs holds the decision, the verdict and the
+    // withdrawal; this passes it the pieces of the page it needs and takes the new tab back when it recycles one.
+    const rec = await recoverProbe({
+      tab: ctx.tab, errors: ctx.errors, openTab: ctx.openTab, loadLib: ctx.loadLib, url: ctx.url, sleep: ctx.sleep,
+      adopt: (t) => { ctx.tab = t; },
+    }, 'address', addrExpr, 60000);
+    if (rec.ok) { list = rec.value; recovered.push(rec.note); }
+  }
+  list = list || [];
   // what the brief gives passes: --address-allow "Weserstraße 58|+354 555 0142" (matched without spaces or marks)
   const flat = (s) => String(s).toLowerCase().normalize('NFC').replace(/[\s.,'’\-–\/()+:]/g, '');
   const allow = String(ctx.flags['address-allow'] || '').split('|').map(flat).filter((x) => x.length >= 3);
@@ -1750,6 +1763,7 @@ async function run(ctx) {
     F.push(f);
   }
   ctx.log(`${list.length} matches, ${F.length} findings`);
+  F.unshift(...recovered); // a recovered probe is told as a WARN, so a run that recovered never reads as clean
   return F;
 }
   return { id, phase, checks, fixes, summary, flags, run };
@@ -1994,7 +2008,7 @@ function measure(opt) {
     /** @type {Array<{ min: number, max: number, items: any[], center: number, n: number }>} */ const out = [];
     for (const x of a) { const c = out[out.length - 1]; if (c && key(x) - c.max <= tol) { c.items.push(x); c.max = key(x); } else out.push({ min: key(x), max: key(x), items: [x], center: 0, n: 0 }); }
     for (const c of out) { const v = c.items.map(key).sort((p, q2) => p - q2); c.center = v[Math.floor(v.length / 2)]; c.n = v.length; }
-    return out;
+  return out;
   };
   const modeOf = (vals, tol, pick) => {
     if (!vals.length) return null;
