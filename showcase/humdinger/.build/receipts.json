@@ -10,7 +10,7 @@
   "acked": true
  },
  "taste-skill": {
-  "sha256": "5ab7c1d7ed890f79849b592237a202343d9c41078fa40cc386f581a60c108e0a",
+  "sha256": "675283c230bef8c23868ce558414ca1aeda996f6ea196fe5b4317d96396613cb",
   "files": [
    "skills/taste-skill/SKILL.md",
    "skills/taste-skill/references/backgrounds.md",
@@ -50,7 +50,7 @@
    "skills/taste-skill/scripts/start.mjs"
   ],
   "bytes": 31609,
-  "at": "2026-12-26T06:41:54.292Z",
+  "at": "2026-12-26T08:11:12.821Z",
   "acked": true
  },
  "accessibility-and-reduced-motion": {
