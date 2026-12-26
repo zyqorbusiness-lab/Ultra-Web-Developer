@@ -10142,12 +10142,17 @@ async function hiddenNow(tab) {
   const a = (await tab.eval(`(${hiddenProbe.toString()})()`, 30000).catch(() => [])) || [];
   if (!a.length) return [];
   await sleep(500);
-  const keys = new Set(((await tab.eval(`(${hiddenProbe.toString()})()`, 30000).catch(() => [])) || []).map((x) => x.key));
-  return a.filter((x) => keys.has(x.key));
+  const b = ((await tab.eval(`(${hiddenProbe.toString()})()`, 30000).catch(() => [])) || []);
+  const keys = new Set(b.map((x) => x.key));
+  const out = a.filter((x) => keys.has(x.key));
+  if (process.env.DEBUG_SETTLE) console.error(`settle sample: first ${a.length}, second ${b.length}, hidden in both ${out.length}${out.length ? ': ' + out.map((x) => x.sel).join(', ') : ''}`);
+  return out;
 }
 // hidden-content with an IntersectionObserver that never calls back (a script that is blocked, slow or failed, or a
 // screenshot taken without scrolling): the page at the first width, waited 4 s at the top (past every fallback timer),
 // then walked a screen at a time; text a visitor would not see is told, once per element
+// DEBUG_SETTLE=1 prints every hiddenNow sample and the animation count per screen, which is how a timing claim on this pass
+// gets measured instead of argued.
 // Then the page once more with its scripts switched off (motion.md: without script the hero stands and every moment shows
 // its finished state): what stays hidden there is told the same way
 async function deadIoPass(cdp, helper, size) {
@@ -10171,21 +10176,22 @@ async function hiddenWalk(cdp, helper, { w: width, h }, how, skip = new Set()) {
     let y = 0;
     for (let k = 0; k < 40; k++) {
       const sy = await tab.eval(`(document.documentElement.style.scrollBehavior = 'auto', scrollTo({ top: ${Math.round(y)}, left: 0, behavior: 'instant' }), Math.round(scrollY))`);
-      // a reveal that fires after the scroll shows up in a later sample, so the page is judged once two consecutive samples
-      // agree rather than at a fixed 700 ms; an element that is genuinely hidden agrees at once, and a page that never settles
-      // is reported as unmeasured rather than judged at the deadline
-      let list = [], prev = null, settled = false;
+      // settle on the page's state, not on the finding set: a reveal that is still running is waited out with a cheap probe of the
+      // animations in flight, and the expensive read runs once, after it. The first version of this compared two finding sets and
+      // needed a previous value to agree with - under load a sample costs 0.5-1.5 s, so two samples did not fit in the deadline and
+      // it reported its own impatience as a page defect. The deadline here is a backstop, and a screen still animating at the end
+      // of it is stated rather than judged.
+      let busy = 0;
       const until = Date.now() + 2500;
       await sleep(k ? 120 : 100);
       for (;;) {
-        const now = (await hiddenNow(tab)).filter((x) => !told.has(x.key) && !skip.has(x.sel));
-        const key = now.map((x) => x.key).sort().join('|');
-        if (prev !== null && key === prev) { list = now; settled = true; break; }
-        prev = key; list = now;
-        if (Date.now() > until) break;
-        await sleep(150);
+        busy = Number((await tab.eval('document.getAnimations ? document.getAnimations().filter((a) => a.playState === "running").length : 0', 15000).catch(() => 0)) || 0);
+        if (!busy || Date.now() > until) break;
+        await sleep(100);
       }
-      if (!settled) lose(errors, 'hidden content', null, `the reveal did not settle within 2.5 s at screen ${Math.round(y / height) + 1}`);
+      if (process.env.DEBUG_SETTLE) console.error(`settle: screen ${Math.round(y / height) + 1} at y=${Math.round(y)}, animations in flight when read: ${busy}`);
+      if (busy) lose(errors, 'hidden content', null, `${busy} animation(s) still running after 2.5 s at screen ${Math.round(y / height) + 1}`);
+      const list = (await hiddenNow(tab)).filter((x) => !told.has(x.key) && !skip.has(x.sel));
       read++;
       if (list.length) {
         list.forEach((x) => told.add(x.key));
