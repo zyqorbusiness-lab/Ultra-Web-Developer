@@ -91,7 +91,7 @@ const shardSteps = (files, i) => {
         env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
         timeout: budget.ms,
       });
-      if (t.error && t.error.code === 'ETIMEDOUT') {
+      if (t.error && /** @type {any} */ (t.error).code === 'ETIMEDOUT') {
         const took = ((Date.now() - startedAt) / 1000).toFixed(0);
         const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${(m.ms / 1000).toFixed(0)} s measured`}`).join('; ');
         say(`test-${i + 1}: TIMEOUT after ${took} s against a budget of ${(budget.ms / 1000).toFixed(0)} s${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
