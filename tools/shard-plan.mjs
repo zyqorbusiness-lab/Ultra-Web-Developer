@@ -178,6 +178,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/branch-base.test.mjs': 'spawns git in throwaway repositories; no browser, no page',
   'tests/spacing-check.test.mjs': 'spawns the spacing checker over temp CSS fixtures; no browser, no page',
   'tests/route-cost.test.mjs': 'spawns route.mjs through tools/route-cost.mjs to measure the read step (added 2026-12-25); it launches no browser',
+  'tests/probe-lib-dts.test.mjs': 'spawns `npx tsc -p tsconfig.check.json` over a throwaway file to prove the check project still refuses a probe-library name (added 2026-12-27); a compiler run, no browser and no page',
   'tests/ship-gate-spacing.test.mjs': 'spawns the ship gate with --static-only over temp pages; no browser, no page',
   'tests/authz-matrix.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/award-refs-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
