@@ -259,10 +259,16 @@ const skipIds = [];
   const unresolved = [];
   for (const arg of skipArgs) {
     if (!arg) { unresolved.push('an empty argument'); continue; }
-    if (!arg.includes('/')) { unresolved.push(`${arg} is a step id, and step ids renumber when the shard plan changes; name the file it carries`); continue; }
-    const hits = steps.filter((s) => (s.files || []).includes(arg));
-    if (!hits.length) unresolved.push(`${arg} is carried by no step`);
-    for (const h of hits) skipIds.push(h.id);
+    const hits = arg.includes('/') ? steps.filter((s) => (s.files || []).includes(arg)) : [];
+    if (hits.length) { for (const h of hits) skipIds.push(h.id); continue; }
+    // A step that carries no files has nothing else to be named by, so its id is accepted - and only its id: the reason
+    // ids are refused is that they renumber when the shard plan changes, and a step outside the plan does not renumber
+    // with it. The ship gate is that step, and it is the one this flag exists for: minutes of browser work a slow machine
+    // may not manage (A850).
+    const bare = steps.filter((s) => !s.files && s.id === arg);
+    if (bare.length) { for (const h of bare) skipIds.push(h.id); continue; }
+    if (steps.some((s) => s.files && s.id === arg)) { unresolved.push(`${arg} is the id of a step that carries files, and those ids renumber when the shard plan changes; name the file it carries`); continue; }
+    unresolved.push(arg.includes('/') ? `${arg} is carried by no step` : `${arg} is neither a file a step carries nor the id of a step that carries none`);
   }
   if (unresolved.length) { say(`repo-gate: --skip was not understood: ${unresolved.join('; ')}`); process.exit(2); }
 }

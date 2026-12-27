@@ -18,10 +18,20 @@ test('--skip names the file a step carries', () => {
   assert.match(r.stdout, /^[0-9a-f]{16}$/m, 'the file resolves to the step that carries it and the gate carries on');
 });
 
-test('--skip refuses a step id, because a step id renumbers', () => {
+test('--skip accepts the id of a step that carries no files, because nothing else names it', () => {
+  // the file-less steps in this gate are build-llms, tree-clean, branch-base, staged-symlinks, validate, typecheck and
+  // claim; none of them is browser work, and the ship gate that IS browser work runs in CI rather than here - so this
+  // test pins the rule (a step with no file is named by its id) on the steps that exist rather than on an example that
+  // does not (A850)
+  const r = run('--skip', 'claim', '--skip-reason', 'a step with no file to be named by');
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+  assert.match(r.stdout, /^[0-9a-f]{16}$/m, 'a step that carries no files has nothing else to be named by');
+});
+
+test('--skip refuses the id of a step that carries files, because those ids renumber', () => {
   const r = run('--skip', 'test-29', '--skip-reason', 'x');
   assert.equal(r.status, 2, 'a number is refused rather than guessed at');
-  assert.match(r.stdout + r.stderr, /step ids renumber when the shard plan changes/);
+  assert.match(r.stdout + r.stderr, /ids renumber when the shard plan changes/);
 });
 
 test('--skip refuses a file no step carries, rather than skipping nothing', () => {
