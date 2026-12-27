@@ -28,7 +28,6 @@ const FIRST_CHECKED = [
 // Parked, with the finding count measured on 19 Dec 2026 under this project's options. A parked file may only go down.
 const PARKED = {
   'skills/taste-skill/scripts/consistency.mjs': 94,
-  'skills/award-site-teardown-method/scripts/teardown.mjs': 37,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));

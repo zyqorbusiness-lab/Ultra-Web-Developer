@@ -23,15 +23,16 @@ let pw; try { pw = await import(process.env.PLAYWRIGHT || 'playwright'); } catch
 const chromium = pw.chromium || pw.default?.chromium;
 const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
+/** @typedef {{ gsap?: any, TweenMax?: any, ScrollTrigger?: any, Lenis?: any, lenis?: any, LocomotiveScroll?: any, THREE?: any, __THREE__?: any, PIXI?: any, barba?: any, swup?: any, Matter?: any, lottie?: any, bodymovin?: any, __NEXT_DATA__?: any, next?: any, __NUXT__?: any, $nuxt?: any, React?: any, Vue?: any, __td?: { lcp?: number | null, cls?: number, [k: string]: any } }} PageGlobals */
 function probe() {
-  const w = window; const libs = [];
+  const w = /** @type {Window & PageGlobals} */ (window); const libs = [];
   const has = (name, test) => { try { if (test()) libs.push(name); } catch {} };
   has('GSAP', () => w.gsap || w.TweenMax); has('ScrollTrigger', () => w.ScrollTrigger || (w.gsap && w.gsap.core && w.gsap.plugins && w.gsap.plugins.scrollTrigger));
   has('Lenis', () => w.Lenis || w.lenis || document.documentElement.classList.contains('lenis')); has('Locomotive Scroll', () => w.LocomotiveScroll || document.querySelector('[data-scroll-container]'));
   has('three.js', () => w.THREE || w.__THREE__); has('PixiJS', () => w.PIXI); has('Barba.js', () => w.barba || document.querySelector('[data-barba]')); has('Swup', () => w.swup || document.querySelector('#swup'));
   has('Matter.js', () => w.Matter); has('Lottie', () => w.lottie || w.bodymovin || document.querySelector('lottie-player,dotlottie-player')); has('Spline', () => document.querySelector('spline-viewer,canvas[data-engine*="spline"]'));
-  has('Framer', () => document.querySelector('[data-framer-name],#__framer-badge-container') || /framer/i.test(document.querySelector('meta[name=generator]')?.content || ''));
-  has('Webflow', () => document.documentElement.dataset.wfPage || /webflow/i.test(document.querySelector('meta[name=generator]')?.content || ''));
+  has('Framer', () => document.querySelector('[data-framer-name],#__framer-badge-container') || /framer/i.test(/** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name=generator]'))?.content || ''));
+  has('Webflow', () => document.documentElement.dataset.wfPage || /webflow/i.test(/** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name=generator]'))?.content || ''));
   has('Next.js', () => w.__NEXT_DATA__ || w.next); has('Nuxt', () => w.__NUXT__ || w.$nuxt); has('React', () => w.React || document.querySelector('[data-reactroot]'));
   has('Vue', () => w.Vue || document.querySelector('[data-v-app]')); has('Svelte', () => document.querySelector('[class*="svelte-"]')); has('Astro', () => document.querySelector('astro-island'));
   has('View Transitions', () => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /view-transition/.test(r.cssText)); } catch { return false; } }));
@@ -51,21 +52,23 @@ function probe() {
   const tb = top(area, 6), tt = top(text, 4); const sb = tb.reduce((s, x) => s + x.share, 0) || 1, st = tt.reduce((s, x) => s + x.share, 0) || 1;
   const lcp = (w.__td && w.__td.lcp) || null, cls = (w.__td && w.__td.cls) || 0;
   return {
-    title: document.title, description: document.querySelector('meta[name=description]')?.content || '', lang: document.documentElement.lang,
+    title: document.title, description: /** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name=description]'))?.content || '', lang: document.documentElement.lang,
     libs, canvases, videos: document.querySelectorAll('video').length, iframes: document.querySelectorAll('iframe').length,
     fonts, headings: heads, largestText: big,
     palette: { backgrounds: tb.map((x) => ({ hex: x.hex, pct: Math.round(100 * x.share / sb) })), text: tt.map((x) => ({ hex: x.hex, pct: Math.round(100 * x.share / st) })) },
     pageScreens: +(document.documentElement.scrollHeight / innerHeight).toFixed(1), sections: document.querySelectorAll('section').length,
     links: document.querySelectorAll('a[href]').length, buttons: document.querySelectorAll('button').length, domNodes: document.querySelectorAll('*').length,
-    reducedMotionCss: [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /prefers-reduced-motion/.test(r.conditionText || r.cssText)); } catch { return false; } }),
+    reducedMotionCss: [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /prefers-reduced-motion/.test(/** @type {{ conditionText?: string }} */ (r).conditionText || r.cssText)); } catch { return false; } }),
     lcpMs: lcp, cls: +cls.toFixed(3),
   };
 }
 
 const report = { url, studied: new Date().toISOString(), sizes: {} };
-for (const [label, w, h, mob] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {
+/** @type {[string, number, number, boolean][]} */
+const SIZES = [['desktop', 1440, 900, false], ['phone', 390, 844, true]];
+for (const [label, w, h, mob] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, deviceScaleFactor: 1, userAgent: mob ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' : undefined });
-  await ctx.addInitScript(() => { window.__td = { lcp: null, cls: 0 }; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__td.lcp = Math.round(e.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__td.cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {} });
+  await ctx.addInitScript(() => { /** @type {Window & PageGlobals} */ (window).__td = { lcp: null, cls: 0 }; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) /** @type {Window & PageGlobals} */ (window).__td.lcp = Math.round(e.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver((l) => { for (const e of l.getEntries()) { const s = /** @type {{ hadRecentInput?: boolean, value: number }} */ (/** @type {unknown} */ (e)); if (!s.hadRecentInput) /** @type {Window & PageGlobals} */ (window).__td.cls += s.value; } }).observe({ type: 'layout-shift', buffered: true }); } catch {} });
   const page = await ctx.newPage(); const reqs = []; const errors = [];
   page.on('response', async (r) => { try { const hdr = r.headers(); const len = +(hdr['content-length'] || 0); reqs.push({ url: r.url(), type: r.request().resourceType(), status: r.status(), bytes: len, ct: hdr['content-type'] || '' }); } catch {} });
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
