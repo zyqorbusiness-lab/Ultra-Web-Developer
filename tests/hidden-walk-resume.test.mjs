@@ -10,7 +10,7 @@
 // reduced motion (which can). A localStorage count lets the fixture stall a chosen number of times.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, mkdtempSync, writeFileSync, chmodSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, dirname, resolve } from 'node:path';
@@ -74,10 +74,19 @@ const run = async (stalls) => {
   writeFileSync(wrap, `#!/bin/sh\nexec "${chrome}" --no-sandbox "$@"\n`); chmodSync(wrap, 0o755);
   let r;
   try {
-    r = spawnSync(process.execPath, [join(SCRIPTS, 'consistency.mjs'), url,
-      '--quick', '--widths', '1440', '--profile', join(d, 'prof'), '--page', 'product', '--json',
-      '--no-visuals', '--no-address', '--no-rhythm', '--no-motion-hooks', '--no-tiles', '--no-sweep', '--no-slow', '--no-gl-fallback'],
-      { encoding: 'utf8', env: { ...process.env, CHROME_PATH: wrap }, timeout: 560000 });
+    // spawn, not spawnSync: the fixture is served from this process, and spawnSync would block the event loop the server
+    // needs to answer the walk's own page loads (measured: the page never loaded and the checker exited 2)
+    r = await new Promise((ok) => {
+      const child = spawn(process.execPath, [join(SCRIPTS, 'consistency.mjs'), url,
+        '--quick', '--widths', '1440', '--profile', join(d, 'prof'), '--page', 'product', '--json',
+        '--no-visuals', '--no-address', '--no-rhythm', '--no-motion-hooks', '--no-tiles', '--no-sweep', '--no-slow', '--no-gl-fallback'],
+        { env: { ...process.env, CHROME_PATH: wrap }, stdio: ['ignore', 'pipe', 'pipe'] });
+      let out = '', err = '';
+      const timer = setTimeout(() => child.kill('SIGKILL'), 560000);
+      child.stdout.on('data', (x) => { out += x; });
+      child.stderr.on('data', (x) => { err += x; });
+      child.on('close', (status) => { clearTimeout(timer); ok({ status, stdout: out, stderr: err }); });
+    });
   } finally { srv.close(); }
   const report = (() => { try { return JSON.parse(r.stdout); } catch { return null; } })();
   return { r, report, out: `exit ${r.status}\nstdout: ${(r.stdout || '').slice(-800)}\nstderr: ${(r.stderr || '').slice(-1500)}` };
