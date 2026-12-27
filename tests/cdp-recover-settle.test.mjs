@@ -48,21 +48,21 @@ section{min-height:900px;padding:40px 24px}h1{font-size:40px}
 <section><h1>Rebuilt page</h1><p>Plain copy above the fold.</p></section>
 <section><div class="card" id="card"><p>This card is revealed by the fade.</p></div></section>
 <script>
-  // The rebuild's prescroll sets documentElement.style.scrollBehavior = 'auto' in the same eval that scrolls, which is
-  // the marker the first walk uses too. Armed on that, the fade starts when the rebuilt page is scrolled and not before,
-  // so the read that follows prescroll is the read this fixture is about.
+  // The fade is started by an explicit call, not by waiting for the browser to dispatch a scroll event (A849). The
+  // scroll event is dispatched in the rendering steps, after the eval that scrolled has already returned, so a fixture
+  // that waited for it was racing the runner: on a cold browser the read won and found the fade-started flag at 0, and
+  // the test failed for a reason that had nothing to do with the settle. The scroll listener stays, because a reveal that
+  // follows the scroll is what the rebuild is doing in the field, but it is the same idempotent call: whichever runs
+  // first starts the fade once, and the test awaits the call rather than the event.
   (function () {
     var card = document.getElementById('card');
-    var armed = false, started = 0;
-    new MutationObserver(function () {
-      if (document.documentElement.style.scrollBehavior === 'auto' && !armed) { armed = true; }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-    addEventListener('scroll', function () {
-      if (!armed || started) return;
-      started = performance.now();
-      window.__fadeStarted = started;
+    window.__startFade = function () {
+      if (window.__fadeStarted) return window.__fadeStarted;
+      window.__fadeStarted = performance.now();
       card.classList.add('live');
-    }, { passive: true });
+      return window.__fadeStarted;
+    };
+    addEventListener('scroll', function () { window.__startFade(); }, { passive: true });
   })();
 </script>
 </body></html>`;
@@ -77,7 +77,7 @@ async function openChrome(dir) {
   // first run). Pointing TMPDIR here means anything it leaves is inside the directory the test removes.
   const child = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
-  { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, TMPDIR: dir } });
+  { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, TMPDIR: dir }, detached: true });
   const wsUrl = await new Promise((ok, bad) => {
     let buf = '';
     const t = setTimeout(() => bad(new Error('no DevTools url within 20 s')), 20000);
@@ -111,7 +111,15 @@ async function openChrome(dir) {
     },
     send: (m, p) => send(m, p, sessionId),
   };
-  const close = async () => { try { ws.close(); } catch {} try { child.kill('SIGKILL'); } catch {} };
+  const close = async () => {
+    try { ws.close(); } catch {}
+    const exited = new Promise((ok) => { child.once('exit', ok); setTimeout(ok, 5000); });
+    // Chrome's renderers and zygote are children of the browser process and keep writing to the profile after the
+    // browser is signalled, which is what left the directory non-empty. The process is started in its own group so the
+    // signal reaches all of it, not just the parent (A849).
+    try { process.kill(-child.pid, 'SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch {} }
+    await exited;
+  };
   return { tab, close };
 }
 
@@ -158,17 +166,20 @@ async function run(useSettle) {
     await tab.send('Page.enable');
     await tab.send('Page.navigate', { url });
     await new Promise((r) => setTimeout(r, 400));
-    const s = steps((x) => x.eval("document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 900); 1", 60000));
+    const s = steps((x) => x.eval("document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 900); window.__startFade(); 1", 60000));
     const t0 = Date.now();
     await rebuildPage({ ...s, settle: useSettle ? s.settle : async () => {} }, tab);
     const elapsed = Date.now() - t0;
-    await waitStarted(tab);
+    const started = await waitStarted(tab);
+    assert.ok(started > 0, `the fixture failed to start its fade: window.__fadeStarted was still 0 after ${2000} ms of polling, so this run says nothing about the settle`);
     const state = await read(tab);
     return { state, elapsed };
   } finally {
     srv.close();
     if (browser) await browser.close();
-    rmSync(dir, { recursive: true, force: true });
+    // ENOTEMPTY, not "flaky": a Chrome that is still flushing its profile after SIGKILL leaves files in it, so the
+    // removal waits for the process to exit above and retries here rather than racing the filesystem (A849)
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }
 
