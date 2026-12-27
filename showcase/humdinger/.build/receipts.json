@@ -117,13 +117,13 @@
   "acked": true
  },
  "award-site-teardown-method": {
-  "sha256": "8f363c69d0519f025eb35df21440feef33233d4da68332e0c9e454b650bf7c44",
+  "sha256": "f597057bd51733070d96f2b584e26e0acd21f014fb6de82ab83d25afd7bb5650",
   "files": [
    "skills/award-site-teardown-method/SKILL.md",
    "skills/award-site-teardown-method/scripts/teardown.mjs"
   ],
   "bytes": 10883,
-  "at": "2026-12-25T05:21:50.465Z",
+  "at": "2026-12-27T12:09:18.151Z",
   "acked": true
  },
  "client-site-delivery-workflow": {
