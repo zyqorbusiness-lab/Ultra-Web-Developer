@@ -37,6 +37,9 @@ export const SHARD_MEASURED_MS = {
   // measured 27 Dec 2026 on the settle fixture: 30.5 s for the case that catches the line and 23.3 s for the
   // negative control that reads before the settle, 53.9 s for the file
   'tests/hidden-walk-settle.test.mjs': 54000,
+  // measured 27 Dec 2026 on the rebuild fixture: two cases, each one Chrome launch and one rebuild, 3.4 s of assertions
+  // after a 30 s browser start, 68.6 s for the file
+  'tests/cdp-recover-settle.test.mjs': 69000,
   'tests/consistency-paint-order.test.mjs': 38200,
   'tests/consistency-focus-cover.test.mjs': 36800,
   'tests/consistency-focus-rest.test.mjs': 36000,
@@ -121,6 +124,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/hidden-walk-resume.test.mjs',
   'tests/hidden-walk-refusal.test.mjs',
   'tests/hidden-walk-settle.test.mjs',
+  'tests/cdp-recover-settle.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
   'tests/vendored-skills.test.mjs',
   'tests/visual-signature.test.mjs',
@@ -165,6 +169,7 @@ export const BROWSER_MEASURED = {
   'tests/hidden-walk-resume.test.mjs': 1,
   'tests/hidden-walk-refusal.test.mjs': 1,
   'tests/hidden-walk-settle.test.mjs': 1,
+  'tests/cdp-recover-settle.test.mjs': 1,
   'tests/ship-gate-budget.test.mjs': 1,
   'tests/ship-gate-content.test.mjs': 1,
   'tests/ship-gate-deep.test.mjs': 1,
