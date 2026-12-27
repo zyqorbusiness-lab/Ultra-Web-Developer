@@ -115,6 +115,21 @@ async function openChrome(dir) {
   return { tab, close };
 }
 
+// Court's control case was a race (A847): the fixture starts its fade on the `scroll` event, which is dispatched in the
+// rendering steps after the scrollTo eval has returned, so the control could read in the very next round-trip on a cold
+// browser and find the fade had not started at all - `started: 0`, one failure in three local runs. The read now waits
+// for the page to say the fade has started, with a bound, so the control measures the mid-fade read it is about instead
+// of racing the browser to it.
+const waitStarted = async (tab, ms = 2000) => {
+  const until = Date.now() + ms;
+  for (;;) {
+    const started = Number((await tab.eval('window.__fadeStarted || 0', 5000)) || 0);
+    if (started > 0) return started;
+    if (Date.now() > until) return 0;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+};
+
 const steps = (prescroll) => ({
   fonts: (x) => x.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {}),
   waitReady: async (x) => { for (let i = 0; i < 100; i++) { if (await x.eval('document.readyState', 5000) === 'complete') return; await new Promise((r) => setTimeout(r, 100)); } },
@@ -147,6 +162,7 @@ async function run(useSettle) {
     const t0 = Date.now();
     await rebuildPage({ ...s, settle: useSettle ? s.settle : async () => {} }, tab);
     const elapsed = Date.now() - t0;
+    await waitStarted(tab);
     const state = await read(tab);
     return { state, elapsed };
   } finally {
