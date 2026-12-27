@@ -62,9 +62,11 @@ const B = {
   glPeak: [4, 4], glCreated: [12, 24], blockingMs: [1500, 4000], longTasks: [8, 20],
   fcp: [2500, 4500], lcp: [4500, 8000], cls: [0.1, 0.25], unmounted: [0, 2],
 };
-const rate = (v, [w, f]) => (v > f ? 'FAIL' : v > w ? 'WARN' : 'PASS');
+/** @param {number} v @param {number[]} b [warn above, fail above] */
+const rate = (v, b) => { const [w, f] = b; return v > f ? 'FAIL' : v > w ? 'WARN' : 'PASS'; };
 const count = n => (n === 0 ? 'PASS' : n > 3 ? 'FAIL' : 'WARN');   // 1 to 3 WARN, 4 or more FAIL
 const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+/** @param {number[]} a @param {(x: number) => string | number} [f] the formatter, so a caller may print a fixed number of decimals */
 const spread = (a, f = Math.round) => (a.length > 1 ? `${f(Math.min(...a))}..${f(Math.max(...a))}` : '');
 
 /* ---------------------------------------------------------------- host load */
