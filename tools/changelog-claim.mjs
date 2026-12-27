@@ -15,7 +15,14 @@
 // Root dotfiles (.gitignore and friends) are claimable by name: they have no extension the pattern above would catch, and a
 // commit that edits one is a real change that a bullet has to mention.
 // Change set: the staged diff when present (pre-commit), else origin/main..HEAD when it exists (multi-commit push),
-// else the merge base with the default branch. Prints "changelog-claim: SKIP <reason>" and exits 0 when no base exists.
+// else the merge base with the default branch.
+// A declared path is satisfied by the range's net diff OR by being the source side of a rename recorded in the range's
+// commits. The net diff alone failed an honest bullet about a move: A840 added tools/types/probe-lib.d.ts and A842
+// renamed it to skills/taste-skill/types/, so the old path is in neither the net diff nor a range-level rename record -
+// `git diff --name-status -M origin/main..HEAD` shows only the addition of the destination - and the bullet that named
+// it was true when it was written (R-27, A844). The rename is recorded per commit, so the commits are read; a path that
+// is neither touched nor a rename source still fails, and the reverse guard still reads the net diff, so no touched
+// work can go unnamed. Prints "changelog-claim: SKIP <reason>" and exits 0 when no base exists.
 // Exit 0 PASS/SKIP, 1 FAIL. MIT, Zyqor Studio (Sujon Hoque) 2026.
 import { spawnSync } from 'node:child_process';
 const run = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8' });
@@ -31,7 +38,21 @@ let mode, spans;
 const staged = run('git', ['diff', '--cached', '--name-only', '--no-renames']);
 const hasOrigin = run('git', ['rev-parse', '--verify', '-q', 'origin/main']).status === 0
   && Number(out(run('git', ['rev-list', '--count', 'origin/main..HEAD'])).trim() || '0') > 0;
-const span = (label, range) => ({ label, range, changed: out(run('git', ['diff', '--name-only', '--no-renames', ...range])).trim().split('\n').filter(Boolean), bullets: addedBullets(run('git', ['diff', ...range, '--', 'CHANGELOG.md'])) });
+// The rename sources recorded by the range's own commits: R100 old new contributes both sides. This is the narrower
+// widening a bullet about a move needs - a path some commit touched is NOT enough, because a commit that declares its
+// parent's path still has to fail (tests/changelog-claim.test.mjs, "each commit is judged on its own diff"). It is
+// deliberately only used to satisfy a declared path, never to decide what still needs naming.
+const touchedIn = (range) => {
+  const set = new Set();
+  for (const line of out(run('git', ['log', '--format=', '--name-status', '-M', ...range])).split('\n')) {
+    if (!line.trim()) continue;
+    const parts = line.split('\t');
+    const st = (parts[0] || '')[0];
+    if (st === 'R' || st === 'C') { if (parts[1]) set.add(parts[1]); if (parts[2]) set.add(parts[2]); }
+  }
+  return [...set];
+};
+const span = (label, range) => ({ label, range, touched: touchedIn(range), changed: out(run('git', ['diff', '--name-only', '--no-renames', ...range])).trim().split('\n').filter(Boolean), bullets: addedBullets(run('git', ['diff', ...range, '--', 'CHANGELOG.md'])) });
 // The unit of judgement is a pushed range, not a commit: one bullet may honestly cover a change split across two
 // commits, and CI passes the range it is building (--range before..after). Without --range the tool picks the same
 // range a push would: the staged diff, then origin/main..HEAD, then the single-commit fallback HEAD~1..HEAD.
@@ -61,7 +82,7 @@ if (argRange) {
     mode = `${from.slice(0, 7)}..${to.slice(0, 7)}`; spans = [span(mode, [from, to])];
   }
 } else if (staged.status === 0 && out(staged).trim()) {
-  mode = 'staged'; spans = [{ label: 'staged', range: ['HEAD', 'HEAD'], changed: out(staged).trim().split('\n'), bullets: addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md'])) }];
+  mode = 'staged'; spans = [{ label: 'staged', range: ['HEAD', 'HEAD'], touched: out(staged).trim().split('\n'), changed: out(staged).trim().split('\n'), bullets: addedBullets(run('git', ['diff', '--cached', '--', 'CHANGELOG.md'])) }];
 } else if (hasOrigin) {
   mode = 'origin/main..HEAD'; spans = [span(mode, ['origin/main', 'HEAD'])];
 } else if (run('git', ['rev-parse', '--verify', '-q', 'HEAD~1']).status === 0) {
@@ -70,7 +91,7 @@ if (argRange) {
   skip('no staged changes and no base commit: shallow checkout without origin/main or HEAD~1');
 }
 const allFails = [];
-for (const { label: spanLabel, range: spanRange, changed: spanChanged, bullets: spanBullets } of spans) {
+for (const { label: spanLabel, range: spanRange, changed: spanChanged, touched: spanTouched, bullets: spanBullets } of spans) {
 const [spanFrom, spanTo] = spanRange;
 const existsAtTo = (p) => run('git', ['cat-file', '-e', `${spanTo}:${p}`]).status === 0;
 const bulletKey = (l) => (l.indexOf(':') === -1 ? l : l.slice(0, l.indexOf(':'))).replace(/\(wording only\)/gi, '').replace(/\s+/g, ' ').trim();
@@ -169,7 +190,7 @@ const fails = [
     if (!paths.length) { fails.push(`[${spanLabel}] bullet names no repo path before its colon (name one, or mark it "(record only)"): ${b.slice(0, 90)}`); continue; }
     for (const p of paths) {
       const base = p.replace(/\/$/, '');
-      if (!changed.some((f) => covers(base, f))) fails.push(`[${spanLabel}] bullet names ${p} but the change set does not touch it`);
+      if (!changed.some((f) => covers(base, f)) && !(spanTouched || []).some((f) => covers(base, f))) fails.push(`[${spanLabel}] bullet names ${p} but neither the change set nor a rename in the range touches it`);
     }
   }
   allFails.push(...fails);
