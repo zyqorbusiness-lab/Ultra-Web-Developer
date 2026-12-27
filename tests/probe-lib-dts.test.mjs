@@ -1,4 +1,4 @@
-// R-27 / A840: tools/types/probe-lib.d.ts is generated from LIB in consistency.mjs, and this test is what keeps it from
+// R-27 / A840: skills/taste-skill/types/probe-lib.d.ts is generated from LIB in consistency.mjs, and this test is what keeps it from
 // drifting. A hand-kept copy of LIB's names would go on being believed long after LIB changed - the defect this lane keeps
 // finding - so the file is regenerated here and compared. An edit to LIB that does not come with a regenerate fails on the
 // same commit, which is the only moment anyone still knows what changed.
@@ -17,7 +17,7 @@ const DTS = join(ROOT, 'skills', 'taste-skill', 'types', 'probe-lib.d.ts');
 test('probe-lib.d.ts is exactly what LIB generates', () => {
   const committed = readFileSync(DTS, 'utf8');
   const fresh = declaration();
-  assert.equal(committed, fresh, 'tools/types/probe-lib.d.ts is stale: run `node tools/gen-probe-lib-dts.mjs --write` and commit the result');
+  assert.equal(committed, fresh, 'skills/taste-skill/types/probe-lib.d.ts is stale: run `node tools/gen-probe-lib-dts.mjs --write` and commit the result');
 });
 
 test('the declaration names every LIB helper and nothing else', () => {
