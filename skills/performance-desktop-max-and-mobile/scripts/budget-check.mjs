@@ -137,7 +137,7 @@ await page.addInitScript(({ contentLimit }) => {
     document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(sample), { once: true });
   });
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__perf.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch {}
-  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__perf.cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {}
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const s = /** @type {{ hadRecentInput?: boolean, value: number }} */ (/** @type {unknown} */ (e)); if (!s.hadRecentInput) window.__perf.cls += s.value; } }).observe({ type: 'layout-shift', buffered: true }); } catch {}
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__perf.long += e.duration - 50; window.__perf.longN++; } }).observe({ type: 'longtask', buffered: true }); } catch {} }, { contentLimit: B.content });
 await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
 await page.evaluate(() => window.__contentReady);
@@ -161,7 +161,7 @@ checks.push(['CLS', +perf.cls.toFixed(3), 0.1]);
 const kb = (n) => (n / 1000).toFixed(0) + ' KB';
 console.log(`budget-check ${url}\n  size ${W}x${H}  cpu throttle ${throttle}x  tier ${tier}`);
 console.log('  bytes by type: ' + Object.entries(bytes.byType).map(([k, v]) => `${k} ${kb(v)}`).join(', ') + `  (own ${kb(bytes.own)}, vendor ${kb(bytes.vendor)})`);
-let over = 0; for (const [n, v, lim, isBytes] of checks) { const bad = v === null || v > lim; over += bad; console.log(`  ${bad ? 'OVER' : 'ok  '} ${n.padEnd(11)} ${v === null ? 'not reached' : isBytes ? kb(v) : v}  (limit ${isBytes ? kb(lim) : lim})`); }
+let over = 0; for (const [n, v, lim, isBytes] of checks) { const bad = v === null || v > lim; over += bad ? 1 : 0; console.log(`  ${bad ? 'OVER' : 'ok  '} ${n.padEnd(11)} ${v === null ? 'not reached' : isBytes ? kb(v) : v}  (limit ${isBytes ? kb(lim) : lim})`); }
 if (rawText) console.log(`  note: ${rawText} text file(s) over 1 KB arrived without content-encoding (counted at their gzip size; production should compress): ${rawUrls.slice(0, 5).join(', ')}`);
 if (!judgeContent) console.log(`  info: content ms ${contentRow[1] === null ? 'not reached' : contentRow[1]} is not judged here: this page draws in WebGL and the browser has no GPU (${gl.slice(0, 60)}), so its first frame waits on software rendering; measure content and fps on real hardware`);
 else if ((bytes.byType['3d'] || 0) > 0) console.log(`  note: WebGL here is ${gl.slice(0, 60) || 'unreported'}; fps for 3D pages is worth confirming on the hardware it ships to`);
