@@ -24,8 +24,12 @@
    Documented exceptions, same shape as slop-check and harden-check: a CSS comment reading
    "spacing-check: allow <value> - <reason>" exempts that value, and the reason is required - a bare allow is ignored.
    The flat-page judgement - one spacing value used for every gap and section reads flat however correct each value is -
-   is NOT checked here and is not going to be until a check can be shown to fire on the flat case and stay quiet on a good
-   page. It stays in the guidance. */
+   is measured too, as a WARN and never a FAIL, because flatness is a judgement about rhythm rather than a wrong number
+   (A855). It reads the section-level vertical spacing only: the margin-top/bottom and padding-top/bottom of rules whose
+   selector names a section, and the gap of a rule whose selector is a direct child of body or main. When at least six
+   such declarations exist and one value accounts for 85% or more of them, the page is told it reads flat, with the value
+   and the count. Both halves are measured: the flat fixture fires, the varied fixture and this repository's own pages do
+   not. */
 import fs from 'node:fs'; import path from 'node:path';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json'), dir = args.find((a) => !a.startsWith('-'));
 if (!dir || !fs.existsSync(dir)) { console.error('usage: node spacing-check.mjs <folder> [--json]'); process.exit(2); }
@@ -86,6 +90,39 @@ if (!found.length) {
   lines.sort();
   if (declared) res.fail = lines;
   else if (lines.length) res.warn.push(`no scale declared, so nothing is failed; against the derived ${base}px base these would be off it: ${lines.join('; ')}`);
+}
+// The flat-page judgement (A855). Section-level vertical spacing only: a rule whose selector names a section, or is a direct
+// child of body/main, contributes its margin-top/bottom and padding-top/bottom, and a gap on a direct child of body/main.
+// A page that sets every one of those to the same value reads flat however correct the value is, so it WARNs; a page that
+// varies them is quiet. Six declarations is the floor because four or five is a short page rather than a rhythm, and 85% is
+// the share that makes "one value for everything" true rather than a dominant value with a couple of exceptions.
+const SECTIONISH = /(^|\s|>|,)(section|main\s*>\s*\*|body\s*>\s*\*)|section|\bsec(tion)?[-_]|\bhero\b|\bband\b|\bblock\b|\bpanel\b|\bstage\b/i;
+const VERT = /^(margin|padding)(-top|-bottom)?$|^(row-)?gap$/;
+const sect = [];
+for (const { file, text } of sheets) {
+  const body = strip(text);
+  for (const m of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim().split(/\s+/).slice(-3).join(' ');
+    if (!SECTIONISH.test(sel)) continue;
+    for (const d of m[2].split(';')) {
+      const i = d.indexOf(':'); if (i < 0) continue;
+      const prop = d.slice(0, i).trim().toLowerCase(), val = d.slice(i + 1).trim();
+      if (!VERT.test(prop)) continue;
+      if (/\b(calc|clamp|var|min|max|env)\s*\(/i.test(val)) continue;
+      for (const v of val.matchAll(/(-?[\d.]+)(px|rem)\b/gi)) {
+        const px = Math.abs(Number(v[1]) * (v[2].toLowerCase() === 'rem' ? 16 : 1));
+        if (!Number.isFinite(px) || px === 0) continue;
+        sect.push({ file, prop, value: v[0], px: Math.round(px) });
+      }
+    }
+  }
+}
+const sectCounts = new Map();
+for (const d of sect) sectCounts.set(d.px, (sectCounts.get(d.px) || 0) + 1);
+const top = [...sectCounts].sort((a, b) => b[1] - a[1])[0];
+res.sectionSpacing = { declarations: sect.length, distinct: sectCounts.size, values: [...sectCounts].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([px, n]) => ({ px, n })) };
+if (sect.length >= 6 && top && top[1] / sect.length >= 0.85 && sectCounts.size <= 2) {
+  res.warn.push(`the page reads flat: ${top[1]} of ${sect.length} section-level spacing declarations use ${top[0]}px, so every gap and section is set to one value. Flatness is a judgement, not a wrong number, so this is a WARN: give the rhythm two or three sizes (a tight gap, a section gap, a large one) and let the sections differ`);
 }
 if (JSON_OUT) { console.log(JSON.stringify(res, null, 2)); }
 else {
