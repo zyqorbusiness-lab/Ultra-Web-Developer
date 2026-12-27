@@ -94,3 +94,38 @@ test('a stylesheet linked from the page is read, not only the inline style', () 
     assert.match(r.json.fail.join('\n'), /s\.css/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// The flat-page judgement (A855). R-371 left this in guidance until a check could be shown to fire on the flat case and stay
+// quiet on a good page; these are those two pages, plus the floor that stops a short page being called flat.
+const flat = '/* spacing-check: scale 8px */\nbody{margin:0}\nsection{padding-top:24px;padding-bottom:24px;margin-bottom:24px}\n.sec-two{margin-top:24px;padding-top:24px}\nmain > *{gap:24px}';
+const varied = '/* spacing-check: scale 8px */\nbody{margin:0}\nsection{padding-top:16px;padding-bottom:32px;margin-bottom:64px}\n.sec-two{margin-top:8px;padding-top:96px}\nmain > *{gap:24px}';
+
+test('one value on every section reads flat, and says which value and how many declarations', () => {
+  withPage(flat, (dir) => {
+    const r = run(dir);
+    assert.equal(r.status, 0, 'flatness is a judgement, so it never blocks a page');
+    const line = r.json.warn.find((w) => /reads flat/.test(w));
+    assert.ok(line, `the flat page is told it reads flat: ${JSON.stringify(r.json.warn)}`);
+    assert.match(line, /6 of 6 section-level spacing declarations use 24px/);
+    assert.equal(r.json.sectionSpacing.distinct, 1);
+    assert.deepEqual(r.json.sectionSpacing.values, [{ px: 24, n: 6 }]);
+  });
+});
+
+test('a page whose section spacing varies is quiet', () => {
+  withPage(varied, (dir) => {
+    const r = run(dir);
+    assert.equal(r.status, 0, r.out);
+    assert.equal(r.json.warn.filter((w) => /reads flat/.test(w)).length, 0, `a varied rhythm is not flat: ${JSON.stringify(r.json.warn)}`);
+    assert.equal(r.json.sectionSpacing.distinct, 6);
+  });
+});
+
+test('a page with too few section declarations is not judged flat', () => {
+  withPage('/* spacing-check: scale 8px */\nsection{padding-top:24px;margin-bottom:24px}\n.sec-two{padding-top:24px}', (dir) => {
+    const r = run(dir);
+    assert.equal(r.status, 0, r.out);
+    assert.equal(r.json.warn.filter((w) => /reads flat/.test(w)).length, 0, 'three declarations is a short page, not a rhythm');
+    assert.equal(r.json.sectionSpacing.declarations, 3);
+  });
+});
