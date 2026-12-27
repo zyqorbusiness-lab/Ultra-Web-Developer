@@ -33,7 +33,6 @@ export const SHARD_MEASURED_MS = {
   // measured 27 Dec 2026 on the resume fixture: the first case ran 83 s end to end (a 65 s stall the walk waits out
   // before it resumes), and the second stalls twice, so the file is 83 s + one more 65 s stall
   'tests/hidden-walk-resume.test.mjs': 83000,
-  'tests/hidden-walk-refusal.test.mjs': 148000,
   'tests/consistency-paint-order.test.mjs': 38200,
   'tests/consistency-focus-cover.test.mjs': 36800,
   'tests/consistency-focus-rest.test.mjs': 36000,
@@ -116,7 +115,6 @@ export const BROWSER_HEAVY = new Set([
   'tests/slop-check.test.mjs',
   'tests/taste-smoke.test.mjs',
   'tests/hidden-walk-resume.test.mjs',
-  'tests/hidden-walk-refusal.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
   'tests/vendored-skills.test.mjs',
   'tests/visual-signature.test.mjs',
@@ -159,7 +157,6 @@ export const BROWSER_MEASURED = {
   'tests/regression.test.mjs': 1,
   'tests/taste-smoke.test.mjs': 1,
   'tests/hidden-walk-resume.test.mjs': 1,
-  'tests/hidden-walk-refusal.test.mjs': 1,
   'tests/ship-gate-budget.test.mjs': 1,
   'tests/ship-gate-content.test.mjs': 1,
   'tests/ship-gate-deep.test.mjs': 1,
