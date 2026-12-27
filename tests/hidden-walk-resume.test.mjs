@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, readdirSync, mkdtempSync, writeFileSync, chmodSync } from 'node:fs';
+import { existsSync, readdirSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
@@ -78,7 +78,7 @@ const run = async (stalls) => {
     // needs to answer the walk's own page loads (measured: the page never loaded and the checker exited 2)
     r = await new Promise((ok) => {
       const child = spawn(process.execPath, [join(SCRIPTS, 'consistency.mjs'), url,
-        '--quick', '--widths', '1440', '--profile', join(d, 'prof'), '--page', 'product', '--json',
+        '--quick', '--widths', '1440', '--profile', join(d, 'prof'), '--out', join(d, 'out'), '--page', 'product', '--json',
         '--no-visuals', '--no-address', '--no-rhythm', '--no-motion-hooks', '--no-tiles', '--no-sweep', '--no-slow', '--no-gl-fallback'],
         { env: { ...process.env, CHROME_PATH: wrap }, stdio: ['ignore', 'pipe', 'pipe'] });
       let out = '', err = '';
@@ -87,7 +87,12 @@ const run = async (stalls) => {
       child.stderr.on('data', (x) => { err += x; });
       child.on('close', (status) => { clearTimeout(timer); ok({ status, stdout: out, stderr: err }); });
     });
-  } finally { srv.close(); }
+  } finally {
+    srv.close();
+    // the checker's profile and output live in this test's own directory, which is removed before the shard ends: the
+    // gate fails a shard that leaves a temp directory behind, and that check is right (measured: it caught this one)
+    rmSync(d, { recursive: true, force: true });
+  }
   const report = (() => { try { return JSON.parse(r.stdout); } catch { return null; } })();
   return { r, report, out: `exit ${r.status}\nstdout: ${(r.stdout || '').slice(-800)}\nstderr: ${(r.stderr || '').slice(-1500)}` };
 };
