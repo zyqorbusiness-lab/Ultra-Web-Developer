@@ -143,6 +143,7 @@ function recentIds(r, trade) {
 
 // ------------------------------------------------------------------ live search words, for what the library lacks
 // (references/photos.md, Live search). A trade word in --trade, or the first rule its word matches
+/** @type {[RegExp, string[]][]} */
 const TERMS = [
   [/yoga|pilates|wellness|\bspa\b|sauna|massage|retreat/i, ['yoga studio', 'yoga class', 'pilates studio', 'sauna interior']],
   [/potter|ceramic|clay/i, ['pottery wheel', 'pottery studio', 'ceramics workshop']],
@@ -165,6 +166,7 @@ const NONE = /ceramic|potter|restaurant|bistro|brasserie|trattoria|pizzeria|sush
 // a thing that is made and sold: its own photographs or its object, never stock (a shop, rental or repair of every make is a place)
 const OBJECT = /maker|manufactur|device|hardware|gadget|furniture|appliance|scooter|e-?bike|skateboard|sneaker|shoe|boots?\b|backpack|\bbags?\b|luggage|chair|sofa|\btables?\b|lamp|lighting|headphone|speaker|watch|eyewear|glasses|bottle|apparel|clothing|garment|cosmetic|skincare|candle|\btoys?\b|instrument|guitar|camera|drone|kettle|knife|knives|cookware|tableware|\bmugs?\b|helmet|snowboard|surfboard|\bkit\b/i;
 const PLACE_WORD = /shop|store|rental|hire|repair|boutique/i;
+/** @type {[RegExp, string][]} */
 const ALIAS = [
   [/bakery|bakehouse|boulangerie|\bbaker\b|sourdough|\bbread\b/i, 'bakery'], [/florist|flower ?(?:shop|stall)|bouquet/i, 'florist'],
   [/caf[eé]|coffee|espresso|roast/i, 'cafe'], [/guest ?house|hotel|inn\b|lodge|hostel|cabin|b&b|bed and breakfast|holiday (?:home|rooms?)|stay/i, 'hotel'],
@@ -191,6 +193,7 @@ const NORTH = /iceland|norw|fjord|faroe|lofoten|svalbard|greenland|lapland|arcti
 // trades whose pages have slots for the client's own rooms, products or dishes: a mood-only picture never goes there
 const SLOTTED = new Set(['cafe', 'hotel', 'bike', 'food', 'shop', 'farm', 'wine', 'bar', 'bakery', 'florist', 'workshop']);
 // the craft a workshop brief names: a smith's page is only ever dealt a smithy, a weaver's a loom
+/** @type {[string, RegExp][]} */
 const CRAFTS = [['smith', /\bblacksmith|\bsmith(?:y|ing|s)?\b|forge|farrier|metal ?work|iron ?work/i], ['weaving', /weav|\bloom\b|textile|tapestry|yarn/i], ['printing', /letterpress|printing press|printer|type ?setting|typograph/i],
   ['wood', /wood|joiner|carpent|cabinet|timber/i], ['instrument', /luthier|violin|guitar maker|lutherie/i], ['bookbinding', /bookbind|bindery|binderies/i]];
 const craftOf = (word) => CRAFTS.filter(([, re]) => re.test(String(word))).map(([c]) => c);
@@ -259,6 +262,8 @@ const WORDS = {
 // a section's words -> the subjects that show it, best first (the first rule whose subjects the trade holds wins);
 // the third item prefers photographs whose description matches it; a string instead of subjects: the section is
 // dealt nothing, and why
+/** @typedef {[RegExp, string | string[], RegExp?, boolean?]} SectionRule */
+/** @type {SectionRule[]} */
 const SECTIONS = [
   [/^(hero|lead|top|intro|header|first)$/, 'lead'],
   [/menu|prices?|pastr|cake|dish|lunch|dinner/, 'a menu is the list in type (or the client\'s own photograph of its dishes)'],

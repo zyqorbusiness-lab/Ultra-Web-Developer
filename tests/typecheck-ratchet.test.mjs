@@ -29,7 +29,6 @@ const FIRST_CHECKED = [
 const PARKED = {
   'skills/taste-skill/scripts/consistency.mjs': 94,
   'skills/award-site-teardown-method/scripts/teardown.mjs': 37,
-  'skills/taste-skill/scripts/photos.mjs': 24,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));
