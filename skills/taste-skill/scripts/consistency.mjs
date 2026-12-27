@@ -4977,6 +4977,11 @@ function paintsAbove(a, b, style = getComputedStyle) {
 }
 
 function lib(paintOrder) {
+  // The CSS scroll-driven animation interface (Chrome 115+). The DOM type library in use does not declare it, and this code
+  // only asks whether an animation's timeline is one - behind a `typeof` guard, so a browser without it reads 'scroll()'.
+  // It is declared inside this function, not beside it, because this function is serialised into the page: a name declared
+  // outside it does not exist there, which is the same LIB boundary the generated probe-lib.d.ts describes.
+  const ViewTimelineCtor = /** @type {any} */ (globalThis).ViewTimeline;
   if (window.__cc) return true;
   const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME', 'OBJECT', 'EMBED']);
   const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'TEMPLATE', 'BR', 'WBR', 'SOURCE', 'TRACK', 'HEAD', 'TITLE', 'PARAM', 'AREA', 'MAP', 'DATALIST', 'OPTION', 'OPTGROUP']);
@@ -7150,7 +7155,7 @@ function lib(paintOrder) {
       if (linkedDone.has(el) || inBar(el)) continue;
       linkedDone.add(el); moving.add(el);
       const r = el.getBoundingClientRect();
-      out.push({ id: idOf(el), sel: sel(el), text: label(el), big: r.width >= 100 && r.height >= 60, stage: inStage(el), kind: typeof ViewTimeline !== 'undefined' && tl instanceof ViewTimeline ? 'view()' : 'scroll()', doc: D(r) });
+      out.push({ id: idOf(el), sel: sel(el), text: label(el), big: r.width >= 100 && r.height >= 60, stage: inStage(el), kind: typeof ViewTimelineCtor !== 'undefined' && tl instanceof ViewTimelineCtor ? 'view()' : 'scroll()', doc: D(r) });
     }
     return out;
   }

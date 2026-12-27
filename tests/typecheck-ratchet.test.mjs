@@ -27,7 +27,6 @@ const FIRST_CHECKED = [
 
 // Parked, with the finding count measured on 19 Dec 2026 under this project's options. A parked file may only go down.
 const PARKED = {
-  'skills/taste-skill/scripts/consistency.mjs': 2,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));
@@ -84,7 +83,12 @@ test('no parked file has gained findings, and none is clean enough to stay parke
       const f = relative(ROOT, m[1]).split('\\').join('/');
       counts[f] = (counts[f] || 0) + 1;
     }
-    assert.ok(Object.keys(counts).length > 0, `the ratchet compile found nothing at all, which means it compiled nothing:\n${out.slice(0, 400)}`);
+    // The guard used to be `counts is not empty`, which read "no findings" as "compiled nothing". That was true while every
+    // run had at least one parked file and stopped being true the moment the last one went clean (A841): an empty count is now
+    // the wanted state. What it was protecting against is a compile that silently covered nothing, so it now asserts the two
+    // things that actually say the compile ran: the full file list went in, and the compiler exited clean.
+    assert.ok(files.length >= 38, `the ratchet compile was given ${files.length} files, which is not the whole set`);
+    assert.equal(r.status, 0, `tsc over the skill scripts exited ${r.status}:\n${out.split('\n').slice(0, 20).join('\n')}`);
     // Equality, not a ceiling. `now > cap` only failed upward, so a file that got better kept its old number and the
     // slack it left was headroom a later edit could spend without the ratchet noticing - budget-check.mjs went 13 to 3
     // on 24 Dec and stayed listed at 13, ten findings of headroom that survived a day. A ceiling that only fails upward
