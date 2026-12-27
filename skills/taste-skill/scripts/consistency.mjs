@@ -289,7 +289,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { recoverProbe, probeOrRecover, rebuildPage, settleMs } from '../../../tools/cdp-recover.mjs';
+import { recoverProbe, probeOrRecover, rebuildPage, settleMs, discriminate } from '../../../tools/cdp-recover.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -10191,10 +10191,11 @@ async function deadIoPass(cdp, helper, size) {
 }
 async function hiddenWalk(cdp, helper, { w: width, h }, how, skip = new Set()) {
   const height = h || HEIGHTS[width] || (width < 700 ? 844 : 900);
-  const tab = await Tab.open(cdp, { width, height, mobile: width < 700 });
+  let tab = await Tab.open(cdp, { width, height, mobile: width < 700 });
   const F = [], errors = [], told = new Set(); let n = 0, read = 0;
   const said = how === 'nojs' ? 'with scripts switched off (a blocked or failed script)' : how === 'reduced' ? 'with reduced motion asked for' : 'with no IntersectionObserver callback (a script that never gets that far)';
-  try {
+  // what the tab needs before a screen can be read, so a rebuilt tab is brought up the same way the first one was
+  const prep = async () => {
     if (how === 'nojs') await tab.send('Emulation.setScriptExecutionDisabled', { value: true });
     else if (how === 'reduced') await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     else await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.IntersectionObserver = class { constructor() {} observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }; window.IntersectionObserverEntry = window.IntersectionObserverEntry || function () {};' }).catch(() => {});
@@ -10202,8 +10203,12 @@ async function hiddenWalk(cdp, helper, { w: width, h }, how, skip = new Set()) {
     await tab.eval('document.fonts ? document.fonts.ready.then(() => 1) : 1', 15000).catch(() => {});
     if (how !== 'nojs') await waitReady(tab);
     await sleep(how === 'nojs' ? 1500 : how === 'reduced' ? 2000 : 4000);
-    let y = 0;
-    for (let k = 0; k < 40; k++) {
+  };
+  let lastK = 0, lastY = 0; // the screen the walk was reading when it stopped, so a resume starts there
+  const walk = async (fromK, fromY) => {
+    let y = fromY;
+    for (let k = fromK; k < 40; k++) {
+      lastK = k; lastY = y;
       const sy = await tab.eval(`(document.documentElement.style.scrollBehavior = 'auto', scrollTo({ top: ${Math.round(y)}, left: 0, behavior: 'instant' }), Math.round(scrollY))`);
       // settle on the page's state, not on the finding set: a reveal that is still running is waited out with a cheap probe of the
       // animations in flight, and the expensive read runs once, after it. The first version of this compared two finding sets and
@@ -10239,9 +10244,38 @@ async function hiddenWalk(cdp, helper, { w: width, h }, how, skip = new Set()) {
       if (sy >= mx - 2) break;
       y = Math.min(sy + height, mx);
     }
-    for (const f of F.slice(0, 10)) await cropTo(helper, f.shot, f, width, height, `${width}-${how}-${String(++n).padStart(2, '0')}-hidden-content.jpg`);
-    for (const f of F) delete f.shot;
-  } catch (e) { lose(errors, 'hidden content', e); } finally { await tab.close(); }
+  };
+  // R-384: a renderer that goes quiet costs the rest of a 40-screen walk, and every screen it had not reached yet. The
+  // walk is rebuilt once and resumed at the screen that stopped, as a second walk rather than a continuation: the screens
+  // it covers are marked, the screen it resumed from is said, and nothing is compared across the two walks (A825). One
+  // retry only - a resumed walk that stalls again leaves that screen lost and the run refuses, which is the refusal rule
+  // doing its job. A screen still animating at the deadline never comes through here: that is stated on the screen above
+  // and is a finding about the page, so recovering it would turn a real defect into a recovered WARN.
+  let resumedFrom = null, resumedTo = null;
+  try {
+    await prep();
+    await walk(0, 0);
+  } catch (e) {
+    const v = resumedFrom == null ? await discriminate(cdp, tab.targetId).catch(() => null) : null;
+    if (v && (v.verdict === 'renderer blocked' || v.verdict === 'target gone')) {
+      resumedFrom = lastK;
+      try {
+        await tab.close().catch(() => {});
+        tab = await Tab.open(cdp, { width, height, mobile: width < 700 });
+        await prep();
+        await walk(lastK, lastY);
+        resumedTo = lastK;
+      } catch (e2) {
+        // the resumed walk stalled too: the screens after this one stay unread and the run refuses
+        lose(errors, 'hidden content', e2, `the walk resumed at screen ${lastK + 1} on a rebuilt page and stopped there too: ${String(e2 && e2.message || e2).split('\n')[0].slice(0, 120)}`);
+      }
+    } else lose(errors, 'hidden content', e);
+  } finally { await tab.close().catch(() => {}); }
+  // only a resume that finished says screens were read a second time: a resumed walk that stalled again read nothing, and
+  // its loss line already names the screen it stopped at (A827)
+  if (resumedFrom != null && resumedTo != null) F.push({ check: 'hidden-content', sev: 'WARN', id: 0, sel: '(the page)', text: '', shot: null, msg: `the walk resumed at screen ${resumedFrom + 1} on a rebuilt page after the renderer went silent there: screens ${resumedFrom + 1}${resumedTo != null && resumedTo > resumedFrom ? `-${resumedTo + 1}` : ''} were read a second time and the screens before it are the first walk's own reads. Nothing is compared across the two walks: a screen that stalled is not a screen that changed.` });
+  for (const f of F.filter((x) => x.shot).slice(0, 10)) await cropTo(helper, f.shot, f, width, height, `${width}-${how}-${String(++n).padStart(2, '0')}-hidden-content.jpg`);
+  for (const f of F) delete f.shot;
   return { F, errors, read };
 }
 // a probe that timed out or threw hands its caller null, 0 or an empty list, and the check it feeds would read PASS
