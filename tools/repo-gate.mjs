@@ -16,6 +16,8 @@
    Usage: node tools/repo-gate.mjs            (also wired as .githooks/pre-push; enable with `npm run hooks`)
           node tools/repo-gate.mjs --list     steps and their ids, then exit
           node tools/repo-gate.mjs --only test-1  one step, no ledger, for measuring a step on its own
+          node tools/repo-gate.mjs --skip tests/slow.test.mjs --skip-reason "..."   a step this machine cannot run, named
+                                                   by the file it carries rather than by a step number that renumbers
           node tools/repo-gate.mjs --shards     the shard split, printed
           node tools/repo-gate.mjs --force    ignore the ledger and run everything */
 import { createHash } from 'node:crypto';
@@ -83,6 +85,7 @@ const shardSteps = (files, i) => {
   const parts = split ? split.parts : [{}];
   return parts.map((part) => ({
     id: `test-${i + 1}${split ? part.label : ''}`,
+    files,
     run: () => {
       // the budget comes from the plan's measured cost for these files, not one flat cap (A828)
       const budget = stepBudgetMs(files);
@@ -244,9 +247,25 @@ const only = value('--only');
 // --skip <step id> with --skip-reason "<why>": a step this machine cannot run is named and left out, and the PASS line
 // carries the hole. It exists for a step whose own budget is longer than the window a caller gives the gate - the reason
 // is printed, the step is not recorded as passed, and the log cannot be read as a clean PASS (A829).
-const skipIds = [];
-for (let i = 0; i < argv.length; i++) if (argv[i] === '--skip') skipIds.push(argv[i + 1]);
+// The argument is a FILE, not a step number (A848): adding a test file to the shard plan renumbers every step after it,
+// so a number that skipped the refusal file on Monday skipped the settle file on Tuesday, and the gate spent two slices
+// trying to run a 148 s file in a 115 s box while recording nothing. A number is refused rather than guessed at, and a
+// file no shard carries is an error rather than a silent no-op, because a skip that matches nothing looks like a skip.
+const skipArgs = [];
+for (let i = 0; i < argv.length; i++) if (argv[i] === '--skip') skipArgs.push(argv[i + 1]);
 const skipReason = value('--skip-reason') || 'no reason given';
+const skipIds = [];
+{
+  const unresolved = [];
+  for (const arg of skipArgs) {
+    if (!arg) { unresolved.push('an empty argument'); continue; }
+    if (!arg.includes('/')) { unresolved.push(`${arg} is a step id, and step ids renumber when the shard plan changes; name the file it carries`); continue; }
+    const hits = steps.filter((s) => (s.files || []).includes(arg));
+    if (!hits.length) unresolved.push(`${arg} is carried by no step`);
+    for (const h of hits) skipIds.push(h.id);
+  }
+  if (unresolved.length) { say(`repo-gate: --skip was not understood: ${unresolved.join('; ')}`); process.exit(2); }
+}
 const notRunSkips = [];
 const chosen = only ? steps.filter((s) => s.id === only) : steps;
 if (only && !chosen.length) { say(`repo-gate: no step called '${only}'; steps are ${steps.map((s) => s.id).join(', ')}`); process.exit(2); }

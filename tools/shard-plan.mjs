@@ -189,6 +189,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/award-refs-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/build-spec.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/changelog-claim.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/repo-gate-skip.test.mjs': 'spawns the gate itself with --print-tree to resolve a --skip argument (added 2026-12-27); the gate runs no step under --print-tree, so no browser and no page',
   'tests/ci-showcase-gates.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/claim-range.test.mjs': 'spawns bash tools/upstream.sh and git in temp repos (added 2026-12-23); tools/upstream.sh and the git calls it makes launch no browser',
   'tests/cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
