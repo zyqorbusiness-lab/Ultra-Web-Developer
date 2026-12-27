@@ -26,7 +26,7 @@ test('CHANGELOG-only change whose bullet names a repo path exits 1', () => {
   g(['add', '-A']);
   const r = runTool(d);
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
-  assert.match(r.stderr, /does not touch/);
+  assert.match(r.stderr, /touches it/);
 });
 
 test('change touching the named path exits 0', () => {
@@ -408,7 +408,7 @@ test('the same reworded bullet without the marker exits 1', () => {
   g(['add', '-A']);
   const r = runTool(d);
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
-  assert.match(r.stderr, /does not touch/);
+  assert.match(r.stderr, /touches it/);
 });
 test('a (wording only) bullet naming a path that does not exist exits 1', () => {
   const { d, g } = repoWithBullet();
@@ -551,7 +551,7 @@ test('a renumber that also changes the declared paths is a new claim and must na
   g(['add', '-A']); assert.equal(g(['commit', '-qm', 'renumber and retarget']).status, 0);
   const r = range(`${base}..HEAD`);
   assert.equal(r.status, 1, (r.stdout || '') + (r.stderr || ''));
-  assert.match(r.stderr, /names b\.txt but the change set does not touch it/);
+  assert.match(r.stderr, /names b\.txt but neither the change set nor a rename in the range touches it/);
 });
 
 test('a bullet naming the bare NOTICE file covers touching it', () => {
@@ -579,4 +579,45 @@ test('ci.yml runs the claim check over the push range and over the merge range',
   assert.match(push, /--range "\$\{\{ github\.event\.before \}\}\.\./, 'and judges the pushed range');
   assert.match(pr, /if: github\.event_name == 'pull_request'/, 'the merge step is gated on pull_request');
   assert.match(pr, /origin\/\$\{\{ github\.base_ref \}\}\.\.HEAD/, 'and judges the merge base to HEAD');
+});
+
+// A bullet about a move was true when it was written and failed anyway: A840 added tools/types/probe-lib.d.ts and A842
+// renamed it, so the old path is in neither the branch's net diff nor a range-level rename record - measured on
+// origin/main..HEAD, `git diff --name-status -M` shows only `A skills/taste-skill/types/probe-lib.d.ts`. The rename is
+// recorded per commit. The checker therefore reads the range's commits as well as its net diff, for the declared-path
+// side only; the reverse guard still reads the net diff, so no touched work can go unnamed (A846).
+const repoWithBase = () => {
+  const { d, g } = repo();
+  assert.equal(g(['update-ref', 'refs/remotes/origin/main', 'HEAD']).status, 0, 'a base for the multi-commit range');
+  return { d, g };
+};
+
+test('a bullet naming the source side of a rename is satisfied when the range is judged', () => {
+  const { d, g } = repoWithBase();
+  mkdirSync(join(d, 'tools/types'), { recursive: true });
+  writeFileSync(join(d, 'tools/types/probe.d.ts'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 tools/types/probe.d.ts: adds the declaration\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add']).status, 0);
+  // the move, in a later commit of the same range, with the bullet naming the path it was written against
+  mkdirSync(join(d, 'skills/taste-skill/types'), { recursive: true });
+  assert.equal(g(['mv', 'tools/types/probe.d.ts', 'skills/taste-skill/types/probe.d.ts']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A2 tools/types/probe.d.ts: the declaration moves to skills/taste-skill/types/\n- A1 tools/types/probe.d.ts: adds the declaration\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'move']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+});
+
+test('a bullet naming a path that is neither touched nor a rename source still fails', () => {
+  const { d, g } = repoWithBase();
+  mkdirSync(join(d, 'tools/types'), { recursive: true });
+  writeFileSync(join(d, 'tools/types/probe.d.ts'), 'x\n');
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A1 tools/types/probe.d.ts: adds the declaration\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'add']).status, 0);
+  mkdirSync(join(d, 'skills/taste-skill/types'), { recursive: true });
+  assert.equal(g(['mv', 'tools/types/probe.d.ts', 'skills/taste-skill/types/probe.d.ts']).status, 0);
+  writeFileSync(join(d, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n- A2 tools/elsewhere/invented.d.ts: a path no commit in the range touches\n- A1 tools/types/probe.d.ts: adds the declaration\n');
+  g(['add', '-A']); assert.equal(g(['commit', '-qm', 'move and invent']).status, 0);
+  const r = runTool(d);
+  assert.equal(r.status, 1, 'the widening is for rename sources, not for any path a reader can name');
+  assert.match(r.stderr, /tools\/elsewhere\/invented\.d\.ts/);
 });
