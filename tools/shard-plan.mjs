@@ -258,3 +258,26 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
   rest.forEach((f, i) => groups[i % count].push(f));
   return [...groups.filter((g) => g.length), ...sorted.filter((f) => heavy.has(f)).map((f) => [f])];
 };
+
+// A shard step's budget, derived from what the plan already knows rather than one flat cap for every step.
+//
+// The gate had no per-step limit at all: a test that hung held the job until the runner killed it, with no line saying
+// which file hung or what it was expected to cost. A flat cap would be worse in the other direction - it would fail a
+// legitimately slow browser test for being slow, and keep failing every slow test we ever add. So the budget is the sum
+// of the measured costs of the files in the step, with headroom, plus a fixed allowance for each file nobody has
+// measured; the ceiling only stops a runaway from holding a slice for ever. A step that exceeds it is reported with the
+// file, its measured cost and the time it actually took (A828).
+export const STEP_HEADROOM = 1.5;
+export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
+export const STEP_CEILING_MS = 30 * 60000;
+/**
+ * @param {string[]} files
+ * @returns {{ ms: number, measured: { file: string, ms: number | null }[], unmeasured: string[], ceiling: boolean }}
+ */
+export function stepBudgetMs(files) {
+  const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
+  const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);
+  const raw = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  const ms = Math.min(Math.round(raw), STEP_CEILING_MS);
+  return { ms, measured, unmeasured, ceiling: Math.round(raw) > STEP_CEILING_MS };
+}

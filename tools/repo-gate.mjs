@@ -25,7 +25,7 @@ import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
-import { planShards, SPLIT_SHARDS } from './shard-plan.mjs';
+import { planShards, SPLIT_SHARDS, stepBudgetMs } from './shard-plan.mjs';
 import { checkBranchBase } from './branch-base.mjs';
 import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
@@ -84,9 +84,20 @@ const shardSteps = (files, i) => {
   return parts.map((part) => ({
     id: `test-${i + 1}${split ? part.label : ''}`,
     run: () => {
+      // the budget comes from the plan's measured cost for these files, not one flat cap (A828)
+      const budget = stepBudgetMs(files);
+      const startedAt = Date.now();
       const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...(part.args || []), ...files], {
         env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
+        timeout: budget.ms,
       });
+      if (t.error && t.error.code === 'ETIMEDOUT') {
+        const took = ((Date.now() - startedAt) / 1000).toFixed(0);
+        const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${(m.ms / 1000).toFixed(0)} s measured`}`).join('; ');
+        say(`test-${i + 1}: TIMEOUT after ${took} s against a budget of ${(budget.ms / 1000).toFixed(0)} s${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
+        say('  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated');
+        return { status: 1, out: String(t.stderr || '') };
+      }
       const out = t.stdout + t.stderr;
       // Node itself keeps a compile cache in TMPDIR on this version, and removing it mid-run would defeat it; it is not a
       // test temp directory, so it is the one name the check ignores.
