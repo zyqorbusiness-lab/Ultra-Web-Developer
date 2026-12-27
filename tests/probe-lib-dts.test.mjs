@@ -4,8 +4,9 @@
 // same commit, which is the only moment anyone still knows what changed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, mkdtempSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { declaration, libNames, libText } from '../tools/gen-probe-lib-dts.mjs';
@@ -38,21 +39,39 @@ test('the generator reads LIB and does not invent names for it', () => {
 
 test('the Node-side project still rejects a probe-library name', () => {
   // The declarations exist for the skills project only (skills/taste-skill/types/probe-lib.d.ts), and this is the property
-  // that keeps them there: the gate's own project must go on saying "Cannot find name" for a probe helper, or the ratchet
-  // is bought at the cost of the compiler catching an undeclared name in tools/ and bin/. Court measured the regression on
+  // that keeps them there: the gate's own project must go on saying "Cannot find name" for a probe helper, or the ratchet is
+  // bought at the cost of the compiler catching an undeclared name in tools/ and bin/. Court measured the regression on
   // 484364b - `const __probe = sel;` in tools/ was TS2304 on main and 0 errors on that head, because the declaration sat in
-  // tools/types/*.d.ts, which tsconfig.check.json also includes. This test compiles that exact line, in a throwaway file,
-  // with the check project and asserts the compiler refuses it.
-  const dir = join(ROOT, 'tools');
-  const file = join(dir, `__probe_scope_${process.pid}.mjs`);
-  writeFileSync(file, 'const __probe = sel;\nexport { __probe };\n');
+  // tools/types/*.d.ts, which tsconfig.check.json also includes.
+  //
+  // The throwaway file goes in a temp directory with a mirror of the check project, not into tools/: a shard killed by the
+  // per-step timeout never reaches a finally, and a file left in the repository fails the gate's tree-clean step (the same
+  // shape A833 fixed by mirroring instead of writing in place). The mirror keeps the project's own include list, so what is
+  // compiled is what the gate compiles, plus one file that must not resolve.
+  const project = JSON.parse(readFileSync(join(ROOT, 'tsconfig.check.json'), 'utf8'));
+  const expand = (pattern) => {
+    const cut = pattern.lastIndexOf('/');
+    const dir = join(ROOT, pattern.slice(0, cut));
+    const ext = pattern.slice(cut + 1).replace('*', '');
+    try { return readdirSync(dir).filter((f) => f.endsWith(ext)).map((f) => join(dir, f)); } catch { return []; }
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'probe-scope-'));
   try {
-    const r = spawnSync('npx', ['tsc', '-p', join(ROOT, 'tsconfig.check.json')], { cwd: ROOT, encoding: 'utf8' });
+    const probe = join(dir, '__probe_scope.mjs');
+    writeFileSync(probe, 'const __probe = sel;\nexport { __probe };\n');
+    const { include, ...rest } = project;
+    const cfg = join(dir, 'tsconfig.json');
+    writeFileSync(cfg, JSON.stringify({
+      ...rest,
+      compilerOptions: { ...rest.compilerOptions, typeRoots: [join(ROOT, 'node_modules/@types')] },
+      files: [...include.flatMap(expand), probe],
+    }));
+    const r = spawnSync('npx', ['tsc', '-p', cfg], { cwd: ROOT, encoding: 'utf8' });
     const out = (r.stdout || '') + (r.stderr || '');
-    assert.ok(out.includes('__probe_scope_') || r.status === 0, `tsc did not report on the throwaway file at all:\n${out.slice(0, 400)}`);
-    assert.ok(/__probe_scope_\d+\.mjs\(1,\d+\): error TS2304: Cannot find name 'sel'/.test(out),
-      `the check project accepted a probe-library name in Node-side code, which means the declarations leak into it:\n${out.split('\n').filter((l) => /__probe_scope_/.test(l)).join('\n') || '(no line about the file)'}`);
+    const mine = out.split('\n').filter((l) => l.includes('__probe_scope.mjs')).join('\n');
+    assert.match(mine, /__probe_scope\.mjs\(1,\d+\): error TS2304: Cannot find name 'sel'/,
+      `the check project accepted a probe-library name in Node-side code, which means the declarations leak into it: ${mine || '(no line about the file)'}\n${out.slice(0, 600)}`);
   } finally {
-    rmSync(file, { force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });
