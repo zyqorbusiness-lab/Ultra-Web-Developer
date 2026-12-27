@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// gen-probe-lib-dts.mjs: write tools/types/probe-lib.d.ts from the LIB text in consistency.mjs.
+// gen-probe-lib-dts.mjs: write skills/taste-skill/types/probe-lib.d.ts from the LIB text in consistency.mjs.
 //
 // Why this exists (R-27): the checker's probes are functions that are stringified and evaluated in the page. Each one
 // carries a `/* LIB */` marker, and `call()` (consistency.mjs) replaces that marker with LIB's source before the probe
@@ -11,7 +11,7 @@
 // and fails if the committed copy differs, so an edit to LIB without a regenerate is caught on the same commit.
 //
 //   node tools/gen-probe-lib-dts.mjs           # print the declaration
-//   node tools/gen-probe-lib-dts.mjs --write   # write tools/types/probe-lib.d.ts
+//   node tools/gen-probe-lib-dts.mjs --write   # write skills/taste-skill/types/probe-lib.d.ts
 //
 // What it reads: LIB's own text only - the `const|let|var|function` names it declares at its top level, plus any name
 // it interpolates into itself as `${name.toString()}`. A name a probe uses that LIB does not supply is not a LIB
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECKER = join(ROOT, 'skills', 'taste-skill', 'scripts', 'consistency.mjs');
-const OUT = join(ROOT, 'tools', 'types', 'probe-lib.d.ts');
+const OUT = join(ROOT, 'skills', 'taste-skill', 'types', 'probe-lib.d.ts');
 
 export const libText = (src = readFileSync(CHECKER, 'utf8')) => {
   const open = src.indexOf('const LIB = String.raw`');

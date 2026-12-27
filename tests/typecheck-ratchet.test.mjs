@@ -30,7 +30,7 @@ const PARKED = {
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));
-const checked = config.include.filter((p) => !p.startsWith('tools/types/'));
+const checked = config.include.filter((p) => !p.endsWith('.d.ts'));
 
 test('the checked list still contains every file it started with', () => {
   const missing = FIRST_CHECKED.filter((f) => !checked.includes(f));
@@ -73,9 +73,15 @@ test('no parked file has gained findings, and none is clean enough to stay parke
         catch { return []; }
       });
     const { include: _include, ...options } = config;
+    // every *.d.ts the skills project itself includes, expanded here: a declaration directory added to the config must not
+    // need a second edit in this test, which is how the probe library's own types were missed the first time
+    const declarations = config.include.filter((p) => p.endsWith('*.d.ts')).flatMap((p) => {
+      const dir = join(ROOT, p.slice(0, p.lastIndexOf('/')));
+      try { return readdirSync(dir).filter((f) => f.endsWith('.d.ts')).map((f) => join(dir, f)); } catch { return []; }
+    });
     const cfg = join(dir, 'tsconfig.json');
     // typeRoots is resolved from the config's own folder, so it has to point back at the repo's node_modules by absolute path.
-    writeFileSync(cfg, JSON.stringify({ ...options, compilerOptions: { ...options.compilerOptions, typeRoots: [join(ROOT, 'node_modules/@types')] }, files: [...files, ...readdirSync(join(ROOT, 'tools/types')).filter((f) => f.endsWith('.d.ts')).map((f) => join(ROOT, 'tools/types', f))] }));
+    writeFileSync(cfg, JSON.stringify({ ...options, compilerOptions: { ...options.compilerOptions, typeRoots: [join(ROOT, 'node_modules/@types')] }, files: [...files, ...declarations] }));
     const r = spawnSync('npx', ['tsc', '-p', cfg], { cwd: ROOT, encoding: 'utf8' });
     const out = (r.stdout || '') + (r.stderr || '');
     const counts = {};
@@ -87,7 +93,14 @@ test('no parked file has gained findings, and none is clean enough to stay parke
     // run had at least one parked file and stopped being true the moment the last one went clean (A841): an empty count is now
     // the wanted state. What it was protecting against is a compile that silently covered nothing, so it now asserts the two
     // things that actually say the compile ran: the full file list went in, and the compiler exited clean.
-    assert.ok(files.length >= 38, `the ratchet compile was given ${files.length} files, which is not the whole set`);
+    // Exact, not a floor: `>= 38` over a tree of 40 scripts would let two leave the compile without failing, and the compile
+    // is the only thing that measures a parked file. The list is built from the same readdir the coverage test uses, so the
+    // two cannot disagree about what a skill script is, and a broken readdir shows up as 0 rather than as a clean tree.
+    const onDisk = readdirSync(join(ROOT, 'skills'), { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .flatMap((d) => { try { return readdirSync(join(ROOT, 'skills', d.name, 'scripts')).filter((f) => f.endsWith('.mjs')).map((f) => join(ROOT, 'skills', d.name, 'scripts', f)); } catch { return []; } });
+    assert.equal(files.length, onDisk.length, `the ratchet compile was given ${files.length} files but the tree holds ${onDisk.length} skill scripts`);
+    assert.ok(onDisk.length >= 38, `the tree holds ${onDisk.length} skill scripts, fewer than the 38 this ratchet was built over`);
     assert.equal(r.status, 0, `tsc over the skill scripts exited ${r.status}:\n${out.split('\n').slice(0, 20).join('\n')}`);
     // Equality, not a ceiling. `now > cap` only failed upward, so a file that got better kept its old number and the
     // slack it left was headroom a later edit could spend without the ratchet noticing - budget-check.mjs went 13 to 3
