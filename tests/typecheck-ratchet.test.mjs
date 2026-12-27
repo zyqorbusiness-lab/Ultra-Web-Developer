@@ -31,7 +31,6 @@ const PARKED = {
   'skills/award-site-teardown-method/scripts/teardown.mjs': 37,
   'skills/taste-skill/scripts/photos.mjs': 24,
   'skills/taste-skill/scripts/perf.mjs': 19,
-  'skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs': 3,
 };
 
 const config = JSON.parse(readFileSync(CFG, 'utf8'));

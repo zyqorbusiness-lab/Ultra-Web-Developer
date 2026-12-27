@@ -1,5 +1,5 @@
 {
-  "//": "Type check for the skill scripts (R-27), kept apart from tsconfig.check.json because most of this code runs inside page.evaluate callbacks and needs the DOM lib, and because 5 of the 40 scripts are not clean yet. This project is a ratchet: a file joins `include` only once it typechecks clean, and tests/typecheck-ratchet.test.mjs fails if a listed file breaks, if the list shrinks, or if a parked file gains findings. Nothing here ships and nothing is a runtime dependency.",
+  "//": "Type check for the skill scripts (R-27), kept apart from tsconfig.check.json because most of this code runs inside page.evaluate callbacks and needs the DOM lib, and because 4 of the 40 scripts are not clean yet. This project is a ratchet: a file joins `include` only once it typechecks clean, and tests/typecheck-ratchet.test.mjs fails if a listed file breaks, if the list shrinks, or if a parked file gains findings. Nothing here ships and nothing is a runtime dependency.",
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -39,6 +39,7 @@
     "skills/imagery-assets-licensing/scripts/credit.mjs",
     "skills/micro-interactions-and-cursor/scripts/magnetic-check.mjs",
     "skills/performance-desktop-max-and-mobile/scripts/budget-3d.mjs",
+    "skills/performance-desktop-max-and-mobile/scripts/budget-check.mjs",
     "skills/performance-desktop-max-and-mobile/scripts/vendor-size.mjs",
     "skills/pre-launch-checks/scripts/harden-check.mjs",
     "skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs",

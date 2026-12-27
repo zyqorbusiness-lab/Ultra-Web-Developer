@@ -221,7 +221,7 @@
   "acked": true
  },
  "performance-desktop-max-and-mobile": {
-  "sha256": "b38a20e1aac551f52fb436cc9cef3c13526c11f888db80d5d1b99a0664330f52",
+  "sha256": "5a9f36b089a67a5535b4cb688e6b6f7ff871545454913276b2a4f8a4fb51ed81",
   "files": [
    "skills/performance-desktop-max-and-mobile/SKILL.md",
    "skills/performance-desktop-max-and-mobile/scripts/budget-3d.mjs",
@@ -229,7 +229,7 @@
    "skills/performance-desktop-max-and-mobile/scripts/vendor-size.mjs"
   ],
   "bytes": 18821,
-  "at": "2026-12-25T05:21:50.507Z",
+  "at": "2026-12-27T10:12:49.012Z",
   "acked": true
  },
  "reference-research": {
