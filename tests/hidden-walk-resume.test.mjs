@@ -19,6 +19,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPTS = join(ROOT, 'skills', 'taste-skill', 'scripts');
+// the checker this test drives: overridable so the negative control can run against a copy with the resume removed,
+// which is the only way to show the assertion can fail (A831)
+const CHECKER = process.env.HIDDEN_WALK_CHECKER || join(SCRIPTS, 'consistency.mjs');
 const cache = join(homedir(), '.cache', 'ms-playwright');
 const chrome = (() => {
   try {
@@ -77,7 +80,7 @@ const run = async (stalls) => {
     // spawn, not spawnSync: the fixture is served from this process, and spawnSync would block the event loop the server
     // needs to answer the walk's own page loads (measured: the page never loaded and the checker exited 2)
     r = await new Promise((ok) => {
-      const child = spawn(process.execPath, [join(SCRIPTS, 'consistency.mjs'), url,
+      const child = spawn(process.execPath, [CHECKER, url,
         '--quick', '--widths', '1440', '--profile', join(d, 'prof'), '--out', join(d, 'out'), '--page', 'product', '--json',
         '--no-visuals', '--no-address', '--no-rhythm', '--no-motion-hooks', '--no-tiles', '--no-sweep', '--no-slow', '--no-gl-fallback'],
         { env: { ...process.env, CHROME_PATH: wrap }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -108,4 +111,10 @@ test('a walk that goes quiet resumes once at the screen that stopped, and says s
   assert.equal(resumed.length, 1, `the resume is reported once, not silently\n${out}`);
   assert.match(resumed[0], /Nothing is compared across the two walks/, 'the report says the second walk is not compared against the first');
   assert.ok(!msgs.some((m) => /stopped there too/.test(m)), 'a resumed walk that completed is not reported as a second stall');
+  // The number that makes the test able to fail. `report.hidden.screens` counts the screens both walks read: the fixture
+  // is four screens, so a walk that stalls at screen 1 and is never resumed leaves 4 (the nojs walk alone) while a walk
+  // that resumes and finishes leaves 8. Asserting only on the message would pass a resume that stopped after its first
+  // screen - which is exactly what Court made it do, and the test still passed (A831).
+  assert.ok(report.hidden && typeof report.hidden.screens === 'number', `the report says how many screens the walks read\n${out}`);
+  assert.ok(report.hidden.screens >= 7, `the resumed walk read to the end: ${report.hidden.screens} screens against the 4 a stalled walk leaves. findings:\n${texts(report).map((m) => `  - ${m.slice(0, 160)}`).join('\n')}\n${out}`);
 });
