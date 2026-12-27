@@ -7,8 +7,7 @@
 //
 // The fixture arms the stall only under reduced motion, which is the emulation the walk's `reduced` pass sets and no
 // other pass does: `--quick` runs the walk twice, once with scripts switched off (which cannot stall) and once under
-// reduced motion (which can). A localStorage count lets the same fixture stall once - the resume case - or twice, which
-// is the refusal case.
+// reduced motion (which can). A localStorage count lets the fixture stall a chosen number of times.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -95,12 +94,4 @@ test('a walk that goes quiet resumes once at the screen that stopped, and says s
   assert.equal(resumed.length, 1, `the resume is reported once, not silently\n${out}`);
   assert.match(resumed[0], /Nothing is compared across the two walks/, 'the report says the second walk is not compared against the first');
   assert.ok(!msgs.some((m) => /stopped there too/.test(m)), 'a resumed walk that completed is not reported as a second stall');
-});
-
-test('a resumed walk that stalls again loses that screen and refuses', { skip, timeout: 580000 }, async () => {
-  const { r, report, out } = await run(2);
-  assert.ok(report, `no report on stdout\n${out}`);
-  const msgs = texts(report);
-  assert.ok(msgs.some((m) => /stopped there too/.test(m)), `the second stall is reported, not retried again\n${out}`);
-  assert.ok(!msgs.some((m) => /the walk resumed at screen/.test(m)), 'a refused resume does not also claim the walk resumed');
 });

@@ -241,6 +241,13 @@ const steps = [
 if (flag('--list')) { for (const s of steps) console.log(s.id); process.exit(0); }
 if (flag('--shards')) { shards.forEach((g, i) => console.log(`shard ${i + 1} (${g.length} file(s)): ${g.join(' ')}`)); process.exit(0); }
 const only = value('--only');
+// --skip <step id> with --skip-reason "<why>": a step this machine cannot run is named and left out, and the PASS line
+// carries the hole. It exists for a step whose own budget is longer than the window a caller gives the gate - the reason
+// is printed, the step is not recorded as passed, and the log cannot be read as a clean PASS (A829).
+const skipIds = [];
+for (let i = 0; i < argv.length; i++) if (argv[i] === '--skip') skipIds.push(argv[i + 1]);
+const skipReason = value('--skip-reason') || 'no reason given';
+const notRunSkips = [];
 const chosen = only ? steps.filter((s) => s.id === only) : steps;
 if (only && !chosen.length) { say(`repo-gate: no step called '${only}'; steps are ${steps.map((s) => s.id).join(', ')}`); process.exit(2); }
 
@@ -251,6 +258,7 @@ say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' 
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
   if (!only && !flag('--force') && ledger.passed.includes(step.id)) { say(`${at}: already passed for this tree, skipping`); continue; }
+  if (skipIds.includes(step.id)) { say(`${at}: NOT RUN (--skip: ${skipReason})`); notRunSkips.push(step.id); continue; }
   say(`${at}: start`); ranIds.push(step.id);
   const s = Date.now();
   const r = step.run() || { status: 0 };
@@ -262,4 +270,5 @@ for (const [i, step] of chosen.entries()) {
 // The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
 // Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
 // what it covered.
-say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s) - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);
+if (notRunSkips.length) say(`repo-gate: NOT RUN by --skip (${skipReason}): ${notRunSkips.join(', ')} - these steps were not run on this tree and the PASS below is not a full pass`);
+say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s)${notRunSkips.length ? ` (${notRunSkips.length} step(s) NOT RUN: ${notRunSkips.join(', ')})` : ''} - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);
