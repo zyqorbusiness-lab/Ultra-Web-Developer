@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -217,4 +217,29 @@ test('a split part declares the slice its label names, and the parts cover the c
       assert.equal(union.length, size, `${f}: ${size} pages, the parts run ${union.length} - a page is in more than one part`);
     }
   }
+});
+
+// A828: the gate's per-step budget is derived from the plan's measured costs rather than one flat cap, so a slow browser
+// test is slow rather than red, and a runaway still has a ceiling.
+test('a step budget comes from the measured costs, with headroom', () => {
+  const b = stepBudgetMs(['tests/taste-smoke.test.mjs']); // 42800 measured
+  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM));
+  assert.deepEqual(b.unmeasured, []);
+  assert.equal(b.ceiling, false);
+});
+
+test('a file nobody has measured gets the flat allowance, and the budget says which file that was', () => {
+  const b = stepBudgetMs(['tests/some-new-file.test.mjs']);
+  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM));
+  assert.deepEqual(b.unmeasured, ['tests/some-new-file.test.mjs']);
+  assert.deepEqual(b.measured, [{ file: 'tests/some-new-file.test.mjs', ms: null }]);
+});
+
+test('a step of many measured files adds up, and the ceiling stops a runaway holding a slice for ever', () => {
+  const many = Object.keys(SHARD_MEASURED_MS).slice(0, 40);
+  const b = stepBudgetMs(many);
+  assert.ok(b.measured.every((m) => typeof m.ms === 'number'));
+  const sum = many.reduce((t, f) => t + SHARD_MEASURED_MS[f], 0);
+  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS), 'the budget is the measured sum with headroom, capped');
+  assert.equal(b.ceiling, Math.round(sum * STEP_HEADROOM) > STEP_CEILING_MS, 'and it says when the ceiling is what limited it');
 });

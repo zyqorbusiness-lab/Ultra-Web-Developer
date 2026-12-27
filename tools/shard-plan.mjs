@@ -30,6 +30,9 @@ export const SHARD_MEASURED_MS = {
   'tests/budget-time-to-content.test.mjs': 50200,
   'tests/ship-gate-deep.test.mjs': 44000,
   'tests/taste-smoke.test.mjs': 42800,
+  // measured 27 Dec 2026 on the resume fixture: the first case ran 83 s end to end (a 65 s stall the walk waits out
+  // before it resumes), and the second stalls twice, so the file is 83 s + one more 65 s stall
+  'tests/hidden-walk-resume.test.mjs': 83000,
   'tests/consistency-paint-order.test.mjs': 38200,
   'tests/consistency-focus-cover.test.mjs': 36800,
   'tests/consistency-focus-rest.test.mjs': 36000,
@@ -111,6 +114,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/ship-gate.test.mjs',
   'tests/slop-check.test.mjs',
   'tests/taste-smoke.test.mjs',
+  'tests/hidden-walk-resume.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
   'tests/vendored-skills.test.mjs',
   'tests/visual-signature.test.mjs',
@@ -152,6 +156,7 @@ export const BROWSER_MEASURED = {
   'tests/qa-walk.test.mjs': 1,
   'tests/regression.test.mjs': 1,
   'tests/taste-smoke.test.mjs': 1,
+  'tests/hidden-walk-resume.test.mjs': 1,
   'tests/ship-gate-budget.test.mjs': 1,
   'tests/ship-gate-content.test.mjs': 1,
   'tests/ship-gate-deep.test.mjs': 1,
@@ -253,3 +258,26 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
   rest.forEach((f, i) => groups[i % count].push(f));
   return [...groups.filter((g) => g.length), ...sorted.filter((f) => heavy.has(f)).map((f) => [f])];
 };
+
+// A shard step's budget, derived from what the plan already knows rather than one flat cap for every step.
+//
+// The gate had no per-step limit at all: a test that hung held the job until the runner killed it, with no line saying
+// which file hung or what it was expected to cost. A flat cap would be worse in the other direction - it would fail a
+// legitimately slow browser test for being slow, and keep failing every slow test we ever add. So the budget is the sum
+// of the measured costs of the files in the step, with headroom, plus a fixed allowance for each file nobody has
+// measured; the ceiling only stops a runaway from holding a slice for ever. A step that exceeds it is reported with the
+// file, its measured cost and the time it actually took (A828).
+export const STEP_HEADROOM = 1.5;
+export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
+export const STEP_CEILING_MS = 30 * 60000;
+/**
+ * @param {string[]} files
+ * @returns {{ ms: number, measured: { file: string, ms: number | null }[], unmeasured: string[], ceiling: boolean }}
+ */
+export function stepBudgetMs(files) {
+  const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
+  const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);
+  const raw = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  const ms = Math.min(Math.round(raw), STEP_CEILING_MS);
+  return { ms, measured, unmeasured, ceiling: Math.round(raw) > STEP_CEILING_MS };
+}
