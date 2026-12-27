@@ -210,15 +210,26 @@ export async function recoverProbe(deps, name, expr, ms, opts = {}) {
  * fonts, the ready wait, the settle sleep, the library, then prescroll. A rebuild that skipped the font wait would measure
  * a page in fallback metrics and move exactly the rect-based reads - a short section, a hero button under the fold - so
  * the two paths are the same steps in the same order rather than "probably covered by prescroll's duration" (A825).
- * @param {{ fonts: (t: any) => Promise<any>, waitReady: (t: any) => Promise<any>, sleep: (ms: number) => Promise<any>, inject: (t: any) => Promise<any>, prescroll: (t: any) => Promise<any> }} steps
+ * @param {{ fonts: (t: any) => Promise<any>, waitReady: (t: any) => Promise<any>, sleep: (ms: number) => Promise<any>, inject: (t: any) => Promise<any>, prescroll: (t: any) => Promise<any>, settle: (t: any) => Promise<any> }} steps
  * @param {any} tab
  */
+/**
+ * How long the walk settles for after prescroll, in one place so the first walk and a rebuilt page cannot drift apart:
+ * a recovered read taken before it would judge mid-fade elements as not shown, which is a false clean.
+ * @param {boolean} quick
+ */
+export const settleMs = (quick) => (quick ? 1200 : 400);
+
 export async function rebuildPage(steps, tab) {
   await steps.fonts(tab);
   await steps.waitReady(tab);
   await steps.sleep(1800);
   await steps.inject(tab);
   await steps.prescroll(tab);
+  // the walk sleeps after prescroll before it reads anything, and a rebuild that stopped at prescroll would read while
+  // elements are still mid-fade: `shown()` would call them not shown and the recovered probe would come back with fewer
+  // findings than the first walk - a false clean produced by the recovery path itself (A826)
+  await steps.settle(tab);
   return tab;
 }
 

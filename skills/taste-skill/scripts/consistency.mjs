@@ -289,7 +289,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { recoverProbe, probeOrRecover, rebuildPage } from '../../../tools/cdp-recover.mjs';
+import { recoverProbe, probeOrRecover, rebuildPage, settleMs } from '../../../tools/cdp-recover.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -10424,6 +10424,7 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
       sleep,
       inject: (x) => x.eval(`(${lib.toString()})(${paintsAbove.toString()})`),
       prescroll: (x) => x.eval(`window.__cc.prescroll(${!quick})`, 600000),
+      settle: () => sleep(settleMs(quick)),
     }, t),
     adopt: (t) => { tab = t; },
     recovered,
@@ -10449,7 +10450,7 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
     // the page as the browser built it, for copy-lint (gate.mjs): a dev server or a built app writes its words with
     // a script, so its file or served shell holds none of them
     if (first) await safe('rendered page', async () => writeFileSync(join(outDir, 'rendered.html'), '<!doctype html>\n' + await tab.eval('document.documentElement.outerHTML')));
-    await sleep(quick ? 1200 : 400);
+    await sleep(settleMs(quick));
     held = (await safe('held', () => tab.eval('window.__cc.findHeld()'))) || [];
     if (PROBE) console.log(`probe @${width}:`, JSON.stringify(await tab.eval(PROBE).catch((e) => e.message), null, 1));
     // the page as a whole: headings, actions, prices, links and the copy (placed on a screen once the walk is done)
