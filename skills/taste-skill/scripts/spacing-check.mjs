@@ -25,11 +25,19 @@
    "spacing-check: allow <value> - <reason>" exempts that value, and the reason is required - a bare allow is ignored.
    The flat-page judgement - one spacing value used for every gap and section reads flat however correct each value is -
    is measured too, as a WARN and never a FAIL, because flatness is a judgement about rhythm rather than a wrong number
-   (A855). It reads the section-level vertical spacing only: the margin-top/bottom and padding-top/bottom of rules whose
-   selector names a section, and the gap of a rule whose selector is a direct child of body or main. When at least six
-   such declarations exist and one value accounts for 85% or more of them, the page is told it reads flat, with the value
-   and the count. Both halves are measured: the flat fixture fires, the varied fixture and this repository's own pages do
-   not. */
+   (A855, rewritten in A857). A band is what sits in the page's own vertical flow: the direct children of body and main and
+   their immediate children, read from the HTML rather than guessed from a selector name, so `.chapter`, `.band` and
+   `section.sec` are all bands and `.hero__copy` is one too. A rule that targets a band contributes its vertical spacing -
+   margin and padding top and bottom, and row-gap - and clamp() contributes the value it prefers rather than being skipped,
+   var() its declared value. When at least six such declarations exist and one value accounts for 85% or more of them, the
+   page is told it reads flat, with the value and the count.
+   Why it was rewritten: the first version (A855) matched selector names (section, hero, band, block, panel, stage) and
+   skipped every clamp()/var()/calc() value, and on this repository's own three showcase pages it found zero declarations -
+   a check that fired on fixtures and found nothing on every page we own. Measured on those pages before the rewrite: the
+   naming missed `.chapter`, `.lede` and `.foot`, `\bhero\b` does not match `.hero__copy` because the word boundary stops at
+   the underscore, and of 44 vertical-spacing declarations on showcase/neel 22 were clamp()/var() and therefore skipped
+   outright - on tidepool the naming already matched `.band`, `.hero` and `.foot` and every one of their paddings was clamp().
+   A page with no HTML has no bands to read, so the judgement is reported as not made rather than passed. */
 import fs from 'node:fs'; import path from 'node:path';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json'), dir = args.find((a) => !a.startsWith('-'));
 if (!dir || !fs.existsSync(dir)) { console.error('usage: node spacing-check.mjs <folder> [--json]'); process.exit(2); }
@@ -91,28 +99,62 @@ if (!found.length) {
   if (declared) res.fail = lines;
   else if (lines.length) res.warn.push(`no scale declared, so nothing is failed; against the derived ${base}px base these would be off it: ${lines.join('; ')}`);
 }
-// The flat-page judgement (A855). Section-level vertical spacing only: a rule whose selector names a section, or is a direct
-// child of body/main, contributes its margin-top/bottom and padding-top/bottom, and a gap on a direct child of body/main.
-// A page that sets every one of those to the same value reads flat however correct the value is, so it WARNs; a page that
-// varies them is quiet. Six declarations is the floor because four or five is a short page rather than a rhythm, and 85% is
-// the share that makes "one value for everything" true rather than a dominant value with a couple of exceptions.
-const SECTIONISH = /(^|\s|>|,)(section|main\s*>\s*\*|body\s*>\s*\*)|section|\bsec(tion)?[-_]|\bhero\b|\bband\b|\bblock\b|\bpanel\b|\bstage\b/i;
+// The flat-page judgement (A855, rewritten A857). A band is read from the HTML: the direct children of body and main and
+// their immediate children, collected as tag names, .classes and #ids. A rule qualifies when the last compound of one of its
+// selectors targets a band element, so naming does not decide anything: .chapter, .band, section.sec and .hero__copy all
+// count, and a component padding on a button does not, because a button is not in the page's vertical flow.
+// Values: var() resolves against :root (five levels deep), clamp() contributes its preferred middle value, and calc/min/max/env
+// stay unmeasured - their size depends on something this tool cannot see, which is a different thing from being invisible.
+const rootVars = new Map();
+for (const { text } of sheets) for (const m of strip(text).matchAll(/:root\s*\{([^}]*)\}/gi)) for (const d of m[1].split(';')) { const i = d.indexOf(':'); if (i > 0 && /^--/.test(d.slice(0, i).trim())) rootVars.set(d.slice(0, i).trim(), d.slice(i + 1).trim()); }
+const unvar = (v, depth = 0) => (depth > 5 ? '' : v.replace(/var\(\s*(--[\w-]+)\s*(?:,([^()]*))?\)/g, (_, k, fb) => (rootVars.has(k) ? unvar(rootVars.get(k), depth + 1) : (fb || ''))));
+const clampPref = (v) => v.replace(/clamp\(([^()]*)\)/gi, (all, inner) => { const p = inner.split(','); return p.length === 3 ? p[1].trim() : all; });
+const bands = new Set();
+const VOIDTAG = /^(br|img|meta|link|input|source|area|hr|col|embed|track|wbr)$/i;
+for (const f of html) {
+  const m = /<body[^>]*>([\s\S]*?)<\/body>/i.exec(read(f).replace(/<!--[\s\S]*?-->/g, ''));
+  if (!m) continue;
+  const stack = [];
+  for (const tag of m[1].matchAll(/<(\/?)([a-z][\w-]*)([^>]*?)(\/?)>/gi)) {
+    const [, close, name, attrs, selfc] = tag;
+    if (close) { stack.pop(); continue; }
+    if (selfc || VOIDTAG.test(name)) continue;
+    const parent = stack[stack.length - 1] || 'body', grand = stack[stack.length - 2] || '';
+    if (parent === 'body' || parent === 'main' || grand === 'main') {
+      bands.add(name.toLowerCase());
+      for (const c of (/(?:^|\s)class=["']([^"']*)["']/i.exec(attrs) || [null, ''])[1].split(/\s+/).filter(Boolean)) bands.add('.' + c);
+      const id = (/(?:^|\s)id=["']([^"']*)["']/i.exec(attrs) || [null, ''])[1];
+      if (id) bands.add('#' + id);
+    }
+    stack.push(name.toLowerCase());
+  }
+}
 const VERT = /^(margin|padding)(-top|-bottom)?$|^(row-)?gap$/;
 const sect = [];
 for (const { file, text } of sheets) {
   const body = strip(text);
   for (const m of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const sel = m[1].trim().split(/\s+/).slice(-3).join(' ');
-    if (!SECTIONISH.test(sel)) continue;
+    const isBand = m[1].split(',').some((part) => {
+      const p = part.trim();
+      const comp = (p.split(/\s*[>+~]\s*|\s+/).pop() || '').trim();
+      // `body > *` and `main > *` are the bands themselves, written without naming any of them
+      if (comp === '*') return /(^|[\s>+~])(body|main)\s*>\s*\*$/.test(p);
+      return (comp.match(/[.#][\w-]+|[a-z][\w-]*/gi) || []).some((t) => bands.has(t));
+    });
+    if (!isBand) continue;
     for (const d of m[2].split(';')) {
       const i = d.indexOf(':'); if (i < 0) continue;
-      const prop = d.slice(0, i).trim().toLowerCase(), val = d.slice(i + 1).trim();
+      const prop = d.slice(0, i).trim().toLowerCase();
       if (!VERT.test(prop)) continue;
-      if (/\b(calc|clamp|var|min|max|env)\s*\(/i.test(val)) continue;
-      for (const v of val.matchAll(/(-?[\d.]+)(px|rem)\b/gi)) {
-        const px = Math.abs(Number(v[1]) * (v[2].toLowerCase() === 'rem' ? 16 : 1));
+      const val = clampPref(unvar(d.slice(i + 1).replace(/!important/i, '').trim()));
+      if (/\b(calc|min|max|env)\s*\(/i.test(val)) continue;
+      const toks = val.split(/\s+/).filter(Boolean);
+      const picks = /gap$|-top$|-bottom$/.test(prop) ? toks.slice(0, 1) : toks.length >= 3 ? [toks[0], toks[2]] : toks.slice(0, 1);
+      for (const t of picks) {
+        const mm = /^(-?[\d.]+)(px|rem)$/i.exec(t); if (!mm) continue;
+        const px = Math.abs(Number(mm[1]) * (mm[2].toLowerCase() === 'rem' ? 16 : 1));
         if (!Number.isFinite(px) || px === 0) continue;
-        sect.push({ file, prop, value: v[0], px: Math.round(px) });
+        sect.push({ file, prop, value: t, px: Math.round(px) });
       }
     }
   }
@@ -120,9 +162,12 @@ for (const { file, text } of sheets) {
 const sectCounts = new Map();
 for (const d of sect) sectCounts.set(d.px, (sectCounts.get(d.px) || 0) + 1);
 const top = [...sectCounts].sort((a, b) => b[1] - a[1])[0];
-res.sectionSpacing = { declarations: sect.length, distinct: sectCounts.size, values: [...sectCounts].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([px, n]) => ({ px, n })) };
-if (sect.length >= 6 && top && top[1] / sect.length >= 0.85 && sectCounts.size <= 2) {
-  res.warn.push(`the page reads flat: ${top[1]} of ${sect.length} section-level spacing declarations use ${top[0]}px, so every gap and section is set to one value. Flatness is a judgement, not a wrong number, so this is a WARN: give the rhythm two or three sizes (a tight gap, a section gap, a large one) and let the sections differ`);
+res.sectionSpacing = { declarations: sect.length, distinct: sectCounts.size, bandElements: bands.size, values: [...sectCounts].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([px, n]) => ({ px, n })) };
+if (!bands.size) {
+  res.sectionSpacing.unmeasured = true;
+  res.warn.push('no HTML was found, so the page has no bands this tool can read and the flat judgement was not made - that is not a pass');
+} else if (sect.length >= 6 && top && top[1] / sect.length >= 0.85 && sectCounts.size <= 2) {
+  res.warn.push(`the page reads flat: ${top[1]} of ${sect.length} band-level spacing declarations use ${top[0]}px, so every gap and section is set to one value. Flatness is a judgement, not a wrong number, so this is a WARN: give the rhythm two or three sizes (a tight gap, a section gap, a large one) and let the sections differ`);
 }
 if (JSON_OUT) { console.log(JSON.stringify(res, null, 2)); }
 else {

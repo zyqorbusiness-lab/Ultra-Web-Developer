@@ -12,16 +12,19 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOL = join(ROOT, 'skills', 'taste-skill', 'scripts', 'spacing-check.mjs');
 
-const page = (css) => {
+// A band is read from the HTML, so every fixture needs a body: main's children and their immediate children are the bands
+// (A857). The default is two sections in main, which is the smallest page whose vertical flow has a shape at all.
+const DEFAULT_BODY = '<main><section class="x">one</section><section class="sec-two">two</section></main>';
+const page = (css, body = DEFAULT_BODY) => {
   const dir = mkdtempSync(join(tmpdir(), 'spacing-check-'));
-  writeFileSync(join(dir, 'index.html'), `<style>\n${css}\n</style>`);
+  writeFileSync(join(dir, 'index.html'), `<body>${body}</body><style>\n${css}\n</style>`);
   return dir;
 };
 const run = (dir) => {
   const r = spawnSync(process.execPath, [TOOL, dir, '--json'], { encoding: 'utf8' });
   return { status: r.status, out: (r.stdout || '') + (r.stderr || ''), json: (() => { try { return JSON.parse(r.stdout); } catch { return null; } })() };
 };
-const withPage = (css, fn) => { const dir = page(css); try { fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
+const withPage = (css, fn, body) => { const dir = page(css, body); try { fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
 
 test('a declared scale with every value on it passes', () => {
   withPage('/* spacing-check: scale 4px */\n.x{margin:4px 8px;padding:16px;gap:2rem}', (dir) => {
@@ -95,8 +98,9 @@ test('a stylesheet linked from the page is read, not only the inline style', () 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// The flat-page judgement (A855). R-371 left this in guidance until a check could be shown to fire on the flat case and stay
-// quiet on a good page; these are those two pages, plus the floor that stops a short page being called flat.
+// The flat-page judgement (A855, rewritten A857). R-371 left this in guidance until a check could be shown to fire on the flat
+// case and stay quiet on a good page; these are those two pages, plus the floor that stops a short page being called flat, the
+// two ways the first version was blind (selector naming and clamp/var values), and the case where there is no HTML to read.
 const flat = '/* spacing-check: scale 8px */\nbody{margin:0}\nsection{padding-top:24px;padding-bottom:24px;margin-bottom:24px}\n.sec-two{margin-top:24px;padding-top:24px}\nmain > *{gap:24px}';
 const varied = '/* spacing-check: scale 8px */\nbody{margin:0}\nsection{padding-top:16px;padding-bottom:32px;margin-bottom:64px}\n.sec-two{margin-top:8px;padding-top:96px}\nmain > *{gap:24px}';
 
@@ -106,7 +110,7 @@ test('one value on every section reads flat, and says which value and how many d
     assert.equal(r.status, 0, 'flatness is a judgement, so it never blocks a page');
     const line = r.json.warn.find((w) => /reads flat/.test(w));
     assert.ok(line, `the flat page is told it reads flat: ${JSON.stringify(r.json.warn)}`);
-    assert.match(line, /6 of 6 section-level spacing declarations use 24px/);
+    assert.match(line, /6 of 6 band-level spacing declarations use 24px/);
     assert.equal(r.json.sectionSpacing.distinct, 1);
     assert.deepEqual(r.json.sectionSpacing.values, [{ px: 24, n: 6 }]);
   });
@@ -128,4 +132,46 @@ test('a page with too few section declarations is not judged flat', () => {
     assert.equal(r.json.warn.filter((w) => /reads flat/.test(w)).length, 0, 'three declarations is a short page, not a rhythm');
     assert.equal(r.json.sectionSpacing.declarations, 3);
   });
+});
+
+// The two blindnesses A855 shipped with, each held by a test so neither can come back silently.
+test('a band padding written in clamp() or var() is read, not skipped', () => {
+  const css = '/* spacing-check: scale 8px */\n:root{--s-6:48px}\nsection{padding:clamp(2rem,8vh,6rem) 0;margin-top:var(--s-6)}\n.sec-two{padding-top:clamp(1rem,6vh,4rem);margin-bottom:var(--s-6)}';
+  withPage(css, (dir) => {
+    const r = run(dir);
+    // clamp's preferred value is the middle one, so clamp(2rem,8vh,6rem) reads as 8vh and is unmeasurable, while
+    // clamp(1rem,6vh,4rem) does too; the var() margin resolves to 48px and is the declaration that must appear.
+    assert.equal(r.status, 0, r.out);
+    assert.ok(r.json.sectionSpacing.declarations >= 2, `var() resolves against :root: ${JSON.stringify(r.json.sectionSpacing)}`);
+    assert.deepEqual(r.json.sectionSpacing.values, [{ px: 48, n: 2 }]);
+  });
+});
+
+test('a clamp() whose preferred value is a length is read as that length', () => {
+  withPage('/* spacing-check: scale 8px */\nsection{padding-top:clamp(2rem,4rem,6rem);padding-bottom:clamp(2rem,4rem,6rem)}', (dir) => {
+    const r = run(dir);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.json.sectionSpacing.values, [{ px: 64, n: 2 }], 'the middle argument is the value the page prefers');
+  });
+});
+
+test('a component padding two levels below a band is not measured as band spacing', () => {
+  const body = '<main><section class="x"><div class="wrap"><a class="btn">go</a></div></section></main>';
+  const css = '/* spacing-check: scale 8px */\nsection{padding-top:24px}\n.btn{padding-top:96px;padding-bottom:96px}';
+  withPage(css, (dir) => {
+    const r = run(dir);
+    assert.equal(r.status, 0, r.out);
+    assert.equal(r.json.sectionSpacing.declarations, 1, `the button is not in the page's vertical flow: ${JSON.stringify(r.json.sectionSpacing)}`);
+  });
+});
+
+test('a page with no HTML says the judgement was not made instead of passing it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'spacing-check-'));
+  try {
+    writeFileSync(join(dir, 'site.css'), '/* spacing-check: scale 8px */\nsection{padding-top:24px;margin-bottom:24px}\n.a{padding-top:24px}\n.b{padding-top:24px}\n.c{padding-top:24px}');
+    const r = run(dir);
+    assert.equal(r.status, 0, r.out);
+    assert.equal(r.json.sectionSpacing.unmeasured, true);
+    assert.ok(r.json.warn.some((w) => /flat judgement was not made/.test(w)), `absence must not read as a pass: ${JSON.stringify(r.json.warn)}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
