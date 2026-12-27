@@ -107,7 +107,7 @@ test('a walk that goes quiet resumes once at the screen that stopped, and says s
   assert.notEqual(r.status, 2, `exit 2 means the page could not be checked\n${out}`);
   assert.ok(report, `no report on stdout\n${out}`);
   const msgs = texts(report);
-  const resumed = msgs.filter((m) => /the walk resumed at screen/.test(m));
+  const resumed = msgs.filter((m) => /^the walk resumed at screen/.test(m)); // the note, not the loss line that quotes it
   assert.equal(resumed.length, 1, `the resume is reported once, not silently\n${out}`);
   assert.match(resumed[0], /Nothing is compared across the two walks/, 'the report says the second walk is not compared against the first');
   assert.ok(!msgs.some((m) => /stopped there too/.test(m)), 'a resumed walk that completed is not reported as a second stall');
