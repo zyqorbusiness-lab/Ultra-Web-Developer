@@ -3,10 +3,12 @@
 // WARN that keeps the two showcases which shipped before the rule from being reddened.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, rowsOf, sectionOf, CALLS } from '../tools/reference-classification.mjs';
+import { check, rowsOf, sectionOf, CALLS, FILENAME } from '../tools/reference-classification.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -77,10 +79,31 @@ test('R-04: a reference listed and never classified FAILs, and so does a section
   assert.match(check(empty).fails.join('\n'), /heading and no table rows/);
 });
 
-test('R-04: a build with no classification gets a named WARN, never a FAIL', () => {
-  const out = check('# Build\n\nNo classification here.\n', { file: 'showcase/humdinger/REFERENCE-CLASSIFICATION.md' });
-  assert.deepEqual(out.fails, [], 'the two showcases that shipped before the rule are not reddened');
-  assert.equal(out.warns.length, 1);
-  assert.match(out.warns[0], /no classification in/);
-  assert.match(out.warns[0], /humdinger/);
+test('R-388: a build with no classification FAILs, because the grandfathering is a flag at the call site now', () => {
+  const out = check('# Build\n\nNo classification here.', { file: 'showcase/humdinger/REFERENCE-CLASSIFICATION.md' });
+  assert.match(out.fails.join('\n'), /no "## Reference classification" section/, 'a file that says nothing is a classification never written');
+  assert.deepEqual(out.warns, [], 'there is no WARN left for a checker to clear the rule with');
+});
+
+// The command-line half: an empty file, a file of prose and no file at all are three different zeros, and only the stated
+// exception may pass. This is the case the court drove that A865 left open - `: > REFERENCE-CLASSIFICATION.md` printed
+// "none by design" and exited 0 - so it is held here rather than in prose.
+test('R-388: an empty or prose-only classification file exits non-zero, and only the flag passes a missing one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'refclass-'));
+  const run = (...extra) => spawnSync(process.execPath, [join(ROOT, 'tools/reference-classification.mjs'), dir, ...extra], { encoding: 'utf8' });
+  try {
+    const missing = run();
+    assert.notEqual(missing.status, 0, 'no file, no flag: nothing to read is not a pass');
+    assert.match(missing.stdout + missing.stderr, /inputs: 0 rows - no files/);
+    const excused = run('--no-classification-expected');
+    assert.equal(excused.status, 0, excused.stdout + excused.stderr);
+    assert.match(excused.stdout + excused.stderr, /inputs: 0 rows - none by design/);
+    writeFileSync(join(dir, FILENAME), '');
+    const empty = run();
+    assert.notEqual(empty.status, 0, 'a zero-byte file must not restore the pass');
+    assert.match(empty.stdout + empty.stderr, /has no "## Reference classification" section/);
+    writeFileSync(join(dir, FILENAME), 'Some prose, no section.\n');
+    const prose = run();
+    assert.notEqual(prose.status, 0, 'prose with no section classifies nothing');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
