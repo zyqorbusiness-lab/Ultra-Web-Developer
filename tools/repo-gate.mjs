@@ -310,7 +310,8 @@ const drift = Object.entries(runCosts)
 if (drift.length) say(`repo-gate: cost drift over 50% on ${drift.length} file(s): ${drift.join('; ')} - rerun with --record-costs to write these into tools/shard-plan.mjs`);
 if (flag('--record-costs')) {
   const planPath = new URL('./shard-plan.mjs', import.meta.url);
-  const { text, updated, added } = updateMeasuredTable(readFileSync(planPath, 'utf8'), runCosts);
+  const { text, updated, added, ignored } = updateMeasuredTable(readFileSync(planPath, 'utf8'), runCosts);
+  if (ignored.length) { say(`repo-gate: --record-costs was given a cost it cannot write: ${ignored.join('; ')} - a measurement it was handed and did not record is a miss, so this run does not report success`); process.exit(2); }
   if (updated.length) { writeFileSync(planPath, text); say(`repo-gate: recorded ${updated.length} cost(s) into tools/shard-plan.mjs: ${updated.join('; ')}`); }
   else say('repo-gate: --record-costs changed nothing; no single-file step differed from its recorded cost');
   if (added.length) say(`repo-gate: no table entry for ${added.join('; ')} - add it with its reason by hand, because a number without a reason is what this entry is about`);

@@ -274,8 +274,16 @@ test('a table it cannot find is an error, not a silent no-op that reports succes
   assert.throws(() => updateMeasuredTable('export const SHARD_MEASURED_MS = {', { 'tests/a.test.mjs': 1 }), /no closing brace/);
 });
 
-test('a nonsense measurement is ignored rather than written into the table', () => {
-  const { text, updated } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': Number.NaN, 'tests/b.test.mjs': 0 });
+test('a nonsense measurement is not written, and is reported as a miss rather than a quiet no-op', () => {
+  const { text, updated, ignored } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': Number.NaN, 'tests/b.test.mjs': 0 });
   assert.deepEqual(updated, []);
   assert.equal(text, TABLE);
+  assert.deepEqual(ignored, ['tests/a.test.mjs (NaN)', 'tests/b.test.mjs (0)'], 'a cost it was given and did not write is a miss');
+});
+
+test('a cost for an entry that is written is not reported as a miss, and one for an entry with no line is added, not ignored', () => {
+  const { updated, ignored, added } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': 5000, 'tests/new.test.mjs': 7000 });
+  assert.deepEqual(updated, ['tests/a.test.mjs 1000 -> 5000']);
+  assert.deepEqual(ignored, []);
+  assert.deepEqual(added, ['tests/new.test.mjs']);
 });

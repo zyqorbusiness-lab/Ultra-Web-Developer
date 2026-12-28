@@ -299,7 +299,7 @@ export const STEP_CEILING_MS = 30 * 60000;
 /**
  * @param {string} text the module's source
  * @param {Record<string, number>} costs file -> measured ms
- * @returns {{ text: string, updated: string[], added: string[] }}
+ * @returns {{ text: string, updated: string[], added: string[], ignored: string[] }}
  */
 export function updateMeasuredTable(text, costs) {
   const start = text.indexOf('export const SHARD_MEASURED_MS = {');
@@ -315,9 +315,17 @@ export function updateMeasuredTable(text, costs) {
     updated.push(`${file} ${ms} -> ${value}`);
     return `${prefix}${value}${comma}`;
   });
-  const known = new Set([...block.matchAll(/^  '([^']+)': \d+,$/gm)].map((m) => m[1]));
-  const added = Object.keys(costs).filter((f) => !known.has(f));
-  return { text: text.slice(0, start) + next + text.slice(end), updated, added };
+  const current = new Map([...block.matchAll(/^  '([^']+)': (\d+),$/gm)].map((m) => [m[1], Number(m[2])]));
+  const added = [];
+  const ignored = [];
+  for (const [file, ms] of Object.entries(costs)) {
+    if (!current.has(file)) { added.push(file); continue; }
+    const value = Math.round(ms);
+    // A cost it was given and did not write is a miss, not a quiet no-op: the caller asked for this number to be recorded
+    // and it was not, so it is reported and the gate refuses the run rather than printing "changed nothing".
+    if (!Number.isFinite(value) || value <= 0) ignored.push(`${file} (${ms})`);
+  }
+  return { text: text.slice(0, start) + next + text.slice(end), updated, added, ignored };
 }
 
 export function stepBudgetMs(files) {
