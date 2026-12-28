@@ -6,6 +6,7 @@
 // of the viewport. Limits: NORMAL 2500 ms, ADVANCED 2500 ms, PREMIUM 3000 ms. Not measured within the window = FAIL.
 // Needs Playwright (`npm i -D playwright`, or PLAYWRIGHT=/path/to/playwright-core/index.mjs, CHROME=/path/to/chrome). MIT, Zyqor Studio.
 import fs from 'node:fs'; import zlib from 'node:zlib';
+import { reportInputs } from '../../../tools/input-count.mjs';
 import { judgesContent } from './budget-3d.mjs';
 const args = process.argv.slice(2); const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const url = args[0]; if (!url || url.startsWith('--')) { console.error('usage: node budget-check.mjs <url> [--tier advanced] [--size 1440x900] [--throttle 4]'); process.exit(2); }
@@ -170,4 +171,8 @@ if (scrollCls > 0.1) console.log(`  info: layout shift during the scripted scrol
 console.log(`  long tasks: ${perf.longN} (${Math.round(perf.long)} ms over 50 ms)` + (fps ? `   scroll fps: ${fps.avg} avg, worst frame ${fps.worstFrameMs} ms` : '   page too short to scroll'));
 if (errors.length) console.log('  page errors: ' + errors.slice(0, 3).join(' | '));
 if (opt('json')) fs.writeFileSync(opt('json'), JSON.stringify({ url, tier, size: [W, H], throttle, bytes, perf, scrollCls, fps, gl, judged: { content: judgeContent, webgl: !!perf.webgl }, errors }, null, 2));
-await browser.close(); console.log(over || errors.length ? 'BUDGET FAIL' : 'BUDGET OK'); process.exit(over || errors.length ? 1 : 0);
+await browser.close();
+// One URL was measured; if the browser never started there was nothing to measure and the reason says which.
+// The usage guard at the top already refused a run with no URL, so exactly one page was measured here.
+reportInputs({ what: 'page', n: 1 });
+console.log(over || errors.length ? 'BUDGET FAIL' : 'BUDGET OK'); process.exit(over || errors.length ? 1 : 0);

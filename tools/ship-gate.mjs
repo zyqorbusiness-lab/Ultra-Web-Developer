@@ -58,6 +58,12 @@ const run = (name, script, args, browser) => {
   const flags = lines.filter((l) => /\b(fail|error|✗|✖|missing|violation)/i.test(l)).slice(0, 2).map((l) => l.trim().slice(0, 110));
   const tail = r.status === 0 ? (lines.slice(-1)[0] || '') : (flags.length ? flags.join(' | ') : (lines.slice(-1)[0] || ''));
   if (r.error) return push(name, 'ERROR', String(r.error.message));
+  // R-388: a checker has to say what it read. This is the one place every checker passes through, so a checker added
+  // tomorrow inherits the rule instead of being trusted to remember it. No line means no PASS, whatever the exit code.
+  const inputs = lines.find((l) => /^inputs: \d+ /.test(l));
+  if (!inputs) return push(name, 'ERROR', `did not say what it read: no "inputs: N ..." line in its output (R-388). Last line: ${tail.slice(0, 160)}`);
+  const counted = /^inputs: 0 .* - none by design$/.test(inputs);
+  if (/^inputs: 0 /.test(inputs) && !counted) return push(name, 'FAIL', `read nothing: ${inputs.slice(0, 200)}`);
   r.status === 0 ? push(name, 'PASS', tail.slice(0, 120)) : r.status === 1 ? push(name, 'FAIL', tail.slice(0, 260)) : push(name, 'ERROR', `exit ${r.status}: ${tail.slice(0, 240)}`);
 };
 run('seo-check', 'skills/seo-and-meta/scripts/seo-check.mjs', [dir, '--quiet']);

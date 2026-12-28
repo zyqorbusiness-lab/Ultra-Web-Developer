@@ -16,6 +16,7 @@
 // and a FAIL would red work that shipped before the rule existed. The same reasoning kept the rendered-eye sweep out of
 // the verdict (R-12) and the security headers at WARN (R-07).
 import { readFileSync, existsSync, statSync } from 'node:fs';
+import { reportInputs } from './input-count.mjs';
 import { join, relative, dirname as dirOf, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainModule } from './cross-platform.mjs';
@@ -130,6 +131,7 @@ if (isMainModule(import.meta.url)) {
   for (const f of out.fails) console.log(`[FAIL] ${f}`);
   // The gate keeps only the last line of a passing checker, so the warning and the path it looked for have to be in
   // that line: "PASS ... warning named above" printed nothing above it once ship-gate had taken its slice (R-04).
+  reportInputs({ what: 'row', n: out.rows.length, why: 'none by design' });
   if (out.fails.length) console.log(`reference-classification: FAIL ${out.fails.length}`);
   else if (out.warns.length) console.log(`reference-classification: WARN: ${out.warns.join('; ')}`);
   else console.log(`reference-classification: PASS ${out.rows.length} row(s), ${out.references.length} reference(s)`);

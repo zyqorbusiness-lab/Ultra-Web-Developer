@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Run responsive parity against a site folder using the same loopback server as QA.
 import fs from 'node:fs';
+import { reportInputs } from './input-count.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -58,6 +59,7 @@ try {
   const bad = results.filter((p) => p.status !== 'PASS');
   if (bad.length) console.error(`PARITY ${bad.some((p) => p.status === 'ERROR') ? 'ERROR' : 'FAIL'}: ${bad.map((p) => p.page).join(', ')}; see .build/parity/pages.json`);
   else console.log(`PARITY OK at ${results[0].sizes} sizes on each of ${results.length} page(s); UA variants and undisclosed phone URLs not verified`);
+  reportInputs({ what: 'page', n: results.length, why: 'no html' });
   process.exitCode = bad.some((p) => p.status === 'ERROR') ? 2 : bad.length ? 1 : 0;
 } catch (error) {
   console.error(`parity-check: ERROR ${error.message}`);

@@ -9,6 +9,7 @@
 //
 // Exit code: 0 = VERDICT PASS, 1 = VERDICT FAIL, 2 = the harness itself could not run.
 import fs from 'node:fs';
+import { reportInputs } from '../../tools/input-count.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveDir } from './lib/server.mjs';
@@ -467,7 +468,8 @@ export async function main(argv = process.argv.slice(2)) {
       }
       pages = all;
     }
-    if (!pages.length) { console.error('No pages found to test.'); return 2; }
+    if (!pages.length) { reportInputs({ what: 'page', n: 0, why: 'no html', exit: () => {} }); console.error('No pages found to test.'); return 2; }
+    reportInputs({ what: 'page', n: pages.length });
     if ((o.remote || cfg.remote) === 'browserbase') {
       if (!isUrl) { console.error('A remote browser cannot reach a folder on this machine. Deploy a preview and pass its URL, or drop --remote.'); return 2; }
       const { createSession } = await import('./adapters/browserbase.mjs');
