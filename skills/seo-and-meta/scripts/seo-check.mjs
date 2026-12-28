@@ -7,6 +7,7 @@
 // Usage: node seo-check.mjs <site-folder> [--base https://example.com] [--skip _template,_kit] [--json out.json] [--quiet]
 // Exit 1 when any ERROR is found (warnings do not fail). MIT, Zyqor Studio 2026.
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../../tools/input-count.mjs';
 const a = process.argv.slice(2);
 const ROOT = path.resolve(a.find((x) => !x.startsWith('--') && !a[a.indexOf(x) - 1]?.startsWith('--')) || '.');
 const opt = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
@@ -189,6 +190,6 @@ if (opt('--json')) fs.writeFileSync(opt('--json'), JSON.stringify(out, null, 1))
 if (!QUIET) for (const i of issues.filter((i) => i.level !== 'info')) console.log(`${i.level.toUpperCase().padEnd(5)} ${i.page}: ${i.msg}`);
 const byMsg = {}; for (const i of [...errors, ...warns]) { const k = i.level + ' ' + i.msg.replace(/(: |").*$/, '').replace(/\d+/g, 'N'); byMsg[k] = (byMsg[k] || 0) + 1; }
 console.log('\nSummary by kind:'); for (const [k, n] of Object.entries(byMsg).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${k}`);
-console.log(`\n${pages.length} pages, base ${BASE || '(unknown)'}: ${errors.length} errors, ${warns.length} warnings`);
+reportInputs({ what: 'page', n: pages.length, why: 'no html', log: process.argv.includes('--json') ? console.error : console.log }); console.log(`\n${pages.length} pages, base ${BASE || '(unknown)'}: ${errors.length} errors, ${warns.length} warnings`);
 console.log(errors.length ? 'VERDICT: FAIL' : 'VERDICT: PASS');
 process.exit(errors.length ? 1 : 0);

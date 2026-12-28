@@ -262,6 +262,7 @@ export const NOT_BROWSER = {
   'tests/cross-platform-tools.test.mjs': 'asserts on playwright as a lockfile package name; it starts no browser, measured 60ms',
   'tests/repo-gate-shards.test.mjs': "carries the browser patterns as this rule's own text, which is not an import",
   'tests/security-defensive-only.test.mjs': 'names Playwright in prose about the defensive-only rule; measured 81ms',
+  'tests/input-count.test.mjs': 'names playwright only inside the reason vocabulary it asserts on; it starts no browser',
   'tests/ship-gate-spacing.test.mjs': 'spawns ship-gate with --static-only, which marks every browser checker NOTRUN instead of launching one; the three runs take about 1s each, measured 25 Dec 2026',
 };// Every file appears in exactly one shard: the heavy ones alone, the rest round-robin over just enough shards to stay
 // under the cap. Deterministic for a given list, so the ledger's step ids stay stable between runs on the same tree.

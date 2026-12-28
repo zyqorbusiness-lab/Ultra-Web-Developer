@@ -13,6 +13,7 @@
    The JSON output is slop-check's contract - {files, sources, results: [{sev, rule, detail}], fails} - so
    tools/measure-table.mjs generates a register's measured-scope line from either checker. MIT, Zyqor Studio (Sujon Hoque) 2026. */
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../../tools/input-count.mjs';
 
 const lineOf = (code, idx) => code.slice(0, idx).split('\n').length;
 const clip = (s, n = 100) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
@@ -221,5 +222,8 @@ for (const r of RULES) for (const hit of r.check({ sources, files })) {
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, sources: sources.length, results: res, fails }, null, 1));
-else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`gpu-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${sources.length} sources in ${files.length} files, ${RULES.length} rules)`); }
+else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); // The subject of these rules is JavaScript, so a page that ships none is an answer rather than an absence: it is reported
+  // as `inputs: 0 sources - none by design`, and the checkers that fail on a folder with no HTML (slop-check, seo-check)
+  // are the ones that notice a page folder with nothing in it.
+  reportInputs({ what: 'source', n: sources.length, why: 'none by design', log: JSON_OUT ? console.error : console.log }); console.log(`gpu-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${sources.length} sources in ${files.length} files, ${RULES.length} rules)`); }
 process.exit(fails ? 1 : 0);

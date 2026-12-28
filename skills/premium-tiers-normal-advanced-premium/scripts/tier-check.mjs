@@ -5,6 +5,7 @@
 //   --with: folders the page also loads (a shared kit); they count for feature detection, not for the weight budget
 // Exit 1 when a red flag is found or the requested tier's budget/feature gate fails.
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../../tools/input-count.mjs';
 const args = process.argv.slice(2); const dir = args.find((a, i) => !a.startsWith('--') && !['--tier', '--with'].includes(args[i - 1])) || '.';
 const want = args.includes('--tier') ? (args[args.indexOf('--tier') + 1] || '').toLowerCase() : '';
 const withDirs = args.includes('--with') ? args[args.indexOf('--with') + 1].split(',') : []; const asJson = args.includes('--json');
@@ -119,7 +120,7 @@ const out = { dir, totalMB: +(total / MB).toFixed(2), files: files.length, inven
 const fail = flags.length > 0 || (want && gates[want] && !res[want].ok);
 if (asJson) console.log(JSON.stringify(out, null, 2));
 else {
-  console.log(`${dir}: ${out.totalMB} MB in ${files.length} files (vendor/ and screenshots excluded)`);
+  reportInputs({ what: 'file', n: files.length, why: 'no files', log: asJson ? console.error : console.log }); console.log(`${dir}: ${out.totalMB} MB in ${files.length} files (vendor/ and screenshots excluded)`);
   console.log('assets   ' + Object.entries(out.inventory).map(([k, v]) => `${k} ${v.count} (${v.MB} MB)`).join(', '));
   console.log('fonts    ' + (out.fontFamilies.join(', ') || '-') + (out.fontFamilies.length > 3 ? '   <- more than 3 families' : ''));
   console.log('features ' + Object.entries(features).filter(([, v]) => v).map(([k]) => k).join(', '));

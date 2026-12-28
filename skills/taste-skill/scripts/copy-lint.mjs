@@ -32,6 +32,7 @@
   Exit 0 no FAIL, 1 a FAIL in any file, 2 usage or an unreadable file.
 */
 import fs from 'node:fs';
+import { reportInputs } from '../../../tools/input-count.mjs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
@@ -500,4 +501,5 @@ else {
     if (cross.shared.length) { console.log('== heading phrases shared across files'); for (const s of cross.shared) console.log('  ' + s); }
   }
 }
+reportInputs({ what: 'file', n: results.length, why: 'no html', log: asJson ? console.error : console.log });
 process.exit(failed ? 1 : 0);
