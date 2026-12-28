@@ -262,6 +262,7 @@ export const NOT_BROWSER = {
   'tests/cross-platform-tools.test.mjs': 'asserts on playwright as a lockfile package name; it starts no browser, measured 60ms',
   'tests/repo-gate-shards.test.mjs': "carries the browser patterns as this rule's own text, which is not an import",
   'tests/security-defensive-only.test.mjs': 'names Playwright in prose about the defensive-only rule; measured 81ms',
+  'tests/input-count.test.mjs': 'names playwright only inside the reason vocabulary it asserts on; it starts no browser',
   'tests/ship-gate-spacing.test.mjs': 'spawns ship-gate with --static-only, which marks every browser checker NOTRUN instead of launching one; the three runs take about 1s each, measured 25 Dec 2026',
 };// Every file appears in exactly one shard: the heavy ones alone, the rest round-robin over just enough shards to stay
 // under the cap. Deterministic for a given list, so the ledger's step ids stay stable between runs on the same tree.
@@ -289,6 +290,46 @@ export const STEP_CEILING_MS = 30 * 60000;
  * @param {string[]} files
  * @returns {{ ms: number, measured: { file: string, ms: number | null }[], unmeasured: string[], ceiling: boolean }}
  */
+// R-25, the last structural piece: the table above is written by hand and dated, so it describes the repo as it was the
+// last time someone measured. The gate already times every step it runs, so `--record-costs` writes those times back into
+// this table and the next budget starts from what the tests actually cost. The rewrite is a pure function over the
+// module's own text: it changes the number on an entry that already exists, never invents one - a file with no entry is
+// reported for a human to add with its reason - and it throws if the table cannot be found, because a silent no-op would
+// report success while changing nothing.
+/**
+ * @param {string} text the module's source
+ * @param {Record<string, number>} costs file -> measured ms
+ * @returns {{ text: string, updated: string[], added: string[], ignored: string[] }}
+ */
+export function updateMeasuredTable(text, costs) {
+  const start = text.indexOf('export const SHARD_MEASURED_MS = {');
+  if (start < 0) throw new Error('SHARD_MEASURED_MS not found: the table was renamed, so this rewrite would change nothing');
+  const end = text.indexOf('\n};', start);
+  if (end < 0) throw new Error('SHARD_MEASURED_MS has no closing brace: refusing to rewrite a table it cannot read');
+  const block = text.slice(start, end);
+  const updated = [];
+  // The comma is optional because the last entry in the table has none: matching only `,` there made an entry that exists
+  // look absent, and the run then told a human to add a line that was already there.
+  const next = block.replace(/^(  '([^']+)': )(\d+)(,?)$/gm, (all, prefix, file, ms, comma) => {
+    if (!Object.hasOwn(costs, file)) return all;
+    const value = Math.round(costs[file]);
+    if (!Number.isFinite(value) || value <= 0 || value === Number(ms)) return all;
+    updated.push(`${file} ${ms} -> ${value}`);
+    return `${prefix}${value}${comma}`;
+  });
+  const current = new Map([...block.matchAll(/^  '([^']+)': (\d+),?$/gm)].map((m) => [m[1], Number(m[2])]));
+  const added = [];
+  const ignored = [];
+  for (const [file, ms] of Object.entries(costs)) {
+    if (!current.has(file)) { added.push(file); continue; }
+    const value = Math.round(ms);
+    // A cost it was given and did not write is a miss, not a quiet no-op: the caller asked for this number to be recorded
+    // and it was not, so it is reported and the gate refuses the run rather than printing "changed nothing".
+    if (!Number.isFinite(value) || value <= 0) ignored.push(`${file} (${ms})`);
+  }
+  return { text: text.slice(0, start) + next + text.slice(end), updated, added, ignored };
+}
+
 export function stepBudgetMs(files) {
   const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
   const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);

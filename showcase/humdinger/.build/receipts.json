@@ -1,16 +1,16 @@
 {
  "premium-tiers-normal-advanced-premium": {
-  "sha256": "fe4e69ed62a35e83c5b4e3b27c7277fb12a663dcca94a3c05ef06ed6ed445312",
+  "sha256": "67a75cf0ca1b0d1f5cbee1f2de562026f95ed8173854c0d314997466ea18937f",
   "files": [
    "skills/premium-tiers-normal-advanced-premium/SKILL.md",
    "skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs"
   ],
   "bytes": 25023,
-  "at": "2026-12-25T05:21:50.436Z",
+  "at": "2026-12-28T01:42:10.028Z",
   "acked": true
  },
  "taste-skill": {
-  "sha256": "016932798ec1b7dcbc60ddc16cc7cb9bbc3f36ab2409cfecdfde61dbe4653ed3",
+  "sha256": "39f68ab9c743bcb6e4fae75a4fd1bb7c935813cde57e59610a2136d1becb99c6",
   "files": [
    "skills/taste-skill/SKILL.md",
    "skills/taste-skill/references/backgrounds.md",
@@ -50,7 +50,7 @@
    "skills/taste-skill/scripts/start.mjs"
   ],
   "bytes": 32080,
-  "at": "2026-12-27T22:54:27.062Z",
+  "at": "2026-12-28T01:42:10.036Z",
   "acked": true
  },
  "accessibility-and-reduced-motion": {
@@ -65,14 +65,14 @@
   "acked": true
  },
  "seo-and-meta": {
-  "sha256": "a18a8cac6af6ebd7ae35f47471d91f188ca15d04ed6b89e27492b0c063040c42",
+  "sha256": "6a8260a092723c4c1d4d14c12d06cab48ac73c94a074ef4464f8deba6996829b",
   "files": [
    "skills/seo-and-meta/SKILL.md",
    "skills/seo-and-meta/scripts/seo-check.mjs",
    "skills/seo-and-meta/scripts/sitemap.mjs"
   ],
   "bytes": 30805,
-  "at": "2026-12-25T05:21:50.510Z",
+  "at": "2026-12-28T01:42:10.040Z",
   "acked": true
  },
  "web-security": {

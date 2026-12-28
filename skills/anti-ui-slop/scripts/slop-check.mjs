@@ -5,6 +5,7 @@
    It reads declared CSS and markup only (hex and rgb colours, plain px/rem/em/ch values). Computed or script-set styles are invisible to it, and the
    copy rules (filler phrases, lorem) and accessibility rules (zoom, focus rings) stay in taste-skill copy-lint and a11y-check to avoid two sources of truth. */
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../../tools/input-count.mjs';
 import { RULES, ALLOW_COMMENT } from './slop-rules.mjs';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json');
 if (args.includes('--rules')) { if (JSON_OUT) console.log(JSON.stringify(RULES.map((r) => ({ id: r.id, sev: r.sev, ...(r.failAt ? { failAt: r.failAt } : {}), threshold: r.threshold })), null, 1)); else for (const r of RULES) console.log(`${r.sev.padEnd(4)} ${r.id.padEnd(22)} ${r.threshold}`); process.exit(0); }
@@ -109,5 +110,5 @@ for (const g of groups) {
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails, notices }, null, 1));
-else { for (const n of notices) console.log(n); for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); console.log(`slop-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files, ${RULES.length} rules)`); }
+else { for (const n of notices) console.log(n); for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); reportInputs({ what: 'file', n: files.length, why: 'no html', log: JSON_OUT ? console.error : console.log }); console.log(`slop-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${res.length - fails} warn, ${files.length} files, ${RULES.length} rules)`); }
 process.exit(fails ? 1 : 0);

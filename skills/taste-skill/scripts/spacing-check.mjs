@@ -39,6 +39,7 @@
    outright - on tidepool the naming already matched `.band`, `.hero` and `.foot` and every one of their paddings was clamp().
    A page with no HTML has no bands to read, so the judgement is reported as not made rather than passed. */
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../../tools/input-count.mjs';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json'), dir = args.find((a) => !a.startsWith('-'));
 if (!dir || !fs.existsSync(dir)) { console.error('usage: node spacing-check.mjs <folder> [--json]'); process.exit(2); }
 const SKIP = new Set(['node_modules', '.git', 'vendor', '.build']);
@@ -171,6 +172,7 @@ if (!bands.size) {
 }
 if (JSON_OUT) { console.log(JSON.stringify(res, null, 2)); }
 else {
+  reportInputs({ what: 'file', n: sheets.length, why: 'no html', log: JSON_OUT ? console.error : console.log });
   console.log(`spacing-check: ${res.fail.length ? 'FAIL' : res.warn.length ? 'WARN' : 'PASS'} (${res.declarations} declarations, ${res.distinct} distinct values, ${declared ? `declared scale ${declared}px` : `derived base ${base}px, none declared`})`);
   for (const l of res.allow) console.log(`  ALLOWED ${l.px}px: ${l.reason}`);
   for (const l of res.warn) console.log(`  WARN ${l}`);

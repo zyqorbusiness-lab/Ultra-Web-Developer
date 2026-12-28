@@ -8,6 +8,7 @@
    WARN for the run, the way slop-check does. The reason is required: a bare allow is ignored. A FAIL can never be waived - a FAIL means
    the code offers no protection at all, not protection we chose not to take. */
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../../tools/input-count.mjs';
 const args = process.argv.slice(2), JSON_OUT = args.includes('--json'), dir = args.find((a) => !a.startsWith('--'));
 if (!dir || !fs.existsSync(dir)) { console.error('usage: node harden-check.mjs <folder> [--json]'); process.exit(2); }
 const SKIP = new Set(['node_modules', '.git', 'vendor']);
@@ -101,5 +102,7 @@ if (hideRules.length) {
 }
 const fails = res.filter((r) => r.sev === 'FAIL').length;
 if (JSON_OUT) console.log(JSON.stringify({ files: files.length, results: res, fails }, null, 1));
-else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); const warns = res.filter((r) => r.sev === 'WARN').length, notes = res.filter((r) => r.sev === 'NOTE').length; console.log(`harden-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${warns} warn, ${notes} allowed, ${files.length} files)`); }
+else { for (const r of res) console.log(`${r.sev} ${r.rule}: ${r.detail}`); const warns = res.filter((r) => r.sev === 'WARN').length, notes = res.filter((r) => r.sev === 'NOTE').length; // This checker already refuses a folder with nothing in it as a FAIL (exit 1, "FAIL no-input"), so the zero keeps that code
+  // rather than the generic usage code: the line says what it read and the exit stays the one its own test holds.
+  reportInputs({ what: 'file', n: files.length, why: 'no html', exit: () => process.exit(1), log: JSON_OUT ? console.error : console.log }); console.log(`harden-check: ${fails ? 'FAIL' : 'PASS'} (${fails} fail, ${warns} warn, ${notes} allowed, ${files.length} files)`); }
 process.exit(fails ? 1 : 0);

@@ -27,7 +27,7 @@ import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
-import { planShards, SPLIT_SHARDS, stepBudgetMs } from './shard-plan.mjs';
+import { planShards, SPLIT_SHARDS, stepBudgetMs, SHARD_MEASURED_MS, updateMeasuredTable } from './shard-plan.mjs';
 import { checkBranchBase } from './branch-base.mjs';
 import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
@@ -279,6 +279,8 @@ if (only && !chosen.length) { say(`repo-gate: no step called '${only}'; steps ar
 const t0 = Date.now();
 const ranIds = [];
 if (process.argv.includes('--print-tree')) { console.log(treeKey); process.exit(0); }
+/** @type {Record<string, number>} */
+const runCosts = {};   // file -> ms measured by this invocation, for --record-costs
 say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' : ''}`);
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
@@ -287,7 +289,11 @@ for (const [i, step] of chosen.entries()) {
   say(`${at}: start`); ranIds.push(step.id);
   const s = Date.now();
   const r = step.run() || { status: 0 };
-  const took = ((Date.now() - s) / 1000).toFixed(1);
+  const ms = Date.now() - s;
+  const took = (ms / 1000).toFixed(1);
+  // A step that carries exactly one file measured that file; a multi-file shard's total is not a per-file cost, so it is
+  // not recorded. These are what `--record-costs` writes back into the plan's table (R-25).
+  if (step.files?.length === 1) runCosts[step.files[0]] = ms;
   if (r.status !== 0) { say(`${at}: FAIL after ${took}s`); say('repo-gate: FAIL. Do not push.'); process.exit(1); }
   if (!only) record(step.id);
   say(`${at}: PASS ${took}s`);
@@ -295,5 +301,20 @@ for (const [i, step] of chosen.entries()) {
 // The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
 // Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
 // what it covered.
+// The table the step budgets are built from is hand-written, so it drifts as tests grow. Every run says which files it
+// measured well away from their recorded cost, and `--record-costs` writes those back into tools/shard-plan.mjs, so the
+// number beside a file comes from a run rather than from whoever last remembered to update it (R-25).
+const drift = Object.entries(runCosts)
+  .filter(([file, ms]) => Object.hasOwn(SHARD_MEASURED_MS, file) && Math.abs(ms - SHARD_MEASURED_MS[file]) / SHARD_MEASURED_MS[file] > 0.5)
+  .map(([file, ms]) => `${file} ${(SHARD_MEASURED_MS[file] / 1000).toFixed(0)}s recorded, ${(ms / 1000).toFixed(0)}s measured`);
+if (drift.length) say(`repo-gate: cost drift over 50% on ${drift.length} file(s): ${drift.join('; ')} - rerun with --record-costs to write these into tools/shard-plan.mjs`);
+if (flag('--record-costs')) {
+  const planPath = new URL('./shard-plan.mjs', import.meta.url);
+  const { text, updated, added, ignored } = updateMeasuredTable(readFileSync(planPath, 'utf8'), runCosts);
+  if (ignored.length) { say(`repo-gate: --record-costs was given a cost it cannot write: ${ignored.join('; ')} - a measurement it was handed and did not record is a miss, so this run does not report success`); process.exit(2); }
+  if (updated.length) { writeFileSync(planPath, text); say(`repo-gate: recorded ${updated.length} cost(s) into tools/shard-plan.mjs: ${updated.join('; ')}`); }
+  else say('repo-gate: --record-costs changed nothing; no single-file step differed from its recorded cost');
+  if (added.length) say(`repo-gate: no table entry for ${added.join('; ')} - add it with its reason by hand, because a number without a reason is what this entry is about`);
+}
 if (notRunSkips.length) say(`repo-gate: NOT RUN by --skip (${skipReason}): ${notRunSkips.join(', ')} - these steps were not run on this tree and the PASS below is not a full pass`);
 say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s)${notRunSkips.length ? ` (${notRunSkips.length} step(s) NOT RUN: ${notRunSkips.join(', ')})` : ''} - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -242,4 +242,62 @@ test('a step of many measured files adds up, and the ceiling stops a runaway hol
   const sum = many.reduce((t, f) => t + SHARD_MEASURED_MS[f], 0);
   assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS), 'the budget is the measured sum with headroom, capped');
   assert.equal(b.ceiling, Math.round(sum * STEP_HEADROOM) > STEP_CEILING_MS, 'and it says when the ceiling is what limited it');
+});
+
+// R-25's last structural piece: the cost table is written by hand, so the gate now writes what it measures back into it.
+// These hold the two ways that rewrite could lie - by silently changing nothing, or by inventing an entry that has no
+// reason beside it.
+const TABLE = `export const SHARD_MEASURED_MS = {
+  'tests/a.test.mjs': 1000,
+  // measured 27 Dec 2026: a comment that must survive the rewrite
+  'tests/b.test.mjs': 2000,
+};`;
+
+test('a recorded cost replaces the number on an entry that already exists, and leaves the rest of the file alone', () => {
+  const { text, updated, added } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': 4321 });
+  assert.deepEqual(updated, ['tests/a.test.mjs 1000 -> 4321']);
+  assert.deepEqual(added, []);
+  assert.match(text, /'tests\/a\.test\.mjs': 4321,/);
+  assert.match(text, /'tests\/b\.test\.mjs': 2000,/, 'a file the run did not measure keeps its recorded cost');
+  assert.match(text, /\/\/ measured 27 Dec 2026: a comment that must survive the rewrite/);
+});
+
+test('a file with no table entry is reported rather than invented, because a number without a reason is what R-25 is about', () => {
+  const { text, updated, added } = updateMeasuredTable(TABLE, { 'tests/new.test.mjs': 5000 });
+  assert.deepEqual(updated, []);
+  assert.deepEqual(added, ['tests/new.test.mjs']);
+  assert.doesNotMatch(text, /tests\/new\.test\.mjs/, 'the rewrite does not add a line nobody wrote a reason for');
+});
+
+test('a table it cannot find is an error, not a silent no-op that reports success', () => {
+  assert.throws(() => updateMeasuredTable('export const SOMETHING_ELSE = {};', { 'tests/a.test.mjs': 1 }), /SHARD_MEASURED_MS not found/);
+  assert.throws(() => updateMeasuredTable('export const SHARD_MEASURED_MS = {', { 'tests/a.test.mjs': 1 }), /no closing brace/);
+});
+
+test('a nonsense measurement is not written, and is reported as a miss rather than a quiet no-op', () => {
+  const { text, updated, ignored } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': Number.NaN, 'tests/b.test.mjs': 0 });
+  assert.deepEqual(updated, []);
+  assert.equal(text, TABLE);
+  assert.deepEqual(ignored, ['tests/a.test.mjs (NaN)', 'tests/b.test.mjs (0)'], 'a cost it was given and did not write is a miss');
+});
+
+test('the last entry in the table has no trailing comma, and it is still an entry rather than a missing line', () => {
+  const NO_COMMA = `export const SHARD_MEASURED_MS = {
+  'tests/a.test.mjs': 1000,
+  'tests/last.test.mjs': 2000
+};`;
+  const writable = updateMeasuredTable(NO_COMMA, { 'tests/last.test.mjs': 3000 });
+  assert.deepEqual(writable.updated, ['tests/last.test.mjs 2000 -> 3000']);
+  assert.deepEqual(writable.added, [], 'it is in the table, so it is not a line to add');
+  assert.match(writable.text, /'tests\/last\.test\.mjs': 3000\n};/, 'the missing comma stays missing');
+  const unwritable = updateMeasuredTable(NO_COMMA, { 'tests/last.test.mjs': Number.NaN });
+  assert.deepEqual(unwritable.ignored, ['tests/last.test.mjs (NaN)'], 'named in the table but not writable is a miss, not an addition');
+  assert.deepEqual(unwritable.added, []);
+});
+
+test('a cost for an entry that is written is not reported as a miss, and one for an entry with no line is added, not ignored', () => {
+  const { updated, ignored, added } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': 5000, 'tests/new.test.mjs': 7000 });
+  assert.deepEqual(updated, ['tests/a.test.mjs 1000 -> 5000']);
+  assert.deepEqual(ignored, []);
+  assert.deepEqual(added, ['tests/new.test.mjs']);
 });
