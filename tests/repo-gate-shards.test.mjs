@@ -281,6 +281,20 @@ test('a nonsense measurement is not written, and is reported as a miss rather th
   assert.deepEqual(ignored, ['tests/a.test.mjs (NaN)', 'tests/b.test.mjs (0)'], 'a cost it was given and did not write is a miss');
 });
 
+test('the last entry in the table has no trailing comma, and it is still an entry rather than a missing line', () => {
+  const NO_COMMA = `export const SHARD_MEASURED_MS = {
+  'tests/a.test.mjs': 1000,
+  'tests/last.test.mjs': 2000
+};`;
+  const writable = updateMeasuredTable(NO_COMMA, { 'tests/last.test.mjs': 3000 });
+  assert.deepEqual(writable.updated, ['tests/last.test.mjs 2000 -> 3000']);
+  assert.deepEqual(writable.added, [], 'it is in the table, so it is not a line to add');
+  assert.match(writable.text, /'tests\/last\.test\.mjs': 3000\n};/, 'the missing comma stays missing');
+  const unwritable = updateMeasuredTable(NO_COMMA, { 'tests/last.test.mjs': Number.NaN });
+  assert.deepEqual(unwritable.ignored, ['tests/last.test.mjs (NaN)'], 'named in the table but not writable is a miss, not an addition');
+  assert.deepEqual(unwritable.added, []);
+});
+
 test('a cost for an entry that is written is not reported as a miss, and one for an entry with no line is added, not ignored', () => {
   const { updated, ignored, added } = updateMeasuredTable(TABLE, { 'tests/a.test.mjs': 5000, 'tests/new.test.mjs': 7000 });
   assert.deepEqual(updated, ['tests/a.test.mjs 1000 -> 5000']);

@@ -308,14 +308,16 @@ export function updateMeasuredTable(text, costs) {
   if (end < 0) throw new Error('SHARD_MEASURED_MS has no closing brace: refusing to rewrite a table it cannot read');
   const block = text.slice(start, end);
   const updated = [];
-  const next = block.replace(/^(  '([^']+)': )(\d+)(,)$/gm, (all, prefix, file, ms, comma) => {
+  // The comma is optional because the last entry in the table has none: matching only `,` there made an entry that exists
+  // look absent, and the run then told a human to add a line that was already there.
+  const next = block.replace(/^(  '([^']+)': )(\d+)(,?)$/gm, (all, prefix, file, ms, comma) => {
     if (!Object.hasOwn(costs, file)) return all;
     const value = Math.round(costs[file]);
     if (!Number.isFinite(value) || value <= 0 || value === Number(ms)) return all;
     updated.push(`${file} ${ms} -> ${value}`);
     return `${prefix}${value}${comma}`;
   });
-  const current = new Map([...block.matchAll(/^  '([^']+)': (\d+),$/gm)].map((m) => [m[1], Number(m[2])]));
+  const current = new Map([...block.matchAll(/^  '([^']+)': (\d+),?$/gm)].map((m) => [m[1], Number(m[2])]));
   const added = [];
   const ignored = [];
   for (const [file, ms] of Object.entries(costs)) {
