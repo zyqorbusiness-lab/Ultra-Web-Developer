@@ -70,7 +70,10 @@ run('seo-check', 'skills/seo-and-meta/scripts/seo-check.mjs', [dir, '--quiet']);
 run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
 // R-04: the reference classification is a rule with no artifact until now. It WARNs by name when a build has none, so
 // the two showcases that shipped before the rule existed are not reddened, and FAILs on a row a reader can fix.
-run('reference-classification', 'tools/reference-classification.mjs', [dir]);
+// R-04 grandfathers the showcases that shipped before the rule existed: naming them here is the only way a zero rows
+// count is allowed to pass, so a new site cannot inherit the exception by having no file.
+const NO_CLASSIFICATION_BY_DESIGN = new Set(['humdinger', 'tidepool']);
+run('reference-classification', 'tools/reference-classification.mjs', [dir, ...(NO_CLASSIFICATION_BY_DESIGN.has(path.basename(dir)) ? ['--no-classification-expected'] : [])]);
 
 run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
 // slop-check: three rules are FAIL by severity (all-caps-body, blinking, autoplay-media), two more fail at their own

@@ -29,6 +29,9 @@ export function goodSite() {
   writeFileSync(join(d, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://example.com/sitemap.xml\n');
   writeFileSync(join(d, 'sitemap.xml'), '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.com/</loc></url></urlset>\n');
   writeFileSync(join(d, 'og.png'), png(1200, 630));
+  // A new site is expected to carry its reference classification (R-04). Without it, reference-classification now reports
+  // `no files` and the gate fails the step, which is the point of A865: only the two grandfathered showcases pass a zero.
+  writeFileSync(join(d, 'REFERENCE-CLASSIFICATION.md'), '| Element | Reference | Why it is that way |\n| --- | --- | --- |\n| Hero | Harbour Bakery | the client\'s own page, cited for the headline and the first image |\n');
   return d;
 }
 // read the route, then say back every ACK code printed at the end of each skill
