@@ -72,8 +72,9 @@ run('copy-lint', 'skills/taste-skill/scripts/copy-lint.mjs', [dir]);
 // the two showcases that shipped before the rule existed are not reddened, and FAILs on a row a reader can fix.
 // R-04 grandfathers the showcases that shipped before the rule existed: naming them here is the only way a zero rows
 // count is allowed to pass, so a new site cannot inherit the exception by having no file.
-const NO_CLASSIFICATION_BY_DESIGN = new Set(['humdinger', 'tidepool']);
-run('reference-classification', 'tools/reference-classification.mjs', [dir, ...(NO_CLASSIFICATION_BY_DESIGN.has(path.basename(dir)) ? ['--no-classification-expected'] : [])]);
+// A path, not a basename: a folder merely named humdinger or tidepool must not inherit the exception (A867).
+const NO_CLASSIFICATION_BY_DESIGN = new Set([path.join(ROOT, 'showcase', 'humdinger'), path.join(ROOT, 'showcase', 'tidepool')]);
+run('reference-classification', 'tools/reference-classification.mjs', [dir, ...(NO_CLASSIFICATION_BY_DESIGN.has(path.resolve(dir)) ? ['--no-classification-expected'] : [])]);
 
 run('tier-check', 'skills/premium-tiers-normal-advanced-premium/scripts/tier-check.mjs', [dir, '--tier', tier]);
 // slop-check: three rules are FAIL by severity (all-caps-body, blinking, autoplay-media), two more fail at their own

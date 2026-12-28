@@ -222,6 +222,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/quick-start.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/read-receipt-ack.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/read-receipts.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/reference-classification.test.mjs': 'spawns the checker to drive an empty, a prose-only and a missing classification file; it starts no browser',
   'tests/repo-gate-ledger.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/repo-gate-shards.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/repo-gate-tree-clean.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
