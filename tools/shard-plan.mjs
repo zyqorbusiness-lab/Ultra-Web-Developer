@@ -289,6 +289,36 @@ export const STEP_CEILING_MS = 30 * 60000;
  * @param {string[]} files
  * @returns {{ ms: number, measured: { file: string, ms: number | null }[], unmeasured: string[], ceiling: boolean }}
  */
+// R-25, the last structural piece: the table above is written by hand and dated, so it describes the repo as it was the
+// last time someone measured. The gate already times every step it runs, so `--record-costs` writes those times back into
+// this table and the next budget starts from what the tests actually cost. The rewrite is a pure function over the
+// module's own text: it changes the number on an entry that already exists, never invents one - a file with no entry is
+// reported for a human to add with its reason - and it throws if the table cannot be found, because a silent no-op would
+// report success while changing nothing.
+/**
+ * @param {string} text the module's source
+ * @param {Record<string, number>} costs file -> measured ms
+ * @returns {{ text: string, updated: string[], added: string[] }}
+ */
+export function updateMeasuredTable(text, costs) {
+  const start = text.indexOf('export const SHARD_MEASURED_MS = {');
+  if (start < 0) throw new Error('SHARD_MEASURED_MS not found: the table was renamed, so this rewrite would change nothing');
+  const end = text.indexOf('\n};', start);
+  if (end < 0) throw new Error('SHARD_MEASURED_MS has no closing brace: refusing to rewrite a table it cannot read');
+  const block = text.slice(start, end);
+  const updated = [];
+  const next = block.replace(/^(  '([^']+)': )(\d+)(,)$/gm, (all, prefix, file, ms, comma) => {
+    if (!Object.hasOwn(costs, file)) return all;
+    const value = Math.round(costs[file]);
+    if (!Number.isFinite(value) || value <= 0 || value === Number(ms)) return all;
+    updated.push(`${file} ${ms} -> ${value}`);
+    return `${prefix}${value}${comma}`;
+  });
+  const known = new Set([...block.matchAll(/^  '([^']+)': \d+,$/gm)].map((m) => m[1]));
+  const added = Object.keys(costs).filter((f) => !known.has(f));
+  return { text: text.slice(0, start) + next + text.slice(end), updated, added };
+}
+
 export function stepBudgetMs(files) {
   const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
   const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);
