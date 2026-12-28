@@ -138,14 +138,14 @@
   "acked": true
  },
  "accessibility-and-reduced-motion": {
-  "sha256": "aa42040b7d3066cc1525495012bb0defe3fd7df496c8dd5d1465a89ac2c87edd",
+  "sha256": "0c39d8454b42e233a5770f5661c4c43b35e94003e680b8099969f0f63e6653dd",
   "files": [
    "skills/accessibility-and-reduced-motion/SKILL.md",
    "skills/accessibility-and-reduced-motion/references/command.md",
    "skills/accessibility-and-reduced-motion/scripts/a11y-check.mjs"
   ],
   "bytes": 22868,
-  "at": "2026-12-25T05:21:51.105Z",
+  "at": "2026-12-28T02:54:03.242Z",
   "acked": true
  },
  "seo-and-meta": {

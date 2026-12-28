@@ -38,6 +38,9 @@ export function inputsLine({ what, n, why }) {
  * while saying why it was empty - the sentence is required and only one sentence is allowed to pass.
  * @returns {{ line: string, exits: boolean }}
  */
+/**
+ * @param {{ what: string, n: number, why?: string, log?: (line: string) => void, exit?: (code: number) => void }} args
+ */
 export function reportInputs({ what, n, why, log = console.log, exit = process.exit }) {
   const line = inputsLine({ what, n, why });
   log(line);

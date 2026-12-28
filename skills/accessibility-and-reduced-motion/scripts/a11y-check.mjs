@@ -22,6 +22,7 @@
 // Exit 1 when any FAIL is found. Automated checks catch part of WCAG only: do the keyboard and screen-reader passes too.
 // MIT, Zyqor Studio 2026.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
+import { reportInputs } from '../../../tools/input-count.mjs';
 import { fileURLToPath } from 'node:url';
 import { inside } from '../../qa-harness/lib/server.mjs';
 const args = process.argv.slice(2);
@@ -318,6 +319,8 @@ for (const r of report) {
   for (const w of r.warn.slice(0, 8)) console.log('  warn ' + w);
   for (const u of (r.unknownDetail || []).slice(0, 12)) console.log(`  unmeasured ${u.selector} "${u.text}" - ${u.why}`);
 }
+// Every run below is one page at one size in one motion mode; the count says how many were actually walked.
+reportInputs({ what: 'run', n: report.length, why: 'no html' });
 const unknown = report.reduce((n, r) => n + (r.unknown || 0), 0);
 console.log(fails ? `\nVERDICT: FAIL (${fails} runs with failures)${unknown ? `; ${unknown} text blocks still to check by eye` : ''}` : `\nVERDICT: PASS${unknown ? ` (${unknown} text blocks to check by eye: an unknown background is not a pass)` : ''}`);
 process.exit(fails ? 1 : 0);

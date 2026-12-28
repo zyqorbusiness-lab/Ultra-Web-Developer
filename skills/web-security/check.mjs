@@ -6,6 +6,7 @@
      node check.mjs <folder> --json      machine-readable report
    Exit code 1 when anything HIGH is found, so it can gate a deploy or a CI job. */
 import fs from 'node:fs'; import path from 'node:path';
+import { reportInputs } from '../../tools/input-count.mjs';
 
 const args = process.argv.slice(2); const JSON_OUT = args.includes('--json');
 const urlArg = args.includes('--url') ? args[args.indexOf('--url') + 1] : undefined; const dir = args.find((a) => !a.startsWith('--') && a !== urlArg);
@@ -36,8 +37,9 @@ function walk(d, out = []) {
   return out;
 }
 
+let scannedFiles = 0;
 function scanFolder(root) {
-  const files = walk(root); const rel = (p) => path.relative(root, p);
+  const files = walk(root); scannedFiles = files.length; const rel = (p) => path.relative(root, p);
   let headersFile = null;
   for (const f of files) {
     const base = path.basename(f);
@@ -115,6 +117,7 @@ else {
   if (!findings.length) console.log('No findings. (A clean scan is not a guarantee; read SKILL.md section 7.)');
   for (const f of findings) console.log(`\n[${f.sev}] ${f.rule}\n  where: ${f.where}\n  fix:   ${f.fix}`);
   const warnNames = [...new Set(findings.filter((f) => f.sev === 'WARN').map((f) => f.rule))];
+  reportInputs({ what: urlArg ? 'page' : 'file', n: urlArg ? 1 : scannedFiles, why: 'no files' });
   console.log(`\nHIGH ${counts.HIGH || 0}  MEDIUM ${counts.MEDIUM || 0}  LOW ${counts.LOW || 0}  WARN ${counts.WARN || 0}  -> ${counts.HIGH ? 'FAIL' : 'PASS'}` +
     (warnNames.length ? ` (${warnNames.length} warning${warnNames.length === 1 ? '' : 's'} named above, not checked: ${warnNames.join('; ')})` : ''));
 }

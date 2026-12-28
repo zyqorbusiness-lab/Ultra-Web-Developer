@@ -16,6 +16,7 @@
 // and a FAIL would red work that shipped before the rule existed. The same reasoning kept the rendered-eye sweep out of
 // the verdict (R-12) and the security headers at WARN (R-07).
 import { readFileSync, existsSync, statSync } from 'node:fs';
+import { reportInputs } from './input-count.mjs';
 import { join, relative, dirname as dirOf, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainModule } from './cross-platform.mjs';
@@ -130,6 +131,14 @@ if (isMainModule(import.meta.url)) {
   for (const f of out.fails) console.log(`[FAIL] ${f}`);
   // The gate keeps only the last line of a passing checker, so the warning and the path it looked for have to be in
   // that line: "PASS ... warning named above" printed nothing above it once ship-gate had taken its slice (R-04).
+  // The reason has to be true of this zero, not merely available: no classification file is nothing to read (`no files`,
+  // which exits 2 and makes the gate say so), while a file that exists and has no rows already fails on its own line below.
+  // The reason has to be true of this zero rather than merely available. A site with no classification file is `no files`
+  // and exits 2, so the gate says it read nothing; only a caller that states the expectation for a named site - R-04's
+  // grandfathering of the two showcases that shipped before the rule existed - may pass a zero, and it has to say so on
+  // the command line with --no-classification-expected.
+  const expectedNone = process.argv.includes('--no-classification-expected');
+  reportInputs({ what: 'row', n: out.rows.length, why: out.file && existsSync(out.file) ? 'none by design' : expectedNone ? 'none by design' : 'no files' });
   if (out.fails.length) console.log(`reference-classification: FAIL ${out.fails.length}`);
   else if (out.warns.length) console.log(`reference-classification: WARN: ${out.warns.join('; ')}`);
   else console.log(`reference-classification: PASS ${out.rows.length} row(s), ${out.references.length} reference(s)`);
