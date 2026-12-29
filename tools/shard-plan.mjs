@@ -52,6 +52,8 @@ export const SHARD_MEASURED_MS = {
   'tests/slop-check.test.mjs': 14900,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
+  // measured 29 Dec 2026 at 1280x800: one Chrome launch, a 3 s boot settle and a 4 s observation window, 12.8 s
+  'tests/r36-dom-shape.test.mjs': 13000,
   'tests/regression.test.mjs': 7000,
   'tests/parity-resource-errors.test.mjs': 6600,
   'tests/qa-skill-example.test.mjs': 6100,
@@ -114,6 +116,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/parity-resource-errors.test.mjs',
   'tests/qa-skill-example.test.mjs',
   'tests/qa-walk.test.mjs',
+  'tests/r36-dom-shape.test.mjs',
   'tests/regression.test.mjs',
   'tests/ship-gate-budget.test.mjs',
   'tests/ship-gate-content.test.mjs',
