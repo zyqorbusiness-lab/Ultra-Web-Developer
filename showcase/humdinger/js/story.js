@@ -180,7 +180,7 @@ function drawLeaders(w) {
 }
 
 /* ---------- pointer: pads, knob drag, hero tilt / spin, cursor ring ---------- */
-const curEl = $('#cur'); const ptr = { x: vw / 2, y: vh / 2, nx: 0, ny: 0, in: false }; let drag = null, spin = 0, spinV = 0, hoverHit = null, needHit = false;
+const curEl = $('#cur'); const ringSpan = curEl.querySelector('span'); const ptr = { x: vw / 2, y: vh / 2, nx: 0, ny: 0, in: false }; let drag = null, spin = 0, spinV = 0, hoverHit = null, needHit = false;
 addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.nx = e.clientX / vw - 0.5; ptr.ny = e.clientY / vh - 0.5; if (e.pointerType === 'mouse' && (e.clientX || e.clientY)) ptr.in = true; needHit = e.pointerType === 'mouse';
   if (drag) { if (drag.knob !== undefined) { const dy = drag.y - e.clientY; drag.y = e.clientY; if (drag.knob === 0) setBpm(seq.bpm + dy * 0.35); else { dev.tone = clamp((dev.tone ?? 0.5) + dy * 0.004); dev.setKnob(1, (dev.tone - 0.5) * 4.6); } }
     else if (drag.spin) { const dx = e.clientX - drag.x; drag.x = e.clientX; spin += dx * 0.012; spinV = dx * 0.012; } } }, { passive: true });
@@ -237,7 +237,10 @@ function frame(now) {
   // phone/desktop cursor ring over pads
   if (needHit && !drag) { needHit = false; hoverHit = stage.hit(ptr.x, ptr.y); }
   if (!PHONE) { curEl.classList.toggle('on', ptr.in); curEl.classList.toggle('tap', !!(hoverHit && (hoverHit.pad !== undefined || hoverHit.knob !== undefined)));
-    curEl.querySelector('span').textContent = hoverHit && hoverHit.knob !== undefined ? 'DRAG' : 'TAP';
+    // The label is written only when it changes: assigning the same string replaced the text node every frame, which is a
+    // child-list mutation per frame for a value that was already on screen (R-36 item 8, measured by the runner).
+    const ringLabel = hoverHit && hoverHit.knob !== undefined ? 'DRAG' : 'TAP';
+    if (curEl.__label !== ringLabel) { curEl.__label = ringLabel; ringSpan.textContent = ringLabel; }
     curEl.style.transform = `translate3d(${ptr.x}px,${ptr.y}px,0)`; doc.style.cursor = ''; }
   stage.render(dt);
   drawLeaders(w);
