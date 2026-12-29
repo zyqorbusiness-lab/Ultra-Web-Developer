@@ -49,6 +49,8 @@ export const SHARD_MEASURED_MS = {
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
+  // measured 29 Dec 2026 at 1280x800 on the real showcase: one Chrome launch, three 2.5 s samples, 12.8 s for the file
+  'tests/r36-hidden-guard.test.mjs': 13000,
   'tests/slop-check.test.mjs': 14900,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
@@ -114,6 +116,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/parity-resource-errors.test.mjs',
   'tests/qa-skill-example.test.mjs',
   'tests/qa-walk.test.mjs',
+  'tests/r36-hidden-guard.test.mjs',
   'tests/regression.test.mjs',
   'tests/ship-gate-budget.test.mjs',
   'tests/ship-gate-content.test.mjs',
