@@ -80,6 +80,11 @@ const negative = () => {
   mkdirSync(join(root, 'tools'), { recursive: true });
   cpSync(join(ROOT, 'tools', 'cdp-recover.mjs'), join(root, 'tools', 'cdp-recover.mjs'));
   const p = join(root, 'skills', 'taste-skill', 'scripts', 'consistency.mjs');
+  // the checker imports its sibling modules (reads-agree.mjs, R-384), so the mirror carries every .mjs beside it:
+  // a mirror that copied only consistency.mjs broke on the import rather than on the control.
+  for (const f of readdirSync(join(ROOT, 'skills', 'taste-skill', 'scripts'))) {
+    if (f.endsWith('.mjs') && f !== 'consistency.mjs') cpSync(join(ROOT, 'skills', 'taste-skill', 'scripts', f), join(root, 'skills', 'taste-skill', 'scripts', f));
+  }
   writeFileSync(p, src.replace(line, '        break; // negative control (A833): read the screen before the settle'));
   return { path: p, dir: d };
 };

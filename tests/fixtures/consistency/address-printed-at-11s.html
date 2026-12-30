@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Harbour Kettles: electric kettles for small offices</title>
+<meta name="page-type" content="product">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1b2340; background: #fff; }
+  header, main, footer { max-width: 62rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 .75rem; }
+  .grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .card { border: 1px solid #d7dbe6; border-radius: 1rem; padding: 1.25rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Harbour Kettles</h1>
+  <p>Electric kettles for small offices, built to be filled once and poured all morning.</p>
+</header>
+<main>
+  <section class="grid">
+    <article class="card"><h2>Harbour One</h2><p>1.0 litre, brushed steel, 1,200 W.</p><p>From &euro;79.</p></article>
+    <article class="card"><h2>Harbour Two</h2><p>1.7 litre, matte black, 1,800 W.</p><p>From &euro;119.</p></article>
+  </section>
+  <section>
+    <h2>Where we are</h2>
+    <p id="visit">Come by the workshop to try one before you order.</p>
+  </section>
+</main>
+<footer>
+  <p>Harbour Kettles, a concept brand.</p>
+</footer>
+<script>
+  // The address block arrives late, the way a real page's contact details arrive with a deferred script or a fetch.
+  // mutates every 200 ms until 12 s, and prints the address at 11 s: the first read of a width lands before the print,
+  // the second read waits for this page to stop changing and therefore lands after it
+  let n = 0;
+  const iv = setInterval(() => {
+    n++;
+    document.getElementById('visit').setAttribute('data-n', String(n));
+    if (n === 55) document.getElementById('visit').insertAdjacentHTML('beforeend', '<p>Weserstra\u00dfe 58, 12045 Berlin</p>');
+    if (n === 60) clearInterval(iv);
+  }, 200);
+</script>
+</body>
+</html>

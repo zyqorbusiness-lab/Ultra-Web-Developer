@@ -23,6 +23,22 @@
 // makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
 // came to outgrow its window in the first place.
 export const SHARD_MEASURED_MS = {
+  // Re-measured 30 Dec 2026 on the lane's sandbox (A872): the small entries were recorded on a faster machine, and a
+  // budget of measured x 1.5 turns a two-second stale number into a three-second kill. Each figure below is that day's
+  // run of the file with 0 failures, rounded up to the next 100 ms: neel-callout 2.22 s, marquee-keyboard 3.17 s,
+  // component-destroy 3.24 s, component-mobile-tap 4.41 s, component-previews 3.53 s, a11y-transparent-fill 4.49 s,
+  // a11y-unmeasured-list 4.51 s, gravitas-thinking and vendored-skills 0.09 s each.
+  //
+  // These numbers are a property of the slowest lane, not of the tests, and that is the price of a gate that runs at
+  // all. Measured on 30 Dec 2026: `consistency-cover-probes` takes 3.1 s on the court's lane against the 3800 ms here,
+  // so a regression of up to about 1.8x passes there and is caught only on the slow machine. A faster lane pulls the
+  // table back down with `node tools/repo-gate.mjs --record-costs`, which writes each step's real time over its entry;
+  // until someone does, the drift warning is the only sensitivity left, and it is a warning rather than a kill.
+  // The alternative - a per-lane multiplier - was rejected because the multiplier is a number nobody measures, and a
+  // guessed multiplier set too high restores exactly the insensitivity it was meant to remove. The change worth making
+  // instead is to kill on silence rather than on wall time (a hang stops printing, a slow machine does not), which
+  // needs the gate to read the step's output while it runs; it is recorded as the next step in the register rather
+  // than pretended here.
   'tests/ship-gate-budget.test.mjs': 43000,
   'tests/ship-gate-content.test.mjs': 43000,
   'tests/component-contrast-corpus.test.mjs': 67000,
@@ -52,20 +68,24 @@ export const SHARD_MEASURED_MS = {
   'tests/slop-check.test.mjs': 14900,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
+  // measured 30 Dec 2026: one checker run on the committed fixture, 23.5 s for the file
+  'tests/consistency-address-second-read.test.mjs': 24000,
   'tests/regression.test.mjs': 7000,
   'tests/parity-resource-errors.test.mjs': 6600,
   'tests/qa-skill-example.test.mjs': 6100,
   'tests/ship-gate.test.mjs': 5900,
-  'tests/a11y-transparent-fill.test.mjs': 4000,
-  'tests/a11y-unmeasured-list.test.mjs': 4000,
-  'tests/component-previews.test.mjs': 3300,
-  'tests/component-mobile-tap.test.mjs': 3100,
-  'tests/component-destroy-runtime.test.mjs': 2400,
-  'tests/consistency-cover-probes.test.mjs': 2300,
-  'tests/marquee-keyboard.test.mjs': 2200,
-  'tests/neel-callout-clearance.test.mjs': 1600,
-  'tests/gravitas-thinking.test.mjs': 100,
-  'tests/vendored-skills.test.mjs': 100,
+  'tests/a11y-transparent-fill.test.mjs': 4700,
+  'tests/a11y-unmeasured-list.test.mjs': 4700,
+  'tests/component-previews.test.mjs': 3700,
+  'tests/component-mobile-tap.test.mjs': 4600,
+  'tests/component-destroy-runtime.test.mjs': 3400,
+  // re-measured 30 Dec 2026 on the lane's sandbox: three runs of the file took 3.53, 3.56 and 3.61 s, and the 2.3 s
+  // entry gave a 3.45 s budget that killed the step mid-run on every gate, so no branch could pass it here (A871)
+  'tests/consistency-cover-probes.test.mjs': 3800,
+  'tests/marquee-keyboard.test.mjs': 3400,
+  'tests/neel-callout-clearance.test.mjs': 2400,
+  'tests/gravitas-thinking.test.mjs': 300,
+  'tests/vendored-skills.test.mjs': 300,
 };
 // A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
 // matches nothing still reports a passing test, and a part letter past the number of parts takes an empty slice and passes
@@ -114,6 +134,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/parity-resource-errors.test.mjs',
   'tests/qa-skill-example.test.mjs',
   'tests/qa-walk.test.mjs',
+  'tests/consistency-address-second-read.test.mjs',
   'tests/regression.test.mjs',
   'tests/ship-gate-budget.test.mjs',
   'tests/ship-gate-content.test.mjs',
@@ -164,6 +185,7 @@ export const BROWSER_MEASURED = {
   'tests/parity-resource-errors.test.mjs': 1,
   'tests/qa-skill-example.test.mjs': 1,
   'tests/qa-walk.test.mjs': 1,
+  'tests/consistency-address-second-read.test.mjs': 1,
   'tests/regression.test.mjs': 1,
   'tests/taste-smoke.test.mjs': 1,
   'tests/hidden-walk-resume.test.mjs': 1,

@@ -290,6 +290,7 @@ import { join, resolve, dirname, basename, extname, relative, sep, isAbsolute } 
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { recoverProbe, probeOrRecover, rebuildPage, settleMs, discriminate } from '../../../tools/cdp-recover.mjs';
+import { readsAgree } from './reads-agree.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const argv = process.argv.slice(2);
@@ -1380,6 +1381,34 @@ const summary = [
   '             passes what the brief gives',
 ].join('\n');
 
+// A bounded wait for the page to stop changing: no mutation for quietMs, giving up at ceilingMs. Sent into the page.
+function settleExpr(quietMs, ceilingMs) {
+  return new Promise((resolve) => {
+    const t0 = Date.now();
+    let last = t0;
+    const mo = new MutationObserver(() => { last = Date.now(); });
+    try { mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { resolve({ quiet: true, waited: 0, observed: false }); return; }
+    const tick = () => {
+      const now = Date.now();
+      if (now - last >= quietMs) { mo.disconnect(); resolve({ quiet: true, waited: now - t0, observed: true }); return; }
+      if (now - t0 >= ceilingMs) { mo.disconnect(); resolve({ quiet: false, waited: now - t0, observed: true }); return; }
+      setTimeout(tick, 50);
+    };
+    tick();
+  });
+}
+const RECHECK_QUIET_MS = 600, RECHECK_CEILING_MS = 6000;
+const SAID_TEXT = {
+  'street-number': 'a real door, which the brief does not give',
+  'postcode': 'with the street it points at one building, which the brief does not give',
+  'coordinates': 'they point at one building on a map',
+  'company-number': 'it names a real company, or says one is registered that is not',
+  'phone-number': 'a visitor can dial it and reach a stranger',
+};
+
+// the first read of each width, kept so the host can read the page again later and compare (R-384)
+let firstReadOfWidth = null;
+
 // what was told at which width of this run (cleared at the first width): a contact is told once per page, and at a
 // later width only when it was hidden where it was told (a phone-only contact bar). key -> { width, shown }; a width
 // that runs again (the host retries a width that walked no screens) first forgets what it told itself
@@ -1762,11 +1791,45 @@ async function run(ctx) {
     for (const k of [key, ...named.map((y) => y.key)]) told.set(k, { width: ctx.width, shown: f.stop != null });
     F.push(f);
   }
+  firstReadOfWidth = { width: ctx.width, keys: new Set(list.map((x) => `${x.check}|${x.sel}|${x.what}`)) };
   ctx.log(`${list.length} matches, ${F.length} findings`);
   F.unshift(...recovered); // a recovered probe is told as a WARN, so a run that recovered never reads as clean
   return F;
 }
-  return { id, phase, checks, fixes, summary, flags, run };
+
+// ---------------------------------------------------------------- the second read (R-384)
+// The host calls this after every other block has walked and scrolled the page for this width - seconds of real work
+// later than the first read - so a contact block printed after that first read is seen. The guarantee is narrow and
+// deliberate: two reads of one width that disagree produce "not measured", never a verdict. A contact seen only on the
+// second read is told as a FAIL, because it is really printed; a check that found nothing in either read is not
+// measured, because a read that may have landed early is not evidence. It does not reach a contact block that arrives on
+// a timer longer than the width's own work: that limit is the point, and it is in the register.
+async function recheck(ctx) {
+  if (!firstReadOfWidth || firstReadOfWidth.width !== ctx.width) return [];
+  const addrExpr = `(${probe.toString()})(${scan.toString()})`;
+  // wait for the page to stop changing before the second read, bounded: a page that keeps mutating until 12 s is read
+  // after 12 s whatever the machine's speed, which is what makes the fixture's ordering a fact rather than a race.
+  const settled = await ctx.safe('address-settle', () => ctx.tab.eval(`(${settleExpr.toString()})(${RECHECK_QUIET_MS}, ${RECHECK_CEILING_MS})`, RECHECK_CEILING_MS + 5000));
+  const again = await ctx.safe('address-again', () => ctx.tab.eval(addrExpr, 60000));
+  if (!again) return [];
+  const keys = again.map((x) => `${x.check}|${x.sel}|${x.what}`);
+  if (readsAgree([...firstReadOfWidth.keys], keys)) return [];
+  const found = new Set(again.map((x) => x.check));
+  const out = [];
+  for (const c of checks) {
+    if (found.has(c.id)) {
+      const x = again.find((y) => y.check === c.id);
+      out.push({ check: c.id, sev: 'FAIL', id: 0, sel: x.sel, text: String(x.what || '').slice(0, 40), msg: `${x.why}${x.where ? ' ' + x.where : ''}: "${String(x.what || '').slice(0, 40)}"; ${SAID_TEXT[c.id]} (read again after the page settled: the first read of this width missed it)` });
+    } else {
+      out.push({ check: c.id, sev: 'WARN', id: 0, sel: 'body', text: '', msg: `not measured at ${ctx.width}px: two reads of this width disagreed, so the page was still changing and a contact printed later would be read as absent` });
+    }
+  }
+  const missed = checks.map((c) => c.id).filter((id) => !found.has(id));
+  if (typeof ctx.notChecked === 'function' && missed.length) { try { ctx.notChecked(missed, 'two reads of this width disagreed, so the page was still changing'); } catch (e) { ctx.errors.push(`address notChecked: ${e.message}`); } }
+  ctx.log(`address: second read differs at ${ctx.width}px; ${found.size} contact(s) seen again, ${missed.length} not measured`);
+  return out;
+}
+  return { id, phase, checks, fixes, summary, flags, run, recheck };
 })();
 
 // ---------------------------------------------------------------- rhythm: kept as one block
@@ -11204,6 +11267,14 @@ async function runWidth(cdp, helper, { w: width, h }, first) {
       if (M === motionMod) { if (MOD_DONE.has(M.id)) continue; MOD_DONE.add(M.id); }
       for (const f of (await safe(M.id, () => M.run(mctx))) || []) F.push(f);
       TM(M.id);
+    }
+    // R-384: the address block is read a second time here, after every other block has walked and scrolled this width,
+    // and the two reads must agree - a disagreement is "not measured", never a verdict. The first read alone could land
+    // before the page had printed its contact details and call a page clean that is not.
+    if (!modOff(addressMod) && typeof addressMod.recheck === 'function') {
+      const rctx = { tab, helper, cdp, url, width, height, vw, vh, mobile, first, quick, type: TYPE, typeFlag: TYPE_FLAG, kind: KIND, flags: MOD_FLAGS.get(addressMod.id), outDir, errors, safe, place, log: () => {}, notChecked: null };
+      for (const f of (await safe('address-recheck', () => addressMod.recheck(rctx))) || []) F.push(f);
+      TM('address-recheck');
     }
     // the passes that hover, wait or submit run once, at the first width
     if (first && !quick) {
