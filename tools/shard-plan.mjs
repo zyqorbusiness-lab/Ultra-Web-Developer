@@ -28,6 +28,17 @@ export const SHARD_MEASURED_MS = {
   // run of the file with 0 failures, rounded up to the next 100 ms: neel-callout 2.22 s, marquee-keyboard 3.17 s,
   // component-destroy 3.24 s, component-mobile-tap 4.41 s, component-previews 3.53 s, a11y-transparent-fill 4.49 s,
   // a11y-unmeasured-list 4.51 s, gravitas-thinking and vendored-skills 0.09 s each.
+  //
+  // These numbers are a property of the slowest lane, not of the tests, and that is the price of a gate that runs at
+  // all. Measured on 30 Dec 2026: `consistency-cover-probes` takes 3.1 s on the court's lane against the 3800 ms here,
+  // so a regression of up to about 1.8x passes there and is caught only on the slow machine. A faster lane pulls the
+  // table back down with `node tools/repo-gate.mjs --record-costs`, which writes each step's real time over its entry;
+  // until someone does, the drift warning is the only sensitivity left, and it is a warning rather than a kill.
+  // The alternative - a per-lane multiplier - was rejected because the multiplier is a number nobody measures, and a
+  // guessed multiplier set too high restores exactly the insensitivity it was meant to remove. The change worth making
+  // instead is to kill on silence rather than on wall time (a hang stops printing, a slow machine does not), which
+  // needs the gate to read the step's output while it runs; it is recorded as the next step in the register rather
+  // than pretended here.
   'tests/ship-gate-budget.test.mjs': 43000,
   'tests/ship-gate-content.test.mjs': 43000,
   'tests/component-contrast-corpus.test.mjs': 67000,
