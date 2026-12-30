@@ -30,7 +30,7 @@ test('the comparison: two reads that differ never agree', () => {
 test('the checker finds a contact printed after its first read, and says so', { skip: !existsSync(fixture) ? 'the fixture is missing' : false }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'r384-'));
   try {
-    const r = spawnSync(process.execPath, [checker, fixture, '--quick', '--widths', '1440', '--no-sweep', '--no-slow', '--no-gl-fallback', '--profile', join(dir, 'prof'), '--json'], { cwd: root, encoding: 'utf8', timeout: 180000 });
+    const r = spawnSync(process.execPath, [checker, fixture, '--quick', '--widths', '1440', '--no-sweep', '--no-slow', '--no-gl-fallback', '--profile', join(dir, 'prof'), '--out', join(dir, 'out'), '--json'], { cwd: root, encoding: 'utf8', timeout: 180000 });
     const report = JSON.parse(r.stdout || '{}');
     const findings = (report.widths || []).flatMap((w) => w.findings || []);
     const street = findings.filter((f) => f.check === 'street-number');
