@@ -23,6 +23,12 @@
 // makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
 // came to outgrow its window in the first place.
 export const SHARD_MEASURED_MS = {
+  // The rule for the numbers below, named 30 Dec 2026 (R-390, A882): a file's recorded cost is the **slowest
+  // observed** for it, not the fastest and not an average, and a faster lane therefore gets a looser gate than a
+  // slow one. The budget stays 1.5x that number. A per-shard-class multiplier was measured and rejected - across
+  // four files on two lanes the spread runs 0.82x to 1.78x and browser-ness predicts nothing, so a class split
+  // would be a rule fitted to noise. What would buy the sensitivity back is a check that notices a file getting
+  // slower than its own history; that is a different instrument and it is deliberately not built.
   'tests/ship-gate-budget.test.mjs': 43000,
   'tests/ship-gate-content.test.mjs': 43000,
   'tests/component-contrast-corpus.test.mjs': 67000,
