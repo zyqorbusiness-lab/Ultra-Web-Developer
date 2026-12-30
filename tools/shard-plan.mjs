@@ -61,7 +61,9 @@ export const SHARD_MEASURED_MS = {
   'tests/component-previews.test.mjs': 3300,
   'tests/component-mobile-tap.test.mjs': 3100,
   'tests/component-destroy-runtime.test.mjs': 2400,
-  'tests/consistency-cover-probes.test.mjs': 2300,
+  // re-measured 30 Dec 2026 on the lane's sandbox: three runs of the file took 3.53, 3.56 and 3.61 s, and the 2.3 s
+  // entry gave a 3.45 s budget that killed the step mid-run on every gate, so no branch could pass it here (A871)
+  'tests/consistency-cover-probes.test.mjs': 3800,
   'tests/marquee-keyboard.test.mjs': 2200,
   'tests/neel-callout-clearance.test.mjs': 1600,
   'tests/gravitas-thinking.test.mjs': 100,
