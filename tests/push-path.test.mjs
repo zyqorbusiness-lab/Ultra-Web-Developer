@@ -60,6 +60,17 @@ test('the token never reaches a command line', () => {
   assert.ok(push.indexOf('-c credential.helper="$CRED" ls-remote') > 0, 'ls-remote authenticates through the helper too');
 });
 
+// R-19: where the environment forces core.hooksPath, the repair cannot take effect and the banner is the whole of what
+// the script can offer - so the banner has to name the variable and say the bare push is not gated. Without this, the
+// honest warning can be shortened into a claim that sounds like protection (A870).
+test('the hooks banner names GIT_CONFIG_PARAMETERS and says the bare push is not gated', () => {
+  const banner = push.slice(push.indexOf('hooks: WARNING'), push.indexOf('which branch actually moves'));
+  assert.match(banner, /GIT_CONFIG_PARAMETERS/, 'the banner must name the variable that outranks the repo config');
+  assert.match(banner, /GIT_CONFIG_COUNT/, 'and its sibling, since either can set it');
+  assert.match(banner, /NOT gated/, 'and must say plainly that a bare push in this clone is not gated');
+  assert.ok(!/hook is active/i.test(banner), 'the banner must not claim the hook is active when it is not');
+});
+
 test('push.sh repairs the hook path so a later bare push is gated too', () => {
   const i = push.indexOf('git config core.hooksPath .githooks');
   assert.ok(i > 0, 'push.sh must set core.hooksPath to .githooks');
