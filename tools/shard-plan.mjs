@@ -49,7 +49,7 @@ export const SHARD_MEASURED_MS = {
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
-  'tests/slop-check.test.mjs': 14900,
+  'tests/slop-check.test.mjs': 23900,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
   'tests/regression.test.mjs': 7000,
@@ -105,7 +105,6 @@ export const BROWSER_HEAVY = new Set([
   'tests/consistency-focus-cover.test.mjs',
   'tests/consistency-focus-rest.test.mjs',
   'tests/consistency-paint-order.test.mjs',
-  'tests/gravitas-thinking.test.mjs',
   'tests/header-contrast.test.mjs',
   'tests/marquee-keyboard.test.mjs',
   'tests/neel-callout-clearance.test.mjs',
@@ -126,7 +125,6 @@ export const BROWSER_HEAVY = new Set([
   'tests/hidden-walk-settle.test.mjs',
   'tests/cdp-recover-settle.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
-  'tests/vendored-skills.test.mjs',
   'tests/visual-signature.test.mjs',
 ]);
 
@@ -286,6 +284,16 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
 export const STEP_HEADROOM = 1.5;
 export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
 export const STEP_CEILING_MS = 30 * 60000;
+// R-397: the measured work times 1.5 leaves no room for the fixed cost every step pays before it does any work, and the
+// steps that failed were the small browser shards where that fixed cost is most of the budget. Two measured numbers,
+// each paid only by the step that pays it. Runner overhead is a trivial test file that starts a process and exits, run
+// the way the gate runs a shard (`node --import tests/_tmp-clean.mjs --test <file>`), five times on an idle machine:
+// 79, 77, 76, 77, 78 ms - the slowest, 79, is rounded up to 80. Browser launch is headless chrome to about:blank on the
+// same machine: 3,098 ms on the first, cold run, then 1,673, 1,452, 1,422, 1,477 ms. The warm 1,500 is the number used,
+// because a cold launch is a one-time cost per machine - if CI ever starts a shard cold, that is a thing to fix in CI,
+// not something a budget should hide for every step in the repository.
+export const STEP_STARTUP_MS = 80;
+export const STEP_BROWSER_LAUNCH_MS = 1500;
 /**
  * @param {string[]} files
  * @returns {{ ms: number, measured: { file: string, ms: number | null }[], unmeasured: string[], ceiling: boolean }}
@@ -333,7 +341,12 @@ export function updateMeasuredTable(text, costs) {
 export function stepBudgetMs(files) {
   const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
   const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);
-  const raw = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  // R-397: the fixed costs are added after the headroom, not multiplied by it - they are overhead, not work that can
+  // run slow. `launchesBrowser` and `startupMs` are on the result so a failure says which term decides the budget.
+  const launchesBrowser = files.some((f) => BROWSER_HEAVY.has(f));
+  const startupMs = STEP_STARTUP_MS + (launchesBrowser ? STEP_BROWSER_LAUNCH_MS : 0);
+  const work = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  const raw = work + startupMs;
   const ms = Math.min(Math.round(raw), STEP_CEILING_MS);
-  return { ms, measured, unmeasured, ceiling: Math.round(raw) > STEP_CEILING_MS };
+  return { ms, measured, unmeasured, ceiling: Math.round(raw) > STEP_CEILING_MS, launchesBrowser, startupMs, workMs: Math.round(work) };
 }
