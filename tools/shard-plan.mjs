@@ -69,7 +69,10 @@ export const SHARD_MEASURED_MS = {
   // measured 31 Dec 2026 on the builder lane: 6.5 s, two runs; the network calls to the GitHub API are most of it, and
   // without a token the same file degrades to main-only and takes about 200 ms
   'tests/numbering-cross-branch.test.mjs': 7000,
-  'tests/neel-callout-clearance.test.mjs': 1600,
+  // measured 31 Dec 2026 on the builder lane, three runs with the gate's own invocation: 2,565 / 2,024 / 2,081 ms, slower
+  // recorded. The 1,600 it held gave a 2,400 ms budget and the gate timed out at 2,425 - the third row in a row to fail 20-25 ms
+  // over its own budget (R-406)
+  'tests/neel-callout-clearance.test.mjs': 2565,
   'tests/gravitas-thinking.test.mjs': 100,
   'tests/vendored-skills.test.mjs': 100,
 };
