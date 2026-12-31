@@ -53,13 +53,19 @@ export const SHARD_MEASURED_MS = {
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
   'tests/regression.test.mjs': 7000,
-  'tests/parity-resource-errors.test.mjs': 6600,
+  // measured 31 Dec 2026 on the builder lane, three runs: 7,946 / 7,834 / 7,747 ms, slower recorded; the 6,600 it held put it
+  // at 98% of its budget on a normal run (R-406)
+  'tests/parity-resource-errors.test.mjs': 7946,
   'tests/qa-skill-example.test.mjs': 6100,
-  'tests/ship-gate.test.mjs': 5900,
+  // measured 31 Dec 2026 on the builder lane, three runs: 9,180 / 8,640 / 9,292 ms, slower recorded; the 5,900 it held put it at
+  // 94.9% of its budget, and 187 was already raising it to 9,000 on a different measurement (R-406)
+  'tests/ship-gate.test.mjs': 9292,
   'tests/a11y-transparent-fill.test.mjs': 4000,
   'tests/a11y-unmeasured-list.test.mjs': 4000,
   'tests/component-previews.test.mjs': 3300,
-  'tests/component-mobile-tap.test.mjs': 3100,
+  // measured 31 Dec 2026 on the builder lane, three runs with the gate's own invocation: 3,989 / 3,943 / 4,205 ms, slower
+  // recorded. The 3,100 it held gave a 4,650 ms budget and the gate timed out at 4,672 (R-406)
+  'tests/component-mobile-tap.test.mjs': 4205,
   'tests/component-destroy-runtime.test.mjs': 2400,
   // measured 31 Dec 2026 on the builder lane, three runs of `node --import ./tests/_tmp-clean.mjs --test`: 3,817 / 3,025 /
   // 3,081 ms, slower recorded. The 2,300 it held gave a 3,450 ms budget, and the gate timed out at 3,470 - the row was on its
