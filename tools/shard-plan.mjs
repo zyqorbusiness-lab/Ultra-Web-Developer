@@ -62,7 +62,7 @@ export const SHARD_MEASURED_MS = {
   'tests/component-mobile-tap.test.mjs': 3100,
   'tests/component-destroy-runtime.test.mjs': 2400,
   'tests/consistency-cover-probes.test.mjs': 2300,
-  'tests/marquee-keyboard.test.mjs': 3300,
+  'tests/marquee-keyboard.test.mjs': 5100,
   'tests/neel-callout-clearance.test.mjs': 1600,
   'tests/gravitas-thinking.test.mjs': 100,
   'tests/vendored-skills.test.mjs': 100,
