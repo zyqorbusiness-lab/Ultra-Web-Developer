@@ -93,7 +93,7 @@ run('slop-check', 'skills/anti-ui-slop/scripts/slop-check.mjs', [dir]);
   if (r.error || !out) push('spacing-check', 'ERROR', r.error ? String(r.error.message) : `no JSON from spacing-check: ${((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-1)[0] || 'no output'}`.slice(0, 200));
   else if (out.fail.length) push('spacing-check', 'FAIL', `${out.fail.length} value(s) off the declared ${out.declared}px scale: ${out.fail.slice(0, 2).join(' | ')}`.slice(0, 260));
   else if (out.declared) push('spacing-check', 'PASS', `declared ${out.declared}px scale, ${out.declarations} spacing declaration(s) on it`);
-  else push('spacing-check', 'WARN', `no scale declared, so ${out.declarations} spacing declaration(s) across ${out.distinct} value(s) were not judged: add /* spacing-check: scale 4px */ to the stylesheet to have them checked`);
+  else push('spacing-check', 'NOTRUN', `no scale declared, so ${out.declarations} spacing declaration(s) across ${out.distinct} value(s) were not judged: add /* spacing-check: scale 4px */ to the stylesheet to have them checked`);
 }
 // gpu-check: the JavaScript half of a page - a WebGL entry point with no fallback, work allocated inside a render loop,
 // and GPU resources with no disposal path. All three rules are WARN, so nothing here blocks a site: each is a reading of

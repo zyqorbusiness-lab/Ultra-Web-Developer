@@ -64,8 +64,8 @@ export const SHARD_MEASURED_MS = {
   'tests/consistency-cover-probes.test.mjs': 2300,
   'tests/marquee-keyboard.test.mjs': 2200,
   'tests/neel-callout-clearance.test.mjs': 1600,
-  'tests/gravitas-thinking.test.mjs': 100,
-  'tests/vendored-skills.test.mjs': 100,
+  'tests/gravitas-thinking.test.mjs': 400,
+  'tests/vendored-skills.test.mjs': 400,
 };
 // A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
 // matches nothing still reports a passing test, and a part letter past the number of parts takes an empty slice and passes
