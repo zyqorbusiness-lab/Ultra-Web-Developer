@@ -793,6 +793,10 @@ That widening is the next branch, with the counts before and after on all three 
   Keeping the cold number in the per-file cost as well pays for the same launch twice, so the entry is back to 3,300 ms - the
   slowest warm measurement, 3.3 s behind a browser shard - and the allowance carries the launch. 3,300 is deliberately not
   the 2,200 ms this table held before any of this: that number predates both the failure and the allowance.
+- **From this merge onward (A904), not before it:** the 3,300 above is only correct on a tree that carries R-397's allowance, and the
+  branch as first pushed did not. On its own tree that step would have failed cold - the failure A896 existed for - so 187 was merged with
+  190 rather than pushed alone, and this branch now contains both 189's rule and 190's correction. A reader looking at the pushed history
+  should read A893's 3,300 as a number that became right at that merge, not one that was right when it was written.
 - **Status: FIXED (31 Dec 2026, A893).**
 ## R-397 - A step budget was the measured work times 1.5 and nothing for the cost every step pays before it works
 
