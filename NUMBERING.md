@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 866,
-  "nextR": 389,
+  "nextA": 920,
+  "nextR": 414,
   "reservations": [
     {
       "by": "repair/2026-12-18",
@@ -218,6 +218,13 @@ used, or if two reservations overlap.
       "R": "R-374-R-383",
       "since": "2026-12-25",
       "note": "open register bundle: R-14 receipt cover, R-10 route cost, R-16 router coverage, R-27 ratchet; takes A772-A775 (A771 landed on main as the spacing wiring)"
+    },
+    {
+      "by": "check/numbering-cross-branch",
+      "A": "A910-A919",
+      "R": "R-404-R-413",
+      "since": "2026-12-31",
+      "note": "numbering check reads every open PR's register; takes A910 for the ms failure line and A911 for the separate ci.yml permission commit. The block starts at A910 / R-404, not at main's nextA 866 / nextR 389, and the gap is documented here rather than silent: A866-A909 and R-389-R-403 are not in this tree and are not free either - they are held by three unmerged branches (measure/batch-1, measure/batch-2-stacked, lint/stale-figures), which is why this branch sits above them instead of taking main's next number. If those branches never land, the gap is theirs to close or to record as unused; this branch does not take a number out of their range"
     }
   ]
 }

@@ -95,9 +95,13 @@ const shardSteps = (files, i) => {
         timeout: budget.ms,
       });
       if (t.error && /** @type {any} */ (t.error).code === 'ETIMEDOUT') {
-        const took = ((Date.now() - startedAt) / 1000).toFixed(0);
-        const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${(m.ms / 1000).toFixed(0)} s measured`}`).join('; ');
-        say(`test-${i + 1}: TIMEOUT after ${took} s against a budget of ${(budget.ms / 1000).toFixed(0)} s${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
+        // Milliseconds, not seconds: these two durations are read by comparing them, and rounding both to whole seconds
+        // printed "TIMEOUT after 3 s against a budget of 3 s" for a 3,300 ms budget and a 3,300 ms runtime - a sentence
+        // that cannot be read correctly, and that sent two people after a 10% overshoot and then a flake class when the
+        // real fact was that the row sat exactly on the boundary (R-404).
+        const tookMs = Date.now() - startedAt;
+        const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${m.ms} ms measured`}`).join('; ');
+        say(`test-${i + 1}: TIMEOUT after ${tookMs} ms against a budget of ${budget.ms} ms${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
         say('  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated');
         return { status: 1, out: String(t.stderr || '') };
       }
@@ -306,7 +310,7 @@ for (const [i, step] of chosen.entries()) {
 // number beside a file comes from a run rather than from whoever last remembered to update it (R-25).
 const drift = Object.entries(runCosts)
   .filter(([file, ms]) => Object.hasOwn(SHARD_MEASURED_MS, file) && Math.abs(ms - SHARD_MEASURED_MS[file]) / SHARD_MEASURED_MS[file] > 0.5)
-  .map(([file, ms]) => `${file} ${(SHARD_MEASURED_MS[file] / 1000).toFixed(0)}s recorded, ${(ms / 1000).toFixed(0)}s measured`);
+  .map(([file, ms]) => `${file} ${SHARD_MEASURED_MS[file]} ms recorded, ${ms} ms measured`);
 if (drift.length) say(`repo-gate: cost drift over 50% on ${drift.length} file(s): ${drift.join('; ')} - rerun with --record-costs to write these into tools/shard-plan.mjs`);
 if (flag('--record-costs')) {
   const planPath = new URL('./shard-plan.mjs', import.meta.url);
