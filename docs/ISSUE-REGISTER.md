@@ -810,3 +810,13 @@ That widening is the next branch, with the counts before and after on all three 
 - **Fix (A919):** the file's budget is computed once and each part gets `ceil(budget / parts)`, so the parts sum to the file's budget instead of a multiple of it. A single-part shard is unchanged.
 - **Verification:** `node tools/repo-gate.mjs --print-tree` still prints the tree key, 45 tests across `repo-gate-shards` and `repo-gate-skip` pass, and the next gate run's `test-19a`/`test-19b` lines share one budget. Not yet measured: the parts were never measured separately, so an even split is an assumption about them and is recorded as one.
 - **Status: FIXED (1 Jan 2027, A919) - the arithmetic is right; the split itself is still an even guess rather than a measurement.**
+
+## R-408 - A step budget compared a number without process startup against a runtime that includes it
+
+- **Severity:** Medium. It fails a test that passes, and it does so on the smallest rows first, which are the ones nobody looks at.
+- **Location:** `tools/shard-plan.mjs` (`stepBudgetMs`), the budget `tools/repo-gate.mjs` derives from it.
+- **Problem:** `tests/gravitas-thinking.test.mjs` is recorded at 100 ms, so its budget was 150 ms, and the gate timed out at 159 ms. The recorded cost is the work inside the test process; the runtime includes starting that process. On this lane a node process costs about as much as the work does, so the budget was comparing two different quantities. Every other row failed 20-25 ms over budgets of seconds; this one failed 9 ms over a sixth of a second.
+- **Fix (A924):** `STARTUP_ALLOWANCE_MS = 117`, added once per step after the per-file budgets are summed and after the ceiling clamp, named on the timeout line. Measured 1 Jan 2027 on the builder lane with the gate's own invocation on a trivial test file, ten runs on a quiet machine: 103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms; the slower recorded. Once per step, not per file, because a multi-file shard runs one process for all its files.
+- **A hang still fails, measured:** with a 5,000 ms sleep injected into the row the gate failed it at 324 ms against a 316 ms budget; with a sleep equal to the allowance it passed at 205 ms. So the allowance lets a stall of about 200 ms through on that row and nothing larger.
+- **What it does not justify:** the allowance was measured on single-file rows. The twelve multi-file shards inherit it with no evidence of their own, and the figure is a warm quiet-lane measurement rather than a bound - a cold or loaded machine pays more.
+- **Status: FIXED (1 Jan 2027, A924) - the allowance is in the rule and its cost to a genuine hang is measured; its size on a cold machine is not.**

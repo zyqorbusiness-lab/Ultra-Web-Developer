@@ -330,6 +330,9 @@ export const OBSERVED_MS = {
   // of starting a process. The observation rule raises it to 199 ms; that is evidence and still thin, so the floor a
   // sub-second row needs is a separate question and not invented here (R-406).
   'tests/gravitas-thinking.test.mjs': { ms: 159, at: 'ce1b967a019a53904ce2597bdee1d6e63a113a29', from: 'gate-c48' },
+  // 18,780 ms against an 18,750 ms budget from a recorded 12,500 - thirty milliseconds over, on a row that had passed inside
+  // its budget on every earlier run (R-406)
+  'tests/header-contrast.test.mjs': { ms: 18780, at: '4a553470fccfc2936c408322e934db3ec5dffd41', from: 'gate-c49' },
 };
 export const OBSERVED_HEADROOM = 1.25;
 // A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
@@ -337,6 +340,20 @@ export const OBSERVED_HEADROOM = 1.25;
 // half of it until one hangs, which is how `component-contrast-corpus` came to be allotted 201,000 ms against a recorded
 // 67,000 (R-407). A test mutates the share and must fail, naming the part.
 export const partBudgetMs = (fileBudgetMs, partCount) => (partCount <= 1 ? fileBudgetMs : Math.ceil(fileBudgetMs / partCount));
+// Per-process startup, added once per step after the per-file budgets are summed - not once per file. A multi-file shard runs
+// one node process for all its files, so a per-file allowance would hand a twelve-file shard twelve allowances of free wall
+// time while a single-file step got one, which is the 60 s default wearing a measured number (R-406).
+//
+// Measured 1 Jan 2027 on the builder lane with the gate's own invocation on a trivial test file, ten runs after the gate had
+// finished so the machine was quiet: 103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms. The slower of them, 117 ms, is the
+// number here. A warm node install on a quiet lane is the weakest case for this figure - a cold or loaded machine pays more -
+// so it is recorded as what was measured rather than as a bound, and the same standard as OBSERVED_MS applies: name the lane,
+// the runs and the date, and treat it as a measurement that can go stale.
+//
+// Added after the ceiling is applied, so a shard at the 30-minute ceiling still has room to start: the ceiling then means
+// thirty minutes of test work, not thirty minutes including the process that runs it. The timeout line names the allowance
+// whenever it was added, so the line keeps explaining its own number.
+export const STARTUP_ALLOWANCE_MS = 117;
 export const STEP_HEADROOM = 1.5;
 export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
 export const STEP_CEILING_MS = 30 * 60000;
@@ -392,7 +409,11 @@ export function stepBudgetMs(files) {
   // nothing rather than a guess, so the rule can only raise a budget on evidence.
   const observed = files.reduce((sum, file) => sum + (OBSERVED_MS[file]?.ms == null ? 0 : OBSERVED_MS[file].ms * OBSERVED_HEADROOM), 0);
   const raw = Math.max(recorded, observed);
-  const ms = Math.min(Math.round(raw), STEP_CEILING_MS);
-  const rule = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}` : `recorded x ${STEP_HEADROOM}`;
+  const clamped = Math.min(Math.round(raw), STEP_CEILING_MS);
+  // The allowance is added once, after the clamp, and the rule string says so: a budget that grew by a fixed amount without
+  // saying it stops explaining its own number.
+  const ms = clamped + STARTUP_ALLOWANCE_MS;
+  const base = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}` : `recorded x ${STEP_HEADROOM}`;
+  const rule = `${base} + ${STARTUP_ALLOWANCE_MS} ms startup`;
   return { ms, measured, unmeasured, rule, ceiling: Math.round(raw) > STEP_CEILING_MS };
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM, STARTUP_ALLOWANCE_MS } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -223,14 +223,16 @@ test('a split part declares the slice its label names, and the parts cover the c
 // test is slow rather than red, and a runaway still has a ceiling.
 test('a step budget comes from the measured costs, with headroom', () => {
   const b = stepBudgetMs(['tests/taste-smoke.test.mjs']); // 42800 measured
-  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM));
+  // R-408: the per-file budget plus one startup allowance, added once per step.
+  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM) + STARTUP_ALLOWANCE_MS);
+  assert.match(b.rule, /startup$/, 'the rule string must say the allowance was added');
   assert.deepEqual(b.unmeasured, []);
   assert.equal(b.ceiling, false);
 });
 
 test('a file nobody has measured gets the flat allowance, and the budget says which file that was', () => {
   const b = stepBudgetMs(['tests/some-new-file.test.mjs']);
-  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM));
+  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM) + STARTUP_ALLOWANCE_MS);
   assert.deepEqual(b.unmeasured, ['tests/some-new-file.test.mjs']);
   assert.deepEqual(b.measured, [{ file: 'tests/some-new-file.test.mjs', ms: null }]);
 });
@@ -240,7 +242,7 @@ test('a step of many measured files adds up, and the ceiling stops a runaway hol
   const b = stepBudgetMs(many);
   assert.ok(b.measured.every((m) => typeof m.ms === 'number'));
   const sum = many.reduce((t, f) => t + SHARD_MEASURED_MS[f], 0);
-  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS), 'the budget is the measured sum with headroom, capped');
+  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS) + STARTUP_ALLOWANCE_MS, 'the budget is the measured sum with headroom, capped, plus one startup allowance');
   assert.equal(b.ceiling, Math.round(sum * STEP_HEADROOM) > STEP_CEILING_MS, 'and it says when the ceiling is what limited it');
 });
 
@@ -307,12 +309,12 @@ test('a row with an observation wider than its headroom gets the observation-bas
   const observed = mod.OBSERVED_MS['tests/component-destroy-runtime.test.mjs'].ms;
   const recorded = mod.SHARD_MEASURED_MS['tests/component-destroy-runtime.test.mjs'];
   const b = mod.stepBudgetMs(['tests/component-destroy-runtime.test.mjs']);
-  assert.equal(b.rule, `worst observation x ${mod.OBSERVED_HEADROOM}`, 'the observation must win when it is the larger');
-  assert.equal(b.ms, Math.round(observed * mod.OBSERVED_HEADROOM));
+  assert.match(b.rule, new RegExp(`^worst observation x ${mod.OBSERVED_HEADROOM}`), 'the observation must win when it is the larger');
+  assert.equal(b.ms, Math.round(observed * mod.OBSERVED_HEADROOM) + mod.STARTUP_ALLOWANCE_MS);
   assert.ok(b.ms > Math.round(recorded * mod.STEP_HEADROOM), 'and it must actually be larger than the recorded rule');
   // A row with no observation keeps the recorded rule rather than an invented number.
   const plain = mod.stepBudgetMs(['tests/slop-check.test.mjs']);
-  assert.equal(plain.rule, `recorded x ${mod.STEP_HEADROOM}`);
+  assert.match(plain.rule, new RegExp(`^recorded x ${mod.STEP_HEADROOM}`));
 });
 
 test('a split shard shares one budget across its parts, and the share is not the whole', async () => {
