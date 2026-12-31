@@ -55,7 +55,7 @@ export const SHARD_MEASURED_MS = {
   'tests/regression.test.mjs': 7000,
   'tests/parity-resource-errors.test.mjs': 6600,
   'tests/qa-skill-example.test.mjs': 6100,
-  'tests/ship-gate.test.mjs': 5900,
+  'tests/ship-gate.test.mjs': 8900,
   'tests/a11y-transparent-fill.test.mjs': 4000,
   'tests/a11y-unmeasured-list.test.mjs': 4000,
   'tests/component-previews.test.mjs': 3300,
