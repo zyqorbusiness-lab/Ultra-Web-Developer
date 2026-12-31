@@ -66,12 +66,15 @@ function client({ base, repo, token }) {
   // A file absent on an old branch is not a network failure: PR 76 predates docs/ISSUE-REGISTER.md, and treating that
   // 404 as "the list is unavailable" switched the whole check off for every branch. Absent means that branch claims
   // nothing from that file; it is counted and named on the verdict line rather than swallowed.
+  // `null` is absent, `''` is present and empty. They are different facts and the verdict line must not merge them: a file
+  // that exists and says nothing claims nothing, but it is not a missing file, and a line that calls it absent is a line
+  // that reads true and is false.
   const raw = async (sha, path) => {
     try {
       return await get(`/repos/${repo}/contents/${path}?ref=${sha}`, 'application/vnd.github.raw');
     } catch (err) {
       if (!/^404 /.test(err.message)) throw err;
-      return '';
+      return null;
     }
   };
   return { state, get, raw, request, apiBase };
@@ -119,21 +122,33 @@ export async function otherPrClaims({ base, repo = REPO, token = process.env.GH_
     }
   };
   const { list, pages, short } = await listOpenPrs({ request: c.request, apiBase: c.apiBase, repo });
+  // The gate must not be the thing that breaks the gate. This run spends about two calls per open pull request, so if the
+  // remaining budget cannot cover that plus a reserve, stop before spending it and say the number: discovering a collision
+  // is not worth locking a contributor out of the API for the hour. The reserve is 25, chosen to leave room for a re-run
+  // and a person's own calls; CI's 5,000 never comes near it, an unauthenticated hour of 60 does.
+  const RATE_RESERVE = 25;
+  const needed = list.length * 2;
+  if (c.state.remaining != null && Number(c.state.remaining) < needed + RATE_RESERVE) {
+    throw new Error(`rate limit only ${c.state.remaining}${c.state.limit ? ` of ${c.state.limit}` : ''} remaining, below the ${needed} calls this run needs for ${list.length} open pull request(s) plus a ${RATE_RESERVE} reserve - not spending it`);
+  }
   const main = claims(fromMain('CHANGELOG.md'), fromMain('docs/ISSUE-REGISTER.md'));
   const out = [];
   const absent = [];
+  const empty = [];
   for (const pr of list) {
     if (head && pr.head.sha === head) continue;
     if (ref && pr.head.ref === ref) continue;
     if (isAncestor(pr.head.sha)) continue;
     const cl = await c.raw(pr.head.sha, 'CHANGELOG.md');
-    if (!cl) absent.push(`CHANGELOG.md@${pr.head.sha.slice(0, 7)}`);
+    if (cl === null) absent.push(`CHANGELOG.md@${pr.head.sha.slice(0, 7)}`);
+    else if (cl === '') empty.push(`CHANGELOG.md@${pr.head.sha.slice(0, 7)}`);
     const reg = await c.raw(pr.head.sha, 'docs/ISSUE-REGISTER.md');
-    if (!reg) absent.push(`docs/ISSUE-REGISTER.md@${pr.head.sha.slice(0, 7)}`);
-    const held = claims(cl, reg);
+    if (reg === null) absent.push(`docs/ISSUE-REGISTER.md@${pr.head.sha.slice(0, 7)}`);
+    else if (reg === '') empty.push(`docs/ISSUE-REGISTER.md@${pr.head.sha.slice(0, 7)}`);
+    const held = claims(cl || '', reg || '');
     out.push({ number: pr.number, ref: pr.head.ref, A: minus(held.A, main.A), R: minus(held.R, main.R) });
   }
-  return { prs: out, absent, pages, short, calls: c.state.calls, remaining: c.state.remaining, limit: c.state.limit, seen: list.length };
+  return { prs: out, absent, empty, pages, short, calls: c.state.calls, remaining: c.state.remaining, limit: c.state.limit, seen: list.length };
 }
 
 // The check itself. The verdict is one line, ordered by what a reader needs first: a collision, then how the read was
@@ -178,8 +193,9 @@ test('no number this branch claims is held by another open pull request', async 
     return;
   }
   const collisionPart = r.collisions.length ? `${r.collisions.join('; ')} - ` : '';
-  const shortPart = r.short ? `checked ${r.others} of at least ${r.seen} other open pull request(s): the last page came back full with no next link; ` : '';
-  console.log(`numbering: ${collisionPart}${shortPart}checked ${r.others} other open pull request(s) over ${r.pages} page(s), ${rateNote(r)}; this branch claims ${r.myNew.A.size} new A-number(s) and ${r.myNew.R.size} new R-number(s)${r.absent.length ? `; ${r.absent.length} file(s) absent on older branches and read as no claim (${r.absent.join(', ')})` : ''}`);
+  // "N of at least N" is vacuous, and the count would print twice. The honest sentence is the bound in words, once.
+  const shortPart = r.short ? `the last page came back full with no next link, so there may be more than ${r.seen} open pull request(s); ` : '';
+  console.log(`numbering: ${collisionPart}${shortPart}checked ${r.others} other open pull request(s) over ${r.pages} page(s), ${rateNote(r)}; this branch claims ${r.myNew.A.size} new A-number(s) and ${r.myNew.R.size} new R-number(s)${r.absent.length ? `; ${r.absent.length} file(s) absent on older branches and read as no claim (${r.absent.join(', ')})` : ''}${r.empty.length ? `; ${r.empty.length} file(s) present but empty and read as no claim (${r.empty.join(', ')})` : ''}`);
   assert.deepEqual(r.collisions, [], `number collisions with open pull requests:\n  ${r.collisions.join('\n  ')}\nrenumber this branch above them, or land the other branch first`);
 });
 
@@ -236,6 +252,55 @@ test('the same path against a local server reports a collision and names the PR,
     assert.equal(r.others, 2);
     assert.deepEqual(r.collisions, [`A${myA} is also held by PR 9001 (fixture/other)`]);
     assert.equal(r.remaining, '4999', 'the rate limit the API reported must reach the verdict line');
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('the guard degrades instead of spending the last of the budget, and says the number', async () => {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.pathname.endsWith('/pulls')) {
+      res.writeHead(200, { 'content-type': 'application/json', 'x-ratelimit-remaining': '10', 'x-ratelimit-limit': '60' });
+      res.end(JSON.stringify([{ number: 9002, head: { ref: 'fixture/poor', sha: 'd'.repeat(40) } }]));
+      return;
+    }
+    res.writeHead(500).end('the guard should have stopped before asking for any file');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const r = await crossBranch({ base });
+    assert.match(String(r.unavailable), /rate limit only 10 of 60 remaining, below the 2 calls this run needs for 1 open pull request\(s\) plus a 25 reserve/, `expected the guard sentence, got ${r.unavailable}`);
+    assert.deepEqual(r.collisions, undefined, 'a degraded run has no verdict on collisions');
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('a present-but-empty file is reported as empty, never as absent', async () => {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.pathname.endsWith('/pulls')) {
+      res.writeHead(200, { 'content-type': 'application/json', 'x-ratelimit-remaining': '4000' });
+      res.end(JSON.stringify([{ number: 9003, head: { ref: 'fixture/empty', sha: 'c'.repeat(40) } }]));
+      return;
+    }
+    if (url.pathname.includes('/contents/')) {
+      // 200 with an empty body: present and empty. The 404 case is the absent one, and the two must not be merged.
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end('');
+      return;
+    }
+    res.writeHead(404).end('no');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const r = await crossBranch({ base });
+    assert.equal(r.unavailable, undefined, `must not degrade: ${r.unavailable}`);
+    assert.equal(r.absent.length, 0, `nothing is absent here: ${JSON.stringify(r.absent)}`);
+    assert.equal(r.empty.length, 2, `both files are present and empty: ${JSON.stringify(r.empty)}`);
   } finally {
     await new Promise((r) => server.close(r));
   }
