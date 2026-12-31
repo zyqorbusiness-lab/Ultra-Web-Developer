@@ -122,6 +122,25 @@ const shardSteps = (files, i) => {
         const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${m.ms} ms measured`}`).join('; ');
         say(`test-${i + 1}: TIMEOUT after ${tookMs} ms against a budget of ${budget.ms} ms (${budget.rule})${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
         say('  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated');
+        // Which file, when the shard holds several: the budget cannot say, because a shard's duration is the sum of its files.
+        // So the files are re-run one at a time, only here, only for a shard that has just timed out - the cost is paid on the
+        // rare bad shard rather than on every run, and the numbers are diagnostic and never written into the plan (R-406).
+        // Bounded twice over: a per-file cap and a total, so a hanging file stops the breakdown instead of walking the shard.
+        if (files.length > 1) {
+          const perFile = Math.min(60000, budget.ms);
+          const totalCap = budget.ms * 2;
+          say(`  breakdown (diagnostic, not recorded - do not copy these into the plan): ${files.length} file(s), ${perFile} ms each, ${totalCap} ms total`);
+          let spent = 0;
+          for (const f of files) {
+            if (spent > totalCap) { say(`    ${f}: not run - the breakdown stopped after ${spent} ms`); break; }
+            const bs = Date.now();
+            const bt = run(process.execPath, ['--import', TMP_PRELOAD, '--test', f], { env: { ...process.env, TMPDIR: TMP_ROOT }, timeout: perFile });
+            const bms = Date.now() - bs;
+            spent += bms;
+            const hung = bt.error && /** @type {any} */ (bt.error).code === 'ETIMEDOUT';
+            say(`    ${f}: ${hung ? `HUNG, killed at ${perFile} ms` : `${bms} ms, exit ${bt.status}`}`);
+          }
+        }
         return { status: 1, out: String(t.stderr || '') };
       }
       const out = t.stdout + t.stderr;
