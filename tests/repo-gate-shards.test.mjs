@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM, STEP_STARTUP_MS, STEP_BROWSER_LAUNCH_MS } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -223,14 +223,14 @@ test('a split part declares the slice its label names, and the parts cover the c
 // test is slow rather than red, and a runaway still has a ceiling.
 test('a step budget comes from the measured costs, with headroom', () => {
   const b = stepBudgetMs(['tests/taste-smoke.test.mjs']); // 42800 measured
-  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM));
+  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM) + b.startupMs);
   assert.deepEqual(b.unmeasured, []);
   assert.equal(b.ceiling, false);
 });
 
 test('a file nobody has measured gets the flat allowance, and the budget says which file that was', () => {
   const b = stepBudgetMs(['tests/some-new-file.test.mjs']);
-  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM));
+  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM) + b.startupMs);
   assert.deepEqual(b.unmeasured, ['tests/some-new-file.test.mjs']);
   assert.deepEqual(b.measured, [{ file: 'tests/some-new-file.test.mjs', ms: null }]);
 });
@@ -240,7 +240,7 @@ test('a step of many measured files adds up, and the ceiling stops a runaway hol
   const b = stepBudgetMs(many);
   assert.ok(b.measured.every((m) => typeof m.ms === 'number'));
   const sum = many.reduce((t, f) => t + SHARD_MEASURED_MS[f], 0);
-  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS), 'the budget is the measured sum with headroom, capped');
+  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM) + b.startupMs, STEP_CEILING_MS), 'the budget is the measured sum with headroom plus the fixed startup, capped');
   assert.equal(b.ceiling, Math.round(sum * STEP_HEADROOM) > STEP_CEILING_MS, 'and it says when the ceiling is what limited it');
 });
 
@@ -300,4 +300,64 @@ test('a cost for an entry that is written is not reported as a miss, and one for
   assert.deepEqual(updated, ['tests/a.test.mjs 1000 -> 5000']);
   assert.deepEqual(ignored, []);
   assert.deepEqual(added, ['tests/new.test.mjs']);
+});
+
+// R-397: the measured work times 1.5 left no room for the fixed cost every step pays before it does any work, and the
+// shards that failed were the small browser ones, where that fixed cost is most of the budget. Two measured numbers,
+// each paid only by the step that pays it: 80 ms of runner overhead everywhere, 1,500 ms of browser launch only on a
+// step that carries a file BROWSER_HEAVY already marks. The 80 was the slowest of five gate-shaped runs of a trivial
+// test file (79, 77, 76, 77, 78); the 1,500 is the slowest warm headless-chrome launch (1,673, 1,452, 1,422, 1,477),
+// not the 3,098 ms cold one, because a cold launch is a one-time cost per machine rather than a budget for every step.
+test('a step that launches no browser pays the runner overhead and nothing else', () => {
+  const b = stepBudgetMs(['tests/some-new-file.test.mjs']);
+  assert.equal(b.launchesBrowser, false);
+  assert.equal(b.startupMs, STEP_STARTUP_MS, '80 ms of runner overhead');
+  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM) + STEP_STARTUP_MS);
+});
+
+test('a step that launches a browser pays the launch as well, and says so', () => {
+  const b = stepBudgetMs(['tests/marquee-keyboard.test.mjs']); // 2200 measured, BROWSER_HEAVY
+  assert.equal(b.launchesBrowser, true);
+  assert.equal(b.startupMs, STEP_STARTUP_MS + STEP_BROWSER_LAUNCH_MS, '80 ms of overhead plus the 1,500 ms launch');
+  assert.equal(b.workMs, Math.round(2200 * STEP_HEADROOM), 'the launch is added to the headroom, never multiplied by it');
+  assert.equal(b.ms, b.workMs + b.startupMs);
+});
+
+// The two ends Main asked to see proved, through the same primitive the gate uses: a child process with a timeout set
+// to the budget the plan computes. A fixture that sleeps past measured x 1.5 plus the allowance must fail; one that
+// finishes inside it must pass. This is arithmetic and a spawn, not a claim about the gate's code path - the gate calls
+// the same stepBudgetMs and passes the same kind of timeout, and the full gate run in the branch is the end-to-end half.
+test('a fixture that sleeps past its budget still fails, and one inside it still passes', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { spawnSync } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'r397-'));
+  try {
+    const fixture = (name, ms) => {
+      const file = join(dir, `${name}.test.mjs`);
+      writeFileSync(file, `import test from 'node:test'; import assert from 'node:assert/strict';\n` +
+        `test('${name}', async () => { const t = Date.now(); while (Date.now() - t < ${ms}) {} assert.ok(true); });\n`);
+      return file;
+    };
+    // A step whose only file is recorded at 100 ms: 100 x 1.5 + 80 = 230 ms of budget, no browser.
+    const budget = stepBudgetMs(['tests/gravitas-thinking.test.mjs']).ms;
+    assert.equal(budget, Math.round(100 * STEP_HEADROOM) + STEP_STARTUP_MS + STEP_BROWSER_LAUNCH_MS, 'this file is browser-marked, so it pays the launch too');
+    const small = 100 * STEP_HEADROOM + STEP_STARTUP_MS; // what a non-browser 100 ms file gets: 230 ms
+    const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;   // a nested node --test exits at once under the runner's own context
+    const slow = spawnSync(process.execPath, ['--test', fixture('slow', 1500)], { timeout: small, encoding: 'utf8', env });
+    assert.equal(slow.error?.code, 'ETIMEDOUT', 'a test that sleeps 1,500 ms does not fit a 230 ms budget');
+    const fast = spawnSync(process.execPath, ['--test', fixture('fast', 1)], { timeout: small, encoding: 'utf8', env });
+    assert.equal(fast.status, 0, 'and a test that finishes inside it still passes');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// The trade, as a number rather than a paragraph. With the allowance in place, a regression on the smallest shard is
+// caught only once it is this many times the recorded cost - so the reader can see what the allowance buys and what it
+// costs, instead of finding out the afternoon a real slowdown walks through.
+test('the smallest shard still catches a regression at the factor named here', () => {
+  const nonBrowser = Math.round(100 * STEP_HEADROOM) + STEP_STARTUP_MS; // 230 ms
+  const browserMarked = nonBrowser + STEP_BROWSER_LAUNCH_MS;            // 1,730 ms
+  assert.equal((nonBrowser / 100).toFixed(1), '2.3', 'a 100 ms non-browser file is caught at 2.3x');
+  assert.equal((browserMarked / 100).toFixed(1), '17.3', 'a 100 ms file marked browser-heavy is caught only at 17.3x');
 });

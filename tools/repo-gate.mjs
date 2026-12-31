@@ -98,7 +98,7 @@ const shardSteps = (files, i) => {
         const took = ((Date.now() - startedAt) / 1000).toFixed(0);
         const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${(m.ms / 1000).toFixed(0)} s measured`}`).join('; ');
         say(`test-${i + 1}: TIMEOUT after ${took} s against a budget of ${(budget.ms / 1000).toFixed(0)} s${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
-        say('  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated');
+        say(`  the budget is the measured work in tools/shard-plan.mjs times 1.5 (${(budget.workMs / 1000).toFixed(1)} s) plus ${budget.startupMs} ms of fixed startup${budget.launchesBrowser ? ', which includes the 1500 ms browser launch this step pays' : ''}, so a test that ran past it either hung or needs its measurement updated`);
         return { status: 1, out: String(t.stderr || '') };
       }
       const out = t.stdout + t.stderr;
