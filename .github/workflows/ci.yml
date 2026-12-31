@@ -6,6 +6,11 @@ on:
 # workflow that never needs that should not carry it (R-231).
 permissions:
   contents: read
+  # Widened deliberately for one check: tests/numbering-cross-branch.test.mjs lists the open pull requests so it can see a
+  # number another branch is already holding (R-405). Reading pull requests is the whole of what it needs - it reads no
+  # code and writes nothing - and the check degrades loudly to main-only without the token, so this buys it its eyes
+  # rather than being what keeps it honest. Everything else in this job keeps the least-privilege default (R-231).
+  pull-requests: read
 # One run per ref: a second push cancels the first, so a branch cannot queue three superseded gates behind each other.
 # Never on main: a cancelled run leaves a commit with no verdict, and every commit on main is meant to have one - the
 # superseded-branch case is what this is for, not the landing history.
@@ -81,6 +86,9 @@ jobs:
         run: node tools/test-strict.mjs
         env:
           DISABLE_TELEMETRY: "1"
+          # For tests/numbering-cross-branch.test.mjs: without it that check prints `numbering: main only, PR list
+          # unavailable - ...` and passes, which is the degradation working, not the check working.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Legacy-scan the component library
         run: node tools/guidance.mjs legacy-scan components
       - name: Ship gate on the showcases
