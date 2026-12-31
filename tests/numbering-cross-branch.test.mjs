@@ -122,23 +122,30 @@ export async function otherPrClaims({ base, repo = REPO, token = process.env.GH_
     }
   };
   const { list, pages, short } = await listOpenPrs({ request: c.request, apiBase: c.apiBase, repo });
-  // The gate must not be the thing that breaks the gate. This run spends about two calls per open pull request, so if the
-  // remaining budget cannot cover that plus a reserve, stop before spending it and say the number: discovering a collision
-  // is not worth locking a contributor out of the API for the hour. The reserve is 25, chosen to leave room for a re-run
-  // and a person's own calls; CI's 5,000 never comes near it, an unauthenticated hour of 60 does.
-  const RATE_RESERVE = 25;
-  const needed = list.length * 2;
-  if (c.state.remaining != null && Number(c.state.remaining) < needed + RATE_RESERVE) {
-    throw new Error(`rate limit only ${c.state.remaining}${c.state.limit ? ` of ${c.state.limit}` : ''} remaining, below the ${needed} calls this run needs for ${list.length} open pull request(s) plus a ${RATE_RESERVE} reserve - not spending it`);
-  }
   const main = claims(fromMain('CHANGELOG.md'), fromMain('docs/ISSUE-REGISTER.md'));
+  // The candidates are decided before any budget arithmetic, so `needed` counts what this run will actually fetch: the old
+  // version took list.length x 2 before skipping this branch's own PR and its ancestors, which overstated the need by two
+  // calls per skipped PR and made the local lane give up far earlier than it had to.
+  const candidates = list
+    .filter((pr) => !(head && pr.head.sha === head))
+    .filter((pr) => !(ref && pr.head.ref === ref))
+    .filter((pr) => !isAncestor(pr.head.sha))
+    // Newest-updated first, deliberately rather than by API order: a branch created this week is the one most likely to be
+    // holding a colliding number, while an old PR that holds one has usually already been renumbered or is not going to
+    // land. When the budget cannot cover the whole list, that is the half worth checking.
+    .sort((a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0));
+  // The gate must not be the thing that breaks the gate: it checks what the budget covers and says what it skipped, rather
+  // than spending the last of a contributor's hourly allowance to discover a collision that may not exist. The reserve of
+  // 25 leaves room for a re-run and a person's own calls; CI's 5,000 never comes near it, an unauthenticated 60 does.
+  const RATE_RESERVE = 25;
+  const needed = candidates.length * 2;
+  const affordable = c.state.remaining == null ? candidates.length : Math.max(0, Math.floor((Number(c.state.remaining) - RATE_RESERVE) / 2));
+  const take = candidates.slice(0, Math.min(affordable, candidates.length));
+  const notChecked = candidates.length - take.length;
   const out = [];
   const absent = [];
   const empty = [];
-  for (const pr of list) {
-    if (head && pr.head.sha === head) continue;
-    if (ref && pr.head.ref === ref) continue;
-    if (isAncestor(pr.head.sha)) continue;
+  for (const pr of take) {
     const cl = await c.raw(pr.head.sha, 'CHANGELOG.md');
     if (cl === null) absent.push(`CHANGELOG.md@${pr.head.sha.slice(0, 7)}`);
     else if (cl === '') empty.push(`CHANGELOG.md@${pr.head.sha.slice(0, 7)}`);
@@ -148,7 +155,7 @@ export async function otherPrClaims({ base, repo = REPO, token = process.env.GH_
     const held = claims(cl || '', reg || '');
     out.push({ number: pr.number, ref: pr.head.ref, A: minus(held.A, main.A), R: minus(held.R, main.R) });
   }
-  return { prs: out, absent, empty, pages, short, calls: c.state.calls, remaining: c.state.remaining, limit: c.state.limit, seen: list.length };
+  return { prs: out, absent, empty, pages, short, notChecked, candidates: candidates.length, calls: c.state.calls, remaining: c.state.remaining, limit: c.state.limit, seen: list.length };
 }
 
 // The check itself. The verdict is one line, ordered by what a reader needs first: a collision, then how the read was
@@ -195,7 +202,9 @@ test('no number this branch claims is held by another open pull request', async 
   const collisionPart = r.collisions.length ? `${r.collisions.join('; ')} - ` : '';
   // "N of at least N" is vacuous, and the count would print twice. The honest sentence is the bound in words, once.
   const shortPart = r.short ? `the last page came back full with no next link, so there may be more than ${r.seen} open pull request(s); ` : '';
-  console.log(`numbering: ${collisionPart}${shortPart}checked ${r.others} other open pull request(s) over ${r.pages} page(s), ${rateNote(r)}; this branch claims ${r.myNew.A.size} new A-number(s) and ${r.myNew.R.size} new R-number(s)${r.absent.length ? `; ${r.absent.length} file(s) absent on older branches and read as no claim (${r.absent.join(', ')})` : ''}${r.empty.length ? `; ${r.empty.length} file(s) present but empty and read as no claim (${r.empty.join(', ')})` : ''}`);
+  // A budget short enough to matter is a partial check, not a refusal: what fits is checked, and the line says what did not.
+  const partialPart = r.notChecked ? `checked ${r.others} of ${r.candidates} other open pull request(s), ${r.notChecked} not checked this run - rate limit ${r.remaining}${r.limit ? ` of ${r.limit}` : ''} remaining; ` : '';
+  console.log(`numbering: ${collisionPart}${shortPart}${partialPart}${r.notChecked ? '' : `checked ${r.others} other open pull request(s) over ${r.pages} page(s), ${rateNote(r)}; `}this branch claims ${r.myNew.A.size} new A-number(s) and ${r.myNew.R.size} new R-number(s)${r.absent.length ? `; ${r.absent.length} file(s) absent on older branches and read as no claim (${r.absent.join(', ')})` : ''}${r.empty.length ? `; ${r.empty.length} file(s) present but empty and read as no claim (${r.empty.join(', ')})` : ''}`);
   assert.deepEqual(r.collisions, [], `number collisions with open pull requests:\n  ${r.collisions.join('\n  ')}\nrenumber this branch above them, or land the other branch first`);
 });
 
@@ -257,22 +266,36 @@ test('the same path against a local server reports a collision and names the PR,
   }
 });
 
-test('the guard degrades instead of spending the last of the budget, and says the number', async () => {
+test('a short budget checks what fits, newest first, and says what it skipped', async () => {
+  // 27 remaining with a 25 reserve leaves room for one PR (2 calls). Three PRs are offered, so one is checked and two are
+  // reported as not checked - not zero, which is what a refusal would have done.
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if (url.pathname.endsWith('/pulls')) {
-      res.writeHead(200, { 'content-type': 'application/json', 'x-ratelimit-remaining': '10', 'x-ratelimit-limit': '60' });
-      res.end(JSON.stringify([{ number: 9002, head: { ref: 'fixture/poor', sha: 'd'.repeat(40) } }]));
+      res.writeHead(200, { 'content-type': 'application/json', 'x-ratelimit-remaining': '27', 'x-ratelimit-limit': '60' });
+      res.end(JSON.stringify([
+        { number: 9004, head: { ref: 'fixture/old', sha: 'b'.repeat(40) }, updated_at: '2026-12-01T00:00:00Z' },
+        { number: 9005, head: { ref: 'fixture/newest', sha: 'a'.repeat(40) }, updated_at: '2026-12-31T00:00:00Z' },
+        { number: 9006, head: { ref: 'fixture/middle', sha: '9'.repeat(40) }, updated_at: '2026-12-20T00:00:00Z' },
+      ]));
       return;
     }
-    res.writeHead(500).end('the guard should have stopped before asking for any file');
+    if (url.pathname.includes('/contents/')) {
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end(url.searchParams.get('ref') === 'a'.repeat(40) ? '' : '');
+      return;
+    }
+    res.writeHead(404).end('no');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const r = await crossBranch({ base });
-    assert.match(String(r.unavailable), /rate limit only 10 of 60 remaining, below the 2 calls this run needs for 1 open pull request\(s\) plus a 25 reserve/, `expected the guard sentence, got ${r.unavailable}`);
-    assert.deepEqual(r.collisions, undefined, 'a degraded run has no verdict on collisions');
+    assert.equal(r.unavailable, undefined, `a partial check is not a degrade: ${r.unavailable}`);
+    assert.equal(r.candidates, 3);
+    assert.equal(r.others, 1, 'exactly one PR fits in 27 remaining after the 25 reserve');
+    assert.equal(r.notChecked, 2);
+    assert.equal(r.calls, 1 + 2, 'the list page plus two file reads, and nothing for the two it did not check');
   } finally {
     await new Promise((r) => server.close(r));
   }
