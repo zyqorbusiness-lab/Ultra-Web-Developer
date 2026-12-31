@@ -63,6 +63,9 @@ export const SHARD_MEASURED_MS = {
   'tests/component-destroy-runtime.test.mjs': 2400,
   'tests/consistency-cover-probes.test.mjs': 2300,
   'tests/marquee-keyboard.test.mjs': 2200,
+  // measured 31 Dec 2026 on the builder lane: 6.5 s, two runs; the network calls to the GitHub API are most of it, and
+  // without a token the same file degrades to main-only and takes about 200 ms
+  'tests/numbering-cross-branch.test.mjs': 7000,
   'tests/neel-callout-clearance.test.mjs': 1600,
   'tests/gravitas-thinking.test.mjs': 100,
   'tests/vendored-skills.test.mjs': 100,
@@ -189,6 +192,8 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/award-refs-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/build-spec.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/changelog-claim.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  // measured 31 Dec 2026 on the builder lane: 6.5 s, two runs, the HTTP calls to the GitHub API dominating
+  'tests/numbering-cross-branch.test.mjs': 'spawns git (rev-parse, merge-base --is-ancestor, show) to read origin/main and this branch, and the rest is HTTP against the GitHub API or a local fixture server (added 2026-12-31); no browser, no page',
   'tests/repo-gate-skip.test.mjs': 'spawns the gate itself with --print-tree to resolve a --skip argument (added 2026-12-27); the gate runs no step under --print-tree, so no browser and no page',
   'tests/ci-showcase-gates.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/claim-range.test.mjs': 'spawns bash tools/upstream.sh and git in temp repos (added 2026-12-23); tools/upstream.sh and the git calls it makes launch no browser',
