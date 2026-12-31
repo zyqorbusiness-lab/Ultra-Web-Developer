@@ -314,3 +314,23 @@ test('a row with an observation wider than its headroom gets the observation-bas
   const plain = mod.stepBudgetMs(['tests/slop-check.test.mjs']);
   assert.equal(plain.rule, `recorded x ${mod.STEP_HEADROOM}`);
 });
+
+test('a split shard shares one budget across its parts, and the share is not the whole', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const whole = 100500;
+  assert.equal(mod.partBudgetMs(whole, 1), whole, 'a single part keeps the whole budget');
+  assert.equal(mod.partBudgetMs(whole, 2), 50250, 'two parts get half each');
+  assert.equal(mod.partBudgetMs(whole, 2) * 2, whole, 'the parts sum to the file budget, not to a multiple of it');
+  // The mutation the court made was in the gate, not in this function: it handed each part the whole budget. So the check
+  // has to be on the gate's own text, or a revert of the one line that uses the share passes every test here.
+  const gate = fs.readFileSync(join(ROOT, 'tools/repo-gate.mjs'), 'utf8');
+  assert.match(gate, /partBudgetMs\(fileBudget\.ms, parts\.length\)/, 'the gate must share the file budget across its parts; giving each part the whole budget is R-407');
+  assert.doesNotMatch(gate, /const partBudget = \(ms\) =>/, 'the inline share that was never a function, and so could not be tested, must not come back');
+  // The timeout line names the step, and a split step's id carries the part label, so a part that hangs is named (test-19a).
+  assert.match(gate, /test-\$\{i \+ 1\}: TIMEOUT/, 'the timeout line must name the step, which is how a part is identified');
+  const split = Object.keys(mod.SPLIT_SHARDS)[0];
+  assert.ok(split, 'there is a split shard to check');
+  const parts = mod.SPLIT_SHARDS[split].parts.length;
+  const fileBudget = mod.stepBudgetMs([split]).ms;
+  assert.equal(mod.partBudgetMs(fileBudget, parts) * parts >= fileBudget, true, `${split} split into ${parts} parts must not be allotted more than its budget`);
+});

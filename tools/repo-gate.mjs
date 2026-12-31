@@ -27,7 +27,7 @@ import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
-import { planShards, SPLIT_SHARDS, stepBudgetMs, SHARD_MEASURED_MS, updateMeasuredTable } from './shard-plan.mjs';
+import { planShards, SPLIT_SHARDS, stepBudgetMs, partBudgetMs, SHARD_MEASURED_MS, updateMeasuredTable } from './shard-plan.mjs';
 import { checkBranchBase } from './branch-base.mjs';
 import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
@@ -87,13 +87,12 @@ const shardSteps = (files, i) => {
   // inside each part over the same one-file array, which gave every part the whole budget: `component-contrast-corpus` is
   // recorded at 67,000 ms and was allotted 100,500 ms twice, so every total computed from budgets was 3x wrong for it (R-407).
   const fileBudget = stepBudgetMs(files);
-  const partBudget = (ms) => (parts.length === 1 ? ms : Math.ceil(ms / parts.length));
   return parts.map((part) => ({
     id: `test-${i + 1}${split ? part.label : ''}`,
     files,
     run: () => {
       // the budget comes from the plan's measured cost for these files, not one flat cap (A828)
-      const budget = { ...fileBudget, ms: partBudget(fileBudget.ms) };
+      const budget = { ...fileBudget, ms: partBudgetMs(fileBudget.ms, parts.length) };
       const startedAt = Date.now();
       const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...(part.args || []), ...files], {
         env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
