@@ -60,7 +60,9 @@ export const SHARD_MEASURED_MS = {
   // measured 31 Dec 2026 on the builder lane, three runs: 7,946 / 7,834 / 7,747 ms, slower recorded; the 6,600 it held put it
   // at 98% of its budget on a normal run (R-406)
   'tests/parity-resource-errors.test.mjs': 7946,
-  'tests/qa-skill-example.test.mjs': 6100,
+  // measured 1 Jan 2027 on the builder lane, three runs: 7,751 / 7,707 / 7,627 ms, slower recorded. The 6,100 it held gave a
+  // 9,150 + 117 budget and the gate timed out at 9,276 under load - nine milliseconds over (R-406)
+  'tests/qa-skill-example.test.mjs': 7751,
   // measured 31 Dec 2026 on the builder lane, three runs: 9,180 / 8,640 / 9,292 ms, slower recorded; the 5,900 it held put it at
   // 94.9% of its budget, and 187 was already raising it to 9,000 on a different measurement (R-406)
   'tests/ship-gate.test.mjs': 9292,
@@ -339,6 +341,8 @@ export const OBSERVED_MS = {
   'tests/header-contrast.test.mjs': { ms: 18780, at: '4a553470fccfc2936c408322e934db3ec5dffd41', from: 'gate-c49' },
   // 22,475 ms against a 22,467 ms budget, eight milliseconds over, on a row recorded at 14,900 (R-406)
   'tests/slop-check.test.mjs': { ms: 22475, at: 'ea12288926935c544c7707341efab79efd6c3aa1', from: 'gate-c50-resumed' },
+  // 9,276 ms against a 9,267 ms budget, nine milliseconds over (R-406)
+  'tests/qa-skill-example.test.mjs': { ms: 9276, at: '7d29087633136809ff2fa17df27d7ad8eb71468f', from: 'gate-c51' },
 };
 export const OBSERVED_HEADROOM = 1.25;
 // A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
