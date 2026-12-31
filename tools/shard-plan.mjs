@@ -320,29 +320,42 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
 // and a number that now sets a step's budget cannot rest on one (A922). The log id is kept as a second field for whoever
 // has it, never as the provenance.
 export const OBSERVED_MS = {
-  // builder lane, 31 Dec 2026 - 1 Jan 2027. Each sha is the HEAD the gate ran on, and each of those gates printed the step
-  // time it came from; all are ancestors of the commit that added this table, so they are on the branch.
-  'tests/cdp-recover-settle.test.mjs': { ms: 87879, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
-  'tests/budget-time-to-content.test.mjs': { ms: 55864, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
-  'tests/a11y-opacity-contrast.test.mjs': { ms: 16811, at: 'b3c73b0a89ba95889b0fcb15b7a98515edca610c', from: 'gate-c45' },
   'tests/a11y-check.test.mjs': { ms: 14087, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
-  'tests/component-mobile-tap.test.mjs': { ms: 4672, at: 'b3c73b0a89ba95889b0fcb15b7a98515edca610c', from: 'gate-c45' },
-  'tests/a11y-unmeasured-list.test.mjs': { ms: 4453, at: 'b3c73b0a89ba95889b0fcb15b7a98515edca610c', from: 'gate-c45' },
+  'tests/a11y-opacity-contrast.test.mjs': { ms: 16849, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/a11y-transparent-fill.test.mjs': { ms: 4266, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
+  'tests/a11y-unmeasured-list.test.mjs': { ms: 4453, at: 'b3c73b0a89ba95889b0fcb15b7a98515edca610c', from: 'gate-c45' },
+  'tests/budget-time-to-content.test.mjs': { ms: 55864, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
+  'tests/cdp-recover-settle.test.mjs': { ms: 87879, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
   'tests/component-destroy-runtime.test.mjs': { ms: 3617, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
+  'tests/component-mobile-tap.test.mjs': { ms: 4672, at: 'b3c73b0a89ba95889b0fcb15b7a98515edca610c', from: 'gate-c45' },
+  'tests/component-previews.test.mjs': { ms: 3268, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/components-smoke.test.mjs': { ms: 25633, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/consistency-cover-probes.test.mjs': { ms: 3470, at: '6f7e1bfaf3f13a42635887a22b53dedd6c9f7ed0', from: 'gate-c42' },
-  'tests/neel-callout-clearance.test.mjs': { ms: 2425, at: '3b718502edd50336b7e75ca84ccfca3a65f862fe', from: 'gate-c44' },
-  // 159 ms against a 150 ms budget, from a recorded 100 ms: a sub-second row whose whole budget is smaller than the jitter
-  // of starting a process. The observation rule raises it to 199 ms; that is evidence and still thin, so the floor a
-  // sub-second row needs is a separate question and not invented here (R-406).
+  'tests/consistency-focus-cover.test.mjs': { ms: 40648, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/consistency-focus-rest.test.mjs': { ms: 35836, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/consistency-paint-order.test.mjs': { ms: 39051, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/gravitas-thinking.test.mjs': { ms: 159, at: 'ce1b967a019a53904ce2597bdee1d6e63a113a29', from: 'gate-c48' },
-  // 18,780 ms against an 18,750 ms budget from a recorded 12,500 - thirty milliseconds over, on a row that had passed inside
-  // its budget on every earlier run (R-406)
   'tests/header-contrast.test.mjs': { ms: 18780, at: '4a553470fccfc2936c408322e934db3ec5dffd41', from: 'gate-c49' },
-  // 22,475 ms against a 22,467 ms budget, eight milliseconds over, on a row recorded at 14,900 (R-406)
-  'tests/slop-check.test.mjs': { ms: 22475, at: 'ea12288926935c544c7707341efab79efd6c3aa1', from: 'gate-c50-resumed' },
-  // 9,276 ms against a 9,267 ms budget, nine milliseconds over (R-406)
+  'tests/hidden-walk-refusal.test.mjs': { ms: 142512, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/hidden-walk-resume.test.mjs': { ms: 83344, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/hidden-walk-settle.test.mjs': { ms: 51415, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/marquee-keyboard.test.mjs': { ms: 3154, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/neel-callout-clearance.test.mjs': { ms: 2425, at: '3b718502edd50336b7e75ca84ccfca3a65f862fe', from: 'gate-c44' },
+  'tests/parity-check.test.mjs': { ms: 24122, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/parity-phone-build.test.mjs': { ms: 61821, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/parity-resource-errors.test.mjs': { ms: 7669, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/qa-skill-example.test.mjs': { ms: 9276, at: '7d29087633136809ff2fa17df27d7ad8eb71468f', from: 'gate-c51' },
+  'tests/qa-walk.test.mjs': { ms: 19170, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/regression.test.mjs': { ms: 7862, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/ship-gate-budget.test.mjs': { ms: 43012, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/ship-gate-content.test.mjs': { ms: 44337, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/ship-gate-deep.test.mjs': { ms: 44675, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/ship-gate.test.mjs': { ms: 8581, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/slop-check.test.mjs': { ms: 22475, at: 'ea12288926935c544c7707341efab79efd6c3aa1', from: 'gate-c50-resumed' },
+  'tests/taste-smoke.test.mjs': { ms: 43539, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/typecheck-ratchet.test.mjs': { ms: 26535, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/vendored-skills.test.mjs': { ms: 87, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
+  'tests/visual-signature.test.mjs': { ms: 20825, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
 };
 export const OBSERVED_HEADROOM = 1.25;
 // A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
