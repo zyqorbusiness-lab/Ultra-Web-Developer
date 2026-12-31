@@ -61,7 +61,10 @@ export const SHARD_MEASURED_MS = {
   'tests/component-previews.test.mjs': 3300,
   'tests/component-mobile-tap.test.mjs': 3100,
   'tests/component-destroy-runtime.test.mjs': 2400,
-  'tests/consistency-cover-probes.test.mjs': 2300,
+  // measured 31 Dec 2026 on the builder lane, three runs of `node --import ./tests/_tmp-clean.mjs --test`: 3,817 / 3,025 /
+  // 3,081 ms, slower recorded. The 2,300 it held gave a 3,450 ms budget, and the gate timed out at 3,470 - the row was on its
+  // own boundary and passed or failed by luck of the run (R-406)
+  'tests/consistency-cover-probes.test.mjs': 3817,
   'tests/marquee-keyboard.test.mjs': 2200,
   // measured 31 Dec 2026 on the builder lane: 6.5 s, two runs; the network calls to the GitHub API are most of it, and
   // without a token the same file degrades to main-only and takes about 200 ms
