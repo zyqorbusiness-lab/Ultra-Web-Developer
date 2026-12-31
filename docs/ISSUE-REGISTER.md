@@ -788,4 +788,9 @@ That widening is the next branch, with the counts before and after on all three 
   once at 8.9 s on the run that closed this branch; the same shard took 6.5 s earlier the same afternoon and passed. It is
   recorded at 9,000 ms now, which puts the budget at 13,500 ms: the court's first run at that commit was 9.0 s, and a number that is not the worst anyone has seen is not the number this rule asks for. Both measurements are named for the same reason as above:
   the work did not change between them, the lane did - 6.5 s and 8.9 s for one shard that runs the same tests.
+- **The cold launch came back out (A902), because R-397 now pays it as an allowance.** The 5,100 ms this entry reached for was
+  the cold launch, and R-397 gives every step carrying a `BROWSER_HEAVY` file 1,500 ms of launch on top of its measured work.
+  Keeping the cold number in the per-file cost as well pays for the same launch twice, so the entry is back to 3,300 ms - the
+  slowest warm measurement, 3.3 s behind a browser shard - and the allowance carries the launch. 3,300 is deliberately not
+  the 2,200 ms this table held before any of this: that number predates both the failure and the allowance.
 - **Status: FIXED (31 Dec 2026, A893).**
