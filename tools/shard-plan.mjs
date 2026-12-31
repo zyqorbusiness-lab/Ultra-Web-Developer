@@ -326,6 +326,10 @@ export const OBSERVED_MS = {
   'tests/component-destroy-runtime.test.mjs': { ms: 3617, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
   'tests/consistency-cover-probes.test.mjs': { ms: 3470, at: '6f7e1bfaf3f13a42635887a22b53dedd6c9f7ed0', from: 'gate-c42' },
   'tests/neel-callout-clearance.test.mjs': { ms: 2425, at: '3b718502edd50336b7e75ca84ccfca3a65f862fe', from: 'gate-c44' },
+  // 159 ms against a 150 ms budget, from a recorded 100 ms: a sub-second row whose whole budget is smaller than the jitter
+  // of starting a process. The observation rule raises it to 199 ms; that is evidence and still thin, so the floor a
+  // sub-second row needs is a separate question and not invented here (R-406).
+  'tests/gravitas-thinking.test.mjs': { ms: 159, at: 'ce1b967a019a53904ce2597bdee1d6e63a113a29', from: 'gate-c48' },
 };
 export const OBSERVED_HEADROOM = 1.25;
 // A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
