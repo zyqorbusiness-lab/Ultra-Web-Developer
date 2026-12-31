@@ -83,6 +83,22 @@ export const SHARD_MEASURED_MS = {
   'tests/push-path.test.mjs': 93,
   'tests/repo-gate-shards.test.mjs': 957,
   'tests/skill-hash.test.mjs': 99,
+
+  // R-403, batch 2: measured on measure/batch-2-stacked the way the gate runs a shard, two runs each, the slower
+  // recorded, every run exiting 0 with a test count. Each row clears its cold first run under 1.5x + the 80 ms
+  // startup allowance; the arithmetic is in the register entry.
+  'tests/accessibility-audit.test.mjs': 86,
+  'tests/build-spec.test.mjs': 1060,
+  'tests/contrast-floor-size-aware.test.mjs': 267,
+  'tests/doc-links.test.mjs': 186,
+  'tests/guidance-fallback.test.mjs': 100,
+  'tests/liquid-glass-skill.test.mjs': 90,
+  'tests/pack-integrity.test.mjs': 3072,
+  'tests/push-sh-target.test.mjs': 398,
+  'tests/repo-gate-skip.test.mjs': 678,
+  'tests/single-three-copy.test.mjs': 236,
+  'tests/temp-clean.test.mjs': 968,
+  'tests/vendor-versions.test.mjs': 97,
 };
 // A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
 // matches nothing still reports a passing test, and a part letter past the number of parts takes an empty slice and passes
