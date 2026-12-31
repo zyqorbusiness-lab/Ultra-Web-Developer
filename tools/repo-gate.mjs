@@ -42,6 +42,15 @@ const runNpm = (args) => { const inv = npmInvocation(args); return run(inv.comma
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
+// A measure-only run: every step runs to the end, every step's duration is recorded, and a budget overrun is reported and
+// passed over instead of fatal. It exists because a normal gate stops at the first overrun, so the steps after it never
+// produce an observation and the table can only be priced one failing row per run (R-406). It is deliberately awkward to
+// type, it refuses to run where a gate verdict could be taken from it, and it stamps the log so push.sh can refuse that log.
+const MEASURE_ONLY = flag('--i-am-measuring-not-gating');
+if (MEASURE_ONLY) {
+  const where = process.env.GATE_LOG ? `GATE_LOG is set (${process.env.GATE_LOG})` : process.env.CI || process.env.GITHUB_ACTIONS ? 'CI is present' : '';
+  if (where) { say(`repo-gate: refusing a measure-only run because ${where}; it produces no verdict and must never be the log a push reads`); process.exit(2); }
+}
 const value = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
 
 // the tree the gate is judging: HEAD plus whatever is staged and unstaged. Two runs on the same content share a key,
@@ -98,6 +107,12 @@ const shardSteps = (files, i) => {
         env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
         timeout: budget.ms,
       });
+      if (t.error && /** @type {any} */ (t.error).code === 'ETIMEDOUT' && MEASURE_ONLY) {
+        // Recorded, not fatal: the step ran for its full budget and its duration is the observation this run exists for.
+        const tookMs = Date.now() - startedAt;
+        say(`test-${i + 1}${split ? part.label : ''}: OVER BUDGET ${tookMs} ms against ${budget.ms} ms (${budget.rule}) - MEASURE-ONLY, recorded and passed over`);
+        return { status: 0 };
+      }
       if (t.error && /** @type {any} */ (t.error).code === 'ETIMEDOUT') {
         // Milliseconds, not seconds: these two durations are read by comparing them, and rounding both to whole seconds
         // printed "TIMEOUT after 3 s against a budget of 3 s" for a 3,300 ms budget and a 3,300 ms runtime - a sentence
@@ -292,6 +307,7 @@ const runCosts = {};   // file -> ms measured by this invocation, for --record-c
 /** @type {Record<string, number>} */
 const stepMs = {};     // step id -> ms measured by this invocation, for every step, whatever it carries (R-406)
 say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' : ''}`);
+if (MEASURE_ONLY) say('repo-gate: MEASURE-ONLY RUN - budgets are recorded and not enforced, this log is NOT a gate verdict and push.sh refuses it');
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
   if (!only && !flag('--force') && ledger.passed.includes(step.id)) { say(`${at}: already passed for this tree, skipping`); continue; }
@@ -331,4 +347,4 @@ if (flag('--record-costs')) {
   if (added.length) say(`repo-gate: no table entry for ${added.join('; ')} - add it with its reason by hand, because a number without a reason is what this entry is about`);
 }
 if (notRunSkips.length) say(`repo-gate: NOT RUN by --skip (${skipReason}): ${notRunSkips.join(', ')} - these steps were not run on this tree and the PASS below is not a full pass`);
-say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s)${notRunSkips.length ? ` (${notRunSkips.length} step(s) NOT RUN: ${notRunSkips.join(', ')})` : ''} - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);
+say(`${MEASURE_ONLY ? 'repo-gate: MEASURE-ONLY COMPLETE' : 'repo-gate: PASS'} (${((Date.now() - t0) / 1000).toFixed(1)}s)${notRunSkips.length ? ` (${notRunSkips.length} step(s) NOT RUN: ${notRunSkips.join(', ')})` : ''} - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);

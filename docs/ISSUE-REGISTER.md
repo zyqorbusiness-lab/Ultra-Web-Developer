@@ -820,3 +820,12 @@ That widening is the next branch, with the counts before and after on all three 
 - **A hang still fails, measured:** with a 5,000 ms sleep injected into the row the gate failed it at 324 ms against a 316 ms budget; with a sleep equal to the allowance it passed at 205 ms. So the allowance lets a stall of about 200 ms through on that row and nothing larger.
 - **What it does not justify:** the allowance was measured on single-file rows. The twelve multi-file shards inherit it with no evidence of their own, and the figure is a warm quiet-lane measurement rather than a bound - a cold or loaded machine pays more.
 - **Status: FIXED (1 Jan 2027, A924) - the allowance is in the rule and its cost to a genuine hang is measured; its size on a cold machine is not.**
+
+## R-409 - The cost table could only be priced one failing row per gate
+
+- **Severity:** Medium. It costs time rather than correctness, and it is the reason eight rows were measured by hand in one night.
+- **Location:** `tools/repo-gate.mjs` (fail-fast on a budget overrun), `tools/shard-plan.mjs` (`OBSERVED_MS`).
+- **Problem:** the budget rule prices a row from its worst observation, and an observation only exists for a step that ran. A gate stops at the first overrun, so every step after it produces nothing: eight gates, eight rows, eight hand measurements of 20-25 ms overruns, and the rest of the table still unobserved. The catch-22 is that the rows that most need an observation are the ones that stop the run that would have produced it.
+- **Fix (A927):** `--i-am-measuring-not-gating` runs every step to the end, records every step's duration, and passes over a budget overrun. It refuses to run when `GATE_LOG` is set or CI is present, its last line is `MEASURE-ONLY COMPLETE` rather than `PASS`, and `push.sh` aborts on a log carrying the banner.
+- **What it does not give:** a step that overruns is still killed at its budget, so its recorded duration is the budget, not the true cost. Those rows get a floor, not a measurement, and the seeding commit marks which is which.
+- **Status: FIXED (1 Jan 2027, A927) - the mode exists and is guarded; the run that seeds the whole table from it is the next step, and its numbers are only as good as that run.**

@@ -69,6 +69,7 @@ if [ "${1:-}" = "--push-only" ]; then
   HEAD_TREE=$(npm run --silent repo-gate -- --print-tree | tail -1)
   GATE_LOG="${GATE_LOG:-/tmp/gate.txt}"
   [ -f "$GATE_LOG" ] || { echo "ABORT: no gate log at $GATE_LOG - run npm run repo-gate first" >&2; exit 1; }
+  grep -q 'MEASURE-ONLY RUN' "$GATE_LOG" && { echo "ABORT: the gate log at $GATE_LOG is a measure-only run - it enforces no budgets, so it is not a verdict" >&2; exit 1; }
   grep -q '^repo-gate: PASS' "$GATE_LOG" || { echo "ABORT: the gate log at $GATE_LOG does not say PASS: $(tail -1 "$GATE_LOG")" >&2; exit 1; }
   LOGGED_TREE=$(grep -o 'on tree [0-9a-f]\{7,\}' "$GATE_LOG" | tail -1 | awk '{print $3}')
   [ -n "$LOGGED_TREE" ] || { echo "ABORT: the gate log names no tree hash, so it cannot be tied to HEAD" >&2; exit 1; }
