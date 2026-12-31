@@ -18,18 +18,24 @@ const site = (css) => {
 const gate = (dir) => {
   const r = spawnSync(process.execPath, [join(ROOT, 'tools', 'ship-gate.mjs'), dir, '--tier', 'normal', '--static-only'], { encoding: 'utf8', timeout: 120000 });
   const out = (r.stdout || '') + (r.stderr || '');
-  const line = out.split('\n').find((l) => /^(PASS|WARN|FAIL|ERROR)\s+spacing-check/.test(l)) || '';
-  return { out, line };
+  const line = out.split('\n').find((l) => /^(PASS|WARN|NOTRUN|FAIL|ERROR)\s+spacing-check/.test(l)) || '';
+  const verdict = (out.split('\n').find((l) => /^GATE: /.test(l)) || '').trim();
+  return { out, line, verdict, status: r.status };
 };
 const withSite = (css, fn) => { const dir = site(css); try { fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
 
-test('a page with no declared scale warns, and the line carries the count so it cannot read as a pass', () => {
+test('a page with no declared scale is NOTRUN, so the site cannot claim a full pass on it', () => {
   withSite('.x{margin:4px 13px;padding:16px}', (dir) => {
-    const { line } = gate(dir);
-    assert.match(line, /^WARN\s+spacing-check/, `expected a WARN line, got: ${line}`);
-    assert.match(line, /no scale declared/, 'the line says why it is a warn');
+    const { line, verdict, status } = gate(dir);
+    // A771 called this a WARN, which reads as a pass at the top of the report: a site with every declaration unjudged
+    // ended GATE: PASS. A check that did not judge is not a check that passed, so it is NOTRUN and the verdict says so.
+    assert.match(line, /^NOTRUN\s+spacing-check/, `expected a NOTRUN line, got: ${line}`);
+    assert.match(line, /no scale declared/, 'the line says why it did not judge');
     assert.match(line, /3 spacing declaration\(s\)/, 'and how many declarations went unjudged');
-    assert.doesNotMatch(line, /^PASS/, 'a page nobody measured must not print PASS');
+    // This fixture fails other checks too, so its verdict is FAIL rather than INCOMPLETE; the property under test is
+    // that unjudged spacing can never sit inside a PASS, whatever else the site does.
+    assert.doesNotMatch(verdict, /^GATE: PASS/, `a site with unjudged spacing must not read as a pass, got: ${verdict}`);
+    assert.notEqual(status, 0, 'and it does not exit 0');
   });
 });
 
