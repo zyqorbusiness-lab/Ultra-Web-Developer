@@ -13,8 +13,8 @@ used, or if two reservations overlap.
 
 ```json
 {
-  "nextA": 890,
-  "nextR": 393,
+  "nextA": 891,
+  "nextR": 394,
   "reservations": [
     {
       "by": "repair/2026-12-18",

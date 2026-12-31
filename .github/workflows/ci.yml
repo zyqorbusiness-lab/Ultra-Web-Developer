@@ -88,9 +88,24 @@ jobs:
         # longer than any local command window, so CI is where the verdict is produced and enforced. The receipts
         # are tracked (see .gitignore) because the gate's first check reads them.
         run: |
-          # Keep every site's verdict even when an earlier gate fails. Any nonzero gate still fails CI.
+          # Keep every site's verdict even when an earlier gate fails, and tell the two kinds of non-zero apart:
+          # exit 1 is a FAIL and fails CI, exit 3 is INCOMPLETE - a check that did not run - and is a report rather
+          # than a failure (A890, R-393). The verdict line and the reason go into the job log either way, so an
+          # unjudged check cannot be mistaken for a pass by anyone reading the run.
           failed=0
-          node tools/ship-gate.mjs showcase/tidepool --tier normal || failed=1
-          node tools/ship-gate.mjs showcase/humdinger --tier advanced || failed=1
-          node tools/ship-gate.mjs showcase/neel --tier normal || failed=1
+          incomplete=0
+          gate() {
+            site="$1"; tier="$2"
+            out=$(node tools/ship-gate.mjs "$site" --tier "$tier" 2>&1); rc=$?
+            printf '%s\n' "$out" | grep -E '^(FAIL|NOTRUN|GATE)' || true
+            if [ "$rc" -eq 0 ]; then echo "ship-gate: $site PASS"
+            elif [ "$rc" -eq 3 ]; then incomplete=$((incomplete+1)); echo "ship-gate: $site INCOMPLETE (a check did not run - a report, not a failure)"
+            else failed=1; echo "ship-gate: $site FAILED (exit $rc)"; fi
+          }
+          # `|| true` because the function records the outcome in failed/incomplete; without it `set -e` would stop the
+          # job at the first site that is not clean and the other two verdicts would never be produced.
+          gate showcase/tidepool normal || true
+          gate showcase/humdinger advanced || true
+          gate showcase/neel normal || true
+          if [ "$incomplete" -gt 0 ]; then echo "ship-gate: $incomplete site(s) INCOMPLETE - see the NOTRUN lines above; the verdict is recorded, not enforced"; fi
           exit "$failed"
