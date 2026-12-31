@@ -65,14 +65,14 @@
   "acked": true
  },
  "seo-and-meta": {
-  "sha256": "6a8260a092723c4c1d4d14c12d06cab48ac73c94a074ef4464f8deba6996829b",
+  "sha256": "32a8fa3df8355bcf35cc5e9a3267c65441164afa41c2a7d877796a4de78ddfda",
   "files": [
    "skills/seo-and-meta/SKILL.md",
    "skills/seo-and-meta/scripts/seo-check.mjs",
    "skills/seo-and-meta/scripts/sitemap.mjs"
   ],
   "bytes": 30805,
-  "at": "2026-12-28T01:42:10.040Z",
+  "at": "2026-12-31T07:50:36.290Z",
   "acked": true
  },
  "web-security": {

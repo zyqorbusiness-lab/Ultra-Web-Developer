@@ -191,5 +191,10 @@ if (!QUIET) for (const i of issues.filter((i) => i.level !== 'info')) console.lo
 const byMsg = {}; for (const i of [...errors, ...warns]) { const k = i.level + ' ' + i.msg.replace(/(: |").*$/, '').replace(/\d+/g, 'N'); byMsg[k] = (byMsg[k] || 0) + 1; }
 console.log('\nSummary by kind:'); for (const [k, n] of Object.entries(byMsg).sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${k}`);
 reportInputs({ what: 'page', n: pages.length, why: 'no html', log: process.argv.includes('--json') ? console.error : console.log }); console.log(`\n${pages.length} pages, base ${BASE || '(unknown)'}: ${errors.length} errors, ${warns.length} warnings`);
-console.log(errors.length ? 'VERDICT: FAIL' : 'VERDICT: PASS');
+// The verdict line carries the counts, because it is the only line the ship gate shows: every other checker in this
+// repo puts them here (slop-check "0 fail, 0 warn, 7 files, 44 rules", gpu-check "0 fail, 0 warn, 12 sources in 6 files",
+// web-security "HIGH 0 MEDIUM 0 LOW 0 WARN 0", harden-check "0 fail, 0 warn, 0 allowed, 8 files", a11y-check
+// "VERDICT: PASS (39 text blocks to check by eye ...)"). Without them a page with two H1s reported
+// `PASS seo-check VERDICT: PASS` at the gate while this checker had warned about it three lines above (R-394).
+console.log(`${errors.length ? 'VERDICT: FAIL' : 'VERDICT: PASS'} (${errors.length} error${errors.length === 1 ? '' : 's'}, ${warns.length} warning${warns.length === 1 ? '' : 's'})`);
 process.exit(errors.length ? 1 : 0);

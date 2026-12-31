@@ -168,3 +168,32 @@ test('seo-check still validates JSON-LD, whose type carries a regex metacharacte
   assert.match(page('{"@type":"Organization"}'), /JSON-LD without @context/, 'a missing @context is reported');
   assert.match(page('{"@context":"https://schema.org","@graph":[{"name":"no type"}]}'), /JSON-LD item without @type/, 'a node without @type is reported');
 });
+
+// R-394 (A892): the verdict line is the only line the ship gate shows, and seo-check was the one checker that printed
+// it bare. A page with two H1s warned, then said `VERDICT: PASS`, and the gate reported `PASS seo-check VERDICT: PASS`
+// with nothing to read. Every other checker already carries its counts in that line.
+test('the verdict line carries the counts, so the gate cannot show a bare PASS over a warning', async () => {
+  const { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const run = (dir) => spawnSync('node', ['skills/seo-and-meta/scripts/seo-check.mjs', dir], { encoding: 'utf8' });
+  const clean = run('showcase/neel');
+  assert.equal(clean.status, 0, clean.stdout);
+  const cleanVerdict = clean.stdout.split('\n').filter((l) => l.startsWith('VERDICT:')).pop();
+  assert.match(cleanVerdict, /^VERDICT: PASS \(0 errors, 0 warnings\)$/, `a clean page states both counts: ${cleanVerdict}`);
+
+  const dir = mkdtempSync(join(tmpdir(), 'seo-verdict-'));
+  try {
+    cpSync('showcase/neel', dir, { recursive: true });
+    const file = join(dir, 'index.html');
+    const html = readFileSync(file, 'utf8').replace(/<\/h1>/i, '</h1><h1>Second heading</h1>');
+    assert.notEqual(html, readFileSync(file, 'utf8'), 'the fixture must actually gain a second h1');
+    writeFileSync(file, html);
+    const warned = run(dir);
+    assert.equal(warned.status, 0, 'two h1s is a warning, not an error');
+    const line = warned.stdout.split('\n').filter((l) => l.startsWith('VERDICT:')).pop();
+    assert.match(line, /^VERDICT: PASS \(0 errors, 1 warning\)$/, `the warning is in the line the gate shows: ${line}`);
+    assert.doesNotMatch(line, /^VERDICT: PASS$/, 'a bare PASS over a warning is the defect');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
