@@ -49,7 +49,11 @@ export const SHARD_MEASURED_MS = {
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
-  'tests/slop-check.test.mjs': 14900,
+  // measured 1 Jan 2027 on the builder lane, three runs with the gate's own invocation: 21,084 / 22,041 / 21,866 ms, slower
+  // recorded. The 14,900 it held gave a 22,350 + 117 budget and the gate timed out at 22,475 - eight milliseconds over. The
+  // earlier note here said 23,900 agreed with a measurement, and that was wrong: 23,900 is 187's figure for this file on a
+  // different branch, not this tree's 14,900 (R-406)
+  'tests/slop-check.test.mjs': 22041,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
   'tests/regression.test.mjs': 7000,
@@ -333,6 +337,8 @@ export const OBSERVED_MS = {
   // 18,780 ms against an 18,750 ms budget from a recorded 12,500 - thirty milliseconds over, on a row that had passed inside
   // its budget on every earlier run (R-406)
   'tests/header-contrast.test.mjs': { ms: 18780, at: '4a553470fccfc2936c408322e934db3ec5dffd41', from: 'gate-c49' },
+  // 22,475 ms against a 22,467 ms budget, eight milliseconds over, on a row recorded at 14,900 (R-406)
+  'tests/slop-check.test.mjs': { ms: 22475, at: 'ea12288926935c544c7707341efab79efd6c3aa1', from: 'gate-c50-resumed' },
 };
 export const OBSERVED_HEADROOM = 1.25;
 // A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
@@ -344,9 +350,14 @@ export const partBudgetMs = (fileBudgetMs, partCount) => (partCount <= 1 ? fileB
 // one node process for all its files, so a per-file allowance would hand a twelve-file shard twelve allowances of free wall
 // time while a single-file step got one, which is the 60 s default wearing a measured number (R-406).
 //
-// Measured 1 Jan 2027 on the builder lane with the gate's own invocation on a trivial test file, ten runs after the gate had
-// finished so the machine was quiet: 103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms. The slower of them, 117 ms, is the
-// number here. A warm node install on a quiet lane is the weakest case for this figure - a cold or loaded machine pays more -
+// Measured 1 Jan 2027 on the builder lane with the gate's own invocation on a trivial test file, in two conditions:
+//   warm idle, after the gate had finished:   103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms  (slower 117)
+//   warm, with a gate running, load average 0.84: 80, 81, 81, 83, 83, 84, 84, 84, 85, 94 ms       (slower 94)
+// The loaded set came back LOWER, which is not a claim that load speeds up process start. Both sets are warm, so the likelier
+// explanation is that the "quiet" set was the odd one - first-run disk reads and a cold page cache, since it was taken straight
+// after the gate released the machine. The condition you label a baseline is a condition like any other. 117 is the larger of
+// the two and is used as a floor rather than a ceiling; a genuinely saturated measurement is still owed, and this figure is
+// weakest exactly where it matters most - a cold, contended machine. A warm node install on a quiet lane is the weakest case for this figure - a cold or loaded machine pays more -
 // so it is recorded as what was measured rather than as a bound, and the same standard as OBSERVED_MS applies: name the lane,
 // the runs and the date, and treat it as a measurement that can go stale.
 //
