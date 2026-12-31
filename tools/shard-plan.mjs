@@ -46,6 +46,7 @@ export const SHARD_MEASURED_MS = {
   'tests/components-smoke.test.mjs': 23000,
   'tests/parity-check.test.mjs': 22300,
   'tests/typecheck-ratchet.test.mjs': 21400,
+  'tests/typecheck-tests-ratchet.test.mjs': 12000,
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
@@ -126,6 +127,7 @@ export const BROWSER_HEAVY = new Set([
   'tests/hidden-walk-settle.test.mjs',
   'tests/cdp-recover-settle.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
+  'tests/typecheck-tests-ratchet.test.mjs',
   'tests/vendored-skills.test.mjs',
   'tests/visual-signature.test.mjs',
 ]);
@@ -239,6 +241,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/test-strict.test.mjs': 'spawns node --test on temp fixtures to prove the skip rule bites (added 2026-12-24); it launches no browser',
   'tests/tier-colour.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/typecheck-ratchet.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  'tests/typecheck-tests-ratchet.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/typography-consistency.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/unique-idea.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/update-guidance.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
@@ -253,6 +256,7 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
 };
 export const COST_HEAVY = {
   'tests/typecheck-ratchet.test.mjs': 'runs npx tsc twice (tsconfig.skills.json, then a temp config): 12,790ms, no browser',
+  'tests/typecheck-tests-ratchet.test.mjs': 'runs npx tsc twice (tsconfig.tests.json, then one temp config over the parked files): about 9,000ms measured 31 Dec 2026, no browser',
   'tests/slop-check.test.mjs': '79 tests scanning fixtures through slop-rules.mjs: 9,289ms, no browser',
 };
 // Every file that shows browser evidence and still does not get a window of its own, with the reason a reader can check.
