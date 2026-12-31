@@ -786,6 +786,6 @@ That widening is the next branch, with the counts before and after on all three 
   exactly the case a budget exists for, so the slowest observed includes a cold browser launch. The 2,200 -> 5,100 move is lane variance rather than a slowdown: the shard itself does the same work in 2.8 s on an idle machine, 3.3 s after a browser shard and 5.1 s cold, and nothing in the test changed. Both measurements are named here so the next reader can tell variance from a regression.
 - **Second file, same rule (A895):** `tests/ship-gate.test.mjs` recorded 5,900 ms, so its budget was 9,000 ms, and the gate failed it
   once at 8.9 s on the run that closed this branch; the same shard took 6.5 s earlier the same afternoon and passed. It is
-  recorded at 8,900 ms now, which puts the budget at 13,350 ms. Both measurements are named for the same reason as above:
+  recorded at 9,000 ms now, which puts the budget at 13,500 ms: the court's first run at that commit was 9.0 s, and a number that is not the worst anyone has seen is not the number this rule asks for. Both measurements are named for the same reason as above:
   the work did not change between them, the lane did - 6.5 s and 8.9 s for one shard that runs the same tests.
 - **Status: FIXED (31 Dec 2026, A893).**
