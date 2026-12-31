@@ -23,7 +23,7 @@
 // makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
 // came to outgrow its window in the first place.
 export const SHARD_MEASURED_MS = {
-  'tests/ship-gate-budget.test.mjs': 43000,
+  'tests/ship-gate-budget.test.mjs': 43589,
   'tests/ship-gate-content.test.mjs': 43000,
   'tests/component-contrast-corpus.test.mjs': 67000,
   'tests/parity-phone-build.test.mjs': 59800,
@@ -69,7 +69,10 @@ export const SHARD_MEASURED_MS = {
 
   // R-401, batch 1 of the measuring lane: measured at 5d2ef98 the way the gate runs a shard, two runs each, slower
   // recorded; conflict-markers took a third because its first two differed by more than 50% (1,193 then 595) and the
-  // third, 593, is what is recorded. These numbers include the runner startup the allowance also pays.
+  // third, 593, is what is recorded. These numbers include the runner startup the allowance also pays. ship-gate-budget
+  // was already in this table at 43,000 ms, so it is corrected above rather than added here, and tests/typecheck.test.mjs
+  // is not a file in this repository - the 31 ms it "measured" was node failing on a missing path, which is exactly the
+  // silent zero this lane exists to stop believing.
   'tests/a11y-serve-inside.test.mjs': 118,
   'tests/build-rules.test.mjs': 94,
   'tests/conflict-markers.test.mjs': 593,
@@ -79,9 +82,7 @@ export const SHARD_MEASURED_MS = {
   'tests/numbering.test.mjs': 93,
   'tests/push-path.test.mjs': 93,
   'tests/repo-gate-shards.test.mjs': 957,
-  'tests/ship-gate-budget.test.mjs': 43589,
   'tests/skill-hash.test.mjs': 99,
-  'tests/typecheck.test.mjs': 31,
 };
 // A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
 // matches nothing still reports a passing test, and a part letter past the number of parts takes an empty slice and passes
