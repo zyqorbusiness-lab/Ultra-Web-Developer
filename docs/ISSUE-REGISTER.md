@@ -793,3 +793,12 @@ That widening is the next branch, with the counts before and after on all three 
 - **Rule (R-390, unchanged):** a file's recorded cost is the slowest observed. 14,900 ms was not that any more, whatever it was when it was written.
 - **Landed in A900:** 23,900 ms, the slowest of the three measurements (22,300, 22,300, 23,900). Its budget is now 35,850 ms of work plus 1,580 ms of startup, 37,430 ms in total.
 - **Status: FIXED (31 Dec 2026, A900).**
+
+## R-399 - Two files paid a browser-launch allowance for work that never launches a browser
+
+- **Severity:** Low
+- **Location:** `tools/shard-plan.mjs`, the `BROWSER_HEAVY` set: `tests/gravitas-thinking.test.mjs` and `tests/vendored-skills.test.mjs`.
+- **Problem:** R-397's allowance gives 1,500 ms of browser launch to any step carrying a `BROWSER_HEAVY` file, and those two were in the set while doing no browser work at all. Measured, both run the way the gate runs a shard: `gravitas-thinking` 87, 86, 86 ms; `vendored-skills` 85, 87, 91 ms. Neither file contains a single reference to chrome, chromium, playwright, puppeteer, cdp or spawn. With the allowance they each had a 1,730 ms budget for 100 ms of work, so a regression on either was caught only at 17.3x its recorded cost - the exact hole R-397 named, and the reason it named it.
+- **Rule:** the membership was wrong, not the cost. A file belongs in `BROWSER_HEAVY` because it launches a browser, not because it once did, and the table has to be able to say so on its own.
+- **Landed in A901:** both files are out of the set, so each now gets the 80 ms runner overhead and a 230 ms budget - a regression is caught at 2.3x again. A test now holds the invariant for good: every file in `BROWSER_HEAVY` must carry a recorded cost at least as large as the launch allowance it makes its step pay, and a member with no recorded cost fails too. That is the check that would have caught this the afternoon the two files stopped launching a browser.
+- **Status: FIXED (31 Dec 2026, A901).**

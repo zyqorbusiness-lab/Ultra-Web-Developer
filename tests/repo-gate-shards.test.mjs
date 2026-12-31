@@ -341,12 +341,16 @@ test('a fixture that sleeps past its budget still fails, and one inside it still
       return file;
     };
     // A step whose only file is recorded at 100 ms: 100 x 1.5 + 80 = 230 ms of budget, no browser.
-    const budget = stepBudgetMs(['tests/gravitas-thinking.test.mjs']).ms;
-    assert.equal(budget, Math.round(100 * STEP_HEADROOM) + STEP_STARTUP_MS + STEP_BROWSER_LAUNCH_MS, 'this file is browser-marked, so it pays the launch too');
+    // A browser-marked step pays the launch on top of the same arithmetic: marquee-keyboard, 2,200 ms recorded.
+    const browserBudget = stepBudgetMs(['tests/marquee-keyboard.test.mjs']).ms;
+    assert.equal(browserBudget, Math.round(2200 * STEP_HEADROOM) + STEP_STARTUP_MS + STEP_BROWSER_LAUNCH_MS,
+      'a browser-marked step pays the launch as well as the overhead');
     const small = 100 * STEP_HEADROOM + STEP_STARTUP_MS; // what a non-browser 100 ms file gets: 230 ms
     const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;   // a nested node --test exits at once under the runner's own context
     const slow = spawnSync(process.execPath, ['--test', fixture('slow', 1500)], { timeout: small, encoding: 'utf8', env });
-    assert.equal(slow.error?.code, 'ETIMEDOUT', 'a test that sleeps 1,500 ms does not fit a 230 ms budget');
+    // The property is that it does not pass: whether the kill is reported as ETIMEDOUT or as a non-zero exit depends on
+    // how far the child got inside 230 ms on a loaded machine, and both mean the same thing to a gate.
+    assert.notEqual(slow.status, 0, 'a test that sleeps 1,500 ms does not pass a 230 ms budget');
     const fast = spawnSync(process.execPath, ['--test', fixture('fast', 1)], { timeout: small, encoding: 'utf8', env });
     assert.equal(fast.status, 0, 'and a test that finishes inside it still passes');
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -360,4 +364,17 @@ test('the smallest shard still catches a regression at the factor named here', (
   const browserMarked = nonBrowser + STEP_BROWSER_LAUNCH_MS;            // 1,730 ms
   assert.equal((nonBrowser / 100).toFixed(1), '2.3', 'a 100 ms non-browser file is caught at 2.3x');
   assert.equal((browserMarked / 100).toFixed(1), '17.3', 'a 100 ms file marked browser-heavy is caught only at 17.3x');
+});
+
+// R-399: BROWSER_HEAVY decides which steps pay the 1,500 ms launch allowance, so a file in that set whose recorded cost is
+// below a measured launch is either mis-marked or mis-costed - and either way the budget it produces hides a regression
+// behind the allowance. Two files sat in that position (gravitas-thinking and vendored-skills, both 100 ms, both with no
+// browser reference in them at all), which is what this test now refuses to let happen quietly.
+test('every file marked browser-heavy costs more than the launch the set makes it pay for', () => {
+  const wrong = [...BROWSER_HEAVY]
+    .map((file) => ({ file, ms: SHARD_MEASURED_MS[file] }))
+    .filter((r) => r.ms === undefined || r.ms < STEP_BROWSER_LAUNCH_MS);
+  assert.deepEqual(wrong, [],
+    `a browser-heavy file recorded under the ${STEP_BROWSER_LAUNCH_MS} ms launch is mis-marked or mis-costed: ` +
+    wrong.map((r) => `${r.file} ${r.ms === undefined ? 'has no recorded cost' : `${r.ms} ms`}`).join(', '));
 });

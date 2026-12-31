@@ -105,7 +105,6 @@ export const BROWSER_HEAVY = new Set([
   'tests/consistency-focus-cover.test.mjs',
   'tests/consistency-focus-rest.test.mjs',
   'tests/consistency-paint-order.test.mjs',
-  'tests/gravitas-thinking.test.mjs',
   'tests/header-contrast.test.mjs',
   'tests/marquee-keyboard.test.mjs',
   'tests/neel-callout-clearance.test.mjs',
@@ -126,7 +125,6 @@ export const BROWSER_HEAVY = new Set([
   'tests/hidden-walk-settle.test.mjs',
   'tests/cdp-recover-settle.test.mjs',
   'tests/typecheck-ratchet.test.mjs',
-  'tests/vendored-skills.test.mjs',
   'tests/visual-signature.test.mjs',
 ]);
 
