@@ -300,6 +300,27 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
 // of the measured costs of the files in the step, with headroom, plus a fixed allowance for each file nobody has
 // measured; the ceiling only stops a runaway from holding a slice for ever. A step that exceeds it is reported with the
 // file, its measured cost and the time it actually took (A828).
+// Worst observed cost per file, from gate runs that timed the step in milliseconds. The recorded table above is one
+// measurement of a row; a row whose own spread is wider than the 50% headroom passed or failed by luck of the run, and four
+// gates in a row failed 20-25 ms over budget on four different rows because of exactly that (R-406). So a row's budget is
+// now the larger of its recorded cost times 1.5 and its worst recent observation times 1.25 - a stable row keeps the
+// headroom, a row with spread gets a budget that reflects the spread. Observations come from the gate's own step times,
+// which is why every step's duration is recorded and not only a single-file shard's (A919). A row with no observation here
+// has never been timed on a tree that printed milliseconds, and keeps the recorded rule rather than an invented number.
+export const OBSERVED_MS = {
+  // from /tmp/gate-c45.txt and /tmp/gate-c46.txt, 31 Dec 2026 - 1 Jan 2027, builder lane
+  'tests/cdp-recover-settle.test.mjs': { ms: 87879, from: 'gate-c46' },
+  'tests/budget-time-to-content.test.mjs': { ms: 55864, from: 'gate-c46' },
+  'tests/a11y-opacity-contrast.test.mjs': { ms: 16811, from: 'gate-c45' },
+  'tests/a11y-check.test.mjs': { ms: 14087, from: 'gate-c46' },
+  'tests/component-mobile-tap.test.mjs': { ms: 4672, from: 'gate-c45' },
+  'tests/a11y-unmeasured-list.test.mjs': { ms: 4453, from: 'gate-c45' },
+  'tests/a11y-transparent-fill.test.mjs': { ms: 4266, from: 'gate-c46' },
+  'tests/component-destroy-runtime.test.mjs': { ms: 3617, from: 'gate-c46' },
+  'tests/consistency-cover-probes.test.mjs': { ms: 3470, from: 'gate-c42' },
+  'tests/neel-callout-clearance.test.mjs': { ms: 2425, from: 'gate-c44' },
+};
+export const OBSERVED_HEADROOM = 1.25;
 export const STEP_HEADROOM = 1.5;
 export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
 export const STEP_CEILING_MS = 30 * 60000;
@@ -350,7 +371,12 @@ export function updateMeasuredTable(text, costs) {
 export function stepBudgetMs(files) {
   const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
   const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);
-  const raw = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  const recorded = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  // Only the files that have been observed contribute to the observation side; a file with no observation contributes
+  // nothing rather than a guess, so the rule can only raise a budget on evidence.
+  const observed = files.reduce((sum, file) => sum + (OBSERVED_MS[file]?.ms == null ? 0 : OBSERVED_MS[file].ms * OBSERVED_HEADROOM), 0);
+  const raw = Math.max(recorded, observed);
   const ms = Math.min(Math.round(raw), STEP_CEILING_MS);
-  return { ms, measured, unmeasured, ceiling: Math.round(raw) > STEP_CEILING_MS };
+  const rule = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}` : `recorded x ${STEP_HEADROOM}`;
+  return { ms, measured, unmeasured, rule, ceiling: Math.round(raw) > STEP_CEILING_MS };
 }

@@ -301,3 +301,16 @@ test('a cost for an entry that is written is not reported as a miss, and one for
   assert.deepEqual(ignored, []);
   assert.deepEqual(added, ['tests/new.test.mjs']);
 });
+
+test('a row with an observation wider than its headroom gets the observation-based budget', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const observed = mod.OBSERVED_MS['tests/component-destroy-runtime.test.mjs'].ms;
+  const recorded = mod.SHARD_MEASURED_MS['tests/component-destroy-runtime.test.mjs'];
+  const b = mod.stepBudgetMs(['tests/component-destroy-runtime.test.mjs']);
+  assert.equal(b.rule, `worst observation x ${mod.OBSERVED_HEADROOM}`, 'the observation must win when it is the larger');
+  assert.equal(b.ms, Math.round(observed * mod.OBSERVED_HEADROOM));
+  assert.ok(b.ms > Math.round(recorded * mod.STEP_HEADROOM), 'and it must actually be larger than the recorded rule');
+  // A row with no observation keeps the recorded rule rather than an invented number.
+  const plain = mod.stepBudgetMs(['tests/slop-check.test.mjs']);
+  assert.equal(plain.rule, `recorded x ${mod.STEP_HEADROOM}`);
+});

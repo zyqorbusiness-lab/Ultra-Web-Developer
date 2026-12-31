@@ -106,7 +106,7 @@ const shardSteps = (files, i) => {
         // real fact was that the row sat exactly on the boundary (R-404).
         const tookMs = Date.now() - startedAt;
         const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${m.ms} ms measured`}`).join('; ');
-        say(`test-${i + 1}: TIMEOUT after ${tookMs} ms against a budget of ${budget.ms} ms${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
+        say(`test-${i + 1}: TIMEOUT after ${tookMs} ms against a budget of ${budget.ms} ms (${budget.rule})${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
         say('  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated');
         return { status: 1, out: String(t.stderr || '') };
       }
