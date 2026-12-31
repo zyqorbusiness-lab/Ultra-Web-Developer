@@ -773,3 +773,70 @@ That widening is the next branch, with the counts before and after on all three 
 
 - **A865 - the escape hatch defeated the rule, found by the court after A864.** `tools/reference-classification.mjs` reported `none by design` for every zero, so a site with no REFERENCE-CLASSIFICATION.md printed `inputs: 0 rows - none by design` and exited 0: the gate's own regex then counted that as a legitimate zero and a missing file cleared the rule on a WARN. A reason a zero is allowed to pass has to be true of that zero, not merely available. The checker now says `no files` and exits 2 unless the caller states the expectation with `--no-classification-expected`, and the ship gate states it for exactly the two sites R-04 grandfathered (`humdinger`, `tidepool`) by name - so a new site cannot inherit the exception by having no file. Measured: a folder with no file and no flag gives `inputs: 0 rows - no files`, exit 2; the same folder with the flag gives `inputs: 0 rows - none by design`, exit 0; `showcase/neel` gives `inputs: 23 rows`; `showcase/tidepool`'s ship gate still ends GATE: PASS with the classification WARN named. The other blanket `none by design` in the tree was checked: gpu-check's is true of its zero (a page that ships no script really has none to read), and nothing else uses it.
 - **Status: FIXED (28 Dec 2026, A861 and A864) - all twelve checkers print the line, a zero fails unless it is `none by design`, and the ship gate refuses a checker whose output has none. What remains true and is not this entry's to fix: a checker can still print a line that is true and useless - "inputs: 3 files" says nothing about whether those were the right three.**
+
+## R-395 - A shard budget of 3 s failed a test that takes 2.8 s on an idle machine
+
+- **Severity:** Low
+- **Location:** `tools/shard-plan.mjs` (the measured-cost table, `tests/marquee-keyboard.test.mjs`), and the budget line `tools/repo-gate.mjs` derives from it.
+- **Problem:** the entry recorded 2,200 ms, so the step's budget was 3,300 ms (the measured cost times 1.5), and the shard ran past it twice: 3.3 s when it followed a browser shard in the same gate, and 2.8 s alone. The gate failed a test that passes - `node tools/repo-gate.mjs --only test-33` passed at 2.8 s against the same 3 s, 0.2 s under the line - so a green test was reported red because the budget was measured on a quiet machine and the gate does not run on one.
+- **Rule (R-390, unchanged):** a file's recorded cost is the slowest observed, and a faster lane gets a looser gate. That is the whole point of recording it: the number is not an average, it is the worst this has taken, so the budget it produces is one the machine can actually meet.
+- **Landed in A893, raised to 5,100 ms in A896:** the entry is 5,100 ms, which puts the budget at 7,650 ms. The number that decides
+  it is the cold start: the court measured 5,097 ms on its first run in a fresh worktree, against the 4,950 ms budget A893 produced,
+  and the shard only fell to about 3.1 s once chromium was warm. A runner that starts this step cold would fail it, and cold is
+  exactly the case a budget exists for, so the slowest observed includes a cold browser launch. The 2,200 -> 5,100 move is lane variance rather than a slowdown: the shard itself does the same work in 2.8 s on an idle machine, 3.3 s after a browser shard and 5.1 s cold, and nothing in the test changed. Both measurements are named here so the next reader can tell variance from a regression.
+- **Second file, same rule (A895):** `tests/ship-gate.test.mjs` recorded 5,900 ms, so its budget was 9,000 ms, and the gate failed it
+  once at 8.9 s on the run that closed this branch; the same shard took 6.5 s earlier the same afternoon and passed. It is
+  recorded at 9,000 ms now, which puts the budget at 13,500 ms: the court's first run at that commit was 9.0 s, and a number that is not the worst anyone has seen is not the number this rule asks for. Both measurements are named for the same reason as above:
+  the work did not change between them, the lane did - 6.5 s and 8.9 s for one shard that runs the same tests.
+- **The cold launch came back out (A902), because R-397 now pays it as an allowance.** The 5,100 ms this entry reached for was
+  the cold launch, and R-397 gives every step carrying a `BROWSER_HEAVY` file 1,500 ms of launch on top of its measured work.
+  Keeping the cold number in the per-file cost as well pays for the same launch twice, so the entry is back to 3,300 ms - the
+  slowest warm measurement, 3.3 s behind a browser shard - and the allowance carries the launch. 3,300 is deliberately not
+  the 2,200 ms this table held before any of this: that number predates both the failure and the allowance.
+- **From this merge onward (A904), not before it:** the 3,300 above is only correct on a tree that carries R-397's allowance, and the
+  branch as first pushed did not. On its own tree that step would have failed cold - the failure A896 existed for - so 187 was merged with
+  190 rather than pushed alone, and this branch now contains both 189's rule and 190's correction. A reader looking at the pushed history
+  should read A893's 3,300 as a number that became right at that merge, not one that was right when it was written.
+- **Status: FIXED (31 Dec 2026, A893).**
+## R-397 - A step budget was the measured work times 1.5 and nothing for the cost every step pays before it works
+
+- **Severity:** Medium
+- **Location:** `tools/shard-plan.mjs` (`stepBudgetMs`), and the TIMEOUT line `tools/repo-gate.mjs` prints from it.
+- **Problem:** the budget was the recorded cost of the step's files times 1.5, which leaves no room for what a step pays before it does any work. Six shards failed on that arithmetic in one afternoon and every one of them passed when run alone. The failures were concentrated in the small browser shards, where the fixed cost is most of the budget: `marquee-keyboard` at 2,200 ms recorded had a 3,300 ms budget and a browser launch inside it.
+- **The two measurements, and which one decides what:** the runner overhead is a trivial test file that starts a process and exits, run exactly as the gate runs a shard (`node --import tests/_tmp-clean.mjs --test <file>`), five times on an idle machine: 79, 77, 76, 77, 78 ms, so **80 ms**. The browser launch is headless chrome to `about:blank` on the same machine: 3,098 ms cold, then 1,673, 1,452, 1,422, 1,477 ms, so **1,500 ms** - the warm figure, because a cold launch is a one-time cost per machine and if CI ever starts a shard cold that is a thing to fix in CI, not something a budget should hide for every step in the repository.
+- **Rule (named by the owner, 31 Dec 2026):** a step's budget is the measured work times 1.5, plus 80 ms of runner overhead on every step, plus 1,500 ms of browser launch on a step that carries a file `BROWSER_HEAVY` marks. The fixed costs are added to the headroom, never multiplied by it. `stepBudgetMs` returns `startupMs`, `workMs` and `launchesBrowser`, and the gate's TIMEOUT line names them, so a future failure points at the term to touch rather than at the whole number.
+- **The trade, as a number:** a 100 ms file that launches no browser has a 230 ms budget, so a regression is caught at 2.3x its recorded cost. A 100 ms file that is marked browser-heavy has a 1,730 ms budget, so a regression there is caught only at 17.3x. Two files are in that position today - `tests/gravitas-thinking.test.mjs` and `tests/vendored-skills.test.mjs`, both recorded at 100 ms and both in `BROWSER_HEAVY`. A chrome launch does not fit in 100 ms, so for those two either the membership or the cost is wrong, and until one of them is corrected that is where a real slowdown could hide. This entry records that rather than picking one.
+- **Landed in A899:** `STEP_STARTUP_MS = 80` and `STEP_BROWSER_LAUNCH_MS = 1500` in `tools/shard-plan.mjs`; `stepBudgetMs` adds them after the headroom and reports them; the gate's TIMEOUT line prints the work, the startup and whether the launch was included. Proved both ways in `tests/repo-gate-shards.test.mjs`: a non-browser step pays only the overhead, a browser step pays the launch, a fixture that sleeps 1,500 ms fails a 230 ms budget through a child process with that timeout, a fixture that finishes inside it passes, and the 2.3x / 17.3x factors are asserted rather than described.
+- **Status: FIXED (31 Dec 2026, A899).**
+
+## R-398 - slop-check's recorded cost was 14,900 ms and it has been taking 22 to 24 s all afternoon
+
+- **Severity:** Low
+- **Location:** `tools/shard-plan.mjs`, `tests/slop-check.test.mjs`.
+- **Problem:** the entry said 14,900 ms while the shard measured 22,300 ms twice and 23,900 ms once in the same afternoon, so its budget was 22,350 ms of work plus the startup allowance - 23,930 ms in total - and it failed at 23.9 s. The allowance from R-397 did its job and the number underneath it was simply stale, which is the case the sweep was meant to catch: the sweep ranked this step second by ratio, behind the one that had already failed.
+- **Rule (R-390, unchanged):** a file's recorded cost is the slowest observed. 14,900 ms was not that any more, whatever it was when it was written.
+- **Landed in A900:** 23,900 ms, the slowest of the three measurements (22,300, 22,300, 23,900). Its budget is now 35,850 ms of work plus 1,580 ms of startup, 37,430 ms in total.
+- **Status: FIXED (31 Dec 2026, A900).**
+
+## R-399 - Two files paid a browser-launch allowance for work that never launches a browser
+
+- **Severity:** Low
+- **Location:** `tools/shard-plan.mjs`, the `BROWSER_HEAVY` set: `tests/gravitas-thinking.test.mjs` and `tests/vendored-skills.test.mjs`.
+- **Problem:** R-397's allowance gives 1,500 ms of browser launch to any step carrying a `BROWSER_HEAVY` file, and those two were in the set while doing no browser work at all. Measured, both run the way the gate runs a shard: `gravitas-thinking` 87, 86, 86 ms; `vendored-skills` 85, 87, 91 ms. Neither file contains a single reference to chrome, chromium, playwright, puppeteer, cdp or spawn. With the allowance they each had a 1,730 ms budget for 100 ms of work, so a regression on either was caught only at 17.3x its recorded cost - the exact hole R-397 named, and the reason it named it.
+- **Rule:** the membership was wrong, not the cost. A file belongs in `BROWSER_HEAVY` because it launches a browser, not because it once did, and the table has to be able to say so on its own.
+- **Landed in A901:** both files are out of the set. What that does to their budget is not "230 ms": leaving the set also takes them
+  out of the shard of their own that a `BROWSER_HEAVY` file gets, so they now sit in shared shards whose budgets are set by the other
+  files in them, and the shard's budget is what applies. What the change removes is the 1,500 ms launch those two steps were paying
+  for a browser nobody launched. The 230 ms and the 2.3x figure in R-397 describe a step made of that one file alone - the arithmetic
+  is right, the sentence that applied it to these two files was not, and this is the correction. A test now holds the invariant for good: every file in `BROWSER_HEAVY` must carry a recorded cost at least as large as the launch allowance it makes its step pay, and a member with no recorded cost fails too. That is the check that would have caught this the afternoon the two files stopped launching a browser.
+- **Status: FIXED (31 Dec 2026, A901).**
+
+## R-400 - Two thirds of the shard table has never been measured, so the default decides most budgets
+
+- **Severity:** Medium
+- **Location:** `tools/shard-plan.mjs`, `SHARD_MEASURED_MS` and `STEP_ALLOWANCE_MS`.
+- **Problem:** of 175 test files the plan runs, **37 carry a measured cost and 138 do not**, so those 138 fall back to the flat 60 s default times the 1.5 headroom. The result is that the table's largest numbers are not measurements at all: of 47 test steps, **14 have a budget over 120 s**, and the largest is `test-1` - twelve files, none of them measured - at **1,080,080 ms** (twelve times the 60 s default times 1.5, plus the 80 ms runner overhead R-397 added). Twelve steps carry at least one unmeasured file.
+- **Where these numbers came from (A905):** computed at commit `64225cd` with `planShards` and `stepBudgetMs` themselves, not counted by hand - the same two functions the gate uses to build its plan. The first version of this entry said 49 steps and 1,080,000 ms, both of which were true of an earlier tree and stale by the time it was written; a numbers entry that does not say where its numbers came from cannot be checked, and this one now says. Every number this table has been corrected on today sits in the measured 37; the other 138 decide most of the gate's budgets by default.
+- **Rule:** a budget is a measurement or it is a guess, and a guess that large is not a budget. R-390's rule - the recorded cost is the slowest observed - cannot apply to a file nobody has ever timed.
+- **The lane:** measure the 138 in batches of twelve, a batch being one shard's worth of work so a slow file cannot hide behind eleven fast ones. Each file is run the way the gate runs a shard, twice, and the slower of the two is recorded; a file whose two runs differ by more than 50% gets a third run and that one is recorded, because a file that swings that much is saying something about itself. Each batch is its own branch, its own gate and its own PR.
+- **Status: OPEN (31 Dec 2026) - batch 1 is `test-1`'s twelve files, the largest default in the table.**
