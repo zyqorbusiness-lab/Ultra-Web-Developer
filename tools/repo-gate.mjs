@@ -83,12 +83,17 @@ const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--ex
 const shardSteps = (files, i) => {
   const split = files.length === 1 ? SPLIT_SHARDS[files[0]] : null;
   const parts = split ? split.parts : [{}];
+  // A file split into parts runs once per part, so each part gets a share of the file's budget. `stepBudgetMs` was called
+  // inside each part over the same one-file array, which gave every part the whole budget: `component-contrast-corpus` is
+  // recorded at 67,000 ms and was allotted 100,500 ms twice, so every total computed from budgets was 3x wrong for it (R-407).
+  const fileBudget = stepBudgetMs(files);
+  const partBudget = (ms) => (parts.length === 1 ? ms : Math.ceil(ms / parts.length));
   return parts.map((part) => ({
     id: `test-${i + 1}${split ? part.label : ''}`,
     files,
     run: () => {
       // the budget comes from the plan's measured cost for these files, not one flat cap (A828)
-      const budget = stepBudgetMs(files);
+      const budget = { ...fileBudget, ms: partBudget(fileBudget.ms) };
       const startedAt = Date.now();
       const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...(part.args || []), ...files], {
         env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
@@ -285,6 +290,8 @@ const ranIds = [];
 if (process.argv.includes('--print-tree')) { console.log(treeKey); process.exit(0); }
 /** @type {Record<string, number>} */
 const runCosts = {};   // file -> ms measured by this invocation, for --record-costs
+/** @type {Record<string, number>} */
+const stepMs = {};     // step id -> ms measured by this invocation, for every step, whatever it carries (R-406)
 say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' : ''}`);
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
@@ -295,12 +302,16 @@ for (const [i, step] of chosen.entries()) {
   const r = step.run() || { status: 0 };
   const ms = Date.now() - s;
   const took = (ms / 1000).toFixed(1);
+  // Every step's duration is written down, not just a single-file shard's: the number existed here and was thrown away
+  // unless the step carried one file, which left the 12 multi-file rows with no right-hand side for any later check. A
+  // step's observed duration is a fact about that shard whatever it carries, and the budget rule needs it (R-406).
+  stepMs[step.id] = ms;
   // A step that carries exactly one file measured that file; a multi-file shard's total is not a per-file cost, so it is
   // not recorded. These are what `--record-costs` writes back into the plan's table (R-25).
   if (step.files?.length === 1) runCosts[step.files[0]] = ms;
-  if (r.status !== 0) { say(`${at}: FAIL after ${took}s`); say('repo-gate: FAIL. Do not push.'); process.exit(1); }
+  if (r.status !== 0) { say(`${at}: FAIL after ${took}s (${ms} ms)`); say(`repo-gate: step times so far (ms): ${Object.entries(stepMs).map(([id, v]) => `${id} ${v}`).join(', ')}`); say('repo-gate: FAIL. Do not push.'); process.exit(1); }
   if (!only) record(step.id);
-  say(`${at}: PASS ${took}s`);
+  say(`${at}: PASS ${took}s (${ms} ms)`);
 }
 // The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
 // Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
