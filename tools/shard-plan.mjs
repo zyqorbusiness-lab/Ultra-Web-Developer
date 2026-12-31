@@ -87,7 +87,9 @@ export const SHARD_MEASURED_MS = {
   // recorded. The 1,600 it held gave a 2,400 ms budget and the gate timed out at 2,425 - the third row in a row to fail 20-25 ms
   // over its own budget (R-406)
   'tests/neel-callout-clearance.test.mjs': 2565,
-  'tests/gravitas-thinking.test.mjs': 100,
+  // measured 1 Jan 2027 on the builder lane, three runs with the gate's own invocation: 92 / 87 / 85 ms, slower recorded. The
+  // 100 it held was a placeholder below the startup pad itself, which is not a measurement of this file (R-406)
+  'tests/gravitas-thinking.test.mjs': 92,
   'tests/vendored-skills.test.mjs': 100,
 };
 // A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
@@ -363,25 +365,36 @@ export const OBSERVED_HEADROOM = 1.25;
 // half of it until one hangs, which is how `component-contrast-corpus` came to be allotted 201,000 ms against a recorded
 // 67,000 (R-407). A test mutates the share and must fail, naming the part.
 export const partBudgetMs = (fileBudgetMs, partCount) => (partCount <= 1 ? fileBudgetMs : Math.ceil(fileBudgetMs / partCount));
-// Per-process startup, added once per step after the per-file budgets are summed - not once per file. A multi-file shard runs
-// one node process for all its files, so a per-file allowance would hand a twelve-file shard twelve allowances of free wall
-// time while a single-file step got one, which is the 60 s default wearing a measured number (R-406).
+// A startup pad, added once per step after the per-file budgets are summed - not once per file. A multi-file shard runs one
+// node process for all its files, so a per-file pad would hand a twelve-file shard twelve pads of free wall time while a
+// single-file step got one, which is the 60 s default wearing a measured number (R-406).
+//
+// What it pads is startup VARIANCE, not startup. The recorded costs in the table above come from the gate's own step timings,
+// which already include the process, so a row recorded at 100 ms is a row that took 100 ms process and all. What it does not
+// include is how much that start varies between a warm idle machine and a loaded one: the same trivial test file cost 103-117 ms
+// warm idle and 80-94 ms with a gate running at load average 0.84, and a row whose whole budget is 150 ms cannot absorb that
+// spread. The pad covers the spread. A comment that called it "work plus startup" would describe arithmetic these numbers do
+// not implement, and a reader who believed the split would reason wrongly about the next row.
 //
 // Measured 1 Jan 2027 on the builder lane with the gate's own invocation on a trivial test file, in two conditions:
-//   warm idle, after the gate had finished:   103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms  (slower 117)
-//   warm, with a gate running, load average 0.84: 80, 81, 81, 83, 83, 84, 84, 84, 85, 94 ms       (slower 94)
+//   warm idle, after the gate had finished:      103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms  (slower 117)
+//   warm, with a gate running, load average 0.84: 80, 81, 81, 83, 83, 84, 84, 84, 85, 94 ms           (slower 94)
 // The loaded set came back LOWER, which is not a claim that load speeds up process start. Both sets are warm, so the likelier
-// explanation is that the "quiet" set was the odd one - first-run disk reads and a cold page cache, since it was taken straight
-// after the gate released the machine. The condition you label a baseline is a condition like any other. 117 is the larger of
-// the two and is used as a floor rather than a ceiling; a genuinely saturated measurement is still owed, and this figure is
-// weakest exactly where it matters most - a cold, contended machine. A warm node install on a quiet lane is the weakest case for this figure - a cold or loaded machine pays more -
-// so it is recorded as what was measured rather than as a bound, and the same standard as OBSERVED_MS applies: name the lane,
-// the runs and the date, and treat it as a measurement that can go stale.
+// explanation is that the quiet set was the odd one - first-run disk reads and a cold page cache, since it was taken straight
+// after the gate released the machine. The condition you label a baseline is a condition like any other.
 //
-// Added after the ceiling is applied, so a shard at the 30-minute ceiling still has room to start: the ceiling then means
-// thirty minutes of test work, not thirty minutes including the process that runs it. The timeout line names the allowance
-// whenever it was added, so the line keeps explaining its own number.
+// The numbers are kept in a table rather than in this comment because the constant is derived from them and a test holds the
+// two together: a pad that stops matching its own measurement, or that grows past a plausible startup, fails the suite
+// instead of quietly widening every budget in the repo.
+export const STARTUP_MEASURED_MS = {
+  warmIdle: [103, 103, 105, 105, 107, 104, 117, 107, 115, 103],
+  warmWithGate: [80, 81, 81, 83, 83, 84, 84, 84, 85, 94],
+};
+// The larger of the two conditions, and a pad rather than a ceiling: a genuinely saturated measurement is still owed, and this
+// figure is weakest exactly where it matters most - a cold, contended machine.
 export const STARTUP_ALLOWANCE_MS = 117;
+// A pad this large is not a startup pad; it is slack. The test refuses anything above it.
+export const STARTUP_ALLOWANCE_MAX_MS = 500;
 export const STEP_HEADROOM = 1.5;
 export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
 export const STEP_CEILING_MS = 30 * 60000;

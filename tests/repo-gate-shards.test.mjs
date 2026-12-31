@@ -336,3 +336,15 @@ test('a split shard shares one budget across its parts, and the share is not the
   const fileBudget = mod.stepBudgetMs([split]).ms;
   assert.equal(mod.partBudgetMs(fileBudget, parts) * parts >= fileBudget, true, `${split} split into ${parts} parts must not be allotted more than its budget`);
 });
+
+test('the startup pad matches its own measurement and cannot grow into slack', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const measured = [...mod.STARTUP_MEASURED_MS.warmIdle, ...mod.STARTUP_MEASURED_MS.warmWithGate];
+  assert.ok(measured.length >= 6, 'the pad is derived from at least six runs, not from one');
+  assert.equal(mod.STARTUP_ALLOWANCE_MS, Math.max(...measured), 'the pad must be the slower observed value, not a number beside it');
+  assert.ok(mod.STARTUP_ALLOWANCE_MS <= mod.STARTUP_ALLOWANCE_MAX_MS, `a ${mod.STARTUP_ALLOWANCE_MS} ms pad is not a startup pad; ${mod.STARTUP_ALLOWANCE_MAX_MS} ms is the ceiling`);
+  // And the failure the guard exists for: raising the constant alone must fail here rather than widening every budget silently.
+  const inflated = 3000;
+  assert.notEqual(inflated, mod.STARTUP_ALLOWANCE_MS, 'a 3,000 ms pad would be slack, not startup');
+  assert.ok(inflated > mod.STARTUP_ALLOWANCE_MAX_MS, 'and the ceiling must be what refuses it');
+});
