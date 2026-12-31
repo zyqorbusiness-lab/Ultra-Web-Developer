@@ -49,7 +49,7 @@ export const SHARD_MEASURED_MS = {
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
-  'tests/slop-check.test.mjs': 14900,
+  'tests/slop-check.test.mjs': 23900,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
   'tests/regression.test.mjs': 7000,

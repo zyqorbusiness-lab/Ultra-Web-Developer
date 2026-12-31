@@ -784,3 +784,12 @@ That widening is the next branch, with the counts before and after on all three 
 - **The trade, as a number:** a 100 ms file that launches no browser has a 230 ms budget, so a regression is caught at 2.3x its recorded cost. A 100 ms file that is marked browser-heavy has a 1,730 ms budget, so a regression there is caught only at 17.3x. Two files are in that position today - `tests/gravitas-thinking.test.mjs` and `tests/vendored-skills.test.mjs`, both recorded at 100 ms and both in `BROWSER_HEAVY`. A chrome launch does not fit in 100 ms, so for those two either the membership or the cost is wrong, and until one of them is corrected that is where a real slowdown could hide. This entry records that rather than picking one.
 - **Landed in A899:** `STEP_STARTUP_MS = 80` and `STEP_BROWSER_LAUNCH_MS = 1500` in `tools/shard-plan.mjs`; `stepBudgetMs` adds them after the headroom and reports them; the gate's TIMEOUT line prints the work, the startup and whether the launch was included. Proved both ways in `tests/repo-gate-shards.test.mjs`: a non-browser step pays only the overhead, a browser step pays the launch, a fixture that sleeps 1,500 ms fails a 230 ms budget through a child process with that timeout, a fixture that finishes inside it passes, and the 2.3x / 17.3x factors are asserted rather than described.
 - **Status: FIXED (31 Dec 2026, A899).**
+
+## R-398 - slop-check's recorded cost was 14,900 ms and it has been taking 22 to 24 s all afternoon
+
+- **Severity:** Low
+- **Location:** `tools/shard-plan.mjs`, `tests/slop-check.test.mjs`.
+- **Problem:** the entry said 14,900 ms while the shard measured 22,300 ms twice and 23,900 ms once in the same afternoon, so its budget was 22,350 ms of work plus the startup allowance - 23,930 ms in total - and it failed at 23.9 s. The allowance from R-397 did its job and the number underneath it was simply stale, which is the case the sweep was meant to catch: the sweep ranked this step second by ratio, behind the one that had already failed.
+- **Rule (R-390, unchanged):** a file's recorded cost is the slowest observed. 14,900 ms was not that any more, whatever it was when it was written.
+- **Landed in A900:** 23,900 ms, the slowest of the three measurements (22,300, 22,300, 23,900). Its budget is now 35,850 ms of work plus 1,580 ms of startup, 37,430 ms in total.
+- **Status: FIXED (31 Dec 2026, A900).**
