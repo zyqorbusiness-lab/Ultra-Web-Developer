@@ -23,6 +23,12 @@
 // makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
 // came to outgrow its window in the first place.
 export const SHARD_MEASURED_MS = {
+  // The rule for the numbers below, named 30 Dec 2026 (R-390, A882): a file's recorded cost is the **slowest
+  // observed** for it, not the fastest and not an average, and a faster lane therefore gets a looser gate than a
+  // slow one. The budget stays 1.5x that number. A per-shard-class multiplier was measured and rejected - across
+  // four files on two lanes the spread runs 0.82x to 1.78x and browser-ness predicts nothing, so a class split
+  // would be a rule fitted to noise. What would buy the sensitivity back is a check that notices a file getting
+  // slower than its own history; that is a different instrument and it is deliberately not built.
   'tests/ship-gate-budget.test.mjs': 43000,
   'tests/ship-gate-content.test.mjs': 43000,
   'tests/component-contrast-corpus.test.mjs': 67000,
@@ -49,7 +55,7 @@ export const SHARD_MEASURED_MS = {
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
-  'tests/slop-check.test.mjs': 14900,
+  'tests/slop-check.test.mjs': 35000,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
   'tests/regression.test.mjs': 7000,
@@ -62,7 +68,7 @@ export const SHARD_MEASURED_MS = {
   'tests/component-mobile-tap.test.mjs': 3100,
   'tests/component-destroy-runtime.test.mjs': 2400,
   'tests/consistency-cover-probes.test.mjs': 2300,
-  'tests/marquee-keyboard.test.mjs': 2200,
+  'tests/marquee-keyboard.test.mjs': 3400,
   'tests/neel-callout-clearance.test.mjs': 1600,
   'tests/gravitas-thinking.test.mjs': 100,
   'tests/vendored-skills.test.mjs': 100,
