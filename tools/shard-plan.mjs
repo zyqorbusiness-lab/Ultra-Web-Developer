@@ -23,8 +23,12 @@
 // makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
 // came to outgrow its window in the first place.
 export const SHARD_MEASURED_MS = {
-  'tests/ship-gate-budget.test.mjs': 43000,
-  'tests/ship-gate-content.test.mjs': 43000,
+  // measured 1 Jan 2027 on the builder lane, three runs with the gate's own invocation: 43,956 / 43,126 / 43,065 ms, slower
+  // recorded. The 43,000 both ship-gate halves held was the unsplit figure halved, not measured per file (R-406)
+  'tests/ship-gate-budget.test.mjs': 43956,
+  // measured 1 Jan 2027 on the builder lane, three runs: 44,380 / 47,521 / 44,438 ms, slower recorded - the two halves are
+  // not the same cost, which is what halving one figure had hidden (R-406)
+  'tests/ship-gate-content.test.mjs': 47521,
   'tests/component-contrast-corpus.test.mjs': 67000,
   'tests/parity-phone-build.test.mjs': 59800,
   'tests/budget-time-to-content.test.mjs': 50200,
