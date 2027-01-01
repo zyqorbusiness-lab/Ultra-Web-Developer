@@ -27,7 +27,7 @@ import { join } from 'node:path';
 
 import { claimRange } from './claim-range.mjs';
 import { npmInvocation, runSync } from './cross-platform.mjs';
-import { planShards, SPLIT_SHARDS, stepBudgetMs, SHARD_MEASURED_MS, updateMeasuredTable } from './shard-plan.mjs';
+import { planShards, SPLIT_SHARDS, stepBudgetMs, partBudgetMs, SHARD_MEASURED_MS, updateMeasuredTable } from './shard-plan.mjs';
 import { checkBranchBase } from './branch-base.mjs';
 import { parseTestSummary, parseNotRun } from './test-summary.mjs';
 // The preload is resolved from this file, not from the working directory: it removes the temp directories a test process
@@ -42,6 +42,15 @@ const runNpm = (args) => { const inv = npmInvocation(args); return run(inv.comma
 const say = (line) => { process.stderr.write(line + '\n'); };
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
+// A measure-only run: every step runs to the end, every step's duration is recorded, and a budget overrun is reported and
+// passed over instead of fatal. It exists because a normal gate stops at the first overrun, so the steps after it never
+// produce an observation and the table can only be priced one failing row per run (R-406). It is deliberately awkward to
+// type, it refuses to run where a gate verdict could be taken from it, and it stamps the log so push.sh can refuse that log.
+const MEASURE_ONLY = flag('--i-am-measuring-not-gating');
+if (MEASURE_ONLY) {
+  const where = process.env.GATE_LOG ? `GATE_LOG is set (${process.env.GATE_LOG})` : process.env.CI || process.env.GITHUB_ACTIONS ? 'CI is present' : '';
+  if (where) { say(`repo-gate: refusing a measure-only run because ${where}; it produces no verdict and must never be the log a push reads`); process.exit(2); }
+}
 const value = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
 
 // the tree the gate is judging: HEAD plus whatever is staged and unstaged. Two runs on the same content share a key,
@@ -83,22 +92,55 @@ const shards = planShards((run('git', ['ls-files', '--cached', '--others', '--ex
 const shardSteps = (files, i) => {
   const split = files.length === 1 ? SPLIT_SHARDS[files[0]] : null;
   const parts = split ? split.parts : [{}];
+  // A file split into parts runs once per part, so each part gets a share of the file's budget. `stepBudgetMs` was called
+  // inside each part over the same one-file array, which gave every part the whole budget: `component-contrast-corpus` is
+  // recorded at 67,000 ms and was allotted 100,500 ms twice, so every total computed from budgets was 3x wrong for it (R-407).
+  const fileBudget = stepBudgetMs(files);
   return parts.map((part) => ({
     id: `test-${i + 1}${split ? part.label : ''}`,
     files,
     run: () => {
       // the budget comes from the plan's measured cost for these files, not one flat cap (A828)
-      const budget = stepBudgetMs(files);
+      const budget = { ...fileBudget, ms: partBudgetMs(fileBudget.ms, parts.length) };
       const startedAt = Date.now();
       const t = run(process.execPath, ['--import', TMP_PRELOAD, '--test', ...(part.args || []), ...files], {
         env: { ...process.env, TMPDIR: TMP_ROOT, ...(part.env || {}) },
         timeout: budget.ms,
       });
+      if (t.error && /** @type {any} */ (t.error).code === 'ETIMEDOUT' && MEASURE_ONLY) {
+        // Recorded, not fatal: the step ran for its full budget and its duration is the observation this run exists for.
+        const tookMs = Date.now() - startedAt;
+        say(`test-${i + 1}${split ? part.label : ''}: OVER BUDGET ${tookMs} ms against ${budget.ms} ms (${budget.rule}) - MEASURE-ONLY, recorded and passed over`);
+        return { status: 0 };
+      }
       if (t.error && /** @type {any} */ (t.error).code === 'ETIMEDOUT') {
-        const took = ((Date.now() - startedAt) / 1000).toFixed(0);
-        const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${(m.ms / 1000).toFixed(0)} s measured`}`).join('; ');
-        say(`test-${i + 1}: TIMEOUT after ${took} s against a budget of ${(budget.ms / 1000).toFixed(0)} s${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
+        // Milliseconds, not seconds: these two durations are read by comparing them, and rounding both to whole seconds
+        // printed "TIMEOUT after 3 s against a budget of 3 s" for a 3,300 ms budget and a 3,300 ms runtime - a sentence
+        // that cannot be read correctly, and that sent two people after a 10% overshoot and then a flake class when the
+        // real fact was that the row sat exactly on the boundary (R-404).
+        const tookMs = Date.now() - startedAt;
+        const costs = budget.measured.map((m) => `${m.file} ${m.ms == null ? 'no measured cost (flat 60 s allowance)' : `${m.ms} ms measured`}`).join('; ');
+        say(`test-${i + 1}: TIMEOUT after ${tookMs} ms against a budget of ${budget.ms} ms (${budget.rule})${budget.ceiling ? ' (at the ceiling)' : ''}: ${costs}`);
         say('  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated');
+        // Which file, when the shard holds several: the budget cannot say, because a shard's duration is the sum of its files.
+        // So the files are re-run one at a time, only here, only for a shard that has just timed out - the cost is paid on the
+        // rare bad shard rather than on every run, and the numbers are diagnostic and never written into the plan (R-406).
+        // Bounded twice over: a per-file cap and a total, so a hanging file stops the breakdown instead of walking the shard.
+        if (files.length > 1) {
+          const perFile = Math.min(60000, budget.ms);
+          const totalCap = budget.ms * 2;
+          say(`  breakdown (diagnostic, not recorded - do not copy these into the plan): ${files.length} file(s), ${perFile} ms each, ${totalCap} ms total`);
+          let spent = 0;
+          for (const f of files) {
+            if (spent > totalCap) { say(`    ${f}: not run - the breakdown stopped after ${spent} ms`); break; }
+            const bs = Date.now();
+            const bt = run(process.execPath, ['--import', TMP_PRELOAD, '--test', f], { env: { ...process.env, TMPDIR: TMP_ROOT }, timeout: perFile });
+            const bms = Date.now() - bs;
+            spent += bms;
+            const hung = bt.error && /** @type {any} */ (bt.error).code === 'ETIMEDOUT';
+            say(`    ${f}: ${hung ? `HUNG, killed at ${perFile} ms` : `${bms} ms, exit ${bt.status}`}`);
+          }
+        }
         return { status: 1, out: String(t.stderr || '') };
       }
       const out = t.stdout + t.stderr;
@@ -120,7 +162,7 @@ const shardSteps = (files, i) => {
       totals.notrun += notrun.length;
       for (const line of notrun) say(`  NOTRUN ${line}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
-      if (leftovers.length) say(`${label}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}`);
+      if (leftovers.length) say(`${label}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}${leftovers.length > 5 ? ` (and ${leftovers.length - 5} more)` : ''}`);
       if (wrongCount) say(`${label}: ran ${tests} test(s), expected ${part.expectTests} - the part's filter did not apply`);
       if (wrongCount || fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
         // Name the failures and skips in either reporter shape (TAP and spec, A303);
@@ -281,7 +323,10 @@ const ranIds = [];
 if (process.argv.includes('--print-tree')) { console.log(treeKey); process.exit(0); }
 /** @type {Record<string, number>} */
 const runCosts = {};   // file -> ms measured by this invocation, for --record-costs
+/** @type {Record<string, number>} */
+const stepMs = {};     // step id -> ms measured by this invocation, for every step, whatever it carries (R-406)
 say(`repo-gate: ${chosen.length} step(s) on tree ${treeKey}${only ? ' (--only)' : ''}`);
+if (MEASURE_ONLY) say('repo-gate: MEASURE-ONLY RUN - budgets are recorded and not enforced, this log is NOT a gate verdict and push.sh refuses it');
 for (const [i, step] of chosen.entries()) {
   const at = `[${i + 1}/${chosen.length}] ${step.id}`;
   if (!only && !flag('--force') && ledger.passed.includes(step.id)) { say(`${at}: already passed for this tree, skipping`); continue; }
@@ -291,12 +336,16 @@ for (const [i, step] of chosen.entries()) {
   const r = step.run() || { status: 0 };
   const ms = Date.now() - s;
   const took = (ms / 1000).toFixed(1);
+  // Every step's duration is written down, not just a single-file shard's: the number existed here and was thrown away
+  // unless the step carried one file, which left the 12 multi-file rows with no right-hand side for any later check. A
+  // step's observed duration is a fact about that shard whatever it carries, and the budget rule needs it (R-406).
+  stepMs[step.id] = ms;
   // A step that carries exactly one file measured that file; a multi-file shard's total is not a per-file cost, so it is
   // not recorded. These are what `--record-costs` writes back into the plan's table (R-25).
   if (step.files?.length === 1) runCosts[step.files[0]] = ms;
-  if (r.status !== 0) { say(`${at}: FAIL after ${took}s`); say('repo-gate: FAIL. Do not push.'); process.exit(1); }
+  if (r.status !== 0) { say(`${at}: FAIL after ${took}s (${ms} ms)`); say(`repo-gate: step times so far (ms): ${Object.entries(stepMs).map(([id, v]) => `${id} ${v}`).join(', ')}`); say('repo-gate: FAIL. Do not push.'); process.exit(1); }
   if (!only) record(step.id);
-  say(`${at}: PASS ${took}s`);
+  say(`${at}: PASS ${took}s (${ms} ms)`);
 }
 // The counts below are for the steps this invocation actually ran, which on a resumed run is not the whole suite.
 // Saying "tests 147" for a tree whose suite is 537 is the sort of number that gets quoted later, so the line names
@@ -306,7 +355,7 @@ for (const [i, step] of chosen.entries()) {
 // number beside a file comes from a run rather than from whoever last remembered to update it (R-25).
 const drift = Object.entries(runCosts)
   .filter(([file, ms]) => Object.hasOwn(SHARD_MEASURED_MS, file) && Math.abs(ms - SHARD_MEASURED_MS[file]) / SHARD_MEASURED_MS[file] > 0.5)
-  .map(([file, ms]) => `${file} ${(SHARD_MEASURED_MS[file] / 1000).toFixed(0)}s recorded, ${(ms / 1000).toFixed(0)}s measured`);
+  .map(([file, ms]) => `${file} ${SHARD_MEASURED_MS[file]} ms recorded, ${ms} ms measured`);
 if (drift.length) say(`repo-gate: cost drift over 50% on ${drift.length} file(s): ${drift.join('; ')} - rerun with --record-costs to write these into tools/shard-plan.mjs`);
 if (flag('--record-costs')) {
   const planPath = new URL('./shard-plan.mjs', import.meta.url);
@@ -317,4 +366,4 @@ if (flag('--record-costs')) {
   if (added.length) say(`repo-gate: no table entry for ${added.join('; ')} - add it with its reason by hand, because a number without a reason is what this entry is about`);
 }
 if (notRunSkips.length) say(`repo-gate: NOT RUN by --skip (${skipReason}): ${notRunSkips.join(', ')} - these steps were not run on this tree and the PASS below is not a full pass`);
-say(`repo-gate: PASS (${((Date.now() - t0) / 1000).toFixed(1)}s)${notRunSkips.length ? ` (${notRunSkips.length} step(s) NOT RUN: ${notRunSkips.join(', ')})` : ''} - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);
+say(`${MEASURE_ONLY ? 'repo-gate: MEASURE-ONLY COMPLETE' : 'repo-gate: PASS'} (${((Date.now() - t0) / 1000).toFixed(1)}s)${notRunSkips.length ? ` (${notRunSkips.length} step(s) NOT RUN: ${notRunSkips.join(', ')})` : ''} - this run covered ${ranIds.length} of ${steps.length} step(s): ${ranIds.join(', ') || 'none'}; test counts here are for this run only (tests ${totals.tests}, pass ${totals.pass}, fail ${totals.fail}, skipped ${totals.skipped})${totals.notrun ? `, ${totals.notrun} NOTRUN item(s) named above - this run did not check them` : ''}. The steps already recorded for this tree were checked in an earlier invocation.`);

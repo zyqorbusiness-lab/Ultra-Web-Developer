@@ -23,8 +23,12 @@
 // makes the next rebalance a measurement rather than a count - the first split was by file count, and that is how a shard
 // came to outgrow its window in the first place.
 export const SHARD_MEASURED_MS = {
-  'tests/ship-gate-budget.test.mjs': 43000,
-  'tests/ship-gate-content.test.mjs': 43000,
+  // measured 1 Jan 2027 on the builder lane, three runs with the gate's own invocation: 43,956 / 43,126 / 43,065 ms, slower
+  // recorded. The 43,000 both ship-gate halves held was the unsplit figure halved, not measured per file (R-406)
+  'tests/ship-gate-budget.test.mjs': 43956,
+  // measured 1 Jan 2027 on the builder lane, three runs: 44,380 / 47,521 / 44,438 ms, slower recorded - the two halves are
+  // not the same cost, which is what halving one figure had hidden (R-406)
+  'tests/ship-gate-content.test.mjs': 47521,
   'tests/component-contrast-corpus.test.mjs': 67000,
   'tests/parity-phone-build.test.mjs': 59800,
   'tests/budget-time-to-content.test.mjs': 50200,
@@ -49,22 +53,47 @@ export const SHARD_MEASURED_MS = {
   'tests/qa-walk.test.mjs': 17900,
   'tests/visual-signature.test.mjs': 17500,
   'tests/a11y-opacity-contrast.test.mjs': 15700,
-  'tests/slop-check.test.mjs': 14900,
+  // measured 1 Jan 2027 on the builder lane, three runs with the gate's own invocation: 21,084 / 22,041 / 21,866 ms, slower
+  // recorded. The 14,900 it held gave a 22,350 + 117 budget and the gate timed out at 22,475 - eight milliseconds over. The
+  // earlier note here said 23,900 agreed with a measurement, and that was wrong: 23,900 is 187's figure for this file on a
+  // different branch, not this tree's 14,900 (R-406)
+  'tests/slop-check.test.mjs': 22041,
   'tests/a11y-check.test.mjs': 12800,
   'tests/header-contrast.test.mjs': 12500,
   'tests/regression.test.mjs': 7000,
-  'tests/parity-resource-errors.test.mjs': 6600,
-  'tests/qa-skill-example.test.mjs': 6100,
-  'tests/ship-gate.test.mjs': 5900,
+  // measured 31 Dec 2026 on the builder lane, three runs: 7,946 / 7,834 / 7,747 ms, slower recorded; the 6,600 it held put it
+  // at 98% of its budget on a normal run (R-406)
+  'tests/parity-resource-errors.test.mjs': 7946,
+  // measured 1 Jan 2027 on the builder lane, three runs: 7,751 / 7,707 / 7,627 ms, slower recorded. The 6,100 it held gave a
+  // 9,150 + 117 budget and the gate timed out at 9,276 under load - nine milliseconds over (R-406)
+  'tests/qa-skill-example.test.mjs': 7751,
+  // measured 31 Dec 2026 on the builder lane, three runs: 9,180 / 8,640 / 9,292 ms, slower recorded; the 5,900 it held put it at
+  // 94.9% of its budget, and 187 was already raising it to 9,000 on a different measurement (R-406)
+  'tests/ship-gate.test.mjs': 9292,
   'tests/a11y-transparent-fill.test.mjs': 4000,
   'tests/a11y-unmeasured-list.test.mjs': 4000,
   'tests/component-previews.test.mjs': 3300,
-  'tests/component-mobile-tap.test.mjs': 3100,
+  // measured 31 Dec 2026 on the builder lane, three runs with the gate's own invocation: 3,989 / 3,943 / 4,205 ms, slower
+  // recorded. The 3,100 it held gave a 4,650 ms budget and the gate timed out at 4,672 (R-406)
+  'tests/component-mobile-tap.test.mjs': 4205,
   'tests/component-destroy-runtime.test.mjs': 2400,
-  'tests/consistency-cover-probes.test.mjs': 2300,
+  // measured 31 Dec 2026 on the builder lane, three runs of `node --import ./tests/_tmp-clean.mjs --test`: 3,817 / 3,025 /
+  // 3,081 ms, slower recorded. The 2,300 it held gave a 3,450 ms budget, and the gate timed out at 3,470 - the row was on its
+  // own boundary and passed or failed by luck of the run (R-406)
+  'tests/consistency-cover-probes.test.mjs': 3817,
   'tests/marquee-keyboard.test.mjs': 2200,
-  'tests/neel-callout-clearance.test.mjs': 1600,
-  'tests/gravitas-thinking.test.mjs': 100,
+  // measured 31 Dec 2026 on the builder lane: 6.5 s, two runs; the network calls to the GitHub API are most of it. Without a
+  // token it is not cheap either: measured 1 Jan 2027 at 5,359 ms, checking 15 of 19 PRs and reporting the 4 it skipped,
+  // because it checks what the remaining allowance covers rather than degrading to main-only - the "about 200 ms" this line
+  // used to claim was true only of the version that gave up entirely (A917, A922)
+  'tests/numbering-cross-branch.test.mjs': 7000,
+  // measured 31 Dec 2026 on the builder lane, three runs with the gate's own invocation: 2,565 / 2,024 / 2,081 ms, slower
+  // recorded. The 1,600 it held gave a 2,400 ms budget and the gate timed out at 2,425 - the third row in a row to fail 20-25 ms
+  // over its own budget (R-406)
+  'tests/neel-callout-clearance.test.mjs': 2565,
+  // measured 1 Jan 2027 on the builder lane, three runs with the gate's own invocation: 92 / 87 / 85 ms, slower recorded. The
+  // 100 it held was a placeholder below the startup pad itself, which is not a measurement of this file (R-406)
+  'tests/gravitas-thinking.test.mjs': 92,
   'tests/vendored-skills.test.mjs': 100,
 };
 // A part declares how many tests it must report, because a filter that stops applying does not fail: a name pattern that
@@ -189,6 +218,8 @@ export const SPAWN_MEASURED_NOT_BROWSER = {
   'tests/award-refs-cli.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/build-spec.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/changelog-claim.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
+  // measured 31 Dec 2026 on the builder lane: 6.5 s, two runs, the HTTP calls to the GitHub API dominating
+  'tests/numbering-cross-branch.test.mjs': 'spawns git (rev-parse, merge-base --is-ancestor, show) to read origin/main and this branch, and the rest is HTTP against the GitHub API or a local fixture server (added 2026-12-31); no browser, no page',
   'tests/repo-gate-skip.test.mjs': 'spawns the gate itself with --print-tree to resolve a --skip argument (added 2026-12-27); the gate runs no step under --print-tree, so no browser and no page',
   'tests/ci-showcase-gates.test.mjs': 'spawned a process in the 2026-12-20 marker run; no launch marker',
   'tests/claim-range.test.mjs': 'spawns bash tools/upstream.sh and git in temp repos (added 2026-12-23); tools/upstream.sh and the git calls it makes launch no browser',
@@ -283,6 +314,94 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
 // of the measured costs of the files in the step, with headroom, plus a fixed allowance for each file nobody has
 // measured; the ceiling only stops a runaway from holding a slice for ever. A step that exceeds it is reported with the
 // file, its measured cost and the time it actually took (A828).
+// Worst observed cost per file, from gate runs that timed the step in milliseconds. The recorded table above is one
+// measurement of a row; a row whose own spread is wider than the 50% headroom passed or failed by luck of the run, and four
+// gates in a row failed 20-25 ms over budget on four different rows because of exactly that (R-406). So a row's budget is
+// now the larger of its recorded cost times 1.5 and its worst recent observation times 1.25 - a stable row keeps the
+// headroom, a row with spread gets a budget that reflects the spread. Observations come from the gate's own step times,
+// which is why every step's duration is recorded and not only a single-file shard's (A919). A row with no observation here
+// has never been timed on a tree that printed milliseconds, and keeps the recorded rule rather than an invented number.
+// Every entry names the commit the observation was read at, because that is what makes it checkable: anyone can check out
+// that sha, run the gate and see the step time. A log path under /tmp is not evidence to anyone but the lane that wrote it,
+// and a number that now sets a step's budget cannot rest on one (A922). The log id is kept as a second field for whoever
+// has it, never as the provenance.
+export const OBSERVED_MS = {
+  'tests/a11y-check.test.mjs': { ms: 12999, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/a11y-opacity-contrast.test.mjs': { ms: 16849, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/a11y-transparent-fill.test.mjs': { ms: 4265, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/a11y-unmeasured-list.test.mjs': { ms: 4284, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/budget-time-to-content.test.mjs': { ms: 57144, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/cdp-recover-settle.test.mjs': { ms: 68720, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/component-destroy-runtime.test.mjs': { ms: 2864, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/component-mobile-tap.test.mjs': { ms: 4372, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/component-previews.test.mjs': { ms: 3268, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/components-smoke.test.mjs': { ms: 25633, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-cover-probes.test.mjs': { ms: 3062, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-focus-cover.test.mjs': { ms: 40648, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-focus-rest.test.mjs': { ms: 35836, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-paint-order.test.mjs': { ms: 39051, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/gravitas-thinking.test.mjs': { ms: 90, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/header-contrast.test.mjs': { ms: 14812, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/hidden-walk-refusal.test.mjs': { ms: 143361, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/hidden-walk-resume.test.mjs': { ms: 83344, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/hidden-walk-settle.test.mjs': { ms: 51415, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/marquee-keyboard.test.mjs': { ms: 3154, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/neel-callout-clearance.test.mjs': { ms: 2150, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/parity-check.test.mjs': { ms: 24122, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/parity-phone-build.test.mjs': { ms: 61821, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/parity-resource-errors.test.mjs': { ms: 12052, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'capped' },
+  'tests/qa-skill-example.test.mjs': { ms: 7662, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/qa-walk.test.mjs': { ms: 19170, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/regression.test.mjs': { ms: 7862, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/ship-gate-deep.test.mjs': { ms: 44675, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/ship-gate.test.mjs': { ms: 8581, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/slop-check.test.mjs': { ms: 21322, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/taste-smoke.test.mjs': { ms: 43539, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/typecheck-ratchet.test.mjs': { ms: 26535, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/vendored-skills.test.mjs': { ms: 87, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/visual-signature.test.mjs': { ms: 20825, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+};
+export const OBSERVED_HEADROOM = 1.25;
+// A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
+// because the arithmetic is invisible when it is wrong: a part allotted the whole budget looks exactly like a part allotted
+// half of it until one hangs, which is how `component-contrast-corpus` came to be allotted 201,000 ms against a recorded
+// 67,000 (R-407). A test mutates the share and must fail, naming the part.
+export const partBudgetMs = (fileBudgetMs, partCount) => (partCount <= 1 ? fileBudgetMs : Math.ceil(fileBudgetMs / partCount));
+// A pad on every step, added once per step after the per-file budgets are summed - not once per file. A multi-file shard runs one
+// node process for all its files, so a per-file pad would hand a twelve-file shard twelve pads of free wall time while a
+// single-file step got one, which is the 60 s default wearing a measured number (R-406).
+//
+// It is not the cost of starting a process, and the repo's own figures rule that out: `gravitas-thinking` costs 92 ms end to end
+// while this pad is 117. What it covers is the variance between runs of the same step. The recorded costs in the table above come from the gate's own step timings,
+// which already include the process, so a row recorded at 100 ms is a row that took 100 ms process and all. What it does not
+// include is how much that start varies between a warm idle machine and a loaded one: the same trivial test file cost 103-117 ms
+// warm idle and 80-94 ms with a gate running at load average 0.84, and a row whose whole budget is 150 ms cannot absorb that
+// spread. The pad covers the spread. A comment that called it "work plus startup" would describe arithmetic these numbers do
+// not implement, and a reader who believed the split would reason wrongly about the next row.
+//
+// Measured 1 Jan 2027 on the builder lane with the gate's own invocation on a trivial test file, in two conditions:
+//   warm idle, after the gate had finished:      103, 103, 105, 105, 107, 104, 117, 107, 115, 103 ms  (slower 117)
+//   warm, with a gate running, load average 0.84: 80, 81, 81, 83, 83, 84, 84, 84, 85, 94 ms           (slower 94)
+// The loaded set came back LOWER, which is not a claim that load speeds up process start. Both sets are warm, so the likelier
+// explanation is that the quiet set was the odd one - first-run disk reads and a cold page cache, since it was taken straight
+// after the gate released the machine. The condition you label a baseline is a condition like any other.
+//
+// The numbers are kept in a table rather than in this comment because the constant is derived from them and a test holds the
+// two together: a pad that stops matching its own measurement, or that grows past a plausible startup, fails the suite
+// instead of quietly widening every budget in the repo.
+export const STEP_PAD_MEASURED_MS = {
+  warmIdle: [103, 103, 105, 105, 107, 104, 117, 107, 115, 103],
+  warmWithGate: [80, 81, 81, 83, 83, 84, 84, 84, 85, 94],
+};
+// The larger of the two conditions, and a pad rather than a ceiling. Its size is a known limit, not a debt (A937): the pad
+// prices process-start variance on a warm lane, and it was not measured under contention because this lane has one core and a
+// generator competing for that core measures the generator - the number it produced would raise every step's budget to price a
+// machine nobody runs. The rows that did run past it are covered by the capped mechanism instead: on the two committed logs
+// that is one row of twenty-four (parity-resource-errors, 12,052 against 7,669), and the next worst is component-mobile-tap at
+// +10.1% (4,372 against 3,971), a measured row. A reader who wants a contended figure knows exactly what is missing and why.
+export const STEP_PAD_MS = 117;
+// A pad this large is not a pad; it is slack. The test refuses anything above it.
+export const STEP_PAD_MAX_MS = 500;
 export const STEP_HEADROOM = 1.5;
 export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
 export const STEP_CEILING_MS = 30 * 60000;
@@ -333,7 +452,19 @@ export function updateMeasuredTable(text, costs) {
 export function stepBudgetMs(files) {
   const measured = files.map((file) => ({ file, ms: Object.hasOwn(SHARD_MEASURED_MS, file) ? SHARD_MEASURED_MS[file] : null }));
   const unmeasured = measured.filter((m) => m.ms == null).map((m) => m.file);
-  const raw = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
-  const ms = Math.min(Math.round(raw), STEP_CEILING_MS);
-  return { ms, measured, unmeasured, ceiling: Math.round(raw) > STEP_CEILING_MS };
+  const recorded = measured.reduce((sum, m) => sum + (m.ms == null ? STEP_ALLOWANCE_MS : m.ms), 0) * STEP_HEADROOM;
+  // Only the files that have been observed contribute to the observation side; a file with no observation contributes
+  // nothing rather than a guess, so the rule can only raise a budget on evidence.
+  const observed = files.reduce((sum, file) => sum + (OBSERVED_MS[file]?.ms == null ? 0 : OBSERVED_MS[file].ms * OBSERVED_HEADROOM), 0);
+  const raw = Math.max(recorded, observed);
+  const clamped = Math.min(Math.round(raw), STEP_CEILING_MS);
+  // The allowance is added once, after the clamp, and the rule string says so: a budget that grew by a fixed amount without
+  // saying it stops explaining its own number.
+  const ms = clamped + STEP_PAD_MS;
+  // A budget set from a cap says so: the row was killed at its budget, so the number is a lower bound on its cost, not a
+  // measurement of it (A934).
+  const cappedWinner = files.some((f) => OBSERVED_MS[f]?.kind === 'capped' && OBSERVED_MS[f].ms * OBSERVED_HEADROOM === Math.max(...files.map((g) => (OBSERVED_MS[g]?.ms ?? 0) * OBSERVED_HEADROOM)) && OBSERVED_MS[f].ms > 0);
+  const base = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}${cappedWinner ? ' (capped, a lower bound)' : ''}` : `recorded x ${STEP_HEADROOM}`;
+  const rule = `${base} + ${STEP_PAD_MS} ms pad`;
+  return { ms, measured, unmeasured, rule, ceiling: Math.round(raw) > STEP_CEILING_MS };
 }

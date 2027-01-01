@@ -1,0 +1,136 @@
+repo-gate: WARN core.hooksPath is '/dev/null' (expected .githooks); the local pre-push hook is disabled. Fix: npm run hooks. CI is the real gate.
+repo-gate: 57 step(s) on tree a8fcc491e3e05fc5
+[1/57] build-llms: start
+[1/57] build-llms: PASS 0.0s (39 ms)
+[2/57] tree-clean: start
+tree-clean: PASS (every path the generators touched is staged, and nothing is untracked)
+[2/57] tree-clean: PASS 0.0s (33 ms)
+[3/57] branch-base: start
+branch-base: PASS (HEAD contains origin/main at da3dc20)
+[3/57] branch-base: PASS 0.2s (218 ms)
+[4/57] staged-symlinks: start
+staged-symlinks: PASS (no staged path is a symlink)
+[4/57] staged-symlinks: PASS 0.0s (4 ms)
+[5/57] validate: start
+validate: PASS
+[5/57] validate: PASS 0.3s (327 ms)
+[6/57] typecheck: start
+typecheck: PASS
+[6/57] typecheck: PASS 11.5s (11483 ms)
+[7/57] test-1: start
+shard 1/49: 12 file(s), tests 49, pass 49, fail 0, skipped 0
+[7/57] test-1: PASS 13.5s (13529 ms)
+[8/57] test-2: start
+shard 2/49: 12 file(s), tests 77, pass 77, fail 0, skipped 0
+[8/57] test-2: PASS 3.9s (3901 ms)
+[9/57] test-3: start
+shard 3/49: 12 file(s), tests 70, pass 70, fail 0, skipped 0
+[9/57] test-3: PASS 6.2s (6248 ms)
+[10/57] test-4: start
+shard 4/49: 12 file(s), tests 118, pass 118, fail 0, skipped 0
+[10/57] test-4: PASS 17.2s (17200 ms)
+[11/57] test-5: start
+shard 5/49: 12 file(s), tests 40, pass 40, fail 0, skipped 0
+[11/57] test-5: PASS 4.5s (4490 ms)
+[12/57] test-6: start
+shard 6/49: 12 file(s), tests 67, pass 67, fail 0, skipped 0
+[12/57] test-6: PASS 2.2s (2247 ms)
+[13/57] test-7: start
+shard 7/49: 12 file(s), tests 115, pass 115, fail 0, skipped 0
+[13/57] test-7: PASS 3.1s (3118 ms)
+[14/57] test-8: start
+shard 8/49: 11 file(s), tests 49, pass 49, fail 0, skipped 0
+[14/57] test-8: PASS 4.7s (4664 ms)
+[15/57] test-9: start
+shard 9/49: 11 file(s), tests 56, pass 56, fail 0, skipped 0
+[15/57] test-9: PASS 5.2s (5225 ms)
+[16/57] test-10: start
+shard 10/49: 11 file(s), tests 59, pass 59, fail 0, skipped 0
+[16/57] test-10: PASS 2.2s (2201 ms)
+[17/57] test-11: start
+shard 11/49: 11 file(s), tests 43, pass 43, fail 0, skipped 0
+[17/57] test-11: PASS 4.3s (4334 ms)
+[18/57] test-12: start
+shard 12/49: 11 file(s), tests 59, pass 59, fail 0, skipped 0
+[18/57] test-12: PASS 2.0s (1964 ms)
+[19/57] test-13: start
+shard 13/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[19/57] test-13: PASS 12.8s (12843 ms)
+[20/57] test-14: start
+shard 14/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[20/57] test-14: PASS 16.8s (16751 ms)
+[21/57] test-15: start
+shard 15/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[21/57] test-15: PASS 4.2s (4246 ms)
+[22/57] test-16: start
+shard 16/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[22/57] test-16: PASS 4.3s (4284 ms)
+[23/57] test-17: start
+shard 17/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[23/57] test-17: PASS 57.1s (57144 ms)
+[24/57] test-18: start
+shard 18/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[24/57] test-18: PASS 68.7s (68720 ms)
+[25/57] test-19a: start
+shard 19/49 part a: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[25/57] test-19a: PASS 35.7s (35707 ms)
+[26/57] test-19b: start
+shard 19/49 part b: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[26/57] test-19b: PASS 35.8s (35779 ms)
+[27/57] test-20: start
+shard 20/49: 1 file(s), tests 5, pass 5, fail 0, skipped 0
+[27/57] test-20: PASS 2.8s (2751 ms)
+[28/57] test-21: start
+shard 21/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[28/57] test-21: PASS 4.4s (4372 ms)
+[29/57] test-22: start
+shard 22/49: 1 file(s), tests 5, pass 5, fail 0, skipped 0
+[29/57] test-22: PASS 2.9s (2873 ms)
+[30/57] test-23: start
+shard 23/49: 1 file(s), tests 23, pass 23, fail 0, skipped 0
+[30/57] test-23: PASS 24.8s (24762 ms)
+[31/57] test-24: start
+shard 24/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[31/57] test-24: PASS 3.0s (3013 ms)
+[32/57] test-25: start
+shard 25/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[32/57] test-25: PASS 37.1s (37117 ms)
+[33/57] test-26: start
+shard 26/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[33/57] test-26: PASS 35.8s (35811 ms)
+[34/57] test-27: start
+shard 27/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[34/57] test-27: PASS 38.5s (38468 ms)
+[35/57] test-28: start
+shard 28/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[35/57] test-28: PASS 0.1s (90 ms)
+[36/57] test-29: start
+shard 29/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[36/57] test-29: PASS 14.8s (14812 ms)
+[37/57] test-30: start
+shard 30/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[37/57] test-30: PASS 143.4s (143361 ms)
+[38/57] test-31: start
+shard 31/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[38/57] test-31: PASS 83.2s (83247 ms)
+[39/57] test-32: start
+shard 32/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[39/57] test-32: PASS 50.8s (50781 ms)
+[40/57] test-33: start
+shard 33/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[40/57] test-33: PASS 2.9s (2874 ms)
+[41/57] test-34: start
+shard 34/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[41/57] test-34: PASS 2.0s (1965 ms)
+[42/57] test-35: start
+shard 35/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[42/57] test-35: PASS 23.9s (23900 ms)
+[43/57] test-36: start
+shard 36/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[43/57] test-36: PASS 61.6s (61587 ms)
+[44/57] test-37: start
+test-37: TIMEOUT after 12052 ms against a budget of 12036 ms (recorded x 1.5 + 117 ms pad): tests/parity-resource-errors.test.mjs 7946 ms measured
+  the budget is the sum of the measured costs in tools/shard-plan.mjs times 1.5, so a test that ran past it either hung or needs its measurement updated
+[44/57] test-37: FAIL after 12.1s (12053 ms)
+repo-gate: step times so far (ms): build-llms 39, tree-clean 33, branch-base 218, staged-symlinks 4, validate 327, typecheck 11483, test-1 13529, test-2 3901, test-3 6248, test-4 17200, test-5 4490, test-6 2247, test-7 3118, test-8 4664, test-9 5225, test-10 2201, test-11 4334, test-12 1964, test-13 12843, test-14 16751, test-15 4246, test-16 4284, test-17 57144, test-18 68720, test-19a 35707, test-19b 35779, test-20 2751, test-21 4372, test-22 2873, test-23 24762, test-24 3013, test-25 37117, test-26 35811, test-27 38468, test-28 90, test-29 14812, test-30 143361, test-31 83247, test-32 50781, test-33 2874, test-34 1965, test-35 23900, test-36 61587, test-37 12053
+repo-gate: FAIL. Do not push.

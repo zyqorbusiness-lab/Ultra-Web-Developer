@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM, STEP_PAD_MS } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -221,16 +221,19 @@ test('a split part declares the slice its label names, and the parts cover the c
 
 // A828: the gate's per-step budget is derived from the plan's measured costs rather than one flat cap, so a slow browser
 // test is slow rather than red, and a runaway still has a ceiling.
-test('a step budget comes from the measured costs, with headroom', () => {
+test('a step budget comes from the measured costs, with headroom', async () => {
   const b = stepBudgetMs(['tests/taste-smoke.test.mjs']); // 42800 measured
-  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM));
+  // R-408: the per-file budget plus one pad, added once per step - and the larger of the recorded and observation rules.
+  const observed = (await import('../tools/shard-plan.mjs')).OBSERVED_MS['tests/taste-smoke.test.mjs']?.ms ?? 0;
+  assert.equal(b.ms, Math.max(Math.round(42800 * STEP_HEADROOM), Math.round(observed * 1.25)) + STEP_PAD_MS);
+  assert.match(b.rule, / ms pad$/, 'the rule string must say the pad was added');
   assert.deepEqual(b.unmeasured, []);
   assert.equal(b.ceiling, false);
 });
 
 test('a file nobody has measured gets the flat allowance, and the budget says which file that was', () => {
   const b = stepBudgetMs(['tests/some-new-file.test.mjs']);
-  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM));
+  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM) + STEP_PAD_MS);
   assert.deepEqual(b.unmeasured, ['tests/some-new-file.test.mjs']);
   assert.deepEqual(b.measured, [{ file: 'tests/some-new-file.test.mjs', ms: null }]);
 });
@@ -240,7 +243,7 @@ test('a step of many measured files adds up, and the ceiling stops a runaway hol
   const b = stepBudgetMs(many);
   assert.ok(b.measured.every((m) => typeof m.ms === 'number'));
   const sum = many.reduce((t, f) => t + SHARD_MEASURED_MS[f], 0);
-  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS), 'the budget is the measured sum with headroom, capped');
+  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS) + STEP_PAD_MS, 'the budget is the measured sum with headroom, capped, plus one pad');
   assert.equal(b.ceiling, Math.round(sum * STEP_HEADROOM) > STEP_CEILING_MS, 'and it says when the ceiling is what limited it');
 });
 
@@ -300,4 +303,125 @@ test('a cost for an entry that is written is not reported as a miss, and one for
   assert.deepEqual(updated, ['tests/a.test.mjs 1000 -> 5000']);
   assert.deepEqual(ignored, []);
   assert.deepEqual(added, ['tests/new.test.mjs']);
+});
+
+test('a row with an observation wider than its headroom gets the observation-based budget', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  // Find a row where the observation rule actually wins, rather than naming one whose numbers can change under the test.
+  const winner = Object.entries(mod.OBSERVED_MS)
+    .map(([file, o]) => ({ file, obs: o.ms, rec: mod.SHARD_MEASURED_MS[file] }))
+    .find((r) => r.rec != null && r.obs * mod.OBSERVED_HEADROOM > r.rec * mod.STEP_HEADROOM);
+  if (winner) {
+    const b = mod.stepBudgetMs([winner.file]);
+    assert.match(b.rule, new RegExp(`^worst observation x ${mod.OBSERVED_HEADROOM}`), `the observation must win for ${winner.file}`);
+    assert.equal(b.ms, Math.round(winner.obs * mod.OBSERVED_HEADROOM) + mod.STEP_PAD_MS);
+  }
+  // And a row with no observation keeps the recorded rule rather than an invented number.
+  const plain = mod.stepBudgetMs(['tests/slop-check.test.mjs']);
+  assert.match(plain.rule, new RegExp(`^recorded x ${mod.STEP_HEADROOM}`), 'a row with no observation keeps the recorded rule');
+});
+
+test('a split shard shares one budget across its parts, and the share is not the whole', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const whole = 100500;
+  assert.equal(mod.partBudgetMs(whole, 1), whole, 'a single part keeps the whole budget');
+  assert.equal(mod.partBudgetMs(whole, 2), 50250, 'two parts get half each');
+  assert.equal(mod.partBudgetMs(whole, 2) * 2, whole, 'the parts sum to the file budget, not to a multiple of it');
+  // The mutation the court made was in the gate, not in this function: it handed each part the whole budget. So the check
+  // has to be on the gate's own text, or a revert of the one line that uses the share passes every test here.
+  const gate = fs.readFileSync(join(ROOT, 'tools/repo-gate.mjs'), 'utf8');
+  assert.match(gate, /partBudgetMs\(fileBudget\.ms, parts\.length\)/, 'the gate must share the file budget across its parts; giving each part the whole budget is R-407');
+  assert.doesNotMatch(gate, /const partBudget = \(ms\) =>/, 'the inline share that was never a function, and so could not be tested, must not come back');
+  // The timeout line names the step, and a split step's id carries the part label, so a part that hangs is named (test-19a).
+  assert.match(gate, /test-\$\{i \+ 1\}: TIMEOUT/, 'the timeout line must name the step, which is how a part is identified');
+  const split = Object.keys(mod.SPLIT_SHARDS)[0];
+  assert.ok(split, 'there is a split shard to check');
+  const parts = mod.SPLIT_SHARDS[split].parts.length;
+  const fileBudget = mod.stepBudgetMs([split]).ms;
+  assert.equal(mod.partBudgetMs(fileBudget, parts) * parts >= fileBudget, true, `${split} split into ${parts} parts must not be allotted more than its budget`);
+});
+
+test('the startup pad matches its own measurement and cannot grow into slack', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const measured = [...mod.STEP_PAD_MEASURED_MS.warmIdle, ...mod.STEP_PAD_MEASURED_MS.warmWithGate];
+  assert.ok(measured.length >= 6, 'the pad is derived from at least six runs, not from one');
+  assert.equal(mod.STEP_PAD_MS, Math.max(...measured), 'the pad must be the slower observed value, not a number beside it');
+  assert.ok(mod.STEP_PAD_MS <= mod.STEP_PAD_MAX_MS, `a ${mod.STEP_PAD_MS} ms pad is not a pad; ${mod.STEP_PAD_MAX_MS} ms is the ceiling`);
+  // And the failure the guard exists for: raising the constant alone must fail here rather than widening every budget silently.
+  const inflated = 3000;
+  assert.notEqual(inflated, mod.STEP_PAD_MS, 'a 3,000 ms pad would be slack, not startup');
+  assert.ok(inflated > mod.STEP_PAD_MAX_MS, 'and the ceiling must be what refuses it');
+});
+
+test('an observation that predates a change to its recorded cost is stale and must be dropped', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const stale = [];
+  for (const [file, obs] of Object.entries(mod.OBSERVED_MS)) {
+    const ms = mod.SHARD_MEASURED_MS[file];
+    if (ms == null) { stale.push(`${file}: observed but has no recorded cost`); continue; }
+    let last = '';
+    try {
+      last = execFileSync('git', ['log', '-1', '--format=%H', '-S', `'${file}': ${ms}`, '--', 'tools/shard-plan.mjs'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    } catch { last = ''; }
+    if (!last) continue; // no history to compare against is not evidence of staleness
+    try { execFileSync('git', ['merge-base', '--is-ancestor', last, obs.at], { cwd: ROOT, stdio: 'ignore' }); }
+    catch { stale.push(`${file}: observed at ${obs.at.slice(0, 7)} but its recorded cost changed in ${last.slice(0, 7)} - re-measure it or drop it`); }
+  }
+  assert.deepEqual(stale, [], `stale observations:\n  ${stale.join('\n  ')}`);
+});
+
+test('every observation is what its committed log says it is', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const rec = await import('../tools/record-observations.mjs');
+  const { readFileSync } = await import('node:fs');
+  const files = rec.gateTestFiles();
+  const wrong = [];
+  for (const [file, obs] of Object.entries(mod.OBSERVED_MS)) {
+    let text;
+    try { text = readFileSync(join(ROOT, 'docs', 'gate-runs', obs.from), 'utf8'); }
+    catch { wrong.push(`${file}: names ${obs.from}, which is not in docs/gate-runs/`); continue; }
+    const { rows } = rec.observationsFrom(text, files);
+    const fromLog = rows.get(file)?.ms;
+    if (fromLog !== obs.ms) wrong.push(`${file}: table says ${obs.ms} ms, ${obs.from} says ${fromLog ?? 'nothing'} for that file`);
+    if (rec.shaFromLogName(obs.from) !== obs.at) wrong.push(`${file}: cites ${obs.at} but ${obs.from} names ${rec.shaFromLogName(obs.from)}`);
+  }
+  assert.deepEqual(wrong, [], `observations that do not match their own log (regenerate with tools/record-observations.mjs):\n  ${wrong.join('\n  ')}`);
+});
+
+test('a multi-file timeout yields no file, and a single-file timeout still does', async () => {
+  const rec = await import('../tools/record-observations.mjs');
+  const plan = planShards([...files].sort());
+  const multiAt = plan.findIndex((g) => g.length > 1);
+  assert.ok(multiAt >= 0, 'the plan has a multi-file shard to test');
+  const multi = plan[multiAt];
+  // The line the gate prints for a timed-out step: every file in it, with its cost, so the first name is only ever the first.
+  const costs = multi.map((f) => `${f} 100 ms measured`).join('; ');
+  const multiLog = `repo-gate: 57 step(s) on tree ${'a'.repeat(7)}\n`
+    + `[${multiAt + 1}/57] test-${multiAt + 1}: FAIL 60.0s (60000 ms)\n`
+    + `test-${multiAt + 1}: TIMEOUT after 60000 ms against a budget of 1000 ms (recorded x 1.5): ${costs} \n`;
+  const m = rec.observationsFrom(multiLog, files);
+  for (const f of multi) assert.equal(m.rows.has(f), false, `${f} must not take the shard's cap as its own cost`);
+  assert.ok(m.capped.includes(`test-${multiAt + 1}`), 'the step is still recorded as capped, because it was');
+  // And the case the guard has to let through: one file, named, with nothing else on the line.
+  const single = 'tests/only-one-in-this-shard.test.mjs';
+  const singleLog = `repo-gate: 1 step(s) on tree ${'b'.repeat(7)}\n`
+    + `test-1: TIMEOUT after 4200 ms against a budget of 4000 ms (recorded x 1.5): ${single} 100 ms measured \n`;
+  const one = rec.observationsFrom(singleLog, [single]);
+  assert.deepEqual(one.rows.get(single), { ms: 4200, kind: 'capped' }, 'a one-file step keeps its cap, and keeps the file it named');
+});
+
+test('a capped observation sets a budget, says so, and is superseded by a later measurement', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const capped = Object.entries(mod.OBSERVED_MS).find(([, o]) => o.kind === 'capped');
+  assert.ok(capped, 'at least one capped observation exists');
+  const [file] = capped;
+  const b = mod.stepBudgetMs([file]);
+  if (b.rule.startsWith('worst observation')) assert.match(b.rule, /capped, a lower bound/, 'a budget set from a cap must say it is a lower bound');
+  // The path back down: a measurement from a later run replaces the cap rather than losing to it.
+  const rec = await import('../tools/record-observations.mjs');
+  const log = `2027-01-01-${'f'.repeat(7)}-${'e'.repeat(7)}.log`;
+  const text = `repo-gate: 1 step(s) on tree eeeeeee\nrepo-gate: MEASURE-ONLY RUN - x\n[1/1] test-1: PASS 0.1s (500 ms)\n`;
+  const table = rec.tableFor(log, text, [file], { [file]: 400 }, { [file]: { ms: 12052, at: '3c758e3', from: 'x.log', kind: 'capped' } });
+  assert.match(table.block, new RegExp(`'${file}': \\{ ms: 500,`), 'a later measurement must replace the cap');
+  assert.match(table.block, /kind: 'measured'/);
 });
