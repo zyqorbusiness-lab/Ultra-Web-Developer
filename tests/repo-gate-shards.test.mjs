@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM, STARTUP_ALLOWANCE_MS } from '../tools/shard-plan.mjs';
+import { planShards, BROWSER_HEAVY, COST_HEAVY, SHARD_FILE_CAP, SHARD_MEASURED_MS, SPLIT_SHARDS, corpusSlice, stepBudgetMs, updateMeasuredTable, STEP_ALLOWANCE_MS, STEP_CEILING_MS, STEP_HEADROOM, STEP_PAD_MS } from '../tools/shard-plan.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -221,18 +221,19 @@ test('a split part declares the slice its label names, and the parts cover the c
 
 // A828: the gate's per-step budget is derived from the plan's measured costs rather than one flat cap, so a slow browser
 // test is slow rather than red, and a runaway still has a ceiling.
-test('a step budget comes from the measured costs, with headroom', () => {
+test('a step budget comes from the measured costs, with headroom', async () => {
   const b = stepBudgetMs(['tests/taste-smoke.test.mjs']); // 42800 measured
-  // R-408: the per-file budget plus one startup allowance, added once per step.
-  assert.equal(b.ms, Math.round(42800 * STEP_HEADROOM) + STARTUP_ALLOWANCE_MS);
-  assert.match(b.rule, /startup$/, 'the rule string must say the allowance was added');
+  // R-408: the per-file budget plus one pad, added once per step - and the larger of the recorded and observation rules.
+  const observed = (await import('../tools/shard-plan.mjs')).OBSERVED_MS['tests/taste-smoke.test.mjs']?.ms ?? 0;
+  assert.equal(b.ms, Math.max(Math.round(42800 * STEP_HEADROOM), Math.round(observed * 1.25)) + STEP_PAD_MS);
+  assert.match(b.rule, / ms pad$/, 'the rule string must say the pad was added');
   assert.deepEqual(b.unmeasured, []);
   assert.equal(b.ceiling, false);
 });
 
 test('a file nobody has measured gets the flat allowance, and the budget says which file that was', () => {
   const b = stepBudgetMs(['tests/some-new-file.test.mjs']);
-  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM) + STARTUP_ALLOWANCE_MS);
+  assert.equal(b.ms, Math.round(STEP_ALLOWANCE_MS * STEP_HEADROOM) + STEP_PAD_MS);
   assert.deepEqual(b.unmeasured, ['tests/some-new-file.test.mjs']);
   assert.deepEqual(b.measured, [{ file: 'tests/some-new-file.test.mjs', ms: null }]);
 });
@@ -242,7 +243,7 @@ test('a step of many measured files adds up, and the ceiling stops a runaway hol
   const b = stepBudgetMs(many);
   assert.ok(b.measured.every((m) => typeof m.ms === 'number'));
   const sum = many.reduce((t, f) => t + SHARD_MEASURED_MS[f], 0);
-  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS) + STARTUP_ALLOWANCE_MS, 'the budget is the measured sum with headroom, capped, plus one startup allowance');
+  assert.equal(b.ms, Math.min(Math.round(sum * STEP_HEADROOM), STEP_CEILING_MS) + STEP_PAD_MS, 'the budget is the measured sum with headroom, capped, plus one pad');
   assert.equal(b.ceiling, Math.round(sum * STEP_HEADROOM) > STEP_CEILING_MS, 'and it says when the ceiling is what limited it');
 });
 
@@ -310,7 +311,7 @@ test('a row with an observation wider than its headroom gets the observation-bas
   const recorded = mod.SHARD_MEASURED_MS['tests/component-destroy-runtime.test.mjs'];
   const b = mod.stepBudgetMs(['tests/component-destroy-runtime.test.mjs']);
   assert.match(b.rule, new RegExp(`^worst observation x ${mod.OBSERVED_HEADROOM}`), 'the observation must win when it is the larger');
-  assert.equal(b.ms, Math.round(observed * mod.OBSERVED_HEADROOM) + mod.STARTUP_ALLOWANCE_MS);
+  assert.equal(b.ms, Math.round(observed * mod.OBSERVED_HEADROOM) + mod.STEP_PAD_MS);
   assert.ok(b.ms > Math.round(recorded * mod.STEP_HEADROOM), 'and it must actually be larger than the recorded rule');
   // A row with no observation keeps the recorded rule rather than an invented number.
   const plain = mod.stepBudgetMs(['tests/slop-check.test.mjs']);
@@ -339,12 +340,29 @@ test('a split shard shares one budget across its parts, and the share is not the
 
 test('the startup pad matches its own measurement and cannot grow into slack', async () => {
   const mod = await import('../tools/shard-plan.mjs');
-  const measured = [...mod.STARTUP_MEASURED_MS.warmIdle, ...mod.STARTUP_MEASURED_MS.warmWithGate];
+  const measured = [...mod.STEP_PAD_MEASURED_MS.warmIdle, ...mod.STEP_PAD_MEASURED_MS.warmWithGate];
   assert.ok(measured.length >= 6, 'the pad is derived from at least six runs, not from one');
-  assert.equal(mod.STARTUP_ALLOWANCE_MS, Math.max(...measured), 'the pad must be the slower observed value, not a number beside it');
-  assert.ok(mod.STARTUP_ALLOWANCE_MS <= mod.STARTUP_ALLOWANCE_MAX_MS, `a ${mod.STARTUP_ALLOWANCE_MS} ms pad is not a startup pad; ${mod.STARTUP_ALLOWANCE_MAX_MS} ms is the ceiling`);
+  assert.equal(mod.STEP_PAD_MS, Math.max(...measured), 'the pad must be the slower observed value, not a number beside it');
+  assert.ok(mod.STEP_PAD_MS <= mod.STEP_PAD_MAX_MS, `a ${mod.STEP_PAD_MS} ms pad is not a pad; ${mod.STEP_PAD_MAX_MS} ms is the ceiling`);
   // And the failure the guard exists for: raising the constant alone must fail here rather than widening every budget silently.
   const inflated = 3000;
-  assert.notEqual(inflated, mod.STARTUP_ALLOWANCE_MS, 'a 3,000 ms pad would be slack, not startup');
-  assert.ok(inflated > mod.STARTUP_ALLOWANCE_MAX_MS, 'and the ceiling must be what refuses it');
+  assert.notEqual(inflated, mod.STEP_PAD_MS, 'a 3,000 ms pad would be slack, not startup');
+  assert.ok(inflated > mod.STEP_PAD_MAX_MS, 'and the ceiling must be what refuses it');
+});
+
+test('an observation that predates a change to its recorded cost is stale and must be dropped', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const stale = [];
+  for (const [file, obs] of Object.entries(mod.OBSERVED_MS)) {
+    const ms = mod.SHARD_MEASURED_MS[file];
+    if (ms == null) { stale.push(`${file}: observed but has no recorded cost`); continue; }
+    let last = '';
+    try {
+      last = execFileSync('git', ['log', '-1', '--format=%H', '-S', `'${file}': ${ms}`, '--', 'tools/shard-plan.mjs'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    } catch { last = ''; }
+    if (!last) continue; // no history to compare against is not evidence of staleness
+    try { execFileSync('git', ['merge-base', '--is-ancestor', last, obs.at], { cwd: ROOT, stdio: 'ignore' }); }
+    catch { stale.push(`${file}: observed at ${obs.at.slice(0, 7)} but its recorded cost changed in ${last.slice(0, 7)} - re-measure it or drop it`); }
+  }
+  assert.deepEqual(stale, [], `stale observations:\n  ${stale.join('\n  ')}`);
 });

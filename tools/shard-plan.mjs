@@ -329,31 +329,25 @@ export const OBSERVED_MS = {
   'tests/budget-time-to-content.test.mjs': { ms: 55864, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
   'tests/cdp-recover-settle.test.mjs': { ms: 87879, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
   'tests/component-destroy-runtime.test.mjs': { ms: 3617, at: '8fe1df42d0ce314bb38dac8c662d8cade008d8e9', from: 'gate-c46' },
-  'tests/component-mobile-tap.test.mjs': { ms: 4672, at: 'b3c73b0a89ba95889b0fcb15b7a98515edca610c', from: 'gate-c45' },
   'tests/component-previews.test.mjs': { ms: 3268, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/components-smoke.test.mjs': { ms: 25633, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
-  'tests/consistency-cover-probes.test.mjs': { ms: 3470, at: '6f7e1bfaf3f13a42635887a22b53dedd6c9f7ed0', from: 'gate-c42' },
   'tests/consistency-focus-cover.test.mjs': { ms: 40648, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/consistency-focus-rest.test.mjs': { ms: 35836, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/consistency-paint-order.test.mjs': { ms: 39051, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
-  'tests/gravitas-thinking.test.mjs': { ms: 159, at: 'ce1b967a019a53904ce2597bdee1d6e63a113a29', from: 'gate-c48' },
   'tests/header-contrast.test.mjs': { ms: 18780, at: '4a553470fccfc2936c408322e934db3ec5dffd41', from: 'gate-c49' },
   'tests/hidden-walk-refusal.test.mjs': { ms: 142512, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/hidden-walk-resume.test.mjs': { ms: 83344, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/hidden-walk-settle.test.mjs': { ms: 51415, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/marquee-keyboard.test.mjs': { ms: 3154, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
-  'tests/neel-callout-clearance.test.mjs': { ms: 2425, at: '3b718502edd50336b7e75ca84ccfca3a65f862fe', from: 'gate-c44' },
   'tests/parity-check.test.mjs': { ms: 24122, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/parity-phone-build.test.mjs': { ms: 61821, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/parity-resource-errors.test.mjs': { ms: 7669, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
-  'tests/qa-skill-example.test.mjs': { ms: 9276, at: '7d29087633136809ff2fa17df27d7ad8eb71468f', from: 'gate-c51' },
   'tests/qa-walk.test.mjs': { ms: 19170, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/regression.test.mjs': { ms: 7862, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/ship-gate-budget.test.mjs': { ms: 43012, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/ship-gate-content.test.mjs': { ms: 44337, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/ship-gate-deep.test.mjs': { ms: 44675, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/ship-gate.test.mjs': { ms: 8581, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
-  'tests/slop-check.test.mjs': { ms: 22475, at: 'ea12288926935c544c7707341efab79efd6c3aa1', from: 'gate-c50-resumed' },
   'tests/taste-smoke.test.mjs': { ms: 43539, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/typecheck-ratchet.test.mjs': { ms: 26535, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
   'tests/vendored-skills.test.mjs': { ms: 87, at: '7a181b6a54de346de8cf5cb910662087958509dd', from: 'measure1' },
@@ -365,11 +359,12 @@ export const OBSERVED_HEADROOM = 1.25;
 // half of it until one hangs, which is how `component-contrast-corpus` came to be allotted 201,000 ms against a recorded
 // 67,000 (R-407). A test mutates the share and must fail, naming the part.
 export const partBudgetMs = (fileBudgetMs, partCount) => (partCount <= 1 ? fileBudgetMs : Math.ceil(fileBudgetMs / partCount));
-// A startup pad, added once per step after the per-file budgets are summed - not once per file. A multi-file shard runs one
+// A pad on every step, added once per step after the per-file budgets are summed - not once per file. A multi-file shard runs one
 // node process for all its files, so a per-file pad would hand a twelve-file shard twelve pads of free wall time while a
 // single-file step got one, which is the 60 s default wearing a measured number (R-406).
 //
-// What it pads is startup VARIANCE, not startup. The recorded costs in the table above come from the gate's own step timings,
+// It is not the cost of starting a process, and the repo's own figures rule that out: `gravitas-thinking` costs 92 ms end to end
+// while this pad is 117. What it covers is the variance between runs of the same step. The recorded costs in the table above come from the gate's own step timings,
 // which already include the process, so a row recorded at 100 ms is a row that took 100 ms process and all. What it does not
 // include is how much that start varies between a warm idle machine and a loaded one: the same trivial test file cost 103-117 ms
 // warm idle and 80-94 ms with a gate running at load average 0.84, and a row whose whole budget is 150 ms cannot absorb that
@@ -386,15 +381,15 @@ export const partBudgetMs = (fileBudgetMs, partCount) => (partCount <= 1 ? fileB
 // The numbers are kept in a table rather than in this comment because the constant is derived from them and a test holds the
 // two together: a pad that stops matching its own measurement, or that grows past a plausible startup, fails the suite
 // instead of quietly widening every budget in the repo.
-export const STARTUP_MEASURED_MS = {
+export const STEP_PAD_MEASURED_MS = {
   warmIdle: [103, 103, 105, 105, 107, 104, 117, 107, 115, 103],
   warmWithGate: [80, 81, 81, 83, 83, 84, 84, 84, 85, 94],
 };
 // The larger of the two conditions, and a pad rather than a ceiling: a genuinely saturated measurement is still owed, and this
 // figure is weakest exactly where it matters most - a cold, contended machine.
-export const STARTUP_ALLOWANCE_MS = 117;
-// A pad this large is not a startup pad; it is slack. The test refuses anything above it.
-export const STARTUP_ALLOWANCE_MAX_MS = 500;
+export const STEP_PAD_MS = 117;
+// A pad this large is not a pad; it is slack. The test refuses anything above it.
+export const STEP_PAD_MAX_MS = 500;
 export const STEP_HEADROOM = 1.5;
 export const STEP_ALLOWANCE_MS = 60000;   // a file with no measurement: the flat default, named in the report when it runs out
 export const STEP_CEILING_MS = 30 * 60000;
@@ -453,8 +448,8 @@ export function stepBudgetMs(files) {
   const clamped = Math.min(Math.round(raw), STEP_CEILING_MS);
   // The allowance is added once, after the clamp, and the rule string says so: a budget that grew by a fixed amount without
   // saying it stops explaining its own number.
-  const ms = clamped + STARTUP_ALLOWANCE_MS;
+  const ms = clamped + STEP_PAD_MS;
   const base = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}` : `recorded x ${STEP_HEADROOM}`;
-  const rule = `${base} + ${STARTUP_ALLOWANCE_MS} ms startup`;
+  const rule = `${base} + ${STEP_PAD_MS} ms pad`;
   return { ms, measured, unmeasured, rule, ceiling: Math.round(raw) > STEP_CEILING_MS };
 }
