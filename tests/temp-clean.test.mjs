@@ -135,7 +135,7 @@ test('the gate fails a shard that leaves a temp directory behind', () => {
       "import test from 'node:test';",
       "import { mkdirSync } from 'node:fs';",
       "import { join } from 'node:path';",
-      "test('leaves a directory behind', () => { mkdirSync(join(process.env.TMPDIR, 'left-behind')); });",
+      "test('leaves directories behind', () => { for (let i = 0; i < 7; i++) mkdirSync(join(process.env.TMPDIR, `left-behind-${i}`)); });",
       '',
     ].join('\n'));
     const git = (args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
@@ -147,7 +147,9 @@ test('the gate fails a shard that leaves a temp directory behind', () => {
     delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS;
     const r = spawnSync(process.execPath, ['tools/repo-gate.mjs'], { cwd: dir, encoding: 'utf8', env });
     assert.notEqual(r.status, 0, 'the gate must fail when a shard leaves a directory behind');
-    assert.match(r.stderr, /LEFT 1 temp directory behind: left-behind/, 'the gate must name what was left behind');
+    // The count and the names, and the names it did not print: a list that stops at five without saying so is a line that
+    // reads complete and is not (R-406's shape, on a different line).
+    assert.match(r.stderr, /LEFT 7 temp directories behind: left-behind-0, left-behind-1, left-behind-2, left-behind-3, left-behind-4 \(and 2 more\)/, 'the gate must name the count, the names it printed and how many it did not');
   } finally {
     rmSync(dir, { recursive: true, force: true });
     rmSync(dirname(ledger), { recursive: true, force: true });

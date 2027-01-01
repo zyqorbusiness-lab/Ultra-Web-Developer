@@ -162,7 +162,7 @@ const shardSteps = (files, i) => {
       totals.notrun += notrun.length;
       for (const line of notrun) say(`  NOTRUN ${line}`);
       if (Number.isNaN(tests)) say('shard produced no test summary; last output:\n' + out.trim().split('\n').slice(-12).join('\n'));
-      if (leftovers.length) say(`${label}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}`);
+      if (leftovers.length) say(`${label}: LEFT ${leftovers.length} temp director${leftovers.length === 1 ? 'y' : 'ies'} behind: ${leftovers.slice(0, 5).join(', ')}${leftovers.length > 5 ? ` (and ${leftovers.length - 5} more)` : ''}`);
       if (wrongCount) say(`${label}: ran ${tests} test(s), expected ${part.expectTests} - the part's filter did not apply`);
       if (wrongCount || fail !== 0 || skipped !== 0 || Number.isNaN(tests) || leftovers.length) {
         // Name the failures and skips in either reporter shape (TAP and spec, A303);
