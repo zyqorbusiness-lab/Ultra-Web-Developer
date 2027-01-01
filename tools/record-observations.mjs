@@ -55,7 +55,14 @@ export function observationsFrom(text, testFiles) {
   // 12052 ms against a budget of 12036 ms (...): tests/parity-resource-errors.test.mjs 7946 ms measured`.
   for (const m of text.matchAll(/^(test-\d+)([a-z]?): TIMEOUT after (\d+) ms against a budget of \d+ ms[^:]*: (tests\/[^ ]+) /gm)) {
     if (m[2]) continue;
-    rows.set(m[4], { ms: Number(m[3]), kind: 'capped' });
+    // The line lists every file in the step, and the parser reads the first one. On a multi-file shard that is the shard's
+    // cap wearing a file's name: it lands on whichever file the plan happens to put first, so adding a test file moves the
+    // wrong row, and it prices that file at 1.25 x the shard's budget while printing "capped, a lower bound" - a lower bound
+    // on the wrong file, labelled like the right one. A TIMEOUT line yields a file only when the step carries one file
+    // (A936). The step is still recorded as capped, because it was.
+    const stepFiles = byId.get(m[1]);
+    if (!stepFiles || stepFiles.length !== 1) { capped.push(m[1]); continue; }
+    rows.set(stepFiles[0], { ms: Number(m[3]), kind: 'capped' });
     capped.push(m[1]);
   }
   for (const m of text.matchAll(/\[\d+\/\d+\] (test-\d+)([a-z]?): OVER BUDGET (\d+) ms/g)) {

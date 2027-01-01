@@ -388,6 +388,28 @@ test('every observation is what its committed log says it is', async () => {
   assert.deepEqual(wrong, [], `observations that do not match their own log (regenerate with tools/record-observations.mjs):\n  ${wrong.join('\n  ')}`);
 });
 
+test('a multi-file timeout yields no file, and a single-file timeout still does', async () => {
+  const rec = await import('../tools/record-observations.mjs');
+  const plan = planShards([...files].sort());
+  const multiAt = plan.findIndex((g) => g.length > 1);
+  assert.ok(multiAt >= 0, 'the plan has a multi-file shard to test');
+  const multi = plan[multiAt];
+  // The line the gate prints for a timed-out step: every file in it, with its cost, so the first name is only ever the first.
+  const costs = multi.map((f) => `${f} 100 ms measured`).join('; ');
+  const multiLog = `repo-gate: 57 step(s) on tree ${'a'.repeat(7)}\n`
+    + `[${multiAt + 1}/57] test-${multiAt + 1}: FAIL 60.0s (60000 ms)\n`
+    + `test-${multiAt + 1}: TIMEOUT after 60000 ms against a budget of 1000 ms (recorded x 1.5): ${costs} \n`;
+  const m = rec.observationsFrom(multiLog, files);
+  for (const f of multi) assert.equal(m.rows.has(f), false, `${f} must not take the shard's cap as its own cost`);
+  assert.ok(m.capped.includes(`test-${multiAt + 1}`), 'the step is still recorded as capped, because it was');
+  // And the case the guard has to let through: one file, named, with nothing else on the line.
+  const single = 'tests/only-one-in-this-shard.test.mjs';
+  const singleLog = `repo-gate: 1 step(s) on tree ${'b'.repeat(7)}\n`
+    + `test-1: TIMEOUT after 4200 ms against a budget of 4000 ms (recorded x 1.5): ${single} 100 ms measured \n`;
+  const one = rec.observationsFrom(singleLog, [single]);
+  assert.deepEqual(one.rows.get(single), { ms: 4200, kind: 'capped' }, 'a one-file step keeps its cap, and keeps the file it named');
+});
+
 test('a capped observation sets a budget, says so, and is superseded by a later measurement', async () => {
   const mod = await import('../tools/shard-plan.mjs');
   const capped = Object.entries(mod.OBSERVED_MS).find(([, o]) => o.kind === 'capped');
