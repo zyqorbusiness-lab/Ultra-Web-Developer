@@ -393,8 +393,11 @@ export const STEP_PAD_MEASURED_MS = {
   warmIdle: [103, 103, 105, 105, 107, 104, 117, 107, 115, 103],
   warmWithGate: [80, 81, 81, 83, 83, 84, 84, 84, 85, 94],
 };
-// The larger of the two conditions, and a pad rather than a ceiling: a genuinely saturated measurement is still owed, and this
-// figure is weakest exactly where it matters most - a cold, contended machine.
+// The larger of the two conditions, and a pad rather than a ceiling. Its size is a known limit, not a debt (A937): the pad
+// prices process-start variance on a warm lane, and it was not measured under contention because this lane has one core and a
+// generator competing for that core measures the generator - the number it produced would raise every step's budget to price a
+// machine nobody runs. The rows that did run past it are covered by the capped mechanism instead, and on the two committed
+// logs that is one row of twenty-four. A reader who wants a contended figure knows exactly what is missing and why.
 export const STEP_PAD_MS = 117;
 // A pad this large is not a pad; it is slack. The test refuses anything above it.
 export const STEP_PAD_MAX_MS = 500;
