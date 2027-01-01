@@ -31,13 +31,17 @@ export const gateTestFiles = () =>
  * Parse a measure-only log into file -> ms, skipping multi-file shards, split parts and capped steps.
  * @param {string} text the log
  * @param {string[]} testFiles the gate's own file list
- * @returns {{ rows: Map<string, number>, capped: string[], tree: string | undefined, measureOnly: boolean }}
+ * @returns {{ rows: Map<string, { ms: number, kind: string }>, capped: string[], tree: string | undefined, measureOnly: boolean }}
  */
 export function observationsFrom(text, testFiles) {
   const tree = /^repo-gate: \d+ step\(s\) on tree ([0-9a-f]+)/m.exec(text)?.[1];
   const measureOnly = /MEASURE-ONLY RUN/.test(text);
   const steps = planShards([...testFiles].sort()).map((g, i) => ({ id: `test-${i + 1}`, files: g }));
   const byId = new Map(steps.map((s) => [s.id, s.files]));
+  // kind is the difference between a measurement and a cap: a row the gate killed at its budget tells you the row needed
+  // at least that long, which is evidence, but it is evidence of a different kind and it may only be superseded by a real
+  // measurement (A934).
+  /** @type {Map<string, { ms: number, kind: string }>} */
   const rows = new Map();
   const capped = [];
   for (const m of text.matchAll(/\[\d+\/\d+\] (test-\d+)([a-z]?): (?:PASS|FAIL) [\d.]+s \((\d+) ms\)/g)) {
@@ -45,9 +49,23 @@ export function observationsFrom(text, testFiles) {
     if (part) continue;                       // a split part runs the same file a second time
     const stepFiles = byId.get(id);
     if (!stepFiles || stepFiles.length !== 1) continue; // a multi-file shard's duration is not a file's
-    rows.set(stepFiles[0], Number(ms));
+    rows.set(stepFiles[0], { ms: Number(ms), kind: 'measured' });
   }
-  for (const m of text.matchAll(/\[\d+\/\d+\] (test-\d+[a-z]?): OVER BUDGET (\d+) ms/g)) capped.push(m[1]);
+  // A normal gate's timeout line names the file outright, so a capped row is taken from it directly: `test-37: TIMEOUT after
+  // 12052 ms against a budget of 12036 ms (...): tests/parity-resource-errors.test.mjs 7946 ms measured`.
+  for (const m of text.matchAll(/^(test-\d+)([a-z]?): TIMEOUT after (\d+) ms against a budget of \d+ ms[^:]*: (tests\/[^ ]+) /gm)) {
+    if (m[2]) continue;
+    rows.set(m[4], { ms: Number(m[3]), kind: 'capped' });
+    capped.push(m[1]);
+  }
+  for (const m of text.matchAll(/\[\d+\/\d+\] (test-\d+)([a-z]?): OVER BUDGET (\d+) ms/g)) {
+    if (m[2]) continue;
+    const stepFiles = byId.get(m[1]);
+    if (!stepFiles || stepFiles.length !== 1) { capped.push(m[1]); continue; }
+    // The killed duration is a lower bound, so it is recorded as a cap rather than as a measurement.
+    rows.set(stepFiles[0], { ms: Number(m[3]), kind: 'capped' });
+    capped.push(m[1]);
+  }
   return { rows, capped, tree, measureOnly };
 }
 
@@ -55,14 +73,15 @@ export function observationsFrom(text, testFiles) {
 export const shaFromLogName = (logName) => /-([0-9a-f]{7,40})-/.exec(basename(logName))?.[1];
 
 /** The generated table text for one log, with rows whose recorded cost changed after the run dropped. */
-export function tableFor(logName, text, testFiles, measured = {}) {
+export function tableFor(logName, text, testFiles, measured = {}, existing = {}) {
   const sha = shaFromLogName(logName);
   if (!sha) throw new Error(`${logName} does not name a commit; name it <date>-<sha>-<tree>.log so the observation can cite it`);
   const { rows } = observationsFrom(text, testFiles);
-  /** @type {[string, number][]} */
+  /** @type {[string, number, string][]} */
   const kept = [];
   const dropped = [];
-  for (const [file, ms] of rows) {
+  for (const [file, entry] of rows) {
+    const ms = entry.ms;
     // An observation of a row whose recorded cost has changed since is evidence about a different version of that file. It is
     // dropped, not re-dated: a budget that only ever rises eventually stops meaning anything (A931).
     const recorded = measured[file];
@@ -71,10 +90,22 @@ export function tableFor(logName, text, testFiles, measured = {}) {
     try { last = execFileSync('git', ['log', '-1', '--format=%H', '-S', `'${file}': ${recorded}`, '--', 'tools/shard-plan.mjs'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { last = ''; }
     let stale = false;
     if (last) { try { execFileSync('git', ['merge-base', '--is-ancestor', last, sha], { cwd: ROOT, stdio: 'ignore' }); } catch { stale = true; } }
-    if (stale) dropped.push(`${file} (recorded cost changed after ${sha})`); else kept.push([file, ms]);
+    if (stale) { dropped.push(`${file} (recorded cost changed after ${sha})`); continue; }
+    // A cap may set a budget - it is evidence that the row needed at least that long in the conditions the gate runs in - but
+    // a measurement from a later run supersedes it, which is the path back down that stops the ratchet (A934). A cap never
+    // replaces a larger entry, and a measurement never replaces a larger measurement.
+    const prev = existing[file];
+    const prevKind = prev?.kind ?? 'measured';
+    if (prev) {
+      const supersedes = entry.kind === 'capped' ? entry.ms > prev.ms : prevKind === 'capped' || entry.ms > prev.ms;
+      if (!supersedes) { dropped.push(`${file} (kept the ${prev.ms} ms ${prevKind} entry)`); continue; }
+    }
+    kept.push([file, entry.ms, entry.kind]);
   }
-  const entries = kept.sort(([a], [b]) => a.localeCompare(b))
-    .map(([file, ms]) => `  '${file}': { ms: ${ms}, at: '${sha}', from: '${basename(logName)}' },`);
+  const merged = { ...existing };
+  for (const [file, ms, kind] of kept) merged[file] = { ms, at: sha, from: basename(logName), kind };
+  const entries = Object.entries(merged).sort(([a], [b]) => a.localeCompare(b))
+    .map(([file, o]) => `  '${file}': { ms: ${o.ms}, at: '${o.at}', from: '${o.from}', kind: '${o.kind}' },`);
   return { block: `export const OBSERVED_MS = {\n${entries.join('\n')}\n};`, kept: kept.length, dropped };
 }
 
@@ -85,11 +116,11 @@ if (isMain) {
   const text = readFileSync(join(ROOT, logPath), 'utf8');
   const { rows, capped, tree, measureOnly } = observationsFrom(text, gateTestFiles());
   if (!tree) { console.error(`${logPath} names no tree key, so nothing in it can be tied to a commit`); process.exit(2); }
-  if (!measureOnly) { console.error(`${logPath} is not a measure-only run; a normal gate stops at the first overrun and prices only the rows before it`); process.exit(2); }
+  if (!measureOnly) console.log('  note: a normal gate stops at the first overrun, so this log prices only the rows before it, and a row it killed is recorded as a cap');
   console.log(`run ${basename(logPath)}: tree ${tree}, ${rows.size} single-file row(s), ${capped.length} capped step(s) skipped`);
   if (capped.length) console.log(`  skipped because the step was killed at its budget, not measured: ${capped.join(', ')}`);
-  const { SHARD_MEASURED_MS } = await import('./shard-plan.mjs');
-  const { block, dropped } = tableFor(logPath, text, gateTestFiles(), SHARD_MEASURED_MS);
+  const { SHARD_MEASURED_MS, OBSERVED_MS } = await import('./shard-plan.mjs');
+  const { block, dropped } = tableFor(logPath, text, gateTestFiles(), SHARD_MEASURED_MS, OBSERVED_MS);
   if (dropped.length) console.log(`  dropped ${dropped.length} row(s) whose recorded cost changed after this run: ${dropped.join(', ')}`);
   if (process.argv.includes('--write')) {
     const src = readFileSync(join(ROOT, 'tools', 'shard-plan.mjs'), 'utf8');

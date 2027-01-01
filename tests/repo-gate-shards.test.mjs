@@ -381,8 +381,25 @@ test('every observation is what its committed log says it is', async () => {
     try { text = readFileSync(join(ROOT, 'docs', 'gate-runs', obs.from), 'utf8'); }
     catch { wrong.push(`${file}: names ${obs.from}, which is not in docs/gate-runs/`); continue; }
     const { rows } = rec.observationsFrom(text, files);
-    if (rows.get(file) !== obs.ms) wrong.push(`${file}: table says ${obs.ms} ms, ${obs.from} says ${rows.get(file) ?? 'nothing'} for that file`);
+    const fromLog = rows.get(file)?.ms;
+    if (fromLog !== obs.ms) wrong.push(`${file}: table says ${obs.ms} ms, ${obs.from} says ${fromLog ?? 'nothing'} for that file`);
     if (rec.shaFromLogName(obs.from) !== obs.at) wrong.push(`${file}: cites ${obs.at} but ${obs.from} names ${rec.shaFromLogName(obs.from)}`);
   }
   assert.deepEqual(wrong, [], `observations that do not match their own log (regenerate with tools/record-observations.mjs):\n  ${wrong.join('\n  ')}`);
+});
+
+test('a capped observation sets a budget, says so, and is superseded by a later measurement', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const capped = Object.entries(mod.OBSERVED_MS).find(([, o]) => o.kind === 'capped');
+  assert.ok(capped, 'at least one capped observation exists');
+  const [file] = capped;
+  const b = mod.stepBudgetMs([file]);
+  if (b.rule.startsWith('worst observation')) assert.match(b.rule, /capped, a lower bound/, 'a budget set from a cap must say it is a lower bound');
+  // The path back down: a measurement from a later run replaces the cap rather than losing to it.
+  const rec = await import('../tools/record-observations.mjs');
+  const log = `2027-01-01-${'f'.repeat(7)}-${'e'.repeat(7)}.log`;
+  const text = `repo-gate: 1 step(s) on tree eeeeeee\nrepo-gate: MEASURE-ONLY RUN - x\n[1/1] test-1: PASS 0.1s (500 ms)\n`;
+  const table = rec.tableFor(log, text, [file], { [file]: 400 }, { [file]: { ms: 12052, at: '3c758e3', from: 'x.log', kind: 'capped' } });
+  assert.match(table.block, new RegExp(`'${file}': \\{ ms: 500,`), 'a later measurement must replace the cap');
+  assert.match(table.block, /kind: 'measured'/);
 });

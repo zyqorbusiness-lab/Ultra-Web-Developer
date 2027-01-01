@@ -326,39 +326,40 @@ export const planShards = (files, cap = SHARD_FILE_CAP, heavy = BROWSER_HEAVY) =
 // and a number that now sets a step's budget cannot rest on one (A922). The log id is kept as a second field for whoever
 // has it, never as the provenance.
 export const OBSERVED_MS = {
-  'tests/a11y-check.test.mjs': { ms: 12999, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/a11y-opacity-contrast.test.mjs': { ms: 16849, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/a11y-transparent-fill.test.mjs': { ms: 4265, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/a11y-unmeasured-list.test.mjs': { ms: 4230, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/budget-time-to-content.test.mjs': { ms: 54390, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/cdp-recover-settle.test.mjs': { ms: 68464, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/component-destroy-runtime.test.mjs': { ms: 2864, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/component-mobile-tap.test.mjs': { ms: 3971, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/component-previews.test.mjs': { ms: 3268, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/components-smoke.test.mjs': { ms: 25633, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/consistency-cover-probes.test.mjs': { ms: 3062, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/consistency-focus-cover.test.mjs': { ms: 40648, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/consistency-focus-rest.test.mjs': { ms: 35836, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/consistency-paint-order.test.mjs': { ms: 39051, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/header-contrast.test.mjs': { ms: 14513, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/hidden-walk-refusal.test.mjs': { ms: 142512, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/hidden-walk-resume.test.mjs': { ms: 83344, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/hidden-walk-settle.test.mjs': { ms: 51415, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/marquee-keyboard.test.mjs': { ms: 3154, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/neel-callout-clearance.test.mjs': { ms: 2150, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/parity-check.test.mjs': { ms: 24122, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/parity-phone-build.test.mjs': { ms: 61821, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/parity-resource-errors.test.mjs': { ms: 7669, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/qa-skill-example.test.mjs': { ms: 7662, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/qa-walk.test.mjs': { ms: 19170, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/regression.test.mjs': { ms: 7862, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/ship-gate-deep.test.mjs': { ms: 44675, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/ship-gate.test.mjs': { ms: 8581, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/slop-check.test.mjs': { ms: 21322, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/taste-smoke.test.mjs': { ms: 43539, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/typecheck-ratchet.test.mjs': { ms: 26535, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/vendored-skills.test.mjs': { ms: 87, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
-  'tests/visual-signature.test.mjs': { ms: 20825, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log' },
+  'tests/a11y-check.test.mjs': { ms: 12999, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/a11y-opacity-contrast.test.mjs': { ms: 16849, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/a11y-transparent-fill.test.mjs': { ms: 4265, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/a11y-unmeasured-list.test.mjs': { ms: 4284, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/budget-time-to-content.test.mjs': { ms: 57144, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/cdp-recover-settle.test.mjs': { ms: 68720, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/component-destroy-runtime.test.mjs': { ms: 2864, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/component-mobile-tap.test.mjs': { ms: 4372, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/component-previews.test.mjs': { ms: 3268, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/components-smoke.test.mjs': { ms: 25633, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-cover-probes.test.mjs': { ms: 3062, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-focus-cover.test.mjs': { ms: 40648, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-focus-rest.test.mjs': { ms: 35836, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/consistency-paint-order.test.mjs': { ms: 39051, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/gravitas-thinking.test.mjs': { ms: 90, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/header-contrast.test.mjs': { ms: 14812, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/hidden-walk-refusal.test.mjs': { ms: 143361, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'measured' },
+  'tests/hidden-walk-resume.test.mjs': { ms: 83344, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/hidden-walk-settle.test.mjs': { ms: 51415, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/marquee-keyboard.test.mjs': { ms: 3154, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/neel-callout-clearance.test.mjs': { ms: 2150, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/parity-check.test.mjs': { ms: 24122, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/parity-phone-build.test.mjs': { ms: 61821, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/parity-resource-errors.test.mjs': { ms: 12052, at: '3c758e3', from: '2027-01-01-3c758e3-a8fcc491e3e05fc5.log', kind: 'capped' },
+  'tests/qa-skill-example.test.mjs': { ms: 7662, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/qa-walk.test.mjs': { ms: 19170, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/regression.test.mjs': { ms: 7862, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/ship-gate-deep.test.mjs': { ms: 44675, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/ship-gate.test.mjs': { ms: 8581, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/slop-check.test.mjs': { ms: 21322, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/taste-smoke.test.mjs': { ms: 43539, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/typecheck-ratchet.test.mjs': { ms: 26535, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/vendored-skills.test.mjs': { ms: 87, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
+  'tests/visual-signature.test.mjs': { ms: 20825, at: '7a181b6', from: '2027-01-01-7a181b6-92171184.log', kind: 'measured' },
 };
 export const OBSERVED_HEADROOM = 1.25;
 // A file split into parts runs once per part, so each part gets a share of the file's budget. This is a named function
@@ -456,7 +457,10 @@ export function stepBudgetMs(files) {
   // The allowance is added once, after the clamp, and the rule string says so: a budget that grew by a fixed amount without
   // saying it stops explaining its own number.
   const ms = clamped + STEP_PAD_MS;
-  const base = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}` : `recorded x ${STEP_HEADROOM}`;
+  // A budget set from a cap says so: the row was killed at its budget, so the number is a lower bound on its cost, not a
+  // measurement of it (A934).
+  const cappedWinner = files.some((f) => OBSERVED_MS[f]?.kind === 'capped' && OBSERVED_MS[f].ms * OBSERVED_HEADROOM === Math.max(...files.map((g) => (OBSERVED_MS[g]?.ms ?? 0) * OBSERVED_HEADROOM)) && OBSERVED_MS[f].ms > 0);
+  const base = observed > recorded ? `worst observation x ${OBSERVED_HEADROOM}${cappedWinner ? ' (capped, a lower bound)' : ''}` : `recorded x ${STEP_HEADROOM}`;
   const rule = `${base} + ${STEP_PAD_MS} ms pad`;
   return { ms, measured, unmeasured, rule, ceiling: Math.round(raw) > STEP_CEILING_MS };
 }
