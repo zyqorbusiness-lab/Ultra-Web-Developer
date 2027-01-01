@@ -396,8 +396,9 @@ export const STEP_PAD_MEASURED_MS = {
 // The larger of the two conditions, and a pad rather than a ceiling. Its size is a known limit, not a debt (A937): the pad
 // prices process-start variance on a warm lane, and it was not measured under contention because this lane has one core and a
 // generator competing for that core measures the generator - the number it produced would raise every step's budget to price a
-// machine nobody runs. The rows that did run past it are covered by the capped mechanism instead, and on the two committed
-// logs that is one row of twenty-four. A reader who wants a contended figure knows exactly what is missing and why.
+// machine nobody runs. The rows that did run past it are covered by the capped mechanism instead: on the two committed logs
+// that is one row of twenty-four (parity-resource-errors, 12,052 against 7,669), and the next worst is component-mobile-tap at
+// +10.1% (4,372 against 3,971), a measured row. A reader who wants a contended figure knows exactly what is missing and why.
 export const STEP_PAD_MS = 117;
 // A pad this large is not a pad; it is slack. The test refuses anything above it.
 export const STEP_PAD_MAX_MS = 500;
