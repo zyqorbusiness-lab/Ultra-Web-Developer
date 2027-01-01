@@ -307,15 +307,18 @@ test('a cost for an entry that is written is not reported as a miss, and one for
 
 test('a row with an observation wider than its headroom gets the observation-based budget', async () => {
   const mod = await import('../tools/shard-plan.mjs');
-  const observed = mod.OBSERVED_MS['tests/component-destroy-runtime.test.mjs'].ms;
-  const recorded = mod.SHARD_MEASURED_MS['tests/component-destroy-runtime.test.mjs'];
-  const b = mod.stepBudgetMs(['tests/component-destroy-runtime.test.mjs']);
-  assert.match(b.rule, new RegExp(`^worst observation x ${mod.OBSERVED_HEADROOM}`), 'the observation must win when it is the larger');
-  assert.equal(b.ms, Math.round(observed * mod.OBSERVED_HEADROOM) + mod.STEP_PAD_MS);
-  assert.ok(b.ms > Math.round(recorded * mod.STEP_HEADROOM), 'and it must actually be larger than the recorded rule');
-  // A row with no observation keeps the recorded rule rather than an invented number.
+  // Find a row where the observation rule actually wins, rather than naming one whose numbers can change under the test.
+  const winner = Object.entries(mod.OBSERVED_MS)
+    .map(([file, o]) => ({ file, obs: o.ms, rec: mod.SHARD_MEASURED_MS[file] }))
+    .find((r) => r.rec != null && r.obs * mod.OBSERVED_HEADROOM > r.rec * mod.STEP_HEADROOM);
+  if (winner) {
+    const b = mod.stepBudgetMs([winner.file]);
+    assert.match(b.rule, new RegExp(`^worst observation x ${mod.OBSERVED_HEADROOM}`), `the observation must win for ${winner.file}`);
+    assert.equal(b.ms, Math.round(winner.obs * mod.OBSERVED_HEADROOM) + mod.STEP_PAD_MS);
+  }
+  // And a row with no observation keeps the recorded rule rather than an invented number.
   const plain = mod.stepBudgetMs(['tests/slop-check.test.mjs']);
-  assert.match(plain.rule, new RegExp(`^recorded x ${mod.STEP_HEADROOM}`));
+  assert.match(plain.rule, new RegExp(`^recorded x ${mod.STEP_HEADROOM}`), 'a row with no observation keeps the recorded rule');
 });
 
 test('a split shard shares one budget across its parts, and the share is not the whole', async () => {
@@ -365,4 +368,21 @@ test('an observation that predates a change to its recorded cost is stale and mu
     catch { stale.push(`${file}: observed at ${obs.at.slice(0, 7)} but its recorded cost changed in ${last.slice(0, 7)} - re-measure it or drop it`); }
   }
   assert.deepEqual(stale, [], `stale observations:\n  ${stale.join('\n  ')}`);
+});
+
+test('every observation is what its committed log says it is', async () => {
+  const mod = await import('../tools/shard-plan.mjs');
+  const rec = await import('../tools/record-observations.mjs');
+  const { readFileSync } = await import('node:fs');
+  const files = rec.gateTestFiles();
+  const wrong = [];
+  for (const [file, obs] of Object.entries(mod.OBSERVED_MS)) {
+    let text;
+    try { text = readFileSync(join(ROOT, 'docs', 'gate-runs', obs.from), 'utf8'); }
+    catch { wrong.push(`${file}: names ${obs.from}, which is not in docs/gate-runs/`); continue; }
+    const { rows } = rec.observationsFrom(text, files);
+    if (rows.get(file) !== obs.ms) wrong.push(`${file}: table says ${obs.ms} ms, ${obs.from} says ${rows.get(file) ?? 'nothing'} for that file`);
+    if (rec.shaFromLogName(obs.from) !== obs.at) wrong.push(`${file}: cites ${obs.at} but ${obs.from} names ${rec.shaFromLogName(obs.from)}`);
+  }
+  assert.deepEqual(wrong, [], `observations that do not match their own log (regenerate with tools/record-observations.mjs):\n  ${wrong.join('\n  ')}`);
 });

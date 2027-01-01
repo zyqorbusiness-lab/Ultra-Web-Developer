@@ -1,0 +1,175 @@
+repo-gate: WARN core.hooksPath is '/dev/null' (expected .githooks); the local pre-push hook is disabled. Fix: npm run hooks. CI is the real gate.
+repo-gate: 57 step(s) on tree 92171184d125964a
+repo-gate: MEASURE-ONLY RUN - budgets are recorded and not enforced, this log is NOT a gate verdict and push.sh refuses it
+[1/57] build-llms: start
+[1/57] build-llms: PASS 0.0s (48 ms)
+[2/57] tree-clean: start
+tree-clean: PASS (every path the generators touched is staged, and nothing is untracked)
+[2/57] tree-clean: PASS 0.0s (49 ms)
+[3/57] branch-base: start
+branch-base: PASS (HEAD contains origin/main at da3dc20)
+[3/57] branch-base: PASS 0.3s (265 ms)
+[4/57] staged-symlinks: start
+staged-symlinks: PASS (no staged path is a symlink)
+[4/57] staged-symlinks: PASS 0.0s (5 ms)
+[5/57] validate: start
+validate: PASS
+[5/57] validate: PASS 0.5s (529 ms)
+[6/57] typecheck: start
+typecheck: PASS
+[6/57] typecheck: PASS 12.5s (12489 ms)
+[7/57] test-1: start
+shard 1/49: 12 file(s), tests 49, pass 49, fail 0, skipped 0
+[7/57] test-1: PASS 12.5s (12472 ms)
+[8/57] test-2: start
+shard 2/49: 12 file(s), tests 74, pass 74, fail 0, skipped 0
+[8/57] test-2: PASS 3.5s (3504 ms)
+[9/57] test-3: start
+shard 3/49: 12 file(s), tests 70, pass 70, fail 0, skipped 0
+[9/57] test-3: PASS 6.4s (6406 ms)
+[10/57] test-4: start
+shard 4/49: 12 file(s), tests 118, pass 118, fail 0, skipped 0
+[10/57] test-4: PASS 17.3s (17262 ms)
+[11/57] test-5: start
+shard 5/49: 12 file(s), tests 40, pass 40, fail 0, skipped 0
+[11/57] test-5: PASS 4.0s (4042 ms)
+[12/57] test-6: start
+shard 6/49: 12 file(s), tests 67, pass 67, fail 0, skipped 0
+[12/57] test-6: PASS 2.1s (2102 ms)
+[13/57] test-7: start
+shard 7/49: 12 file(s), tests 115, pass 115, fail 0, skipped 0
+[13/57] test-7: PASS 3.0s (3023 ms)
+[14/57] test-8: start
+shard 8/49: 11 file(s), tests 49, pass 49, fail 0, skipped 0
+[14/57] test-8: PASS 4.4s (4353 ms)
+[15/57] test-9: start
+shard 9/49: 11 file(s), tests 56, pass 56, fail 0, skipped 0
+[15/57] test-9: PASS 3.7s (3744 ms)
+[16/57] test-10: start
+shard 10/49: 11 file(s), tests 59, pass 59, fail 0, skipped 0
+[16/57] test-10: PASS 1.8s (1779 ms)
+[17/57] test-11: start
+shard 11/49: 11 file(s), tests 43, pass 43, fail 0, skipped 0
+[17/57] test-11: PASS 4.3s (4350 ms)
+[18/57] test-12: start
+shard 12/49: 11 file(s), tests 59, pass 59, fail 0, skipped 0
+[18/57] test-12: PASS 2.0s (1992 ms)
+[19/57] test-13: start
+shard 13/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[19/57] test-13: PASS 13.0s (12999 ms)
+[20/57] test-14: start
+shard 14/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[20/57] test-14: PASS 16.8s (16849 ms)
+[21/57] test-15: start
+shard 15/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[21/57] test-15: PASS 4.3s (4265 ms)
+[22/57] test-16: start
+shard 16/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[22/57] test-16: PASS 4.2s (4230 ms)
+[23/57] test-17: start
+shard 17/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[23/57] test-17: PASS 54.4s (54390 ms)
+[24/57] test-18: start
+shard 18/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[24/57] test-18: PASS 68.5s (68464 ms)
+[25/57] test-19a: start
+shard 19/49 part a: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[25/57] test-19a: PASS 36.0s (35980 ms)
+[26/57] test-19b: start
+shard 19/49 part b: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[26/57] test-19b: PASS 35.8s (35779 ms)
+[27/57] test-20: start
+shard 20/49: 1 file(s), tests 5, pass 5, fail 0, skipped 0
+[27/57] test-20: PASS 2.9s (2864 ms)
+[28/57] test-21: start
+shard 21/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[28/57] test-21: PASS 4.0s (3971 ms)
+[29/57] test-22: start
+shard 22/49: 1 file(s), tests 5, pass 5, fail 0, skipped 0
+[29/57] test-22: PASS 3.3s (3268 ms)
+[30/57] test-23: start
+shard 23/49: 1 file(s), tests 23, pass 23, fail 0, skipped 0
+[30/57] test-23: PASS 25.6s (25633 ms)
+[31/57] test-24: start
+shard 24/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[31/57] test-24: PASS 3.1s (3062 ms)
+[32/57] test-25: start
+shard 25/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[32/57] test-25: PASS 40.6s (40648 ms)
+[33/57] test-26: start
+shard 26/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[33/57] test-26: PASS 35.8s (35836 ms)
+[34/57] test-27: start
+shard 27/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[34/57] test-27: PASS 39.1s (39051 ms)
+[35/57] test-28: start
+shard 28/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[35/57] test-28: PASS 0.1s (117 ms)
+[36/57] test-29: start
+shard 29/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[36/57] test-29: PASS 14.5s (14513 ms)
+[37/57] test-30: start
+shard 30/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[37/57] test-30: PASS 142.5s (142512 ms)
+[38/57] test-31: start
+shard 31/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[38/57] test-31: PASS 83.3s (83344 ms)
+[39/57] test-32: start
+shard 32/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[39/57] test-32: PASS 51.4s (51415 ms)
+[40/57] test-33: start
+shard 33/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[40/57] test-33: PASS 3.2s (3154 ms)
+[41/57] test-34: start
+shard 34/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[41/57] test-34: PASS 2.1s (2150 ms)
+[42/57] test-35: start
+shard 35/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[42/57] test-35: PASS 24.1s (24122 ms)
+[43/57] test-36: start
+shard 36/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[43/57] test-36: PASS 61.8s (61821 ms)
+[44/57] test-37: start
+shard 37/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[44/57] test-37: PASS 7.7s (7669 ms)
+[45/57] test-38: start
+shard 38/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[45/57] test-38: PASS 7.7s (7662 ms)
+[46/57] test-39: start
+shard 39/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[46/57] test-39: PASS 19.2s (19170 ms)
+[47/57] test-40: start
+shard 40/49: 1 file(s), tests 9, pass 9, fail 0, skipped 0
+[47/57] test-40: PASS 7.9s (7862 ms)
+[48/57] test-41: start
+shard 41/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[48/57] test-41: PASS 43.0s (43012 ms)
+[49/57] test-42: start
+shard 42/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[49/57] test-42: PASS 44.3s (44337 ms)
+[50/57] test-43: start
+shard 43/49: 1 file(s), tests 1, pass 1, fail 0, skipped 0
+[50/57] test-43: PASS 44.7s (44675 ms)
+[51/57] test-44: start
+shard 44/49: 1 file(s), tests 13, pass 13, fail 0, skipped 0
+[51/57] test-44: PASS 8.6s (8581 ms)
+[52/57] test-45: start
+shard 45/49: 1 file(s), tests 94, pass 94, fail 0, skipped 0
+[52/57] test-45: PASS 21.3s (21322 ms)
+[53/57] test-46: start
+shard 46/49: 1 file(s), tests 2, pass 2, fail 0, skipped 0
+[53/57] test-46: PASS 43.5s (43539 ms)
+[54/57] test-47: start
+shard 47/49: 1 file(s), tests 4, pass 4, fail 0, skipped 0
+[54/57] test-47: PASS 26.5s (26535 ms)
+[55/57] test-48: start
+shard 48/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[55/57] test-48: PASS 0.1s (87 ms)
+[56/57] test-49: start
+shard 49/49: 1 file(s), tests 3, pass 3, fail 0, skipped 0
+[56/57] test-49: PASS 20.8s (20825 ms)
+[57/57] claim: start
+claim range: origin/main..HEAD (18 commit(s) ahead of the upstream)
+changelog-claim: PASS (18 bullet(s), origin/..HEAD)
+[57/57] claim: PASS 0.7s (718 ms)
+repo-gate: MEASURE-ONLY COMPLETE (1144.9s) - this run covered 57 of 57 step(s): build-llms, tree-clean, branch-base, staged-symlinks, validate, typecheck, test-1, test-2, test-3, test-4, test-5, test-6, test-7, test-8, test-9, test-10, test-11, test-12, test-13, test-14, test-15, test-16, test-17, test-18, test-19a, test-19b, test-20, test-21, test-22, test-23, test-24, test-25, test-26, test-27, test-28, test-29, test-30, test-31, test-32, test-33, test-34, test-35, test-36, test-37, test-38, test-39, test-40, test-41, test-42, test-43, test-44, test-45, test-46, test-47, test-48, test-49, claim; test counts here are for this run only (tests 1006, pass 1006, fail 0, skipped 0). The steps already recorded for this tree were checked in an earlier invocation.
